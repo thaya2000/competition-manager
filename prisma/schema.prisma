@@ -1,0 +1,533 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Staff and access ─────────────
+
+enum Role {
+  ADMIN
+  ORGANIZER
+  DATA_ENTRY
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role
+  locale       String    @default("en") // "en" | "ta"
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model RateLimit {
+  key     String   @id // e.g. "login:1.2.3.4" or "judge:1.2.3.4"
+  count   Int
+  resetAt DateTime
+}
+
+// ───────────── People (permanent) ─────────────
+
+model Person {
+  id            String   @id @default(cuid())
+  personCode    String   @unique // "P-00342"
+  firstName     String
+  lastName      String
+  firstNameTa   String?
+  lastNameTa    String?
+  dateOfBirth   DateTime @db.Date
+  address       String?
+  phone         String?
+  email         String?
+  guardianName  String?
+  guardianPhone String?
+  notes         String?
+  firstNameNorm String
+  lastNameNorm  String
+  entries       Entry[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([lastNameNorm, firstNameNorm, dateOfBirth])
+  @@index([phone])
+}
+
+// ───────────── Edition (one year) ─────────────
+
+enum EditionStatus {
+  DRAFT
+  REGISTRATION
+  PLANNING
+  COMPETING
+  RESULTS
+  ARCHIVED
+}
+
+enum RankingMode {
+  STANDARD // 1,1,3
+  DENSE // 1,1,2
+}
+
+/// Whether the index sequence runs across the whole edition or restarts per age category.
+enum SequenceScope {
+  EDITION
+  CATEGORY
+}
+
+model Edition {
+  id                          String                @id @default(cuid())
+  year                        Int                   @unique
+  name                        String
+  nameTa                      String?
+  status                      EditionStatus         @default(DRAFT)
+  startDate                   DateTime?             @db.Date
+  endDate                     DateTime?             @db.Date
+  venue                       String?
+  indexPattern                String                @default("{YY}-{CAT}-{SEQ:4}")
+  sequenceScope               SequenceScope         @default(CATEGORY)
+  rankingMode                 RankingMode           @default(STANDARD)
+  /// Competitions with more participants than this are suggested to run as HEATS_FINAL.
+  formatThreshold             Int                   @default(25)
+  participationCertsForAbsent Boolean               @default(false)
+  publicResultsEnabled        Boolean               @default(false)
+  logoUrl                     String?
+  ageCategories               AgeCategory[]
+  entries                     Entry[]
+  rooms                       Room[]
+  judges                      Judge[]
+  markingSchemes              MarkingScheme[]
+  certificateTemplates        CertificateTemplate[]
+  indexCounters               IndexCounter[]
+  certificateBatches          CertificateBatch[]
+  createdAt                   DateTime              @default(now())
+  updatedAt                   DateTime              @updatedAt
+}
+
+/// Concurrency-safe index number allocator. Increment atomically with
+/// INSERT ... ON CONFLICT (editionId, scopeKey) DO UPDATE SET nextValue = nextValue + 1 RETURNING.
+/// scopeKey is "EDITION" or the AgeCategory code (when sequenceScope = CATEGORY).
+model IndexCounter {
+  editionId String
+  edition   Edition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  scopeKey  String
+  /// The next sequence number to hand out.
+  nextValue Int     @default(1)
+
+  @@id([editionId, scopeKey])
+}
+
+model AgeCategory {
+  id           String        @id @default(cuid())
+  editionId    String
+  edition      Edition       @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  code         String
+  name         String
+  nameTa       String?
+  description  String?
+  sortOrder    Int           @default(0)
+  competitions Competition[]
+  entries      Entry[]
+
+  @@unique([editionId, code])
+}
+
+// ───────────── Competitions and marking ─────────────
+
+enum CompetitionFormat {
+  SINGLE
+  HEATS_FINAL
+}
+
+enum MarkSource {
+  PAPER
+  DIGITAL
+}
+
+model Competition {
+  id              String             @id @default(cuid())
+  ageCategoryId   String
+  ageCategory     AgeCategory        @relation(fields: [ageCategoryId], references: [id], onDelete: Cascade)
+  code            String
+  name            String
+  nameTa          String?
+  description     String?
+  format          CompetitionFormat?
+  markingSchemeId String
+  markingScheme   MarkingScheme      @relation(fields: [markingSchemeId], references: [id])
+  winnerPlaces    Int                @default(3)
+  advancePerHeat  Int?
+  defaultJudges   Int                @default(3)
+  sortOrder       Int                @default(0)
+  participations  Participation[]
+  rounds          Round[]
+
+  @@unique([ageCategoryId, code])
+}
+
+model MarkingScheme {
+  id           String        @id @default(cuid())
+  editionId    String
+  edition      Edition       @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  name         String
+  nameTa       String?
+  criteria     Criterion[]
+  competitions Competition[]
+  rounds       Round[]
+}
+
+model Criterion {
+  id          String        @id @default(cuid())
+  schemeId    String
+  scheme      MarkingScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  name        String
+  nameTa      String?
+  description String?
+  maxMarks    Decimal       @db.Decimal(6, 2)
+  step        Decimal       @default(0.5) @db.Decimal(4, 2)
+  sortOrder   Int           @default(0)
+  marks       Mark[]
+}
+
+// ───────────── Registration (per year) ─────────────
+
+enum EntrySource {
+  MANUAL
+  IMPORT
+  ONLINE
+}
+
+enum EntryStatus {
+  REGISTERED
+  WITHDRAWN
+}
+
+model Entry {
+  id                String          @id @default(cuid())
+  editionId         String
+  edition           Edition         @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  personId          String
+  person            Person          @relation(fields: [personId], references: [id])
+  ageCategoryId     String
+  ageCategory       AgeCategory     @relation(fields: [ageCategoryId], references: [id])
+  indexNumber       String
+  indexSeq          Int
+  school            String
+  grade             String
+  status            EntryStatus     @default(REGISTERED)
+  source            EntrySource     @default(MANUAL)
+  certificateLocale String          @default("en")
+  importBatchId     String?
+  importBatch       ImportBatch?    @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  notes             String?
+  participations    Participation[]
+  certificates      Certificate[]
+  createdById       String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@unique([editionId, personId])
+  @@unique([editionId, indexNumber])
+  @@index([editionId, ageCategoryId])
+  @@index([school])
+}
+
+model Participation {
+  id            String        @id @default(cuid())
+  entryId       String
+  entry         Entry         @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  competitionId String
+  competition   Competition   @relation(fields: [competitionId], references: [id])
+  withdrawn     Boolean       @default(false)
+  seats         RoundSeat[]
+  award         Award?
+  certificates  Certificate[]
+
+  @@unique([entryId, competitionId])
+  @@index([competitionId])
+}
+
+model ImportBatch {
+  id           String   @id @default(cuid())
+  editionId    String
+  fileName     String
+  fileUrl      String?
+  rowCount     Int
+  createdCount Int      @default(0)
+  linkedCount  Int      @default(0)
+  skippedCount Int      @default(0)
+  report       Json?
+  createdById  String
+  createdAt    DateTime @default(now())
+  entries      Entry[]
+
+  @@index([editionId])
+}
+
+// ───────────── Rounds, rooms, seating ─────────────
+
+enum RoundStage {
+  SINGLE
+  HEAT
+  FINAL
+}
+
+enum RoundStatus {
+  DRAFT
+  SEATED
+  MARKING
+  LOCKED
+  PUBLISHED
+}
+
+model Room {
+  id        String  @id @default(cuid())
+  editionId String
+  edition   Edition @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  name      String
+  building  String?
+  capacity  Int
+  notes     String?
+  rounds    Round[]
+}
+
+model Round {
+  id               String            @id @default(cuid())
+  competitionId    String
+  competition      Competition       @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  stage            RoundStage
+  label            String
+  sequence         Int
+  markSource       MarkSource        @default(PAPER)
+  schemeOverrideId String?
+  schemeOverride   MarkingScheme?    @relation(fields: [schemeOverrideId], references: [id])
+  roomId           String?
+  room             Room?             @relation(fields: [roomId], references: [id])
+  scheduledAt      DateTime?
+  status           RoundStatus       @default(DRAFT)
+  advanceCount     Int?
+  /// Set when seating or marks changed after results were computed or approved.
+  needsReview      Boolean           @default(false)
+  /// Why the round is locked or flagged (e.g. "Sheet unlocked by admin").
+  lockReason       String?
+  seats            RoundSeat[]
+  judges           JudgeAssignment[]
+  sheets           MarkSheet[]
+  publishedAt      DateTime?
+  approvedById     String?
+  approvedAt       DateTime?
+
+  @@unique([competitionId, sequence])
+}
+
+enum Attendance {
+  UNKNOWN
+  PRESENT
+  ABSENT
+}
+
+model RoundSeat {
+  id              String        @id @default(cuid())
+  roundId         String
+  round           Round         @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  participationId String
+  participation   Participation @relation(fields: [participationId], references: [id])
+  seatNumber      Int
+  attendance      Attendance    @default(UNKNOWN)
+  advanced        Boolean       @default(false)
+  /// Free-text remark about this seat (e.g. "late arrival", "disqualified: overtime").
+  remarks         String?
+  marks           Mark[]
+  result          RoundResult?
+
+  @@unique([roundId, participationId])
+  @@unique([roundId, seatNumber])
+}
+
+// ───────────── Judges and marking ─────────────
+
+model Judge {
+  id          String            @id @default(cuid())
+  editionId   String
+  edition     Edition           @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  name        String
+  title       String?
+  phone       String?
+  email       String?
+  assignments JudgeAssignment[]
+  accessCodes AccessCode[]
+  sheets      MarkSheet[]
+}
+
+model JudgeAssignment {
+  id      String @id @default(cuid())
+  judgeId String
+  judge   Judge  @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+  roundId String
+  round   Round  @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  slot    Int
+
+  @@unique([judgeId, roundId])
+  @@unique([roundId, slot])
+}
+
+model AccessCode {
+  id            String    @id @default(cuid())
+  judgeId       String
+  judge         Judge     @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+  codeHash      String    @unique
+  linkTokenHash String    @unique
+  validFrom     DateTime
+  validUntil    DateTime
+  revokedAt     DateTime?
+  lastUsedAt    DateTime?
+  createdById   String
+  createdAt     DateTime  @default(now())
+}
+
+enum SheetStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model MarkSheet {
+  id                String      @id @default(cuid())
+  roundId           String
+  round             Round       @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  judgeId           String
+  judge             Judge       @relation(fields: [judgeId], references: [id])
+  status            SheetStatus @default(DRAFT)
+  source            MarkSource
+  submittedAt       DateTime?
+  submittedByUserId String?
+  submittedByJudge  Boolean     @default(false)
+  notes             String?
+  marks             Mark[]
+
+  @@unique([roundId, judgeId])
+}
+
+model Mark {
+  id          String    @id @default(cuid())
+  sheetId     String
+  sheet       MarkSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  seatId      String
+  seat        RoundSeat @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  criterionId String
+  criterion   Criterion @relation(fields: [criterionId], references: [id])
+  value       Decimal   @db.Decimal(6, 2)
+  /// Optional judge comment for this participant/criterion.
+  notes       String?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([sheetId, seatId, criterionId])
+  @@index([seatId])
+}
+
+model RoundResult {
+  id         String    @id @default(cuid())
+  seatId     String    @unique
+  seat       RoundSeat @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  judgeCount Int
+  average    Decimal   @db.Decimal(8, 4)
+  rank       Int?
+  computedAt DateTime  @default(now())
+}
+
+// ───────────── Awards and certificates ─────────────
+
+model Award {
+  id              String        @id @default(cuid())
+  participationId String        @unique
+  participation   Participation @relation(fields: [participationId], references: [id], onDelete: Cascade)
+  place           Int
+  approvedById    String
+  approvedAt      DateTime      @default(now())
+}
+
+enum CertificateKind {
+  WINNER
+  PARTICIPATION
+}
+
+model CertificateTemplate {
+  id            String          @id @default(cuid())
+  editionId     String
+  edition       Edition         @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  kind          CertificateKind
+  locale        String
+  name          String
+  pageSize      String          @default("A4")
+  orientation   String          @default("landscape")
+  backgroundUrl String?
+  html          String
+  css           String?
+  isDefault     Boolean         @default(false)
+  certificates  Certificate[]
+}
+
+/// A group of certificates generated or printed together (one PDF run).
+model CertificateBatch {
+  id           String           @id @default(cuid())
+  editionId    String
+  edition      Edition          @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  kind         CertificateKind?
+  label        String?
+  count        Int              @default(0)
+  fileUrl      String?
+  createdById  String?
+  createdAt    DateTime         @default(now())
+  certificates Certificate[]
+
+  @@index([editionId, createdAt])
+}
+
+model Certificate {
+  id              String              @id @default(cuid())
+  serial          String              @unique
+  verifyCode      String              @unique
+  entryId         String
+  entry           Entry               @relation(fields: [entryId], references: [id])
+  participationId String?
+  participation   Participation?      @relation(fields: [participationId], references: [id])
+  templateId      String
+  template        CertificateTemplate @relation(fields: [templateId], references: [id])
+  batchId         String?
+  batch           CertificateBatch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  kind            CertificateKind
+  locale          String
+  place           Int?
+  printCount      Int                 @default(0)
+  lastPrintedAt   DateTime?
+  createdAt       DateTime            @default(now())
+
+  @@index([entryId])
+  @@index([batchId])
+}
+
+// ───────────── Audit ─────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  actorType  String
+  actorId    String?
+  actorName  String?
+  action     String
+  entityType String
+  entityId   String
+  editionId  String?
+  before     Json?
+  after      Json?
+  reason     String?
+  ip         String?
+
+  @@index([entityType, entityId])
+  @@index([editionId, at])
+}

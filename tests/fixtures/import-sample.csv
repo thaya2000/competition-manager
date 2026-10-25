@@ -1,0 +1,51 @@
+firstName,lastName,firstNameTa,lastNameTa,dateOfBirth,school,grade,category,competitions,phone,guardianName
+Arun,Selvarajah,அருண்,செல்வராஜா,2014-03-12,Jaffna Hindu College,Grade 6,JR,SPEECH;ESSAY,0771234567,Mr. Selvarajah
+Priya,Sivakumar,பிரியா,சிவகுமார்,2015-07-21,Vembadi Girls' High School,Grade 5,JR,RECITATION,0772345678,Mrs. Sivakumar
+Michael,Fernando,,,2016-01-09,St. John's College,Grade 4,JR,SPEECH,0773456789,Mr. Fernando
+Kavya,Thangarajah,காவ்யா,தங்கராஜா,2018-11-30,Chundikuli Girls' College,Grade 2,U10,SPEECH;RECITATION,0774567890,Mrs. Thangarajah
+Daniel,Perera,,,2010-05-05,Royal College,Grade 10,SR,DEBATE;ESSAY,0775678901,Mr. Perera
+Anjali,Rajendran,அஞ்சலி,ராஜேந்திரன்,2013-09-14,Colombo Hindu College,Grade 7,JR,ESSAY,0776789012,Mr. Rajendran
+Nirmal,Balasingham,நிர்மல்,பாலசிங்கம்,2011-02-18,Hartley College,Grade 9,SR,SPEECH,0777890123,Mrs. Balasingham
+Grace,De Silva,,,2012-12-01,Ladies' College,Grade 8,JR,RECITATION,0778901234,Mrs. De Silva
+Grace,De Silva,,,2012-12-01,Ladies' College,Grade 8,JR,RECITATION,0778901234,Mrs. De Silva
+Sathish,Kandasamy,சதீஷ்,கந்தசாமி,2014-06-25,Jaffna Hindu College,Grade 6,JR,SPEECH,0779012345,Mr. Kandasamy
+Thanuja,Vigneswaran,தனுஜா,விக்னேஸ்வரன்,2017-04-04,Vembadi Girls' High School,Grade 3,U10,ESSAY,0761234567,Mr. Vigneswaran
+Ethan,Jayasuriya,,,2009-08-17,Trinity College,Grade 11,SR,SPEECH;DEBATE,0762345678,Mr. Jayasuriya
+,Pathmanathan,,பத்மநாதன்,2013-03-03,Hartley College,Grade 7,JR,SPEECH,0763456789,Mr. Pathmanathan
+Nilani,Navaratnam,நிலானி,நவரத்தினம்,2014-02-30,Chundikuli Girls' College,Grade 6,JR,ESSAY,0764567890,Mrs. Navaratnam
+Vishnu,Ganeshan,விஷ்ணு,கணேசன்,15/04/2014,Jaffna Hindu College,Grade 6,JR,RECITATION,0765678901,Mr. Ganeshan
+Harini,Krishnan,ஹரிணி,கிருஷ்ணன்,2031-01-01,Vembadi Girls' High School,Grade 5,JR,SPEECH,0766789012,Mr. Krishnan
+Joshua,Mendis,,,2012-10-10,Bishop's College,Grade 8,JR,JUGGLING,0767890123,Mr. Mendis
+Sophia,Fonseka,,,2013-01-19,Bishop's College,Grade 7,XX,SPEECH,0768901234,Mrs. Fonseka
+Mathan,Mahendran,மதன்,மகேந்திரன்,2005-05-05,Colombo Hindu College,Grade 12,SR,SPEECH,0769012345,Mr. Mahendran
+Yazhini,Subramaniam,யாழினி,சுப்பிரமணியம்,2016-09-09,Vincent Girls' High School,Grade 4,JR,ESSAY,not-a-phone,Mrs. Subramaniam
+Kavin,Thiyagarajah,கவின்,தியாகராஜா,2013-05-14,Jaffna Hindu College,Grade 7,JR,SPEECH,0711122233,Mr. Thiyagarajah
+Kavinn,Thiyagarajah,கவின்,தியாகராஜா,2013-05-14,Jaffna Hindu College,Grade 7,JR,SPEECH,0711122233,Mr. Thiyagarajah
+Abirami,Murugesu,அபிராமி,முருகேசு,2018-03-22,Chundikuli Girls' College,Grade 2,U10,RECITATION,0712233445,Mrs. Murugesu
+Isaac,Gomez,,,2017-12-12,St. Thomas' College,Grade 3,U10,SPEECH;ESSAY,0713344556,Mr. Gomez
+Sinthuja,Sritharan,சிந்துஜா,ஸ்ரீதரன்,2014-08-08,Vembadi Girls' High School,Grade 6,JR,,0714455667,Mrs. Sritharan
+Tharun,Kanagaratnam,தருண்,கனகரத்தினம்,2012-07-07,Hartley College,Grade 8,JR,ESSAY;RECITATION,0715566778,Mr. Kanagaratnam
+Hannah,Pereira,,,2010-11-11,Ladies' College,Grade 10,SR,ESSAY,0716677889,Mrs. Pereira
+Gokul,Yogarajah,கோகுல்,யோகராஜா,2015-01-27,Jaffna Hindu College,Grade 5,JR,SPEECH,0717788990,Mr. Yogarajah
+Lakshana,Sellathurai,லக்ஷணா,செல்லத்துரை,2016-06-16,Chundikuli Girls' College,Grade 4,JR,RECITATION,0718899001,Mrs. Sellathurai
+Caleb,Anthony,,,2011-04-24,Trinity College,Grade 9,SR,DEBATE,0719900112,Mr. Anthony
+Thamilini,Nadarajah,தமிழினி,நடராஜா,2013-10-02,Vembadi Girls' High School,Grade 7,JR,SPEECH;ESSAY,0750011223,Mr. Nadarajah
+Aathavan,Rajendran,ஆதவன்,ராஜேந்திரன்,2018-05-19,Jaffna Hindu College,Grade 2,U10,SPEECH,0751122334,Mr. Rajendran
+Esther,Joseph,,,2014-09-29,Bishop's College,Grade 6,JR,ESSAY,0752233445,Mrs. Joseph
+Pranav,Murugesu,பிரணவ்,முருகேசு,2007-02-02,Colombo Hindu College,Grade 13,SR,SPEECH,0753344556,Mr. Murugesu
+Keerthana,Selvarajah,கீர்த்தனா,செல்வராஜா,2015-12-20,Vembadi Girls' High School,Grade 5,JR,RECITATION,0754455667,Mr. Selvarajah
+Naomi,Francis,,,2012-03-15,Ladies' College,Grade 8,JR,SPEECH;RECITATION,0755566778,Mrs. Francis
+Dinesh,Sivakumar,தினேஷ்,சிவகுமார்,2011-06-06,Hartley College,Grade 9,SR,SPEECH,0756677889,Mr. Sivakumar
+Janani,Thangarajah,ஜனனி,தங்கராஜா,2017-08-18,Chundikuli Girls' College,Grade 3,U10,ESSAY;RECITATION,0757788990,Mrs. Thangarajah
+Samuel,Emmanuel,,,2009-09-09,St. John's College,Grade 11,SR,DEBATE,0758899001,Rev. Emmanuel
+Vaishnavi,Kandasamy,வைஷ்ணவி,கந்தசாமி,2014-04-14,Vembadi Girls' High School,Grade 6,JR,ESSAY,0759900112,Mr. Kandasamy
+Ragul,Pathmanathan,ராகுல்,பத்மநாதன்,2013-11-23,Jaffna Hindu College,Grade 7,JR,SPEECH,0701011121,Mr. Pathmanathan
+Olivia,Wickramasinghe,,,2016-02-26,Royal College,Grade 4,JR,RECITATION,0702022232,Mrs. Wickramasinghe
+Mathumitha,Navaratnam,மதுமிதா,நவரத்தினம்,2018-10-10,Chundikuli Girls' College,Grade 2,U10,SPEECH,0703033343,Mr. Navaratnam
+Nathan,Raymond,,,2010-01-31,Trinity College,Grade 10,SR,ESSAY;DEBATE,0704044454,Mr. Raymond
+Kiruba,Ganeshan,கிருபா,கணேசன்,2012-05-30,Hartley College,Grade 8,JR,SPEECH,0705055565,Mr. Ganeshan
+Rachel,Peiris,,,2015-07-07,Ladies' College,Grade 5,JR,ESSAY,0706066676,Mrs. Peiris
+Sutharsan,Krishnan,சுதர்சன்,கிருஷ்ணன்,2014-12-12,Jaffna Hindu College,Grade 6,JR,RECITATION,0707077787,Mr. Krishnan
+Abigail,Stephen,,,2013-08-28,Bishop's College,Grade 7,JR,SPEECH,0708088898,Mrs. Stephen
+Joel,Vaz,,,2016-03-03,St. Thomas' College,Grade 4,JR,ESSAY;SPEECH,0709099909,Mr. Vaz
+Priya,Sivakumar,பிரியா,சிவகுமார்,2015-07-21,Vembadi Girls' High School,Grade 5,JR,RECITATION,0772345678,Mrs. Sivakumar

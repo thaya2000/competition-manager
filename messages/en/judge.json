@@ -1,0 +1,136 @@
+{
+  "brand": "Judge",
+  "language": "Language",
+  "signOut": "Sign out",
+  "signIn": {
+    "title": "Judge sign-in",
+    "subtitle": "Enter the 8-character code you were given.",
+    "codeLabel": "Access code",
+    "codePlaceholder": "XXXX-XXXX",
+    "continue": "Continue",
+    "checking": "Checking",
+    "help": "No code? Ask the organizer. Codes work only for your event day.",
+    "errors": {
+      "invalid": "That code is not right. Check it and try again.",
+      "rate": "Too many attempts. Wait a few minutes and try again.",
+      "expired": "This code has expired. Ask the organizer for a new one.",
+      "revoked": "This code was cancelled. Ask the organizer for a new one.",
+      "notYet": "This code is not active yet.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "rounds": {
+    "title": "My rounds",
+    "greeting": "Hello, {name}",
+    "sessionEnds": "Session ends {time}",
+    "emptyTitle": "No rounds yet",
+    "emptyDesc": "Rounds appear here when the organizer assigns you and opens them for digital marking.",
+    "refresh": "Refresh",
+    "room": "Room {name}",
+    "noRoom": "Room not set",
+    "noTime": "Time not set",
+    "progress": "{done} of {total} marked",
+    "stage": {
+      "notStarted": "Not started",
+      "inProgress": "In progress",
+      "submitted": "Submitted",
+      "closed": "Closed"
+    },
+    "open": "Open",
+    "next": "Next: open a round and start marking."
+  },
+  "marking": {
+    "back": "My rounds",
+    "participantOf": "{n} of {total}",
+    "seat": "Seat {n}",
+    "index": "Index {value}",
+    "attendance": "Attendance",
+    "present": "Present",
+    "absent": "Absent",
+    "attendanceUnknown": "Mark attendance, or enter marks to mark present.",
+    "absentNote": "Marked absent. No marks needed.",
+    "max": "of {max}",
+    "increase": "Increase {name}",
+    "decrease": "Decrease {name}",
+    "notMarked": "Not marked",
+    "total": "Total",
+    "notes": "Notes",
+    "notesPlaceholder": "Optional note about this participant",
+    "previous": "Previous",
+    "next": "Next",
+    "review": "Review",
+    "missingCount": "{count} missing",
+    "viewFocus": "One at a time",
+    "viewTable": "Table",
+    "viewReview": "Review",
+    "jumpTo": "Go to participant",
+    "complete": "Complete",
+    "incomplete": "Incomplete",
+    "noParticipants": "No participants in this round yet.",
+    "noParticipantsDesc": "The organizer has not seated anyone here. Check back soon.",
+    "readOnlySubmitted": "Submitted. Your marks are locked.",
+    "readOnlyClosed": "This round is closed. Marks are read-only.",
+    "valueOutOfRange": "Max {max}, in steps of {step}",
+    "table": {
+      "seat": "Seat",
+      "index": "Index",
+      "name": "Participant",
+      "total": "Total"
+    }
+  },
+  "save": {
+    "saving": "Saving",
+    "saved": "Saved",
+    "offline": "Offline. Will retry",
+    "retrying": "Retrying",
+    "retryNow": "Retry now",
+    "failed": "Could not save. Marks stay on this screen.",
+    "leave": "Some marks are not saved yet."
+  },
+  "review": {
+    "title": "Review",
+    "subtitle": "Check every row before you submit.",
+    "participant": "Participant",
+    "status": "Status",
+    "total": "Total",
+    "missing": "Missing marks",
+    "attendanceMissing": "Attendance not set",
+    "absent": "Absent",
+    "ok": "Complete",
+    "fix": "Fix",
+    "allDone": "All participants are complete.",
+    "blocked": "{count} items still need attention.",
+    "grandTotal": "Participants marked: {count}",
+    "submit": "Submit marks",
+    "next": "Next: submit your marks. They lock afterwards."
+  },
+  "submit": {
+    "title": "Submit your marks?",
+    "body": "After submitting you cannot change marks.",
+    "summary": "{count} participants marked.",
+    "confirm": "Submit marks",
+    "cancel": "Go back",
+    "submitting": "Submitting",
+    "doneTitle": "Marks submitted",
+    "doneDesc": "Thank you. Your sheet is locked and cannot be edited.",
+    "backToRounds": "Back to my rounds",
+    "errors": {
+      "incomplete": "Some marks are still missing. Review and fill them in.",
+      "locked": "This sheet is already locked.",
+      "session": "Your session has ended. Sign in again.",
+      "forbidden": "You cannot submit this round.",
+      "generic": "Could not submit. Try again."
+    }
+  },
+  "session": {
+    "endedTitle": "Session ended",
+    "endedDesc": "Your access code has expired or was cancelled. Sign in with a new code.",
+    "signInAgain": "Sign in again"
+  },
+  "error": {
+    "title": "Could not load",
+    "desc": "Check your connection and try again.",
+    "notFoundTitle": "Round not available",
+    "notFoundDesc": "This round is not assigned to you or is not open for digital marking."
+  }
+}

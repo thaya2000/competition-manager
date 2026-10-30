@@ -59,6 +59,7 @@
     "admin": "Admin",
     "users": "Users",
     "audit": "Audit log",
+    "export": "Export data",
     "settings": "Settings",
     "more": "More"
   },

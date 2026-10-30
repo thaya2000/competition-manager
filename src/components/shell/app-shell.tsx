@@ -143,9 +143,10 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           <button
             className="press flex h-10 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium"
             onClick={() => start(() => setLocale(locale === "ta" ? "en" : "ta"))}
-            aria-label={t("shell.language")}
           >
-            <Languages className="size-4" aria-hidden />{locale === "ta" ? "EN" : "தமிழ்"}
+            <Languages className="size-4" aria-hidden />
+            <span lang={locale === "ta" ? "en" : "ta"}>{locale === "ta" ? "EN" : "தமிழ்"}</span>
+            <span className="sr-only">{t("shell.language")}</span>
           </button>
           <button className="press rounded-md p-2.5 text-muted [@media(hover:hover)]:hover:bg-primary-soft" onClick={toggleTheme} aria-label={t("shell.theme")}>
             {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}

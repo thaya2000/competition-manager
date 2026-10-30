@@ -16,7 +16,7 @@ export function PipelineStrip({ pipeline }: { pipeline: DashboardSnapshot["pipel
   return (
     <section aria-label={t("title")}>
       <Card className="overflow-hidden">
-        <ol className="-mb-px flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain md:grid md:grid-cols-5 md:overflow-visible [scrollbar-width:none]">
+        <ol tabIndex={0} aria-label={t("title")} className="focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary -mb-px flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain xl:grid xl:grid-cols-5 xl:overflow-visible [scrollbar-width:none]">
           {STEPS.map((s, i) => {
             const { done, total } = pipeline[s];
             const pct = total === 0 ? 0 : (done / total) * 100;
@@ -27,7 +27,7 @@ export function PipelineStrip({ pipeline }: { pipeline: DashboardSnapshot["pipel
               <li
                 key={s}
                 aria-current={i === firstOpen ? "step" : undefined}
-                className={cn("flex min-w-[17rem] shrink-0 snap-start items-center gap-4 px-5 py-4 md:min-w-0 md:px-6", i > 0 && "border-l border-border", i === firstOpen && "bg-primary-soft/50")}
+                className={cn("flex min-w-[17rem] shrink-0 snap-start items-center gap-4 px-5 py-4 xl:min-w-0 xl:flex-col xl:items-start xl:gap-3 xl:px-5", i > 0 && "border-l border-border", i === firstOpen && "bg-primary-soft/50")}
               >
                 <ProgressRing pct={pct} tone={tone} />
                 <div className="min-w-0">

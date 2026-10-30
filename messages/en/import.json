@@ -1,0 +1,172 @@
+{
+  "title": "Import participants",
+  "description": "Bring in a spreadsheet of registrations. Nothing is saved until you confirm.",
+  "crumb": "Registration",
+  "noEdition": "No edition selected",
+  "noEditionDesc": "Create or choose an edition before importing.",
+  "forbidden": "You do not have access",
+  "forbiddenDesc": "Importing needs registration access. Ask an organizer.",
+  "noCategories": "No age categories yet",
+  "noCategoriesDesc": "Set up categories and competitions first, so the file can be matched to them.",
+  "back": "Back",
+  "retry": "Try again",
+  "validateFailed": "Could not check the file",
+  "steps": { "upload": "Upload", "map": "Map columns", "review": "Review", "confirm": "Confirm", "report": "Report" },
+  "fields": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "firstNameTa": "First name (Tamil)",
+    "lastNameTa": "Last name (Tamil)",
+    "dateOfBirth": "Date of birth",
+    "school": "School",
+    "grade": "Grade",
+    "category": "Age category",
+    "competitions": "Competitions",
+    "phone": "Phone",
+    "guardianName": "Guardian name",
+    "guardianPhone": "Guardian phone",
+    "email": "Email",
+    "address": "Address"
+  },
+  "status": { "ALL": "All", "NEW": "New", "MATCHED": "Matched existing", "DUPLICATE": "Possible duplicate", "ERROR": "Error" },
+  "issues": {
+    "required": "This is required.",
+    "invalidDate": "Not a valid date: {value}. Use dd/mm/yyyy or yyyy-mm-dd.",
+    "futureDate": "Date of birth is in the future: {value}.",
+    "unknownCategory": "Unknown category: {value}.",
+    "unknownCompetition": "Unknown competition for this category: {value}.",
+    "invalidPhone": "Not a valid phone number: {value}.",
+    "invalidEmail": "Not a valid email: {value}."
+  },
+  "upload": {
+    "reading": "Reading your file",
+    "dropTitle": "Drop a spreadsheet here",
+    "dropHint": "Excel (.xlsx) or CSV. The first row must hold the column names, in English or Tamil.",
+    "choose": "Choose file",
+    "limits": "Up to 10 MB and 5000 rows.",
+    "templateTitle": "Need a starting point?",
+    "templateHint": "The template has English and Tamil headers and lists your categories and competition codes.",
+    "templateDownload": "Download template",
+    "errors": {
+      "title": "We could not use that file",
+      "type": "Please choose an .xlsx or .csv file.",
+      "size": "The file is larger than 10 MB.",
+      "unreadable": "The file could not be read. Check that it is a valid spreadsheet.",
+      "network": "The upload failed. Check your connection and try again.",
+      "noFile": "No file was received.",
+      "empty": "The file has no data rows.",
+      "tooManyRows": "The file has more than 5000 rows. Split it and import in parts.",
+      "forbidden": "You do not have access to import.",
+      "noEdition": "No edition is selected."
+    }
+  },
+  "map": {
+    "alreadyImported": "This exact file was imported before.",
+    "alreadyImportedHint": "Importing it again will not create duplicates: people already registered are skipped.",
+    "unfinished": "An earlier import of this file did not finish.",
+    "unfinishedHint": "Continuing resumes it; rows already imported are not repeated.",
+    "previousReport": "Open the earlier report",
+    "title": "Match your columns",
+    "hint": "{file}: {rows} rows. We guessed from the headers; change anything that looks wrong.",
+    "required": "required",
+    "choose": "Choose a column",
+    "skip": "Do not import",
+    "column": "Column {n}",
+    "missing": "Still needed: {fields}.",
+    "checking": "Checking {done} of {total}",
+    "next": "Check rows"
+  },
+  "review": {
+    "filter": "Filter rows by status",
+    "search": "Search name or school",
+    "bulkClosest": "Use closest match for all undecided",
+    "bulkNew": "Create new person for all undecided",
+    "emptyTitle": "No rows here",
+    "emptyDesc": "Try another filter or clear the search.",
+    "showMore": "Show {n} more",
+    "undecided": "{n} to decide",
+    "next": "Continue",
+    "unnamed": "(no name)",
+    "line": "Row {n}",
+    "choose": "Who is this?",
+    "chooseHint": "This looks like someone already known. Choose what to do.",
+    "alreadyRegistered": "This person is already registered this year and will be skipped.",
+    "exact": "Same name and birth date",
+    "likely": "Similar",
+    "createNew": "Create a new person",
+    "sameAsRow": "Same person as row {n}: {who}",
+    "useExisting": "Use existing person: {who}",
+    "recheck": "Re-check row",
+    "validCompetitions": "Valid codes: {list}"
+  },
+  "confirm": {
+    "title": "Ready to import {n} rows",
+    "count": {
+      "createPeople": "New people and entries",
+      "linkPeople": "Entries for existing people",
+      "alreadyRegistered": "Already registered, skipped",
+      "errors": "Rows with errors, skipped"
+    },
+    "countHint": {
+      "createPeople": "A person record and an entry with an index number",
+      "linkPeople": "The person is kept; only the entry is added",
+      "alreadyRegistered": "They have an entry this year",
+      "errors": "Listed in the report so you can fix and re-import"
+    },
+    "note": "Rows are saved in batches of 200. Importing the same file again never creates duplicates.",
+    "running": "Importing",
+    "failedTitle": "The import stopped",
+    "failed": {
+      "failed": "Something went wrong after {done} of {total} rows. Rows already saved are kept; resume to continue.",
+      "batch": "The import record could not be found.",
+      "validation": "The data was not accepted.",
+      "noEdition": "No edition is selected."
+    },
+    "resume": "Resume",
+    "start": "Import {n} entries"
+  },
+  "report": {
+    "title": "Import finished",
+    "titleAgain": "This file was already imported",
+    "download": "Download report (XLSX)",
+    "another": "Import another file",
+    "attention": "Needs attention",
+    "next": "Next:",
+    "nextEntries": "review the entries list",
+    "outcome": { "CREATED": "Created", "LINKED": "Added to existing person", "SKIPPED": "Skipped", "ERROR": "Error" },
+    "reasons": {
+      "alreadyRegistered": "Already registered this year",
+      "edition": "Edition is archived",
+      "category": "Category not found",
+      "competitions": "Competition not found in category",
+      "personNotFound": "Person not found",
+      "failed": "Could not be saved",
+      "invalid": "Row did not pass validation",
+      "referenceMissing": "The matching row was not imported"
+    },
+    "sheetSummary": "Summary",
+    "sheetRows": "Rows",
+    "file": "File",
+    "date": "Imported",
+    "totalRows": "Rows in file",
+    "col": { "row": "Row", "name": "Name", "outcome": "Outcome", "indexNumber": "Index number", "personCode": "Person code", "reason": "Note" }
+  },
+  "history": {
+    "title": "Recent imports",
+    "empty": "No imports yet for this edition.",
+    "counts": "{created} entries, {skipped} skipped",
+    "report": "Report"
+  },
+  "template": {
+    "sheetParticipants": "Participants",
+    "sheetReference": "Categories and competitions",
+    "sheetNotes": "How to fill",
+    "notes": [
+      "Fill one row per participant. Columns marked * are required.",
+      "Date of birth: dd/mm/yyyy or yyyy-mm-dd. Do not use two-digit years.",
+      "Category: the code or name from the Categories and competitions sheet.",
+      "Competitions: codes or names separated by semicolons, for example SPEECH; ESSAY. They must belong to the chosen category.",
+      "Keep the header row. Delete nothing else on this sheet except your own rows."
+    ]
+  }
+}

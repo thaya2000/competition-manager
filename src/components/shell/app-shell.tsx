@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
+import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
+import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command-palette";
 import { logout, setEdition, setLocale } from "@/server/actions/shell";
 
 type Props = {
@@ -95,6 +96,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
 
   return (
     <div className="h-app flex bg-background">
+      <CommandPalette role={user.role} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{t("shell.skip")}</a>
 
       {/* Desktop / tablet sidebar */}
@@ -130,7 +132,14 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
             {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
+          <button
+            className="press hidden h-10 min-w-[220px] items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm text-muted shadow-sm lg:flex"
+            onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+          >
+            <Search className="size-4" aria-hidden /><span className="flex-1 text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
+          </button>
           <div className="flex-1" />
+          <button className="press rounded-md p-2.5 text-muted lg:hidden" aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
           <button
             className="press flex h-10 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium"
             onClick={() => start(() => setLocale(locale === "ta" ? "en" : "ta"))}

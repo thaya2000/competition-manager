@@ -1,0 +1,68 @@
+{
+  "title": "Seating",
+  "description": "Give each round a room and a start time, check capacity, then set the seat order.",
+  "noAccess": "You do not have access to seating.",
+  "noEdition": "No edition selected",
+  "noEditionDesc": "Create or choose an edition first.",
+  "emptyTitle": "No rounds to seat yet",
+  "emptyDesc": "Rounds appear here once they are created in the round planner.",
+  "emptyAction": "Open round planner",
+  "noRooms": "No rooms yet. Add rooms in Setup to assign them here.",
+  "addRooms": "Add rooms",
+  "rooms": "Rooms",
+  "roomPeak": "Peak {seats} of {capacity}",
+  "roomIdle": "Nothing scheduled",
+  "roomOver": "Over capacity",
+  "slot": {
+    "label": "Round length (minutes)",
+    "hint": "Used to detect rooms booked at overlapping times."
+  },
+  "filter": {
+    "all": "All",
+    "unscheduled": "Needs room or time",
+    "conflicts": "Conflicts",
+    "draft": "Not seated"
+  },
+  "noMatch": "No rounds match this filter.",
+  "round": {
+    "seats": "{count, plural, one {# participant} other {# participants}}",
+    "room": "Room",
+    "noRoom": "Choose a room",
+    "time": "Start time",
+    "select": "Select {name}",
+    "capacityShort": "{seats} seats, room holds {capacity}"
+  },
+  "order": {
+    "title": "Seat order",
+    "mode": "Order by",
+    "INDEX": "Index number",
+    "RANDOM": "Random",
+    "seed": "Seed",
+    "seedHint": "Same seed gives the same order. Leave empty for a new shuffle.",
+    "generate": "Generate order",
+    "done": "Seat order updated.",
+    "doneSeed": "Seat order updated (seed {seed}).",
+    "noSeats": "This round has no participants yet."
+  },
+  "conflict": {
+    "overlap": "Room is also used by {name} at an overlapping time",
+    "overlapGeneric": "Overlaps another round in the same room",
+    "capacity": "{seats} participants exceed the room capacity of {capacity}"
+  },
+  "markSeated": "Mark as seated",
+  "markSeatedCount": "Mark {count} as seated",
+  "seatedDone": "{count, plural, one {# round marked as seated.} other {# rounds marked as seated.}}",
+  "seatedSkipped": "{count} skipped: they need a room, a time and participants.",
+  "selectAll": "Select all ready rounds",
+  "saved": "Saved.",
+  "errors": {
+    "invalid": "Please check the values and try again.",
+    "notFound": "That round or room no longer exists.",
+    "locked": "This round is locked and cannot be changed.",
+    "needsRoomAndTime": "Rounds need a room, a start time and participants before they can be seated.",
+    "noSeats": "This round has no participants yet.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "next": "Next: assign judges to these rounds",
+  "nextAction": "Go to judges"
+}

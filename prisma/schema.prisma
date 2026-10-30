@@ -310,6 +310,7 @@ model Round {
   roomId           String?
   room             Room?             @relation(fields: [roomId], references: [id])
   scheduledAt      DateTime?
+  durationMinutes  Int               @default(60)
   status           RoundStatus       @default(DRAFT)
   advanceCount     Int?
   /// Set when seating or marks changed after results were computed or approved.

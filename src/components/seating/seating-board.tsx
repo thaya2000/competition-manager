@@ -20,23 +20,21 @@ import type { SeatingRound, SeatingRoom } from "@/server/queries/seating";
 type Filter = "all" | "unscheduled" | "conflicts" | "draft";
 const MIN = 60_000;
 
-export function SeatingBoard({ rounds: initial, rooms, tz, defaultSlotMinutes }: { rounds: SeatingRound[]; rooms: SeatingRoom[]; tz: string; defaultSlotMinutes: number }) {
+export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRound[]; rooms: SeatingRoom[]; tz: string }) {
   const t = useTranslations("seating");
   const locale = useLocale();
   const [rounds, setRounds] = React.useState(initial);
   const [seenInitial, setSeenInitial] = React.useState(initial);
   if (seenInitial !== initial) { setSeenInitial(initial); setRounds(initial); } // adopt fresh server data
-  const [slot, setSlot] = React.useState(defaultSlotMinutes);
   const [filter, setFilter] = React.useState<Filter>("all");
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [seating, startSeating] = React.useTransition();
 
-  const durationMs = Math.max(1, slot) * MIN;
   const sched: SchedRound[] = React.useMemo(
-    () => rounds.map((r) => ({ id: r.id, roomId: r.roomId, startMs: r.scheduledAt ? Date.parse(r.scheduledAt) : null, seats: r.seats })),
+    () => rounds.map((r) => ({ id: r.id, roomId: r.roomId, startMs: r.scheduledAt ? Date.parse(r.scheduledAt) : null, seats: r.seats, durationMs: Math.max(1, r.durationMinutes) * MIN })),
     [rounds],
   );
-  const conflicts = React.useMemo(() => detectConflicts(sched, rooms, durationMs), [sched, rooms, durationMs]);
+  const conflicts = React.useMemo(() => detectConflicts(sched, rooms), [sched, rooms]);
   const byId = React.useMemo(() => new Map(rounds.map((r) => [r.id, r])), [rounds]);
 
   const ready = (r: SeatingRound) => r.status === "DRAFT" && !!r.roomId && !!r.scheduledAt && r.seats > 0;
@@ -77,13 +75,8 @@ export function SeatingBoard({ rounds: initial, rooms, tz, defaultSlotMinutes }:
       <section aria-labelledby="rooms-h" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="rooms-h" className="text-base font-semibold">{t("rooms")}</h2>
-          <div className="w-44">
-            <Label htmlFor="slot-min">{t("slot.label")}</Label>
-            <Input id="slot-min" type="number" inputMode="numeric" min={5} max={600} step={5} value={slot} className="h-11 text-base" aria-describedby="slot-hint"
-              onChange={(e) => setSlot(Number(e.target.value) || defaultSlotMinutes)} />
-          </div>
         </div>
-        <p id="slot-hint" className="text-xs text-muted">{t("slot.hint")}</p>
+        <p className="text-xs text-muted">{t("slot.hint")}</p>
         {rooms.length === 0 ? (
           <Card className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-muted">
             <span>{t("noRooms")}</span>
@@ -92,7 +85,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz, defaultSlotMinutes }:
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rooms.map((room) => {
-              const peak = peakLoad(sched, room.id, durationMs);
+              const peak = peakLoad(sched, room.id);
               const pct = room.capacity > 0 ? Math.min(100, Math.round((peak / room.capacity) * 100)) : 0;
               const over = peak > room.capacity;
               return (
@@ -178,16 +171,19 @@ function RoundCard({
   const [time, setTime] = React.useState(serverTime);
   const [seenTime, setSeenTime] = React.useState(serverTime);
   if (seenTime !== serverTime) { setSeenTime(serverTime); setTime(serverTime); }
+  const [minutes, setMinutes] = React.useState(String(round.durationMinutes));
+  const [seenMinutes, setSeenMinutes] = React.useState(round.durationMinutes);
+  if (seenMinutes !== round.durationMinutes) { setSeenMinutes(round.durationMinutes); setMinutes(String(round.durationMinutes)); }
   const [pending, start] = React.useTransition();
   const [mode, setMode] = React.useState<"INDEX" | "RANDOM">("INDEX");
   const [seed, setSeed] = React.useState("");
   const room = rooms.find((r) => r.id === round.roomId);
 
-  const save = (roomId: string | null, local: string) =>
+  const save = (roomId: string | null, local: string, durationMinutes?: number) =>
     start(async () => {
-      const res = await setRoundSchedule({ roundId: round.id, roomId, scheduledAt: local || null });
-      if (!res.ok) { setTime(serverTime); return onFail(res); }
-      onPatch({ roomId, scheduledAt: res.scheduledAt });
+      const res = await setRoundSchedule({ roundId: round.id, roomId, scheduledAt: local || null, durationMinutes });
+      if (!res.ok) { setTime(serverTime); setMinutes(String(round.durationMinutes)); return onFail(res); }
+      onPatch({ roomId, scheduledAt: res.scheduledAt, durationMinutes: res.durationMinutes });
     });
 
   const order = () =>
@@ -216,7 +212,7 @@ function RoundCard({
           <StatusBadge status={round.status} />
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div>
             <Label htmlFor={`${uid}-room`}>{t("round.room")}</Label>
             <Select id={`${uid}-room`} className="h-11 text-base" disabled={!editable || pending} value={round.roomId ?? ""}
@@ -229,6 +225,16 @@ function RoundCard({
             <Label htmlFor={`${uid}-time`}>{t("round.time")}</Label>
             <Input id={`${uid}-time`} type="datetime-local" className="h-11 text-base" disabled={!editable || pending} value={time}
               onChange={(e) => setTime(e.target.value)} onBlur={() => { if (time !== serverTime) save(round.roomId, time); }} />
+          </div>
+          <div>
+            <Label htmlFor={`${uid}-len`}>{t("slot.label")}</Label>
+            <Input id={`${uid}-len`} type="number" inputMode="numeric" min={5} max={1440} step={5} className="h-11 text-base" disabled={!editable || pending} value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+              onBlur={() => {
+                const n = Math.round(Number(minutes));
+                if (!Number.isFinite(n) || n < 5 || n > 1440) { setMinutes(String(round.durationMinutes)); return; }
+                if (n !== round.durationMinutes) save(round.roomId, time, n);
+              }} />
           </div>
         </div>
 

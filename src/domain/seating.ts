@@ -6,6 +6,8 @@ export interface SchedRound {
   /** Start time in epoch ms; null when unscheduled. */
   startMs: number | null;
   seats: number;
+  /** Round length in ms. */
+  durationMs: number;
 }
 
 export interface SchedRoom {
@@ -18,12 +20,12 @@ export type Conflict =
   | { type: "capacity"; seats: number; capacity: number };
 
 /** Half-open intervals [start, start+duration) overlap. */
-function overlaps(a: number, b: number, durationMs: number) {
-  return a < b + durationMs && b < a + durationMs;
+function overlaps(a: SchedRound, b: SchedRound) {
+  return a.startMs! < b.startMs! + b.durationMs && b.startMs! < a.startMs! + a.durationMs;
 }
 
 /** Conflicts per round: same room with overlapping time, or more seats than the room holds. */
-export function detectConflicts(rounds: SchedRound[], rooms: SchedRoom[], durationMs: number): Map<string, Conflict[]> {
+export function detectConflicts(rounds: SchedRound[], rooms: SchedRoom[]): Map<string, Conflict[]> {
   const out = new Map<string, Conflict[]>();
   const add = (id: string, c: Conflict) => out.set(id, [...(out.get(id) ?? []), c]);
   const cap = new Map(rooms.map((r) => [r.id, r.capacity]));
@@ -34,7 +36,7 @@ export function detectConflicts(rounds: SchedRound[], rooms: SchedRoom[], durati
     if (capacity != null && a.seats > capacity) add(a.id, { type: "capacity", seats: a.seats, capacity });
     for (let j = i + 1; j < placed.length; j++) {
       const b = placed[j];
-      if (a.roomId === b.roomId && overlaps(a.startMs!, b.startMs!, durationMs)) {
+      if (a.roomId === b.roomId && overlaps(a, b)) {
         add(a.id, { type: "overlap", withRoundId: b.id });
         add(b.id, { type: "overlap", withRoundId: a.id });
       }
@@ -44,11 +46,11 @@ export function detectConflicts(rounds: SchedRound[], rooms: SchedRoom[], durati
 }
 
 /** Peak number of participants present at once in a room (sum of overlapping rounds at the busiest start time). */
-export function peakLoad(rounds: SchedRound[], roomId: string, durationMs: number): number {
+export function peakLoad(rounds: SchedRound[], roomId: string): number {
   const here = rounds.filter((r) => r.roomId === roomId && r.startMs != null);
   let peak = 0;
   for (const a of here) {
-    const load = here.filter((b) => overlaps(a.startMs!, b.startMs!, durationMs)).reduce((s, b) => s + b.seats, 0);
+    const load = here.filter((b) => overlaps(a, b)).reduce((s, b) => s + b.seats, 0);
     if (load > peak) peak = load;
   }
   return peak;
@@ -64,5 +66,3 @@ export function generateSeatOrder(items: { id: string; indexNumber: string }[], 
   return (mode === "RANDOM" ? seededShuffle(byIndex, seed) : byIndex).map((i) => i.id);
 }
 
-/** Fallback round length until the schema has a per-round duration (see docs/REQUESTS.md). */
-export const DEFAULT_ROUND_MINUTES = 60;

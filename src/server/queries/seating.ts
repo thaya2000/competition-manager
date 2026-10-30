@@ -10,6 +10,7 @@ export type SeatingRound = {
   roomId: string | null;
   scheduledAt: string | null;
   seats: number;
+  durationMinutes: number;
 };
 export type SeatingRoom = { id: string; name: string; building: string | null; capacity: number };
 
@@ -42,6 +43,7 @@ export async function getSeatingData(editionId: string): Promise<{ rounds: Seati
       roomId: r.roomId,
       scheduledAt: r.scheduledAt?.toISOString() ?? null,
       seats: r._count.seats,
+      durationMinutes: r.durationMinutes,
     })),
     rooms: rooms.map((r) => ({ id: r.id, name: r.name, building: r.building, capacity: r.capacity })),
   };

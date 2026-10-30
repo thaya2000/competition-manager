@@ -26,9 +26,10 @@ const scheduleSchema = z.object({
   roomId: z.string().min(1).nullable(),
   /** Wall-clock "YYYY-MM-DDTHH:mm" in the event time zone. */
   scheduledAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).nullable(),
+  durationMinutes: z.number().int().min(5).max(1440).optional(),
 });
 
-export async function setRoundSchedule(input: z.infer<typeof scheduleSchema>): Promise<SeatingResult<{ scheduledAt: string | null }>> {
+export async function setRoundSchedule(input: z.infer<typeof scheduleSchema>): Promise<SeatingResult<{ scheduledAt: string | null; durationMinutes: number }>> {
   const user = await requireCan("planning.manage");
   const p = scheduleSchema.safeParse(input);
   if (!p.success) return { ok: false, error: "invalid" };
@@ -42,14 +43,14 @@ export async function setRoundSchedule(input: z.infer<typeof scheduleSchema>): P
   }
   const scheduledAt = p.data.scheduledAt ? zonedInputToUtc(p.data.scheduledAt, tz()) : null;
   await db.$transaction(async (tx) => {
-    await tx.round.update({ where: { id: round.id }, data: { roomId: p.data.roomId, scheduledAt } });
+    await tx.round.update({ where: { id: round.id }, data: { roomId: p.data.roomId, scheduledAt, ...(p.data.durationMinutes ? { durationMinutes: p.data.durationMinutes } : {}) } });
     await writeAudit(tx, {
       actor: { type: "user", id: user.id, name: user.name }, action: "round.schedule", entityType: "Round", entityId: round.id, editionId: edition.id,
-      before: { roomId: round.roomId, scheduledAt: round.scheduledAt }, after: { roomId: p.data.roomId, scheduledAt },
+      before: { roomId: round.roomId, scheduledAt: round.scheduledAt, durationMinutes: round.durationMinutes }, after: { roomId: p.data.roomId, scheduledAt, durationMinutes: p.data.durationMinutes ?? round.durationMinutes },
     });
   });
   revalidatePath("/competition/seating");
-  return { ok: true, scheduledAt: scheduledAt?.toISOString() ?? null };
+  return { ok: true, scheduledAt: scheduledAt?.toISOString() ?? null, durationMinutes: p.data.durationMinutes ?? round.durationMinutes };
 }
 
 const orderSchema = z.object({ roundId: z.string().min(1), mode: z.enum(["INDEX", "RANDOM"]), seed: z.number().int().min(0).max(2_147_483_647).optional() });

@@ -15,7 +15,7 @@
   "roomOver": "Over capacity",
   "slot": {
     "label": "Round length (minutes)",
-    "hint": "Used to detect rooms booked at overlapping times."
+    "hint": "Each round has its own length, used to detect rooms booked at overlapping times."
   },
   "filter": {
     "all": "All",

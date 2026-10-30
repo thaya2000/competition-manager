@@ -7,19 +7,19 @@ const rooms = [{ id: "A", capacity: 30 }, { id: "B", capacity: 10 }];
 describe("detectConflicts", () => {
   it("flags same-room overlap on both rounds", () => {
     const r = detectConflicts(
-      [{ id: "1", roomId: "A", startMs: 0, seats: 5 }, { id: "2", roomId: "A", startMs: H / 2, seats: 5 }, { id: "3", roomId: "A", startMs: H, seats: 5 }],
-      rooms, H,
+      [{ id: "1", roomId: "A", startMs: 0, seats: 5, durationMs: H }, { id: "2", roomId: "A", startMs: H / 2, seats: 5, durationMs: H }, { id: "3", roomId: "A", startMs: H, seats: 5, durationMs: H }],
+      rooms,
     );
     expect(r.get("1")).toEqual([{ type: "overlap", withRoundId: "2" }]);
     expect(r.get("2")).toEqual([{ type: "overlap", withRoundId: "1" }, { type: "overlap", withRoundId: "3" }]);
     expect(r.get("3")).toEqual([{ type: "overlap", withRoundId: "2" }]);
   });
   it("touching intervals and different rooms are fine", () => {
-    const r = detectConflicts([{ id: "1", roomId: "A", startMs: 0, seats: 5 }, { id: "2", roomId: "B", startMs: 0, seats: 5 }, { id: "3", roomId: "A", startMs: H, seats: 5 }], rooms, H);
+    const r = detectConflicts([{ id: "1", roomId: "A", startMs: 0, seats: 5, durationMs: H }, { id: "2", roomId: "B", startMs: 0, seats: 5, durationMs: H }, { id: "3", roomId: "A", startMs: H, seats: 5, durationMs: H }], rooms);
     expect(r.size).toBe(0);
   });
   it("flags over capacity and ignores unscheduled rounds", () => {
-    const r = detectConflicts([{ id: "1", roomId: "B", startMs: 0, seats: 11 }, { id: "2", roomId: "B", startMs: null, seats: 99 }], rooms, H);
+    const r = detectConflicts([{ id: "1", roomId: "B", startMs: 0, seats: 11, durationMs: H }, { id: "2", roomId: "B", startMs: null, seats: 99, durationMs: H }], rooms);
     expect(r.get("1")).toEqual([{ type: "capacity", seats: 11, capacity: 10 }]);
     expect(r.has("2")).toBe(false);
   });
@@ -27,8 +27,8 @@ describe("detectConflicts", () => {
 
 describe("peakLoad", () => {
   it("sums simultaneous rounds", () => {
-    const rs = [{ id: "1", roomId: "A", startMs: 0, seats: 10 }, { id: "2", roomId: "A", startMs: H / 2, seats: 7 }, { id: "3", roomId: "A", startMs: 2 * H, seats: 12 }];
-    expect(peakLoad(rs, "A", H)).toBe(17);
+    const rs = [{ id: "1", roomId: "A", startMs: 0, seats: 10, durationMs: H }, { id: "2", roomId: "A", startMs: H / 2, seats: 7, durationMs: H }, { id: "3", roomId: "A", startMs: 2 * H, seats: 12, durationMs: H }];
+    expect(peakLoad(rs, "A")).toBe(17);
   });
 });
 

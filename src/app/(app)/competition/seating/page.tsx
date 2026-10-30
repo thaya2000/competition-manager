@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { SeatingBoard } from "@/components/seating/seating-board";
 import { EmptyState } from "@/components/states";
-import { DEFAULT_ROUND_MINUTES } from "@/domain/seating";
 import { can } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/auth/session";
 import { currentEdition } from "@/lib/edition";
@@ -17,7 +16,7 @@ export default async function SeatingPage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <SeatingBoard rounds={rounds} rooms={rooms} tz={process.env.TZ_EVENT ?? "Asia/Colombo"} defaultSlotMinutes={DEFAULT_ROUND_MINUTES} />
+      <SeatingBoard rounds={rounds} rooms={rooms} tz={process.env.TZ_EVENT ?? "Asia/Colombo"} />
     </>
   );
 }

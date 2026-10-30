@@ -112,10 +112,10 @@ export async function generateChunk(input: z.infer<typeof chunkSchema>) {
     for (const c of list) {
       const locale = localeOf(d.language, c);
       const templateId = templates.get(locale)!;
-      // reuse a not-yet-printed certificate rather than minting a duplicate serial
-      const existing = await tx.certificate.findFirst({ where: { participationId: c.participationId, kind: d.kind, locale, printCount: 0 } });
+      // reuse a not-yet-printed certificate (any language) rather than minting a duplicate serial
+      const existing = await tx.certificate.findFirst({ where: { participationId: c.participationId, kind: d.kind, printCount: 0 }, orderBy: { createdAt: "asc" } });
       if (existing) {
-        await tx.certificate.update({ where: { id: existing.id }, data: { batchId: b.id, templateId, place: c.place } });
+        await tx.certificate.update({ where: { id: existing.id }, data: { batchId: b.id, templateId, locale, place: d.kind === "WINNER" ? c.place : null } });
       } else {
         seq += 1;
         await tx.certificate.create({
@@ -125,6 +125,8 @@ export async function generateChunk(input: z.infer<typeof chunkSchema>) {
       count += 1;
     }
     await tx.certificateBatch.update({ where: { id: b.id }, data: { count } });
+    // batches emptied because their certificates moved into this one
+    await tx.certificateBatch.deleteMany({ where: { editionId: edition.id, kind: d.kind, id: { not: b.id }, certificates: { none: {} } } });
     await writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificate.batch.create", entityType: "CertificateBatch", entityId: b.id, editionId: edition.id, after: { kind: d.kind, count, label } });
     return { id: b.id, count };
   });

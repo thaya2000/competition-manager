@@ -1,0 +1,117 @@
+{
+  "title": "Mark entry",
+  "subtitle": "Type marks from the paper sheets. Choose a round, then a judge slot.",
+  "crumb": "Mark entry",
+  "noEdition": "No edition selected",
+  "roundMissing": "This round could not be found",
+  "backToRounds": "Back to rounds",
+  "noJudges": "No judges assigned to this round",
+  "noJudgesDesc": "Assign judges to this round before entering marks.",
+  "assignJudges": "Assign judges",
+  "slots": "Judge slots",
+  "slot": "Judge {slot}",
+  "submittedShort": "Submitted",
+  "cancel": "Cancel",
+  "empty": {
+    "title": "No rounds are ready for marks",
+    "body": "Rounds appear here once they are seated. Seat a round, then come back to type its marks."
+  },
+  "card": {
+    "sheets": "{done} / {total} sheets",
+    "seats": "{count, plural, one {# participant} other {# participants}}",
+    "digital": "Digital marking: judges enter marks on their own devices"
+  },
+  "progress": "{done} / {total} rows complete",
+  "progressLabel": "Rows complete",
+  "saving": "Saving…",
+  "saved": "All changes saved",
+  "absentCount": "{count, plural, one {# absent} other {# absent}}",
+  "hint": {
+    "invalid": "Fix the cells marked in red before submitting.",
+    "undecided": "{count, plural, one {# participant has} other {# participants have}} no attendance and no marks. Mark them present or absent.",
+    "missing": "{count, plural, one {# row is} other {# rows are}} still missing marks."
+  },
+  "check": {
+    "toggle": "Second-person check",
+    "help": "Second-person check: re-enter each participant's total from the paper sheet. Totals that do not match the saved marks are highlighted."
+  },
+  "next": {
+    "entering": "Next: when every row is complete, submit the sheet. Submitting locks it.",
+    "submitted": "Next: open the next judge slot, or review the ranked results once all sheets are in."
+  },
+  "grid": {
+    "seat": "Seat",
+    "participant": "Participant",
+    "attendance": "Attendance",
+    "attendanceFor": "Attendance for {name}",
+    "present": "Present",
+    "absent": "Absent",
+    "max": "Max {max}",
+    "total": "Total",
+    "recheckTotal": "Re-enter total",
+    "recheckFor": "Total for {name}",
+    "cellLabel": "{name}: {criterion}",
+    "errMax": "Max {max}",
+    "errMin": "Min 0",
+    "errStep": "Steps of {step}",
+    "errNumber": "Numbers only",
+    "match": "Matches",
+    "mismatch": "Saved: {saved}"
+  },
+  "banner": {
+    "digitalTitle": "This round uses digital marking",
+    "digitalBody": "Judges enter marks on their own devices, so typing here is blocked. Switch the round to paper only if the judges are marking on paper.",
+    "switchPaper": "Switch to paper",
+    "switchTitle": "Switch this round to paper marking?",
+    "switchBody": "Judges will no longer enter marks on their devices for this round. This is recorded in the audit log.",
+    "switched": "Round switched to paper",
+    "roundLockedTitle": "This round is locked",
+    "roundLockedBody": "Marks can no longer be changed. An admin can unlock a submitted sheet if a correction is needed.",
+    "roundLockedReason": "Locked with a note: {reason}",
+    "submittedTitle": "Sheet submitted and locked",
+    "submittedBody": "{judge}'s sheet is read-only."
+  },
+  "submit": {
+    "cta": "Submit sheet",
+    "title": "Submit this sheet?",
+    "warning": "After submitting you cannot change these marks without an admin unlock.",
+    "summary": "{present} present, {absent} absent. Check the totals below.",
+    "confirm": "Submit and lock",
+    "done": "Sheet submitted"
+  },
+  "unlock": {
+    "cta": "Unlock sheet",
+    "title": "Unlock this sheet?",
+    "body": "The sheet becomes editable again and the round returns to marking. Every change from now on is recorded with before and after values.",
+    "downstream": "This round already has confirmed advancement or approved winners. They will be marked as needing review.",
+    "confirm": "Unlock",
+    "done": "Sheet unlocked"
+  },
+  "lock": {
+    "cta": "Lock round",
+    "title": "Lock this round?",
+    "body": "All assigned judges have submitted. Locking finalises the results for this round.",
+    "missing": "{count, plural, one {# assigned judge has} other {# assigned judges have}} not submitted. Enter a reason (for example a judge falling ill) to lock anyway.",
+    "confirm": "Lock round",
+    "done": "Round locked"
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "ABOVE_MAX": "Value is above the maximum of {max}.",
+    "NEGATIVE": "Value cannot be negative.",
+    "NOT_MULTIPLE_OF_STEP": "Value does not match the allowed step.",
+    "NOT_A_NUMBER": "Enter a number.",
+    "DIGITAL_ROUND": "This round uses digital marking.",
+    "ROUND_CLOSED": "This round is not open for marking.",
+    "NOT_ASSIGNED": "This judge is not assigned to the round.",
+    "ABSENT": "This participant is marked absent.",
+    "SHEET_LOCKED": "The sheet is already submitted.",
+    "INCOMPLETE": "Some marks are still missing.",
+    "ATTENDANCE_UNSET": "Mark every participant present or absent first.",
+    "NO_PRESENT": "No participant is marked present.",
+    "REASON_REQUIRED": "A reason is required to lock with missing judges.",
+    "NO_SUBMITTED": "At least one sheet must be submitted first.",
+    "NOT_SUBMITTED": "This sheet is not submitted.",
+    "NOT_FOUND": "Not found. Refresh the page and try again."
+  }
+}

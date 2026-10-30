@@ -1,0 +1,100 @@
+{
+  "title": "Results & approval",
+  "subtitle": "Ranked results per competition, winner approval and publishing.",
+  "crumb": "Results",
+  "exportAll": "Export all (XLSX)",
+  "exportXlsx": "Export XLSX",
+  "noRounds": "No rounds",
+  "empty": {
+    "title": "No competitions yet",
+    "body": "Results appear here once competitions are set up and marks are entered."
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SEATED": "Seated",
+    "MARKING": "Marking",
+    "LOCKED": "Locked",
+    "PUBLISHED": "Published"
+  },
+  "detail": {
+    "noRounds": "No rounds yet",
+    "noRoundsBody": "Plan the rounds for this competition first. Results appear after marks are submitted."
+  },
+  "round": {
+    "needsReview": "Needs review",
+    "judgesIn": "{done} / {total} judge sheets submitted",
+    "tieNotice": "{heat}: {actual} advance instead of {count} because of a tie at {score}.",
+    "noSeats": "No participants are seated in this round.",
+    "heatNext": "Next: once every heat is locked, confirm advancement in Rounds to seat the final."
+  },
+  "table": {
+    "place": "Place",
+    "index": "Index",
+    "name": "Name",
+    "school": "School",
+    "judge": "Judge {slot}",
+    "average": "Average",
+    "unranked": "Not ranked",
+    "outcome": "Outcome"
+  },
+  "outcome": {
+    "absent": "Absent",
+    "advances": "Advances",
+    "tie": "Tie",
+    "winner": "Winner"
+  },
+  "panel": {
+    "proposedTitle": "Proposed winners",
+    "approvedTitle": "Approved winners",
+    "places": "{count, plural, one {# winning place} other {# winning places}}",
+    "publishedTag": "Published",
+    "approvedTag": "Approved",
+    "tieNotice": "Ties give {winners} winners for {places} places ({extra} extra). Tied participants share a place.",
+    "needsReview": "Marks changed after this round was locked. Review the ranking before approving.",
+    "needsReviewApproved": "Marks changed after approval. Re-approve to update the awards before publishing.",
+    "noWinners": "No ranked participants yet.",
+    "waiting": "Winners are proposed once marks are submitted.",
+    "approve": "Approve winners",
+    "reapprove": "Re-approve winners",
+    "publish": "Publish results",
+    "unpublish": "Unpublish",
+    "revoke": "Revoke approval",
+    "adminOnly": "Only an admin can approve, publish or revoke winners.",
+    "needsLock": "Next: the round must be locked before winners can be approved."
+  },
+  "approve": {
+    "title": "Approve these winners?",
+    "body": "{count, plural, one {# award} other {# awards}} will be created. You can revoke approval until certificates are printed.",
+    "bodyTie": "{winners} awards will be created for {places} places because of ties. You can revoke approval until certificates are printed.",
+    "done": "Winners approved"
+  },
+  "publish": { "done": "Results published" },
+  "unpublish": {
+    "title": "Unpublish these results?",
+    "body": "They disappear from the public board. Approval stays in place.",
+    "done": "Results unpublished"
+  },
+  "revoke": {
+    "title": "Revoke approval?",
+    "body": "The awards are removed and the results are unpublished. Give a reason for the audit log.",
+    "done": "Approval revoked",
+    "printedTitle": "Certificates were already printed",
+    "printedBody": "{count, plural, one {# winner certificate has} other {# winner certificates have}} been printed. Revoking will not recall them. Continue?",
+    "anyway": "Revoke anyway"
+  },
+  "export": {
+    "title": "{category} · {competition} · {round}",
+    "empty": "No results"
+  },
+  "errors": {
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "NOT_LOCKED": "Lock the round before approving winners.",
+    "NOT_FINAL": "Winners are approved on single rounds and finals only.",
+    "NO_WINNERS": "There are no ranked participants to approve.",
+    "NOT_APPROVED": "Approve the winners first.",
+    "NEEDS_REVIEW": "Marks changed. Re-approve the winners before publishing.",
+    "NOT_PUBLISHED": "These results are not published.",
+    "NOT_FOUND": "Not found. Refresh the page and try again.",
+    "PRINTED": "Winner certificates have already been printed."
+  }
+}

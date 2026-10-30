@@ -25,7 +25,7 @@ export default async function PrintBatchPage({ params, searchParams }: { params:
 
   return (
     <>
-      <style>{`@page{size:${size};margin:0}html,body{margin:0;background:#e9eaf2}.cm-page{break-after:page;overflow:hidden;background:#fff;margin:0 auto 16px}@media print{html,body{background:#fff}.cm-page{margin:0}.no-print{display:none!important}}${css}`}</style>
+      <style>{`@page{size:${size};margin:0}html,body{margin:0;background:#e9eaf2}.cm-page{overflow:hidden;background:#fff;margin:0 auto 16px}.cm-page+.cm-page{break-before:page}@media print{html,body{background:#fff}.cm-page{margin:0}.no-print{display:none!important}}${css}`}</style>
       {!sp.bare && <div className="no-print sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
         <p className="text-sm text-muted">{t("hint")}</p>
         <PrintButton label={t("print")} />

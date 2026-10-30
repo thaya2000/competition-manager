@@ -20,7 +20,7 @@ export function renderCertificateBody(html: string, ctx: Record<string, unknown>
 /** Self-contained document for iframes (preview). */
 export function certificateDocument(opts: { bodies: string[]; css: string; lang: string; spec: PageSpec }) {
   const sheet = opts.bodies.map((b) => `<section class="cm-page">${b}</section>`).join("");
-  return `<!doctype html><html lang="${opts.lang === "ta" ? "ta" : "en"}"><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}.cm-page{break-after:page;overflow:hidden}${opts.css}</style></head><body>${sheet}</body></html>`;
+  return `<!doctype html><html lang="${opts.lang === "ta" ? "ta" : "en"}"><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}.cm-page{overflow:hidden}.cm-page+.cm-page{break-before:page}${opts.css}</style></head><body>${sheet}</body></html>`;
 }
 
 export const SAMPLE_QR =

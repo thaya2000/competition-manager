@@ -4,6 +4,8 @@
   "crumb": "Registration",
   "noEdition": "No edition selected",
   "noEditionDesc": "Create or choose an edition before importing.",
+  "archived": "This edition is archived",
+  "archivedDesc": "Archived editions are read-only. Choose the current edition to import participants.",
   "forbidden": "You do not have access",
   "forbiddenDesc": "Importing needs registration access. Ask an organizer.",
   "noCategories": "No age categories yet",
@@ -120,7 +122,8 @@
       "failed": "Something went wrong after {done} of {total} rows. Rows already saved are kept; resume to continue.",
       "batch": "The import record could not be found.",
       "validation": "The data was not accepted.",
-      "noEdition": "No edition is selected."
+      "noEdition": "No edition is selected.",
+      "archived": "This edition is archived, so nothing can be imported."
     },
     "resume": "Resume",
     "start": "Import {n} entries"

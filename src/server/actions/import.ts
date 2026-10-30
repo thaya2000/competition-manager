@@ -7,7 +7,7 @@ import { requireCan } from "@/lib/auth/session";
 import { currentEdition } from "@/lib/edition";
 import { CHUNK_SIZE, commitChunk, finishBatch, previewRows, startBatch, type ReportRow } from "@/server/services/importer";
 
-type Fail = { ok: false; error: "validation" | "noEdition" | "failed" | "batch" };
+type Fail = { ok: false; error: "validation" | "noEdition" | "failed" | "batch" | "archived" };
 
 const rawRow = z.object(
   Object.fromEntries(IMPORT_FIELDS.map((f) => [f, z.string().max(1000).default("")])) as Record<(typeof IMPORT_FIELDS)[number], z.ZodDefault<z.ZodString>>,
@@ -47,6 +47,7 @@ export async function startImportAction(
   const user = await requireCan("registration.write");
   const edition = await currentEdition();
   if (!edition) return { ok: false, error: "noEdition" };
+  if (edition.status === "ARCHIVED") return { ok: false, error: "archived" };
   const r = await startBatch(edition.id, { id: user.id, name: user.name }, parsed.data);
   return { ok: true, ...r };
 }

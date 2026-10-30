@@ -23,6 +23,14 @@ export default async function ImportPage() {
       </>
     );
   }
+  if (edition.status === "ARCHIVED") {
+    return (
+      <>
+        <PageHeader title={t("title")} />
+        <EmptyState icon={<FileUp />} title={t("archived")} description={t("archivedDesc")} />
+      </>
+    );
+  }
   if (!can(user, "registration.write")) {
     return (
       <>

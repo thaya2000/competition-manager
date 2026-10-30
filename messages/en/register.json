@@ -1,0 +1,119 @@
+{
+  "title": "Register participant",
+  "description": "Register a participant for {edition}. Search first so returning participants are never entered twice.",
+  "sections": {
+    "find": "Find person",
+    "details": "Person details",
+    "newDetails": "New person details",
+    "thisYear": "This year"
+  },
+  "find": {
+    "label": "Find person",
+    "placeholder": "Name, date of birth, phone or person code",
+    "hint": "Type at least 2 characters. Use the arrow keys and Enter to pick a match.",
+    "results": "Matching people",
+    "noMatch": "No one found. Add them as a new person.",
+    "newPerson": "New person",
+    "error": "Search failed. Please try again.",
+    "retry": "Retry",
+    "clear": "Clear",
+    "registered": "Registered {index}",
+    "born": "Born {date}",
+    "last": "{year}: {school}, {grade}, {category}",
+    "lastYear": "Last time ({year}): {school}, {grade}",
+    "alreadyTitle": "Already registered this year",
+    "alreadyBody": "This person already has index number {index} in the current edition. Open the slip instead of registering again."
+  },
+  "fields": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "firstNameTa": "First name (Tamil)",
+    "lastNameTa": "Last name (Tamil)",
+    "optional": "Optional",
+    "dob": "Date of birth",
+    "phone": "Phone",
+    "guardian": "Parent or guardian",
+    "guardianPhone": "Guardian phone",
+    "address": "Address",
+    "school": "School",
+    "grade": "Grade",
+    "gradeSuggested": "Suggested: {grade} (last grade + 1)",
+    "suggested": "suggested",
+    "category": "Age category",
+    "competitions": "Competitions",
+    "pickCategoryFirst": "Choose an age category to see its competitions.",
+    "noCompetitions": "This category has no competitions yet. Add some under Categories & competitions.",
+    "certLanguage": "Certificate language"
+  },
+  "grade": {
+    "lkg": "LKG",
+    "ukg": "UKG",
+    "n": "Grade {n}"
+  },
+  "locales": {
+    "en": "English",
+    "ta": "தமிழ்"
+  },
+  "duplicates": {
+    "exactTitle": "This person looks already registered",
+    "exactBody": "Same name and date of birth as someone in the directory. Use them to keep one record per child.",
+    "likelyTitle": "Possible matches",
+    "likelyBody": "Similar name with the same date of birth or phone. Check before creating a new person.",
+    "use": "Use this person"
+  },
+  "footer": {
+    "save": "Save",
+    "saveAnother": "Save and add another",
+    "shortcut": "Ctrl + Enter saves and starts the next registration."
+  },
+  "toast": {
+    "saved": "{name} registered",
+    "printSlip": "Print slip"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "dob": "Enter a valid date of birth.",
+    "pickCompetition": "Choose at least one competition.",
+    "pickCategory": "Choose an age category.",
+    "failed": "Could not save. Check your connection and try again.",
+    "server": {
+      "validation": "Some details are missing or invalid.",
+      "noEdition": "No edition is selected.",
+      "edition": "This edition is not open for registration.",
+      "category": "That age category does not belong to this edition.",
+      "competitions": "Those competitions do not belong to the chosen category.",
+      "personNotFound": "That person no longer exists. Search again.",
+      "alreadyRegistered": "This person is already registered for this edition.",
+      "failed": "Could not save. Please try again."
+    }
+  },
+  "noAccess": {
+    "title": "You cannot register participants",
+    "body": "Ask an administrator for data entry access."
+  },
+  "noEdition": {
+    "title": "No edition yet",
+    "body": "Create an edition before registering participants.",
+    "action": "Set up edition"
+  },
+  "archived": {
+    "title": "This edition is archived",
+    "body": "Registration is closed. Pick another edition in the header."
+  },
+  "noCategories": {
+    "title": "No age categories",
+    "body": "Add age categories and competitions before registering participants.",
+    "action": "Set up categories"
+  },
+  "slip": {
+    "title": "Participant slip",
+    "print": "Print slip",
+    "another": "Register another",
+    "indexNumber": "Index number",
+    "category": "Age category",
+    "grade": "Grade",
+    "school": "School",
+    "competitions": "Competitions",
+    "bring": "Please keep this slip and bring it on competition day."
+  }
+}

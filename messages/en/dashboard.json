@@ -1,0 +1,145 @@
+{
+  "title": "Dashboard",
+  "subtitle": "{name} at a glance. Refreshes every 10 seconds.",
+  "live": "Live",
+  "updatedAt": "Updated {time}",
+  "reconnecting": "Reconnecting",
+  "noEdition": {
+    "title": "No edition yet",
+    "desc": "Create an edition to see registrations, rounds and results here.",
+    "action": "Set up an edition"
+  },
+  "error": {
+    "title": "Could not load the dashboard",
+    "desc": "Please check your connection and try again.",
+    "retry": "Try again"
+  },
+  "hero": {
+    "registered": "Registered participants",
+    "registeredToday": "+{count} today",
+    "noneToday": "None yet today",
+    "participations": "Participations",
+    "competitions": "Competitions",
+    "judges": "Judges marking now"
+  },
+  "pipeline": {
+    "title": "Progress",
+    "registration": "Registration",
+    "planning": "Planning",
+    "marking": "Marking",
+    "results": "Results",
+    "certificates": "Certificates",
+    "registrationCount": "{done} / {total} enrolled",
+    "planningCount": "{done} / {total} planned",
+    "markingCount": "{done} / {total} rounds locked",
+    "resultsCount": "{done} / {total} published",
+    "certificatesCount": "{done} / {total} printed",
+    "complete": "Complete",
+    "inProgress": "In progress",
+    "upcoming": "Up next",
+    "notStarted": "Not started"
+  },
+  "results": {
+    "title": "Live results",
+    "desc": "Latest published winners.",
+    "emptyTitle": "No results published yet",
+    "emptyDesc": "Winners appear here the moment an admin approves and publishes a competition.",
+    "place": "Place {place}",
+    "score": "Score",
+    "openBoard": "Open live board"
+  },
+  "awaiting": {
+    "title": "Locked, awaiting approval",
+    "desc": "Review the standings and approve the winners.",
+    "emptyTitle": "Nothing waiting",
+    "emptyDesc": "Locked competitions will be listed here.",
+    "participants": "{count, plural, one {# participant} other {# participants}}",
+    "review": "Review"
+  },
+  "marking": {
+    "title": "Marking progress",
+    "desc": "Rounds that are seated, being marked or locked.",
+    "competition": "Competition",
+    "round": "Round",
+    "status": "Status",
+    "room": "Room",
+    "judges": "Judges submitted",
+    "time": "Time",
+    "noRoom": "No room",
+    "noTime": "Not scheduled",
+    "emptyTitle": "No rounds in progress",
+    "emptyDesc": "Seat a round to start marking.",
+    "emptyAction": "Open rounds",
+    "judgesOf": "{submitted} / {expected}",
+    "participants": "{count, plural, one {# seat} other {# seats}}"
+  },
+  "charts": {
+    "perCategory": "Entries per category",
+    "overTime": "Registrations over time",
+    "entries": "Entries",
+    "total": "Total",
+    "daily": "That day",
+    "emptyTitle": "No registrations yet",
+    "emptyDesc": "The charts fill in as participants register.",
+    "emptyAction": "Register a participant"
+  },
+  "certificates": {
+    "title": "Certificates",
+    "desc": "Generated and printed.",
+    "WINNER": "Winner certificates",
+    "PARTICIPATION": "Participation certificates",
+    "generated": "{count} generated",
+    "printed": "Printed",
+    "emptyTitle": "No certificates yet",
+    "emptyDesc": "Generate certificates after winners are approved."
+  },
+  "alerts": {
+    "title": "Needs attention",
+    "allClear": "All clear",
+    "allClearDesc": "No ties, missing judges, full rooms or duplicate people.",
+    "review": "Review",
+    "ties": {
+      "title": "Ties at the cut-off",
+      "item": "{extra, plural, one {# extra participant advances} other {# extra participants advance}} on a tie at {score}"
+    },
+    "missingJudges": {
+      "title": "Rounds missing judges",
+      "item": "{assigned} of {expected} judges assigned"
+    },
+    "overCapacity": {
+      "title": "Rooms over capacity",
+      "item": "{seats} seats in {room}, capacity {capacity}"
+    },
+    "duplicates": {
+      "title": "Possible duplicate people",
+      "item": "{count} records share this name and date of birth"
+    }
+  },
+  "board": {
+    "label": "Live results",
+    "forVenue": "{venue}",
+    "emptyTitle": "Results will appear here",
+    "emptyDesc": "Winners are shown as soon as each competition is published.",
+    "firstPlace": "Winner",
+    "position": "{current} of {total}",
+    "pause": "Pause rotation",
+    "play": "Resume rotation",
+    "previous": "Previous competition",
+    "next": "Next competition",
+    "fullscreen": "Full screen",
+    "exit": "Back to dashboard",
+    "language": "Language",
+    "goTo": "Show {name}",
+    "updated": "Updated {time}"
+  },
+  "public": {
+    "title": "Results",
+    "subtitle": "Published winners for {name}.",
+    "disabledTitle": "Results are not public yet",
+    "disabledDesc": "Please check back once the organisers publish the results.",
+    "emptyTitle": "No results published yet",
+    "emptyDesc": "Winners will appear here as each competition is announced.",
+    "noEditionTitle": "No competition is running",
+    "noEditionDesc": "There is nothing to show right now."
+  }
+}

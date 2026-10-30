@@ -1,0 +1,31 @@
+@keyframes board-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes board-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes board-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgb(227 180 92 / 0.35), 0 12px 40px -12px rgb(227 180 92 / 0.25); }
+  50% { box-shadow: 0 0 0 1px rgb(227 180 92 / 0.55), 0 12px 48px -8px rgb(227 180 92 / 0.4); }
+}
+
+.board-progress {
+  transform-origin: left;
+  animation: board-progress var(--board-ms, 12s) linear both;
+}
+.board-paused .board-progress { animation-play-state: paused; }
+.board-rise {
+  opacity: 0;
+  animation: board-rise 650ms var(--ease-out) forwards;
+}
+.board-winner { animation: board-rise 650ms var(--ease-out) forwards, board-glow 4s ease-in-out 1s infinite; }
+
+.board-scroll { scrollbar-width: none; }
+.board-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .board-rise, .board-winner { opacity: 1; animation: none; }
+  .board-progress { animation: none; }
+}

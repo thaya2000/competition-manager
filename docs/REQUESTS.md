@@ -1,0 +1,4 @@
+- dashboard agent -> lead: add "/public" and "/api/board" to PUBLIC in src/proxy.ts (public results page is /public/results; board JSON must be reachable without a session; the page/route enforce publicResultsEnabled themselves).
+- SEATING/JUDGES agent: add `Round.durationMinutes Int?` (or `Edition.roundMinutes`) so seating conflict detection can use a stored round length; until then the Seating screen uses an adjustable on-screen value (default `DEFAULT_ROUND_MINUTES` in `src/domain/seating.ts`).
+- SEATING/JUDGES agent: `src/domain/index.ts` barrel should `export * from "./seating"` (I import it as `@/domain/seating`). Dashboard can use `getJudgeProgress(editionId)` from `src/server/queries/judges.ts`.
+- ADMIN agent -> lead: add nav item { key: "export", href: "/admin/export", icon: Download, needs: "users.manage" } in src/lib/nav.ts and common.nav.export ("Export everything"/"அனைத்தையும் ஏற்றுமதி செய்") in messages/{en,ta}/common.json; page and route are done.

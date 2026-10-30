@@ -2,36 +2,60 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { loginAction } from "./actions";
 
+type Problem = "invalid" | "limited" | "unavailable";
+
 export function LoginForm() {
   const t = useTranslations("common.login");
+  const ta = useTranslations("admin.login");
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [show, setShow] = useState(false);
   const [pending, start] = useTransition();
 
   return (
     <form
       className="space-y-5"
+      noValidate={false}
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        setError(null);
+        setProblem(null);
         start(async () => {
-          const r = await loginAction(String(fd.get("email")), String(fd.get("password")));
-          if (r === "ok") router.replace("/dashboard");
-          else setError(r === "limited" ? t("tooMany") : t("invalid"));
+          try {
+            const r = await loginAction(String(fd.get("email")), String(fd.get("password")));
+            if (r === "ok") router.replace("/dashboard");
+            else setProblem(r);
+          } catch {
+            setProblem("unavailable");
+          }
         });
       }}
     >
-      <Field label={t("email")} htmlFor="email" error={error ?? undefined}>
-        <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" required autoFocus aria-describedby={error ? "email-error" : undefined} />
+      {problem && (
+        <div role="alert" className={`flex gap-3 rounded-[12px] p-3 text-sm ${problem === "limited" ? "bg-warning-soft" : "bg-danger-soft"}`}>
+          {problem === "limited" ? <Clock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> : <AlertCircle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />}
+          <div>
+            <p className="font-medium">{problem === "limited" ? ta("limitedTitle") : ta("invalidTitle")}</p>
+            <p className="text-muted">{problem === "limited" ? ta("limited") : problem === "invalid" ? t("invalid") : ta("unavailable")}</p>
+          </div>
+        </div>
+      )}
+      <Field label={t("email")} htmlFor="email">
+        <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoFocus className="h-12 text-base" aria-invalid={problem === "invalid" || undefined} />
       </Field>
       <Field label={t("password")} htmlFor="password">
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <div className="relative">
+          <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required className="h-12 pr-12 text-base" aria-invalid={problem === "invalid" || undefined} />
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0 top-0 flex size-12 items-center justify-center text-muted">
+            {show ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
+          </button>
+        </div>
       </Field>
       <Button type="submit" size="lg" className="w-full" loading={pending}>{t("signIn")}</Button>
     </form>

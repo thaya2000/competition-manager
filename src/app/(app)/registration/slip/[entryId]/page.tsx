@@ -10,14 +10,16 @@ import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 import { PrintButton } from "./print-button";
 
-export default async function SlipPage({ params }: { params: Promise<{ entryId: string }> }) {
+export default async function SlipPage({ params, searchParams }: { params: Promise<{ entryId: string }>; searchParams: Promise<{ ids?: string }> }) {
   const user = await requireUser();
   if (!can(user, "registration.write")) notFound();
   const { entryId } = await params;
+  const { ids } = await searchParams;
+  const wanted = Array.from(new Set([entryId, ...(ids ?? "").split(",").filter(Boolean)])).slice(0, 200);
   const t = await getTranslations("register");
   const locale = await getLocale();
-  const entry = await db.entry.findUnique({
-    where: { id: entryId },
+  const found = await db.entry.findMany({
+    where: { id: { in: wanted }, edition: { entries: { some: { id: entryId } } } },
     include: {
       person: true,
       edition: true,
@@ -25,11 +27,9 @@ export default async function SlipPage({ params }: { params: Promise<{ entryId: 
       participations: { include: { competition: true }, orderBy: { competition: { sortOrder: "asc" } } },
     },
   });
+  const entries = wanted.map((id) => found.find((e) => e.id === id)).filter((e): e is (typeof found)[number] => !!e);
+  const entry = entries[0];
   if (!entry) notFound();
-
-  const p = entry.person;
-  const name = locale === "ta" && p.firstNameTa ? `${p.firstNameTa} ${p.lastNameTa ?? ""}`.trim() : `${p.firstName} ${p.lastName}`;
-  const competitions = entry.participations.filter((x) => !x.withdrawn);
 
   return (
     <>
@@ -47,7 +47,12 @@ export default async function SlipPage({ params }: { params: Promise<{ entryId: 
           }
         />
       </div>
-      <article className="mx-auto max-w-xl rounded-[16px] border border-border bg-card p-6 text-center shadow-sm print:max-w-none print:rounded-none print:border-0 print:shadow-none sm:p-10">
+      {entries.map((entry) => {
+        const p = entry.person;
+        const name = locale === "ta" && p.firstNameTa ? `${p.firstNameTa} ${p.lastNameTa ?? ""}`.trim() : `${p.firstName} ${p.lastName}`;
+        const competitions = entry.participations.filter((x) => !x.withdrawn);
+        return (
+      <article key={entry.id} className="mb-6 break-after-page mx-auto max-w-xl rounded-[16px] border border-border bg-card p-6 text-center shadow-sm print:max-w-none print:rounded-none print:border-0 print:shadow-none sm:p-10">
         <p className="text-sm text-muted">{localized(locale, entry.edition.name, entry.edition.nameTa)}</p>
         <p className="mt-4 text-sm font-medium uppercase tracking-wide text-muted">{t("slip.indexNumber")}</p>
         <p className="nums display my-2 text-6xl font-bold leading-none tracking-tight sm:text-7xl">{entry.indexNumber}</p>
@@ -80,6 +85,8 @@ export default async function SlipPage({ params }: { params: Promise<{ entryId: 
         </dl>
         <p className="mt-8 text-xs text-muted">{t("slip.bring")}</p>
       </article>
+        );
+      })}
     </>
   );
 }

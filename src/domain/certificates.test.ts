@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, formatSerial, ordinal, ordinalEn, ordinalTa, renderTemplate } from "./certificates";
+import { escapeHtml, fileStem, formatSerial, ordinal, ordinalEn, ordinalTa, parseRunLabel, renderTemplate } from "./certificates";
 
 describe("renderTemplate", () => {
   const ctx = {
@@ -61,5 +61,20 @@ describe("formatSerial", () => {
   it("pads", () => {
     expect(formatSerial("CERT", 2026, 7)).toBe("CERT-2026-00007");
     expect(formatSerial("", 2026, 123, 3)).toBe("2026-123");
+  });
+});
+
+
+describe("run labels", () => {
+  it("parses part/parts suffixes", () => {
+    expect(parseRunLabel("Winners (2/5)")).toEqual({ base: "Winners", part: 2, parts: 5 });
+    expect(parseRunLabel("(1/2)")).toEqual({ base: "", part: 1, parts: 2 });
+    expect(parseRunLabel("Winners")).toBeNull();
+    expect(parseRunLabel("Winners (1/1)")).toBeNull();
+    expect(parseRunLabel(null)).toBeNull();
+  });
+  it("makes safe file stems", () => {
+    expect(fileStem("Grade 1 / Winners (1/2)")).toBe("Grade-1-Winners-1-2");
+    expect(fileStem("   ")).toBe("certificates");
   });
 });

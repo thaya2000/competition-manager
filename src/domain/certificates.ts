@@ -106,3 +106,17 @@ export function ordinal(n: number, locale: "en" | "ta"): string {
 export function formatSerial(prefix: string, year: number, seq: number, width = 5): string {
   return [prefix, String(year), String(seq).padStart(width, "0")].filter(Boolean).join("-");
 }
+
+/** Runs over the batch size are stored as separate batches labelled "<label> (2/5)". */
+export function parseRunLabel(label: string | null | undefined): { base: string; part: number; parts: number } | null {
+  const m = /^(.*?)\s*\((\d+)\/(\d+)\)$/.exec((label ?? "").trim());
+  if (!m) return null;
+  const part = Number(m[2]);
+  const parts = Number(m[3]);
+  return parts > 1 && part >= 1 && part <= parts ? { base: m[1], part, parts } : null;
+}
+
+/** Safe file-name stem for downloads. */
+export function fileStem(input: string | null | undefined, fallback = "certificates"): string {
+  return (input ?? "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || fallback;
+}

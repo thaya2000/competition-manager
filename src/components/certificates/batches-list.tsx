@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states";
 import { Pill } from "@/components/status-badge";
+import { parseRunLabel } from "@/domain";
 import { markBatchPrinted } from "@/server/actions/certificates";
 
 export type BatchRow = {
@@ -38,6 +39,13 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
         actions={<Button asChild><Link href={onGenerateHref}>{t("emptyAction")}</Link></Button>}
       />
     );
+  }
+
+  // Batches of one over-50 run share a label base ("Winners (1/3)", "Winners (2/3)", ...).
+  function runIds(b: BatchRow): string[] {
+    const run = parseRunLabel(b.label);
+    if (!run) return [];
+    return batches.filter((o) => o.kind === b.kind && (() => { const p = parseRunLabel(o.label); return p && p.base === run.base && p.parts === run.parts; })()).map((o) => o.id);
   }
 
   function mark(id: string) {
@@ -77,6 +85,11 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
                   <Button asChild variant="secondary" className="min-h-11">
                     <a href={`/print/certificates/${b.id}/pdf`}><Download aria-hidden />{t("download")}</a>
                   </Button>
+                  {runIds(b).length > 1 && (
+                    <Button asChild variant="secondary" className="min-h-11">
+                      <a href={`/api/certificates/zip?ids=${runIds(b).join(",")}`}><Download aria-hidden />{t("downloadRun", { count: runIds(b).length })}</a>
+                    </Button>
+                  )}
                   <Button asChild variant="secondary" className="min-h-11">
                     <a href={`/print/certificates/${b.id}`} target="_blank" rel="noopener"><ExternalLink aria-hidden />{t("openPrint")}</a>
                   </Button>

@@ -3,8 +3,15 @@
   "subtitle": "Generate, print and verify winner and participation certificates.",
   "noEdition": "No edition selected",
   "noEditionDesc": "Create or select an edition first.",
-  "tabs": { "generate": "Generate", "batches": "Batches", "templates": "Templates" },
-  "kind": { "WINNER": "Winner", "PARTICIPATION": "Participation" },
+  "tabs": {
+    "generate": "Generate",
+    "batches": "Batches",
+    "templates": "Templates"
+  },
+  "kind": {
+    "WINNER": "Winner",
+    "PARTICIPATION": "Participation"
+  },
   "generate": {
     "kind": "Certificate type",
     "winnerHint": "One per approved award.",
@@ -46,7 +53,8 @@
       "nothingEligible": "Nothing eligible in this batch.",
       "missingTemplate": "A template is missing for this type and language.",
       "unknown": "Something went wrong."
-    }
+    },
+    "downloadZip": "Download all as ZIP"
   },
   "batches": {
     "emptyTitle": "No batches yet",
@@ -67,7 +75,8 @@
     "logCreate": "Created by {actor}",
     "logPrint": "Printed by {actor}",
     "unlabelled": "Untitled batch",
-    "failed": "Could not update the batch."
+    "failed": "Could not update the batch.",
+    "downloadRun": "Download run ({count} PDFs, ZIP)"
   },
   "templates": {
     "title": "Certificate templates",
@@ -83,7 +92,10 @@
     "delete": "Delete",
     "deleteTitle": "Delete this template?",
     "deleteDesc": "This cannot be undone.",
-    "language": { "en": "English", "ta": "Tamil" },
+    "language": {
+      "en": "English",
+      "ta": "Tamil"
+    },
     "editor": {
       "name": "Template name",
       "background": "Background image",

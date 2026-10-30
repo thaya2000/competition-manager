@@ -1,5 +1,5 @@
 /* Default certificate templates: A4 landscape, ivory, double gold border.
- * Placeholders per README 15.3. Fonts (Cormorant Garamond, Noto Serif Tamil) must be
+ * Placeholders per README 15.3. Fonts (CM Cormorant Garamond, CM Noto Serif Tamil, as named in src/lib/pdf/fonts.css) must be
  * loaded by the print page via @font-face from /public/fonts. */
 
 export const certificateCss = `
@@ -9,7 +9,7 @@ html, body { margin: 0; padding: 0; }
 .cert {
   position: relative; width: 297mm; height: 210mm; overflow: hidden;
   background: #fbf7ec; color: #2b2a4c;
-  font-family: "Cormorant Garamond", "Noto Serif Tamil", Georgia, serif;
+  font-family: "CM Cormorant Garamond", "CM Noto Serif Tamil", Georgia, serif;
   page-break-after: always;
 }
 .cert .bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
@@ -38,7 +38,7 @@ html, body { margin: 0; padding: 0; }
 .cert .date { font-size: 12pt; color: #5b5a78; }
 .cert .verify { display: flex; align-items: center; gap: 3mm; font-size: 8.5pt; color: #6b6a86; text-align: right; }
 .cert .verify img { width: 20mm; height: 20mm; }
-.cert[lang="ta"] { font-family: "Noto Serif Tamil", "Cormorant Garamond", serif; }
+.cert[lang="ta"] { font-family: "CM Noto Serif Tamil", "CM Cormorant Garamond", serif; }
 .cert[lang="ta"] .title { font-size: 32pt; line-height: 1.3; }
 .cert[lang="ta"] .name { font-size: 30pt; line-height: 1.4; }
 .cert[lang="ta"] .body { font-size: 14.5pt; line-height: 1.7; }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Award, CheckCircle2, FileSearch } from "lucide-react";
+import { Award, CheckCircle2, Download, FileSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
@@ -35,7 +35,7 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
   const [label, setLabel] = useState("");
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
   const [run, setRun] = useState<{ done: number; total: number; part: number; parts: number } | null>(null);
-  const [result, setResult] = useState<{ count: number; batches: number } | null>(null);
+  const [result, setResult] = useState<{ count: number; batches: number; ids: string[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
 
@@ -78,6 +78,7 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
       const chunks: string[][] = [];
       for (let i = 0; i < plan.ids.length; i += plan.batchSize) chunks.push(plan.ids.slice(i, i + plan.batchSize));
       let done = 0;
+      const batchIds: string[] = [];
       for (let i = 0; i < chunks.length; i++) {
         setRun({ done, total: plan.ids.length, part: i + 1, parts: chunks.length });
         const r = await generateChunk({ kind, language, scope, onlyUnprinted, participationIds: chunks[i], label: label.trim(), part: i + 1, parts: chunks.length });
@@ -86,8 +87,9 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
           return;
         }
         done += r.count;
+        batchIds.push(r.batchId);
       }
-      setResult({ count: done, batches: chunks.length });
+      setResult({ count: done, batches: chunks.length, ids: batchIds });
     } catch {
       setError(t("failed"));
     } finally {
@@ -178,9 +180,14 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
             {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
             {result && (
               <div className="mt-3 rounded-[10px] bg-success-soft p-3 text-sm text-success" role="status">
-                <p className="flex items-center gap-2 font-medium"><CheckCircle2 className="size-4" aria-hidden />{t("done", result)}</p>
+                <p className="flex items-center gap-2 font-medium"><CheckCircle2 className="size-4" aria-hidden />{t("done", { count: result.count, batches: result.batches })}</p>
                 <p className="mt-1 text-xs">{t("next")}</p>
-                <Button asChild variant="secondary" size="sm" className="mt-2 min-h-11"><Link href="/certificates?tab=batches">{t("openBatches")}</Link></Button>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {result.ids.length > 1 && (
+                    <Button asChild size="sm" className="min-h-11"><a href={`/api/certificates/zip?ids=${result.ids.join(",")}`}><Download aria-hidden />{t("downloadZip")}</a></Button>
+                  )}
+                  <Button asChild variant="secondary" size="sm" className="min-h-11"><Link href="/certificates?tab=batches">{t("openBatches")}</Link></Button>
+                </div>
               </div>
             )}
             <Button className="mt-4 h-12 w-full" size="lg" disabled={total === 0 || !scopeReady} loading={busy} onClick={generate}>

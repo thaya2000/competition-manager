@@ -1,0 +1,29 @@
+/* Motion for Dialog / Sheet / Popover / Tooltip. Springs only where a gesture exists (Sheet drag). */
+@keyframes ov-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ov-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ov-pop-in { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+@keyframes ov-pop-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 0.97; } }
+@keyframes ov-from-bottom { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes ov-to-bottom { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes ov-from-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes ov-to-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes ov-from-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes ov-to-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes ov-tip-in { from { opacity: 0; transform: translateY(2px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+.ov-overlay[data-state="open"] { animation: ov-fade-in 200ms var(--ease-out); }
+.ov-overlay[data-state="closed"] { animation: ov-fade-out 150ms ease-in forwards; }
+.ov-dialog[data-state="open"] { animation: ov-pop-in 250ms var(--ease-out); }
+.ov-dialog[data-state="closed"] { animation: ov-pop-out 150ms ease-in forwards; }
+
+.ov-sheet[data-side="bottom"][data-state="open"] { animation: ov-from-bottom 380ms cubic-bezier(0.32, 0.72, 0, 1); }
+.ov-sheet[data-side="bottom"][data-state="closed"] { animation: ov-to-bottom 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+.ov-sheet[data-side="right"][data-state="open"] { animation: ov-from-right 380ms cubic-bezier(0.32, 0.72, 0, 1); }
+.ov-sheet[data-side="right"][data-state="closed"] { animation: ov-to-right 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+.ov-sheet[data-side="left"][data-state="open"] { animation: ov-from-left 380ms cubic-bezier(0.32, 0.72, 0, 1); }
+.ov-sheet[data-side="left"][data-state="closed"] { animation: ov-to-left 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+/* After a drag-dismiss the inline transform already animated it out; do not replay. */
+.ov-sheet[data-released="true"] { animation: none !important; }
+
+.ov-tip[data-state="delayed-open"], .ov-tip[data-state="instant-open"] { animation: ov-tip-in 150ms var(--ease-out); }
+.ov-menu[data-state="open"] { animation: ov-tip-in 150ms var(--ease-out); }

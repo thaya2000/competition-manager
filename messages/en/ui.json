@@ -1,0 +1,86 @@
+{
+  "close": "Close",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "submit": "Submit",
+  "dragHandle": "Drag down to close",
+  "table": {
+    "search": "Search…",
+    "searchLabel": "Search this table",
+    "columns": "Columns",
+    "export": "Export CSV",
+    "exportLabel": "Download as CSV",
+    "emptyTitle": "Nothing here yet",
+    "emptyDesc": "There are no rows to show.",
+    "noMatchTitle": "No matching results",
+    "noMatchDesc": "Try a different search or clear the filters.",
+    "clearSearch": "Clear search",
+    "errorTitle": "Could not load this table",
+    "errorDesc": "Please check your connection and try again.",
+    "retry": "Try again",
+    "loading": "Loading rows",
+    "rowsPerPage": "Rows per page",
+    "range": "{from}–{to} of {total}",
+    "pageOf": "Page {page} of {pages}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "sortAsc": "Sorted ascending. Click to sort descending.",
+    "sortDesc": "Sorted descending. Click to clear sorting.",
+    "sortNone": "Click to sort ascending.",
+    "filters": "Filters"
+  },
+  "confirm": {
+    "typePrompt": "Type {phrase} to confirm",
+    "typeLabel": "Confirmation text",
+    "mismatch": "The text does not match."
+  },
+  "reason": {
+    "label": "Reason",
+    "placeholder": "Explain why. This is saved in the audit log.",
+    "required": "A reason is required.",
+    "tooShort": "Please enter at least {min} characters."
+  },
+  "stepper": {
+    "label": "Progress",
+    "stepOf": "Step {current} of {total}",
+    "done": "Completed",
+    "current": "Current step",
+    "upcoming": "Upcoming"
+  },
+  "palette": {
+    "title": "Command palette",
+    "placeholder": "Search pages…",
+    "empty": "No pages match.",
+    "hint": "Enter to open · Esc to close",
+    "open": "Open command palette"
+  },
+  "combobox": {
+    "placeholder": "Select…",
+    "search": "Search…",
+    "empty": "No results.",
+    "clear": "Clear selection",
+    "loading": "Searching…"
+  },
+  "grid": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Not saved",
+    "invalid": "Invalid value"
+  },
+  "countdown": {
+    "ended": "Time is up",
+    "label": "Time remaining",
+    "minutes": "min",
+    "seconds": "sec"
+  },
+  "pdf": {
+    "title": "PDF preview",
+    "print": "Print",
+    "open": "Open in new tab",
+    "loading": "Loading preview…",
+    "unavailable": "Preview unavailable."
+  },
+  "undo": {
+    "undo": "Undo"
+  }
+}

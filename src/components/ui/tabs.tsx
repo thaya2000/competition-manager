@@ -1,0 +1,45 @@
+"use client";
+
+import * as React from "react";
+import * as T from "@radix-ui/react-tabs";
+import { cn } from "@/lib/utils";
+
+/**
+ * USAGE:
+ *   <Tabs defaultValue="a" items={[{ value: "a", label: "A", count: 3 }, ...]}>
+ *     <TabsContent value="a">...</TabsContent>
+ *   </Tabs>
+ * Controlled via value/onValueChange. The list scrolls horizontally on phones; tabs are 44px tall.
+ */
+export function Tabs({
+  items, children, className, listClassName, ...root
+}: Omit<React.ComponentProps<typeof T.Root>, "children"> & {
+  items: { value: string; label: React.ReactNode; count?: number; disabled?: boolean }[];
+  children?: React.ReactNode;
+  listClassName?: string;
+}) {
+  return (
+    <T.Root className={cn("w-full", className)} {...root}>
+      <T.List className={cn("-mx-4 flex overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0 [scrollbar-width:none]", listClassName)}>
+        {items.map((i) => (
+          <T.Trigger
+            key={i.value}
+            value={i.value}
+            disabled={i.disabled}
+            className="press relative inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-sm font-medium text-muted transition-colors data-[state=active]:text-primary disabled:opacity-50 [@media(hover:hover)]:hover:text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100"
+          >
+            {i.label}
+            {typeof i.count === "number" && (
+              <span className="nums rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary">{i.count}</span>
+            )}
+          </T.Trigger>
+        ))}
+      </T.List>
+      {children}
+    </T.Root>
+  );
+}
+
+export function TabsContent({ className, ...p }: React.ComponentProps<typeof T.Content>) {
+  return <T.Content className={cn("animate-in pt-4 focus-visible:outline-offset-4", className)} {...p} />;
+}

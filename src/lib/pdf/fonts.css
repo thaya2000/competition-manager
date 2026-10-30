@@ -1,0 +1,24 @@
+/* Print fonts, served from /public/fonts. Chromium on Vercel has no system fonts, so Tamil needs these. */
+@font-face { font-family: "CM Inter"; font-weight: 400; font-style: normal; font-display: block; src: url("/fonts/inter-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CM Inter"; font-weight: 500; font-style: normal; font-display: block; src: url("/fonts/inter-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CM Inter"; font-weight: 600; font-style: normal; font-display: block; src: url("/fonts/inter-600.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "CM Inter"; font-weight: 700; font-style: normal; font-display: block; src: url("/fonts/inter-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: "CM Noto Sans Tamil"; font-weight: 400; font-style: normal; font-display: block; src: url("/fonts/noto-sans-tamil-400.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Sans Tamil"; font-weight: 500; font-style: normal; font-display: block; src: url("/fonts/noto-sans-tamil-500.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Sans Tamil"; font-weight: 600; font-style: normal; font-display: block; src: url("/fonts/noto-sans-tamil-600.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Sans Tamil"; font-weight: 700; font-style: normal; font-display: block; src: url("/fonts/noto-sans-tamil-700.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+
+@font-face { font-family: "CM Noto Serif Tamil"; font-weight: 400; font-style: normal; font-display: block; src: url("/fonts/noto-serif-tamil-400.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Serif Tamil"; font-weight: 500; font-style: normal; font-display: block; src: url("/fonts/noto-serif-tamil-500.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Serif Tamil"; font-weight: 600; font-style: normal; font-display: block; src: url("/fonts/noto-serif-tamil-600.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: "CM Noto Serif Tamil"; font-weight: 700; font-style: normal; font-display: block; src: url("/fonts/noto-serif-tamil-700.woff2") format("woff2"); unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+
+@font-face { font-family: "CM Cormorant Garamond"; font-weight: 500; font-style: normal; font-display: block; src: url("/fonts/cormorant-garamond-500.woff2") format("woff2"); }
+@font-face { font-family: "CM Cormorant Garamond"; font-weight: 600; font-style: normal; font-display: block; src: url("/fonts/cormorant-garamond-600.woff2") format("woff2"); }
+@font-face { font-family: "CM Cormorant Garamond"; font-weight: 700; font-style: normal; font-display: block; src: url("/fonts/cormorant-garamond-700.woff2") format("woff2"); }
+
+:root {
+  --print-sans: "CM Inter", "CM Noto Sans Tamil", system-ui, sans-serif;
+  --print-serif: "CM Cormorant Garamond", "CM Noto Serif Tamil", Georgia, serif;
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Print center",
+  "description": "Prepare paper documents for the event day: mark sheets, attendance lists, door lists and participant slips.",
+  "crumb": "Competition",
+  "step1": "1. What to print",
+  "step2": "2. Scope",
+  "step3": "3. Language",
+  "kinds": {
+    "marksheets": {
+      "title": "Mark sheets",
+      "desc": "One A4 sheet per judge per round, with a column for every criterion."
+    },
+    "attendance": {
+      "title": "Attendance lists",
+      "desc": "Seat order with a present / absent box and a signature line."
+    },
+    "doors": {
+      "title": "Door lists",
+      "desc": "Who sits where, for the door of each room."
+    },
+    "slips": {
+      "title": "Participant slips",
+      "desc": "Cut-out slips with index number, room, time and seat."
+    }
+  },
+  "scopes": {
+    "round": "One round",
+    "competition": "One competition",
+    "category": "One category",
+    "all": "Everything"
+  },
+  "pick": {
+    "round": "Round",
+    "competition": "Competition",
+    "category": "Category",
+    "choose": "Choose…",
+    "seats": "{count, plural, one {# participant} other {# participants}}",
+    "noSeats": "not seated yet"
+  },
+  "lang": {
+    "en": "English",
+    "ta": "தமிழ்"
+  },
+  "preview": "Preview",
+  "previewHint": "Choose what to print and a preview appears here.",
+  "previewTitle": "Print preview",
+  "previewLoading": "Preparing the preview…",
+  "download": "Download PDF",
+  "downloading": "Preparing PDF…",
+  "downloaded": "PDF ready",
+  "browserPrint": "Print from browser",
+  "browserPrintHint": "If the PDF fails, this prints the same pages straight from your browser.",
+  "next": "Next: once the rooms are seated and judges assigned, print the mark sheets and hand them to each room.",
+  "errors": {
+    "pdfFailed": "The PDF could not be created. Try again, or use Print from browser.",
+    "forbidden": "You are not allowed to print documents.",
+    "badRequest": "That selection is not valid."
+  },
+  "empty": {
+    "title": "Nothing to print yet",
+    "desc": "Create categories, competitions and rounds, and seat participants, then come back here.",
+    "action": "Go to the round planner"
+  },
+  "noEdition": {
+    "title": "No edition selected",
+    "desc": "Create or pick an edition before printing."
+  },
+  "doc": {
+    "marksheet": "Mark sheet",
+    "attendance": "Attendance list",
+    "doorList": "Door list",
+    "slip": "Participant slip",
+    "category": "Category",
+    "competition": "Competition",
+    "round": "Round",
+    "room": "Room",
+    "time": "Time",
+    "judge": "Judge",
+    "judgeSlot": "Judge {slot}",
+    "judgeName": "Judge name",
+    "seat": "Seat",
+    "index": "Index no.",
+    "name": "Name",
+    "school": "School",
+    "grade": "Grade",
+    "total": "Total",
+    "max": "max {max}",
+    "remarks": "Remarks",
+    "present": "Present",
+    "absent": "Absent",
+    "signature": "Signature",
+    "judgeSignature": "Judge's signature",
+    "date": "Date",
+    "participants": "{count, plural, one {# participant} other {# participants}}",
+    "page": "Page",
+    "toBeAnnounced": "To be announced",
+    "seatTba": "Seat to be announced",
+    "bringSlip": "Please bring this slip to the room.",
+    "emptyTitle": "Nothing to print for this selection",
+    "emptyDesc": "There are no seated participants in this scope. Seat the rounds first.",
+    "skipped": "{count, plural, one {# round without seated participants was skipped.} other {# rounds without seated participants were skipped.}}",
+    "stage": {
+      "SINGLE": "Single round",
+      "HEAT": "Heat",
+      "FINAL": "Final"
+    },
+    "toolbarPrint": "Print",
+    "toolbarHint": "Choose A4 and turn off headers and footers for the cleanest result."
+  }
+}

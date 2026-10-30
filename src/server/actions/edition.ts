@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import { requireCan } from "@/lib/auth/session";
 import { getStorage } from "@/lib/storage";
+import { imageMatches } from "@/lib/storage/sniff";
 import { cloneOptionsSchema, editionBasicsSchema, fieldErrors, type ActionResult, type CloneOptions } from "@/components/setup/schemas";
 import { canTransition } from "@/components/setup/status";
 
@@ -25,7 +26,9 @@ async function storeLogo(fd: FormData): Promise<{ url?: string; error?: string }
   const ext = LOGO_TYPES.get(f.type);
   if (!ext) return { error: "logoType" };
   if (f.size > LOGO_MAX) return { error: "logoSize" };
-  const { url } = await getStorage().put("logos", `logo.${ext}`, Buffer.from(await f.arrayBuffer()), f.type);
+  const bytes = Buffer.from(await f.arrayBuffer());
+  if (!imageMatches(bytes, f.type)) return { error: "logoType" };
+  const { url } = await getStorage().put("logos", `logo.${ext}`, bytes, f.type);
   return { url };
 }
 

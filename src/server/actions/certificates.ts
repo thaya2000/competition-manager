@@ -7,6 +7,7 @@ import { writeAudit } from "@/lib/audit";
 import { requireCan } from "@/lib/auth/session";
 import { currentEdition } from "@/lib/edition";
 import { getStorage } from "@/lib/storage";
+import { imageMatches } from "@/lib/storage/sniff";
 import { certificateDocument } from "@/components/certificates/document";
 import { findCandidates, type Candidate } from "@/server/queries/certificates";
 import { newVerifyCode, renderPreview } from "@/server/services/certificateRender";
@@ -185,7 +186,9 @@ export async function uploadTemplateBackground(formData: FormData) {
   if (!(file instanceof File) || file.size === 0) return fail("invalid");
   if (!BG_TYPES.includes(file.type)) return fail("badType");
   if (file.size > 8 * 1024 * 1024) return fail("tooLarge");
-  const stored = await getStorage().put("certificate-backgrounds", file.name, Buffer.from(await file.arrayBuffer()), file.type);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!imageMatches(bytes, file.type)) return fail("badType");
+  const stored = await getStorage().put("certificate-backgrounds", file.name, bytes, file.type);
   await db.$transaction((tx) => writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.background", entityType: "CertificateTemplate", entityId: String(formData.get("id") ?? "-"), after: { url: stored.url } }));
   return { ok: true as const, url: stored.url };
 }

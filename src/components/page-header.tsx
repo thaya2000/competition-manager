@@ -12,7 +12,7 @@ export function PageHeader({ title, description, crumbs, actions }: { title: str
           <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted">
             {crumbs.map((c, i) => (
               <span key={i} className="inline-flex items-center gap-1">
-                {c.href ? <Link href={c.href} className="py-1 pointer-coarse:-my-3 pointer-coarse:py-3 [@media(hover:hover)]:hover:text-foreground">{c.label}</Link> : <span>{c.label}</span>}
+                {c.href ? <Link href={c.href} className="py-1 pointer-coarse:-my-3.5 pointer-coarse:py-3.5 [@media(hover:hover)]:hover:text-foreground">{c.label}</Link> : <span>{c.label}</span>}
                 {i < crumbs.length - 1 && <ChevronRight className="size-3" aria-hidden />}
               </span>
             ))}

@@ -141,7 +141,7 @@ export function BoardView({ initial, isStaff, lang }: { initial: BoardSnapshot; 
               replace
               lang={code}
               aria-current={lang === code ? "true" : undefined}
-              className={cn("press inline-flex min-h-9 min-w-11 items-center justify-center rounded-full px-3", lang === code ? "bg-accent text-[#1a1408]" : "text-muted [@media(hover:hover)]:hover:text-foreground")}
+              className={cn("press inline-flex min-h-9 min-w-11 items-center justify-center rounded-full px-3 pointer-coarse:min-h-11", lang === code ? "bg-accent text-[#1a1408]" : "text-muted [@media(hover:hover)]:hover:text-foreground")}
             >
               {code === "en" ? "EN" : "தமிழ்"}
             </Link>

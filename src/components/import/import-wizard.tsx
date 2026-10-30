@@ -18,7 +18,10 @@ import { Button } from "@/components/ui/button";
 import { commitChunkAction, finishImportAction, startImportAction, validateRowsAction } from "@/server/actions/import";
 import type { ReportRow } from "@/server/services/importer";
 import { ConfirmStep, ReportStep, type CommitState } from "./confirm-step";
-import { ImportSteps, type StepKey } from "./import-steps";
+import { Stepper } from "@/components/stepper";
+
+const STEP_ORDER = ["upload", "map", "review", "confirm", "report"] as const;
+type StepKey = (typeof STEP_ORDER)[number];
 import { MapStep } from "./map-step";
 import { ReviewStep } from "./review-step";
 import type { ImportLookups, Mapping, ParsedUpload } from "./types";
@@ -41,10 +44,7 @@ export function ImportWizard({ lookups }: { lookups: ImportLookups }) {
   const [report, setReport] = useState<ReportRow[]>([]);
   const [previouslyDone, setPreviouslyDone] = useState(false);
 
-  const labels = useMemo(
-    () => Object.fromEntries((["upload", "map", "review", "confirm", "report"] as const).map((k) => [k, t(`steps.${k}`)])) as Record<StepKey, string>,
-    [t],
-  );
+  const steps = useMemo(() => STEP_ORDER.map((k) => ({ key: k, label: t(`steps.${k}`) })), [t]);
   const lineOf = useCallback((index: number) => index, []);
   const summary = useMemo(() => summarizeImport(results, decisions), [results, decisions]);
 
@@ -143,7 +143,7 @@ export function ImportWizard({ lookups }: { lookups: ImportLookups }) {
 
   return (
     <div>
-      <ImportSteps current={step} labels={labels} />
+      <Stepper className="mb-6" steps={steps} current={STEP_ORDER.indexOf(step)} />
       {step === "upload" && (
         <UploadStep
           onParsed={(p) => {

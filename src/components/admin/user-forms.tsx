@@ -8,7 +8,7 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { createUser, resetUserPassword, setUserActive, updateUser } from "@/server/actions/users";
 import type { UserRow } from "@/server/queries/users";
 import { generatePassword } from "@/lib/password";
-import { Modal } from "./modal";
+import { Dialog } from "@/components/ui/dialog";
 
 export type Dialog =
   | { kind: "create" }
@@ -59,7 +59,7 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
   const desc = !d ? undefined : d.kind === "reset" ? t("resetDesc", { name: d.user.name }) : d.kind === "active" ? (d.active ? t("reactivateDesc") : t("deactivateDesc")) : undefined;
 
   return (
-    <Modal open={!!d} onClose={close} title={title} description={desc}>
+    <Dialog open={!!d} onOpenChange={(o) => { if (!o) close(); }} title={title} description={desc}>
       {d && (d.kind === "create" || d.kind === "edit") && (
         <form
           className="space-y-4"
@@ -109,6 +109,6 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
           </div>
         </div>
       )}
-    </Modal>
+    </Dialog>
   );
 }

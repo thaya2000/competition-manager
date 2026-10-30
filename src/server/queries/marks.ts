@@ -1,4 +1,5 @@
 import { judgeTotal } from "@/domain";
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 import { roundCriteria } from "@/server/services/scoring";
@@ -22,6 +23,7 @@ export type MarkableRound = {
 
 /** Rounds that have been seated and can receive (or already have) marks. */
 export async function listMarkableRounds(editionId: string, locale: string): Promise<MarkableRound[]> {
+  const roundLabel = await getRoundLabel();
   const rounds = await db.round.findMany({
     where: { competition: { ageCategory: { editionId } }, status: { in: ["SEATED", "MARKING", "LOCKED", "PUBLISHED"] } },
     include: {
@@ -34,7 +36,7 @@ export async function listMarkableRounds(editionId: string, locale: string): Pro
   return rounds
     .map((r) => ({
       id: r.id,
-      label: r.label,
+      label: roundLabel(r),
       stage: r.stage,
       status: r.status,
       markSource: r.markSource,
@@ -70,6 +72,7 @@ export type SheetData = {
 
 /** Everything the mark-entry grid needs for one round and judge slot. */
 export async function getSheetData(roundId: string, slot: number | null, locale: string): Promise<SheetData | null> {
+  const roundLabel = await getRoundLabel();
   const round = await db.round.findUnique({
     where: { id: roundId },
     include: {
@@ -97,7 +100,7 @@ export async function getSheetData(roundId: string, slot: number | null, locale:
 
   return {
     round: {
-      id: round.id, label: round.label, stage: round.stage, status: round.status, markSource: round.markSource,
+      id: round.id, label: roundLabel(round), stage: round.stage, status: round.status, markSource: round.markSource,
       competition: localized(locale, round.competition.name, round.competition.nameTa),
       category: localized(locale, round.competition.ageCategory.name, round.competition.ageCategory.nameTa),
       lockReason: round.lockReason, approved: !!round.approvedAt, hasAdvancement,

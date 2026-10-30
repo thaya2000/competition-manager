@@ -37,7 +37,7 @@ export default async function RoundsPage() {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium">
-                    {r.competitionName} <span className="text-muted">· {r.stage === "SINGLE" ? t("rounds.single") : r.stage === "FINAL" ? t("rounds.final") : t("planner.heatName", { letter: r.label.replace(/^Heat\s+/, "") })}</span>
+                    {r.competitionName} <span className="text-muted">· {r.label}</span>
                   </span>
                   <span className="block break-words text-sm text-muted">
                     {r.categoryName} · <span className="nums">{t("rounds.seats", { count: r.seatCount })}</span>

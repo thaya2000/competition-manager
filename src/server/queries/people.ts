@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { mergeConflicts } from "@/domain/entryRules";
 
 export const PEOPLE_PAGE_SIZE = 25;
@@ -52,6 +53,7 @@ export async function listPeople(q: string, page: number) {
 export type PersonRow = Awaited<ReturnType<typeof listPeople>>["rows"][number];
 
 export async function getPersonProfile(id: string) {
+  const roundLabel = await getRoundLabel();
   const p = await db.person.findUnique({
     where: { id },
     include: {
@@ -66,7 +68,7 @@ export async function getPersonProfile(id: string) {
               competition: { select: { id: true, name: true, nameTa: true } },
               award: { select: { place: true } },
               seats: {
-                select: { round: { select: { label: true, sequence: true, status: true } }, result: { select: { rank: true, average: true } } },
+                select: { round: { select: { stage: true, sequence: true, status: true } }, result: { select: { rank: true, average: true } } },
               },
             },
           },
@@ -88,7 +90,7 @@ export async function getPersonProfile(id: string) {
         return {
           id: pt.id, withdrawn: pt.withdrawn, competition: pt.competition,
           place: pt.award?.place ?? null,
-          result: last ? { round: last.round.label, rank: last.result!.rank, average: Number(last.result!.average) } : null,
+          result: last ? { round: roundLabel(last.round), rank: last.result!.rank, average: Number(last.result!.average) } : null,
         };
       }),
     })),

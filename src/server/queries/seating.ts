@@ -1,3 +1,4 @@
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 
 export type SeatingRound = {
@@ -16,6 +17,7 @@ export type SeatingRoom = { id: string; name: string; building: string | null; c
 
 /** Rounds and rooms of an edition for the seating screen. Dates are ISO strings (client-safe). */
 export async function getSeatingData(editionId: string): Promise<{ rounds: SeatingRound[]; rooms: SeatingRoom[] }> {
+  const roundLabel = await getRoundLabel();
   const [rounds, rooms] = await Promise.all([
     db.round.findMany({
       where: { competition: { ageCategory: { editionId } } },
@@ -35,7 +37,7 @@ export async function getSeatingData(editionId: string): Promise<{ rounds: Seati
   return {
     rounds: rounds.map((r) => ({
       id: r.id,
-      label: r.label,
+      label: roundLabel(r),
       stage: r.stage,
       status: r.status,
       competition: { name: r.competition.name, nameTa: r.competition.nameTa },

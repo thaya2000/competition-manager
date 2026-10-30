@@ -1,3 +1,4 @@
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 import type { JudgeMarkingData, JudgeRoundCard } from "@/components/judge/types";
@@ -28,6 +29,7 @@ const roundInclude = {
 
 /** Only DIGITAL rounds assigned to this judge (and already seated) are visible. */
 export async function judgeRounds(judgeId: string, locale: string): Promise<JudgeRoundCard[]> {
+  const roundLabel = await getRoundLabel(locale);
   const assignments = await db.judgeAssignment.findMany({
     where: { judgeId, round: { markSource: "DIGITAL", status: { not: "DRAFT" } } },
     include: {
@@ -52,7 +54,7 @@ export async function judgeRounds(judgeId: string, locale: string): Promise<Judg
       roundId: r.id,
       competition: localized(locale, r.competition.name, r.competition.nameTa),
       category: localized(locale, r.competition.ageCategory.name, r.competition.ageCategory.nameTa),
-      roundLabel: r.label,
+      roundLabel: roundLabel(r),
       room: r.room?.name ?? null,
       scheduledAt: r.scheduledAt?.toISOString() ?? null,
       status: r.status,
@@ -66,6 +68,7 @@ export async function judgeRounds(judgeId: string, locale: string): Promise<Judg
 
 /** Returns null unless the round is a DIGITAL round assigned to this judge. */
 export async function judgeMarkingData(judgeId: string, roundId: string, locale: string): Promise<JudgeMarkingData | null> {
+  const roundLabel = await getRoundLabel(locale);
   const a = await db.judgeAssignment.findUnique({
     where: { judgeId_roundId: { judgeId, roundId } },
     include: {
@@ -93,7 +96,7 @@ export async function judgeMarkingData(judgeId: string, roundId: string, locale:
     roundId: r.id,
     competition: localized(locale, r.competition.name, r.competition.nameTa),
     category: localized(locale, r.competition.ageCategory.name, r.competition.ageCategory.nameTa),
-    roundLabel: r.label,
+    roundLabel: roundLabel(r),
     room: r.room?.name ?? null,
     scheduledAt: r.scheduledAt?.toISOString() ?? null,
     editable: !roundClosed && (sheet?.status ?? "DRAFT") === "DRAFT",

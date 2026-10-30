@@ -1,3 +1,4 @@
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { DEFAULT_WINDOW, utcToZonedInput, zonedToUtc } from "@/lib/judge/window";
 
@@ -40,12 +41,12 @@ const roundInclude = {
 } as const;
 
 type RoundRow = {
-  id: string; label: string; stage: JudgeRoundRef["stage"]; status: string; markSource: JudgeRoundRef["markSource"]; scheduledAt: Date | null;
+  id: string; label: string; sequence: number; stage: JudgeRoundRef["stage"]; status: string; markSource: JudgeRoundRef["markSource"]; scheduledAt: Date | null;
   room: { name: string; building: string | null } | null;
   competition: { name: string; nameTa: string | null; ageCategory: { name: string; nameTa: string | null } };
 };
-const toRef = (r: RoundRow): JudgeRoundRef => ({
-  id: r.id, label: r.label, stage: r.stage, status: r.status, markSource: r.markSource,
+const toRef = (r: RoundRow, roundLabel: (r: RoundRow) => string): JudgeRoundRef => ({
+  id: r.id, label: roundLabel(r), stage: r.stage, status: r.status, markSource: r.markSource,
   competition: { name: r.competition.name, nameTa: r.competition.nameTa },
   category: { name: r.competition.ageCategory.name, nameTa: r.competition.ageCategory.nameTa },
   room: r.room, scheduledAt: r.scheduledAt?.toISOString() ?? null,
@@ -61,6 +62,7 @@ export function defaultCodeWindow(startDate: Date | null, tz: string, now = new 
 }
 
 export async function getJudgesData(editionId: string) {
+  const roundLabel = await getRoundLabel();
   const [judges, rounds] = await Promise.all([
     db.judge.findMany({
       where: { editionId },
@@ -79,7 +81,7 @@ export async function getJudgesData(editionId: string) {
   const now = new Date();
   const judgeViews: JudgeView[] = judges.map((j) => {
     const sheetOf = new Map(j.sheets.map((s) => [s.roundId, s.status]));
-    const assignments = j.assignments.map((a) => ({ id: a.id, slot: a.slot, round: toRef(a.round), sheet: sheetOf.get(a.roundId) ?? ("NONE" as const) }));
+    const assignments = j.assignments.map((a) => ({ id: a.id, slot: a.slot, round: toRef(a.round, roundLabel), sheet: sheetOf.get(a.roundId) ?? ("NONE" as const) }));
     const c = j.accessCodes[0];
     return {
       id: j.id, name: j.name, title: j.title, phone: j.phone, email: j.email, assignments,
@@ -94,7 +96,7 @@ export async function getJudgesData(editionId: string) {
       a.sequence - b.sequence,
   );
   const roundViews: RoundJudgeSetup[] = rounds.map((r) => ({
-    ...toRef(r),
+    ...toRef(r, roundLabel),
     defaultJudges: r.competition.defaultJudges,
     judgeCount: r.judges.length,
     submittedSheets: r.sheets.filter((s) => s.status === "SUBMITTED").length,
@@ -109,6 +111,7 @@ export async function getJudgeProgress(editionId: string) {
 }
 
 export async function getJudgeCardData(editionId: string, judgeId: string) {
+  const roundLabel = await getRoundLabel();
   const j = await db.judge.findFirst({
     where: { id: judgeId, editionId },
     include: { assignments: { include: { round: { include: roundInclude } }, orderBy: { round: { scheduledAt: "asc" } } } },
@@ -116,6 +119,6 @@ export async function getJudgeCardData(editionId: string, judgeId: string) {
   if (!j) return null;
   return {
     id: j.id, name: j.name, title: j.title,
-    assignments: j.assignments.map((a) => ({ slot: a.slot, round: toRef(a.round) })),
+    assignments: j.assignments.map((a) => ({ slot: a.slot, round: toRef(a.round, roundLabel) })),
   };
 }

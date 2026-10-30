@@ -88,5 +88,10 @@
     "ADMIN": "Admin",
     "ORGANIZER": "Organizer",
     "DATA_ENTRY": "Data entry"
+  },
+  "round": {
+    "single": "Single round",
+    "final": "Final",
+    "heat": "Heat {letter}"
   }
 }

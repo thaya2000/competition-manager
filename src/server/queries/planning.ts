@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 
@@ -129,6 +130,7 @@ export type PlannerData = {
 };
 
 export async function getPlannerData(competitionId: string, locale: string): Promise<PlannerData | null> {
+  const roundLabel = await getRoundLabel();
   const comp = await db.competition.findUnique({
     where: { id: competitionId },
     include: {
@@ -169,7 +171,7 @@ export async function getPlannerData(competitionId: string, locale: string): Pro
     rounds: comp.rounds.map((r) => ({
       id: r.id,
       stage: r.stage,
-      label: r.label,
+      label: roundLabel(r),
       sequence: r.sequence,
       status: r.status,
       advanceCount: r.advanceCount,
@@ -210,6 +212,7 @@ export type HeatBlock = {
 
 /** Heat rounds with each seat's average (RoundResult) and attendance. Works inside a transaction. */
 export async function loadHeatBlocks(client: Client, competitionId: string, locale = "en"): Promise<HeatBlock[]> {
+  const roundLabel = await getRoundLabel(locale);
   const rounds = await client.round.findMany({
     where: { competitionId, stage: "HEAT" },
     orderBy: { sequence: "asc" },
@@ -222,7 +225,7 @@ export async function loadHeatBlocks(client: Client, competitionId: string, loca
   });
   return rounds.map((r) => ({
     roundId: r.id,
-    label: r.label,
+    label: roundLabel(r),
     sequence: r.sequence,
     status: r.status,
     advanceCount: r.advanceCount,
@@ -260,6 +263,7 @@ export type RoundRow = {
 };
 
 export async function getRoundRows(editionId: string, locale: string): Promise<RoundRow[]> {
+  const roundLabel = await getRoundLabel();
   const rounds = await db.round.findMany({
     where: { competition: { ageCategory: { editionId } } },
     include: {
@@ -281,7 +285,7 @@ export async function getRoundRows(editionId: string, locale: string): Promise<R
       competitionName: localized(locale, r.competition.name, r.competition.nameTa),
       categoryName: localized(locale, r.competition.ageCategory.name, r.competition.ageCategory.nameTa),
       stage: r.stage,
-      label: r.label,
+      label: roundLabel(r),
       status: r.status,
       seatCount: r._count.seats,
       roomName: r.room?.name ?? null,

@@ -1,3 +1,4 @@
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { computeAdvancement } from "@/domain";
 
@@ -144,6 +145,7 @@ export async function getDashboardSnapshot(
   opts: { canApprove: boolean },
 ): Promise<DashboardSnapshot> {
   const tz = eventTz();
+  const roundLabel = await getRoundLabel();
   const editionId = edition.id;
   const today = ymd(new Date(), tz);
 
@@ -160,7 +162,7 @@ export async function getDashboardSnapshot(
         id: true,
         competitionId: true,
         stage: true,
-        label: true,
+        sequence: true,
         status: true,
         scheduledAt: true,
         advanceCount: true,
@@ -219,7 +221,7 @@ export async function getDashboardSnapshot(
     id: r.id,
     competition: { en: r.competition.name, ta: r.competition.nameTa },
     category: { en: r.competition.ageCategory.name, ta: r.competition.ageCategory.nameTa },
-    label: r.label,
+    label: roundLabel(r),
     status: r.status,
     room: r.room?.name ?? null,
     scheduledAt: r.scheduledAt?.toISOString() ?? null,
@@ -235,7 +237,7 @@ export async function getDashboardSnapshot(
     .slice(0, 40)
     .map(rowOf);
 
-  const roundName = (r: (typeof rounds)[number]) => `${r.competition.name} · ${r.label}`;
+  const roundName = (r: (typeof rounds)[number]) => `${r.competition.name} · ${roundLabel(r)}`;
   const alerts: AlertGroup[] = [];
 
   const missing = rounds.filter((r) => (r.status === "SEATED" || r.status === "MARKING") && r._count.judges < r.competition.defaultJudges);
@@ -310,7 +312,7 @@ export async function getDashboardSnapshot(
             roundId: r.id,
             competition: { en: r.competition.name, ta: r.competition.nameTa },
             category: { en: r.competition.ageCategory.name, ta: r.competition.ageCategory.nameTa },
-            label: r.label,
+            label: roundLabel(r),
             participants: r._count.seats,
           }))
       : [],

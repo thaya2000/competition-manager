@@ -1,4 +1,5 @@
 import { computeAdvancement, judgeTotal, rank, winners } from "@/domain";
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 
@@ -13,6 +14,7 @@ export type ResultCompetition = {
 
 /** All competitions of an edition with their rounds' state, for the /results list. */
 export async function listResultCompetitions(editionId: string, locale: string): Promise<ResultCompetition[]> {
+  const roundLabel = await getRoundLabel();
   const comps = await db.competition.findMany({
     where: { ageCategory: { editionId } },
     include: { ageCategory: true, rounds: { orderBy: { sequence: "asc" } } },
@@ -24,7 +26,7 @@ export async function listResultCompetitions(editionId: string, locale: string):
       category: localized(locale, c.ageCategory.name, c.ageCategory.nameTa),
       categorySort: c.ageCategory.sortOrder,
       sortOrder: c.sortOrder,
-      rounds: c.rounds.map((r) => ({ id: r.id, label: r.label, stage: r.stage, status: r.status, approved: !!r.approvedAt, needsReview: r.needsReview })),
+      rounds: c.rounds.map((r) => ({ id: r.id, label: roundLabel(r), stage: r.stage, status: r.status, approved: !!r.approvedAt, needsReview: r.needsReview })),
     }))
     .sort((a, b) => a.categorySort - b.categorySort || a.sortOrder - b.sortOrder);
 }
@@ -73,6 +75,7 @@ export type CompetitionResults = {
 };
 
 export async function getCompetitionResults(competitionId: string, locale: string): Promise<CompetitionResults | null> {
+  const roundLabel = await getRoundLabel();
   const comp = await db.competition.findUnique({
     where: { id: competitionId },
     include: {
@@ -154,7 +157,7 @@ export async function getCompetitionResults(competitionId: string, locale: strin
     rows.sort((a, b) => (a.place ?? 1e9) - (b.place ?? 1e9) || a.name.localeCompare(b.name));
 
     return {
-      id: r.id, label: r.label, stage: r.stage, status: r.status, needsReview: r.needsReview, lockReason: r.lockReason,
+      id: r.id, label: roundLabel(r), stage: r.stage, status: r.status, needsReview: r.needsReview, lockReason: r.lockReason,
       approved: !!r.approvedAt,
       judges: r.judges.map((j) => ({ slot: j.slot, name: j.judge.name, submitted: submittedBy.has(j.judgeId) })),
       rows, advanceCount: r.advanceCount, advanceNotice,

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { getRoundLabel } from "@/lib/i18n/round-label-server";
 import { db } from "@/lib/db";
 import { localized } from "@/lib/i18n/localized";
 import type { PrintScope } from "@/lib/pdf/params";
@@ -45,6 +46,7 @@ function roundWhere(editionId: string, scope: PrintScope, id?: string): Prisma.R
 
 /** Rounds in scope with their seats (seat order), criteria and judges. Rounds without seats are counted in `empty`, not returned. */
 export async function getPrintRounds(editionId: string, scope: PrintScope, id: string | undefined, locale: PrintLocale) {
+  const roundLabel = await getRoundLabel(locale);
   const edition = await db.edition.findUnique({ where: { id: editionId } });
   if (!edition) return null;
   const rounds = await db.round.findMany({
@@ -88,7 +90,7 @@ export async function getPrintRounds(editionId: string, scope: PrintScope, id: s
       venue: edition.venue,
       category: localized(locale, r.competition.ageCategory.name, r.competition.ageCategory.nameTa),
       competition: localized(locale, r.competition.name, r.competition.nameTa),
-      roundLabel: r.label,
+      roundLabel: roundLabel(r),
       stage: r.stage,
       room: r.room ? [r.room.name, r.room.building].filter(Boolean).join(", ") : null,
       scheduledAt: r.scheduledAt,
@@ -108,6 +110,7 @@ export async function getPrintRounds(editionId: string, scope: PrintScope, id: s
 
 /** One slip per registered participant in scope, listing their competitions with room/time/seat once seated. */
 export async function getPrintSlips(editionId: string, scope: PrintScope, id: string | undefined, locale: PrintLocale) {
+  const roundLabel = await getRoundLabel(locale);
   const edition = await db.edition.findUnique({ where: { id: editionId } });
   if (!edition) return null;
   const partWhere: Prisma.ParticipationWhereInput =
@@ -142,7 +145,7 @@ export async function getPrintSlips(editionId: string, scope: PrintScope, id: st
         const seat = [...p.seats].sort((a, b) => a.round.sequence - b.round.sequence)[0];
         return {
           competition: localized(locale, p.competition.name, p.competition.nameTa),
-          round: seat ? seat.round.label : null,
+          round: seat ? roundLabel(seat.round) : null,
           room: seat?.round.room ? seat.round.room.name : null,
           scheduledAt: seat?.round.scheduledAt ?? null,
           seat: seat?.seatNumber ?? null,
@@ -154,6 +157,7 @@ export async function getPrintSlips(editionId: string, scope: PrintScope, id: st
 
 /** Option lists for the Print center pickers. */
 export async function getPrintOptions(editionId: string, locale: PrintLocale) {
+  const roundLabel = await getRoundLabel(locale);
   const cats = await db.ageCategory.findMany({
     where: { editionId },
     orderBy: { sortOrder: "asc" },
@@ -170,7 +174,7 @@ export async function getPrintOptions(editionId: string, locale: PrintLocale) {
     competitions: c.competitions.map((comp) => ({
       id: comp.id,
       name: localized(locale, comp.name, comp.nameTa),
-      rounds: comp.rounds.map((r) => ({ id: r.id, label: r.label, seats: r._count.seats })),
+      rounds: comp.rounds.map((r) => ({ id: r.id, label: roundLabel(r), seats: r._count.seats })),
     })),
   }));
 }

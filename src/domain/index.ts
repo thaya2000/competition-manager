@@ -10,3 +10,4 @@ export * from "./grade";
 export * from "./schemes";
 export * from "./editionStatus";
 export * from "./peopleRank";
+export * from "./roundLabel";

@@ -254,7 +254,7 @@ async function seedDemo(adminId: string) {
     }
     const rooms = [];
     for (const [name, capacity] of ROOMS) rooms.push(await prisma.room.create({ data: { editionId: edition.id, name, capacity, building: capacity >= 80 ? "Main Building" : "Annex" } }));
-    const judges = [];
+    const judges: Awaited<ReturnType<typeof prisma.judge.create>>[] = [];
     for (const [title, name, phone] of JUDGES) judges.push(await prisma.judge.create({ data: { editionId: edition.id, title, name, phone } }));
 
     // Certificate templates (4 defaults)

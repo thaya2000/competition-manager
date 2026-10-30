@@ -42,7 +42,7 @@ export function useDraftSaver(roundId: string, enabled: boolean, onFatal: (e: Fa
         if (res.error === "session" || res.error === "locked" || res.error === "forbidden") {
           fatal.current(res.error);
           pending.current.clear();
-          setState("error");
+          setState("idle"); // the screen switches to its locked/session-ended state, a retry badge would mislead
         } else {
           setState("error"); // invalid: drop the batch, the server never accepts it
         }

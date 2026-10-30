@@ -17,14 +17,9 @@ export function seatState(seat: JudgeSeat, criteria: JudgeCriterion[]): SeatStat
   return missingMarks(seat, criteria) === 0 ? "complete" : "partial";
 }
 
-/** Count of items that still block submitting: unset attendance counts as 1, a present seat counts its missing marks. */
+/** Number of participants that still block submitting: attendance not set, or present with marks missing. */
 export function blockingCount(seats: JudgeSeat[], criteria: JudgeCriterion[]) {
-  let n = 0;
-  for (const s of seats) {
-    if (s.attendance === "UNKNOWN") n += 1;
-    else if (s.attendance === "PRESENT") n += missingMarks(s, criteria);
-  }
-  return n;
+  return seats.filter((s) => s.attendance === "UNKNOWN" || (s.attendance === "PRESENT" && missingMarks(s, criteria) > 0)).length;
 }
 
 export function maxTotal(criteria: JudgeCriterion[]) {

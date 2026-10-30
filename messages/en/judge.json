@@ -99,7 +99,7 @@
     "ok": "Complete",
     "fix": "Fix",
     "allDone": "All participants are complete.",
-    "blocked": "{count} items still need attention.",
+    "blocked": "{count, plural, one {# participant still needs attention.} other {# participants still need attention.}}",
     "grandTotal": "Participants marked: {count}",
     "submit": "Submit marks",
     "next": "Next: submit your marks. They lock afterwards."

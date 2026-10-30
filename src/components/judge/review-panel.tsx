@@ -54,7 +54,7 @@ export function ReviewPanel({
                     {st === "absent" ? t("absent") : st === "complete" ? t("ok") : st === "attendance" ? t("attendanceMissing") : `${t("missing")}: ${missingMarks(s, criteria)}`}
                   </p>
                 </div>
-                {st !== "absent" && (
+                {st !== "absent" && st !== "attendance" && (
                   <span className="nums shrink-0 text-right text-base font-semibold">
                     {fmt(seatTotal(s, criteria))}
                     <span className="block text-xs font-normal text-muted">/ {fmt(maxTotal(criteria))}</span>

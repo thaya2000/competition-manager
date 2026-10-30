@@ -219,16 +219,16 @@ export function MarkingClient({ data }: { data: JudgeMarkingData }) {
         </div>
       ) : view === "focus" && seat ? (
         <>
+          <div className="mx-4 mb-2 h-1.5 shrink-0 overflow-hidden rounded-full bg-border" aria-hidden>
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((index + 1) / seats.length) * 100}%` }} />
+          </div>
           <div className="flex shrink-0 items-center gap-3 px-4 pb-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border" aria-hidden>
-              <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((index + 1) / seats.length) * 100}%` }} />
-            </div>
-            <label className="relative">
+            <label className="relative min-w-0 flex-1">
               <span className="sr-only">{t("jumpTo")}</span>
               <select
                 value={index}
                 onChange={(e) => go(Number(e.target.value))}
-                className="nums min-h-11 appearance-none rounded-xl border border-border bg-card py-1 pl-3 pr-8 text-sm font-semibold"
+                className="nums min-h-11 w-full appearance-none rounded-xl border border-border bg-card py-1 pl-3 pr-8 text-sm font-semibold"
               >
                 {seats.map((s, i) => (
                   <option key={s.seatId} value={i}>

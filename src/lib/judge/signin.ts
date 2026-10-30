@@ -21,18 +21,21 @@ export async function signInJudge(kind: "code" | "token", raw: string): Promise<
   if (!value || value.length > 200) return { ok: false, error: "invalid" };
   const ip = await clientIp();
   const prefix = value.slice(0, 4);
-  const [byIp, byPrefix] = await Promise.all([
-    hitRateLimit(`judge:ip:${ip}`, MAX_ATTEMPTS, WINDOW_MS),
-    hitRateLimit(`judge:prefix:${kind}:${prefix}`, MAX_ATTEMPTS, WINDOW_MS),
-  ]);
-  if (byIp || byPrefix) return { ok: false, error: "rate" };
+  // Only failed guesses count: a venue's judges share one public IP and all sign in at the same time.
+  const keys = [`judge:ip:${ip}`, `judge:prefix:${kind}:${prefix}`];
+  const rows = await db.rateLimit.findMany({ where: { key: { in: keys }, resetAt: { gt: new Date() }, count: { gte: MAX_ATTEMPTS } } });
+  if (rows.length > 0) return { ok: false, error: "rate" };
+  const miss = async (): Promise<SignInResult> => {
+    for (const k of keys) await hitRateLimit(k, MAX_ATTEMPTS, WINDOW_MS);
+    return { ok: false, error: "invalid" };
+  };
 
-  if (kind === "code" && value.length !== 8) return { ok: false, error: "invalid" };
+  if (kind === "code" && value.length !== 8) return miss();
   const code = await db.accessCode.findUnique({
     where: kind === "code" ? { codeHash: hashCode(value) } : { linkTokenHash: hashLinkToken(value) },
     include: { judge: true },
   });
-  if (!code) return { ok: false, error: "invalid" };
+  if (!code) return miss();
   const now = new Date();
   if (code.revokedAt) return { ok: false, error: "revoked" };
   if (code.validUntil <= now) return { ok: false, error: "expired" };

@@ -1,0 +1,136 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { ImagePlus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/input";
+import { createEdition, updateEdition } from "@/server/actions/edition";
+import { useRun } from "./use-run";
+
+export type BasicsDefaults = {
+  year: number;
+  name: string;
+  nameTa: string | null;
+  startDate: string; // yyyy-mm-dd or ""
+  endDate: string;
+  venue: string | null;
+  logoUrl: string | null;
+};
+
+/** Create (no editionId) or edit the basic facts of an edition, including the logo upload. */
+export function BasicsForm({
+  editionId, defaults, submitLabel, onSaved, secondary,
+}: {
+  editionId?: string;
+  defaults: BasicsDefaults;
+  submitLabel: string;
+  onSaved: (id: string) => void;
+  secondary?: React.ReactNode;
+}) {
+  const t = useTranslations("setup.basics");
+  const errs = useTranslations("setup.errors");
+  const { run, pending, message } = useRun();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState<string | null>(defaults.logoUrl);
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const fe = (k: string) => (errors[k] ? (errs.has(errors[k]) ? errs(errors[k]) : errs("invalid")) : undefined);
+
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        if (removeLogo) fd.set("removeLogo", "1");
+        setErrors({});
+        run<{ id?: string }>(
+          async () => {
+            if (editionId) {
+              const r = await updateEdition(editionId, fd);
+              return r.ok ? { ok: true, id: editionId } : r;
+            }
+            return createEdition(fd);
+          },
+          (r) => onSaved(r.id ?? editionId ?? ""),
+          (r) => (r.fieldErrors ? setErrors(r.fieldErrors) : message(r.error) && setErrors({ _: r.error })),
+        );
+      }}
+    >
+      {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
+      <div className="grid gap-5 sm:grid-cols-[8rem_1fr]">
+        <Field label={t("year")} htmlFor="year" error={fe("year")}>
+          <Input id="year" name="year" type="number" inputMode="numeric" className="nums h-11" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
+        </Field>
+        <Field label={t("name")} htmlFor="name" error={fe("name")}>
+          <Input id="name" name="name" className="h-11" defaultValue={defaults.name} required maxLength={120} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+        </Field>
+      </div>
+      <Field label={t("nameTa")} htmlFor="nameTa" hint={t("nameTaHint")} error={fe("nameTa")}>
+        <Input id="nameTa" name="nameTa" lang="ta" className="h-11" defaultValue={defaults.nameTa ?? ""} maxLength={120} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label={t("startDate")} htmlFor="startDate" error={fe("startDate")}>
+          <Input id="startDate" name="startDate" type="date" className="h-11" defaultValue={defaults.startDate} />
+        </Field>
+        <Field label={t("endDate")} htmlFor="endDate" error={fe("endDate")}>
+          <Input id="endDate" name="endDate" type="date" className="h-11" defaultValue={defaults.endDate} aria-invalid={!!errors.endDate} aria-describedby={errors.endDate ? "endDate-error" : undefined} />
+        </Field>
+      </div>
+      <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
+        <Input id="venue" name="venue" className="h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
+      </Field>
+      <div>
+        <p className="mb-1.5 text-sm font-medium">{t("logo")}</p>
+        <div className="flex items-center gap-4">
+          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-border bg-primary-soft text-muted">
+            {preview && !removeLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt={t("logoAlt")} className="size-full object-contain" />
+            ) : (
+              <ImagePlus className="size-6" aria-hidden />
+            )}
+          </div>
+          <div className="min-w-0 space-y-2">
+            <input
+              ref={fileRef}
+              id="logo"
+              name="logo"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) {
+                  setPreview(URL.createObjectURL(f));
+                  setRemoveLogo(false);
+                }
+              }}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button>
+              {preview && !removeLogo && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setRemoveLogo(true);
+                    if (fileRef.current) fileRef.current.value = "";
+                  }}
+                >
+                  <X /> {t("removeLogo")}
+                </Button>
+              )}
+            </div>
+            <p className={errors.logo ? "text-xs text-danger" : "text-xs text-muted"} role={errors.logo ? "alert" : undefined}>{errors.logo ? fe("logo") : t("logoHint")}</p>
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+        {secondary}
+        <Button type="submit" size="lg" loading={pending}>{submitLabel}</Button>
+      </div>
+    </form>
+  );
+}

@@ -112,6 +112,9 @@ h1, h2, h3, .display { letter-spacing: -0.02em; line-height: 1.2; }
 .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 .h-app { height: 100vh; height: 100dvh; }
 
+/* Grid items may shrink below their content so long Tamil words wrap instead of widening the page. */
+@layer base { .grid > * { min-width: 0; } }
+
 /* Focus ring: 2px primary + 2px offset */
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
 

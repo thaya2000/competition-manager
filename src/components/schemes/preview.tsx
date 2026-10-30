@@ -33,7 +33,7 @@ export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]
           </div>
         ))}
       </dl>
-      <table className="nums mt-4 w-full border-collapse text-xs">
+      <div className="overflow-x-auto"><table className="nums mt-4 w-full border-collapse text-xs">
         <thead>
           <tr className="bg-[#f2f2f2] text-left">
             <th className="border border-[#999] px-2 py-1.5 font-semibold">{t("index")}</th>
@@ -58,7 +58,7 @@ export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

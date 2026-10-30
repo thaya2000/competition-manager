@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCheck, Lock, LockOpen, ScanEye, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { sheetCompleteness } from "@/domain";
+import { cn } from "@/lib/utils";
+import { markCellError, parseMarkText, rowTotalFromText, sheetCompleteness } from "@/domain";
+import { KeyboardGrid, type GridColumn, type GridExtraColumn } from "@/components/keyboard-grid";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { Button } from "@/components/ui/button";
@@ -13,9 +15,12 @@ import { Dialog } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { lockRound, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/server/actions/marks";
 import type { SheetData } from "@/server/queries/marks";
-import { cellError, cellNumber, MarkGrid, rowTotalOf, type CellText } from "./mark-grid";
+import { AttendanceToggle } from "./attendance-toggle";
 
-type Att = SheetData["rows"][number]["attendance"];
+type CellText = Record<string, Record<string, string>>;
+type Row = SheetData["rows"][number];
+type Criterion = SheetData["criteria"][number];
+type Att = Row["attendance"];
 type Result = { ok: boolean; error?: string; detail?: string };
 
 export function SheetEditor({
@@ -36,6 +41,7 @@ export function SheetEditor({
   const [attendance, setAtt] = React.useState<Record<string, Att>>(() => Object.fromEntries(rows.map((r) => [r.seatId, r.attendance])));
   const [checkMode, setCheckMode] = React.useState(false);
   const [checkText, setCheckText] = React.useState<Record<string, string>>({});
+  const [invalidCells, setInvalidCells] = React.useState<Set<string>>(() => new Set());
   const [pendingSaves, setPendingSaves] = React.useState(0);
   const [dialog, setDialog] = React.useState<null | "submit" | "unlock" | "lock" | "paper">(null);
   const [busy, startBusy] = React.useTransition();
@@ -60,31 +66,31 @@ export function SheetEditor({
     }
   };
 
-  const onChange = (seatId: string, criterionId: string, value: string) =>
-    setText((p) => ({ ...p, [seatId]: { ...p[seatId], [criterionId]: value } }));
-
-  const onCommit = async (seatId: string, criterionId: string) => {
+  const onCommit = async (row: Row, c: Criterion, raw: string): Promise<string | void> => {
     if (!judgeId) return;
-    const c = criteria.find((x) => x.id === criterionId);
-    if (!c) return;
-    const value = (text[seatId]?.[criterionId] ?? "").trim();
+    const seatId = row.seatId;
+    const criterionId = c.id;
+    const value = raw.trim();
     const before = saved.current[seatId]?.[criterionId] ?? "";
-    if (value === before || cellError(value, c)) return; // invalid cells stay red, nothing is sent
+    if (value === before || markCellError(value, c)) return; // invalid cells stay red, nothing is sent
     const key = `${seatId}:${criterionId}`;
     const version = (versions.current.get(key) ?? 0) + 1;
     versions.current.set(key, version);
 
-    // Optimistic: assume it saves; roll back to the last confirmed text if not.
+    // Optimistic: show the value as saved; roll back to the last confirmed text if the save fails.
     saved.current[seatId] = { ...saved.current[seatId], [criterionId]: value };
+    setText((p) => ({ ...p, [seatId]: { ...p[seatId], [criterionId]: value } }));
     if (value !== "" && attendance[seatId] === "UNKNOWN") setAtt((p) => ({ ...p, [seatId]: "PRESENT" }));
     setPendingSaves((n) => n + 1);
-    const res = await guard(() => saveMark({ roundId: round.id, judgeId, seatId, criterionId, value: cellNumber(value) }));
+    const res = await guard(() => saveMark({ roundId: round.id, judgeId, seatId, criterionId, value: parseMarkText(value) }));
     setPendingSaves((n) => n - 1);
     if (res?.ok) return;
     if (versions.current.get(key) !== version) return; // a newer edit owns this cell now
     saved.current[seatId] = { ...saved.current[seatId], [criterionId]: before };
     setText((p) => ({ ...p, [seatId]: { ...p[seatId], [criterionId]: before } }));
-    if (res) toast.error(err(res));
+    const message = res ? err(res) : t("errors.UNKNOWN");
+    if (res) toast.error(message);
+    return message;
   };
 
   const onAttendance = async (seatId: string, next: Att) => {
@@ -108,7 +114,7 @@ export function SheetEditor({
     for (const r of active) {
       byRow[r.seatId] = Object.fromEntries(criteria.map((c) => {
         const v = text[r.seatId]?.[c.id] ?? "";
-        return [c.id, cellError(v, c) ? null : cellNumber(v)];
+        return [c.id, markCellError(v, c) ? null : parseMarkText(v)];
       }));
     }
     return sheetCompleteness(active.map((r) => r.seatId), criteria.map((c) => c.id), byRow);
@@ -116,9 +122,63 @@ export function SheetEditor({
   const incompleteRows = new Set(completeness.missing.map((m) => m.participantId));
   const doneRows = active.length - incompleteRows.size;
   const undecided = rows.filter((r) => attendance[r.seatId] === "UNKNOWN" && incompleteRows.has(r.seatId)).length;
-  const hasInvalid = rows.some((r) => criteria.some((c) => cellError(text[r.seatId]?.[c.id] ?? "", c)));
+  const hasInvalid = invalidCells.size > 0;
   const canSubmit = !readOnly && completeness.complete && active.length > 0 && !hasInvalid && pendingSaves === 0;
-  const savedTotals = Object.fromEntries(rows.map((r) => [r.seatId, rowTotalOf(text[r.seatId], criteria)]));
+  const savedTotals = Object.fromEntries(rows.map((r) => [r.seatId, rowTotalFromText(text[r.seatId], criteria)]));
+  const isAbsent = (r: Row) => attendance[r.seatId] === "ABSENT";
+
+  const markError = (v: string, c: Criterion) => {
+    const e = markCellError(v, c);
+    if (!e) return null;
+    return e.code === "ABOVE_MAX" ? t("grid.errMax", { max: e.max })
+      : e.code === "NEGATIVE" ? t("grid.errMin")
+      : e.code === "NOT_MULTIPLE_OF_STEP" ? t("grid.errStep", { step: e.step })
+      : t("grid.errNumber");
+  };
+  const checkMatch = (r: Row) => {
+    const typed = parseMarkText(checkText[r.seatId]);
+    return typed !== null && Math.abs(typed - (savedTotals[r.seatId] ?? 0)) < 0.0001;
+  };
+  const columns: GridColumn<Row>[] = checkMode
+    ? [{
+        id: "check",
+        header: t("grid.recheckTotal"),
+        inputMode: "decimal",
+        getValue: (r) => checkText[r.seatId] ?? "",
+        validate: (v, r) => {
+          if (v === "") return null;
+          const typed = parseMarkText(v);
+          if (typed === null) return t("grid.errNumber");
+          return Math.abs(typed - (savedTotals[r.seatId] ?? 0)) < 0.0001 ? null : t("grid.mismatch", { saved: savedTotals[r.seatId] ?? 0 });
+        },
+        className: (r) => cn("w-24 text-center", checkMatch(r) && "border-success bg-success-soft"),
+      }]
+    : criteria.map((c) => ({
+        id: c.id,
+        header: <><span className="block text-foreground">{c.name}</span><span className="nums normal-case">{t("grid.max", { max: c.max })}</span></>,
+        inputMode: "decimal" as const,
+        getValue: (r: Row) => text[r.seatId]?.[c.id] ?? "",
+        validate: (v: string) => markError(v, c),
+        className: "text-center",
+      }));
+  const extraColumns: GridExtraColumn<Row>[] = [
+    {
+      id: "attendance", position: "before", header: t("grid.attendance"),
+      render: (r) => <AttendanceToggle name={r.name} value={attendance[r.seatId]} disabled={readOnly} onChange={(next) => void onAttendance(r.seatId, next)} />,
+    },
+    {
+      id: "total", header: t("grid.total"), className: "nums text-right text-base font-semibold",
+      render: (r) => {
+        const has = criteria.some((c) => (text[r.seatId]?.[c.id] ?? "").trim() !== "");
+        return (
+          <>
+            {isAbsent(r) || !has ? <span className="text-muted">–</span> : savedTotals[r.seatId].toFixed(2).replace(/\.00$/, "")}
+            {readOnly && !isAbsent(r) && <Lock className="ml-1.5 inline size-3.5 text-muted" aria-hidden />}
+          </>
+        );
+      },
+    },
+  ];
 
   const run = (fn: () => Promise<Result | null>, okMsg: string, after?: (r: Result) => void) =>
     new Promise<void>((resolve, reject) => {
@@ -184,12 +244,38 @@ export function SheetEditor({
 
       {checkMode && <p className="rounded-[8px] bg-info-soft px-3 py-2 text-sm text-info">{t("check.help")}</p>}
 
-      <MarkGrid
-        rows={rows} criteria={criteria} text={text} readOnly={readOnly}
-        checkMode={checkMode} checkText={checkText} savedTotals={savedTotals} attendance={attendance}
-        onChange={onChange} onCommit={onCommit} onAttendance={onAttendance}
-        onCheckChange={(id, v) => setCheckText((p) => ({ ...p, [id]: v }))}
+      <KeyboardGrid
+        label={t("grid.participant")}
+        rows={rows}
+        columns={columns}
+        getRowId={(r) => r.seatId}
+        rowHeaderLabel={t("grid.participant")}
+        rowHeader={(r) => (
+          <span className="flex min-w-44 items-baseline gap-3">
+            <span className="nums text-muted">{r.seatNumber}</span>
+            <span>
+              <span className="block font-medium leading-tight">{r.name}</span>
+              <span className="nums block text-xs font-normal text-muted">{r.indexNumber}</span>
+            </span>
+          </span>
+        )}
+        rowClassName={(r) => (isAbsent(r) ? "bg-border/30 text-muted" : undefined)}
+        extraColumns={extraColumns}
+        isReadOnly={(r, col) => isAbsent(r) || (col.id !== "check" && readOnly)}
+        cellLabel={(r, col) => (checkMode ? t("grid.recheckFor", { name: r.name }) : t("grid.cellLabel", { name: r.name, criterion: criteria.find((c) => c.id === col.id)?.name ?? "" }))}
+        enterMode="right-then-down"
         onFinished={() => submitRef.current?.focus()}
+        onInvalidChange={(r, col, e) => col.id !== "check" && setInvalidCells((prev) => {
+          const next = new Set(prev);
+          const k = `${r.seatId}:${col.id}`;
+          if (e) next.add(k); else next.delete(k);
+          return next;
+        })}
+        onCommit={(r, col, v) => {
+          if (col.id !== "check") return onCommit(r, criteria.find((c) => c.id === col.id)!, v);
+          setCheckText((p) => ({ ...p, [r.seatId]: v }));
+        }}
+        tableClassName="min-w-[640px]"
       />
 
       <p className="text-sm text-muted">{submitted ? t("next.submitted") : t("next.entering")}</p>
@@ -215,7 +301,7 @@ export function SheetEditor({
                   <td className="nums px-3 py-2 text-muted">{r.seatNumber}</td>
                   <td className="px-3 py-2">{r.name}</td>
                   <td className="nums px-3 py-2 text-right font-semibold">
-                    {attendance[r.seatId] === "ABSENT" ? <span className="font-normal text-muted">{t("grid.absent")}</span> : rowTotalOf(text[r.seatId], criteria)}
+                    {attendance[r.seatId] === "ABSENT" ? <span className="font-normal text-muted">{t("grid.absent")}</span> : rowTotalFromText(text[r.seatId], criteria)}
                   </td>
                 </tr>
               ))}

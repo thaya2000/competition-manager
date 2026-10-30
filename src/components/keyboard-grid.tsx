@@ -15,8 +15,18 @@ export type GridColumn<R> = {
   inputMode?: "text" | "numeric" | "decimal";
   /** Return an error message to block commit and show the red tooltip, or null/undefined if valid. */
   validate?: (value: string, row: R) => string | null | undefined;
-  className?: string;
+  /** Static classes, or derived from the row (e.g. match/mismatch colouring). */
+  className?: string | ((row: R) => string | undefined);
   placeholder?: string;
+};
+
+export type GridExtraColumn<R> = {
+  id: string;
+  header: React.ReactNode;
+  render: (row: R) => React.ReactNode;
+  /** "before" sits between the row header and the input columns; "after" is the last column. Default "after". */
+  position?: "before" | "after";
+  className?: string;
 };
 
 /**
@@ -33,6 +43,7 @@ export type GridColumn<R> = {
  */
 export function KeyboardGrid<R>({
   rows, columns, getRowId, rowHeader, rowHeaderLabel, onCommit, label, disabled, className, rowClassName,
+  extraColumns, isReadOnly, enterMode = "down", onFinished, onInvalidChange, cellLabel, tableClassName,
 }: {
   rows: R[];
   columns: GridColumn<R>[];
@@ -44,6 +55,19 @@ export function KeyboardGrid<R>({
   disabled?: boolean;
   className?: string;
   rowClassName?: (row: R) => string | undefined;
+  /** Non-input columns (attendance toggles, totals...). */
+  extraColumns?: GridExtraColumn<R>[];
+  /** Per-cell read-only (e.g. absent rows); such cells are skipped by keyboard navigation. */
+  isReadOnly?: (row: R, column: GridColumn<R>) => boolean;
+  /** "right-then-down": Enter walks across the row, then to the first cell of the next row. Default "down". */
+  enterMode?: "down" | "right-then-down";
+  /** Called when Enter has nowhere left to go (end of the grid). */
+  onFinished?: () => void;
+  /** Called when a cell becomes invalid (message) or valid again (null). */
+  onInvalidChange?: (row: R, column: GridColumn<R>, error: string | null) => void;
+  /** Accessible name of a cell; defaults to "<header> #<row>". */
+  cellLabel?: (row: R, column: GridColumn<R>, rowIndex: number) => string;
+  tableClassName?: string;
 }) {
   const root = React.useRef<HTMLDivElement>(null);
 
@@ -60,21 +84,43 @@ export function KeyboardGrid<R>({
     }
   };
 
+  // Enter: across the row then down (or straight down). Shift+Enter goes up.
+  const enter = (r: number, c: number, shift: boolean) => {
+    if (shift) { move(r, c, -1, 0); return; }
+    if (enterMode === "right-then-down") {
+      for (let rr = r; rr < rows.length; rr++) {
+        for (let cc = rr === r ? c + 1 : 0; cc < columns.length; cc++) {
+          if (focusCell(rr, cc)) return;
+        }
+      }
+      onFinished?.();
+      return;
+    }
+    for (let rr = r + 1; rr < rows.length; rr++) if (focusCell(rr, c)) return;
+    onFinished?.();
+  };
+  const before = extraColumns?.filter((x) => x.position === "before") ?? [];
+  const after = extraColumns?.filter((x) => x.position !== "before") ?? [];
+  const thCls = "border-b border-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted";
+
   return (
     <div ref={root} className={cn("overflow-x-auto rounded-[12px] border border-border bg-card shadow-[var(--shadow-sm)]", className)}>
-      <table className="w-full border-collapse text-sm" aria-label={label}>
+      <table className={cn("w-full border-collapse text-sm", tableClassName)} aria-label={label}>
         <thead className="bg-background/60">
           <tr>
             <th scope="col" className="sticky left-0 z-10 border-b border-border bg-card px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted">{rowHeaderLabel}</th>
+            {before.map((x) => <th key={x.id} scope="col" className={cn(thCls, x.className)}>{x.header}</th>)}
             {columns.map((c) => (
-              <th key={c.id} scope="col" className="border-b border-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted">{c.header}</th>
+              <th key={c.id} scope="col" className={thCls}>{c.header}</th>
             ))}
+            {after.map((x) => <th key={x.id} scope="col" className={cn(thCls, x.className)}>{x.header}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, r) => (
             <tr key={getRowId(row)} className={cn("border-b border-border last:border-0", rowClassName?.(row))}>
               <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-1 text-left font-medium">{rowHeader(row)}</th>
+              {before.map((x) => <td key={x.id} className={cn("px-3 py-1 align-middle", x.className)}>{x.render(row)}</td>)}
               {columns.map((col, c) => (
                 <td key={col.id} className="p-1 align-middle">
                   <GridCell
@@ -82,13 +128,16 @@ export function KeyboardGrid<R>({
                     column={col}
                     r={r}
                     c={c}
-                    disabled={disabled}
+                    disabled={disabled || isReadOnly?.(row, col)}
                     onCommit={onCommit}
                     onNav={(dr, dc) => move(r, c, dr, dc)}
-                    ariaLabel={`${typeof col.header === "string" ? col.header : col.id} #${r + 1}`}
+                    onEnter={(shift) => enter(r, c, shift)}
+                    onInvalidChange={onInvalidChange}
+                    ariaLabel={cellLabel?.(row, col, r) ?? `${typeof col.header === "string" ? col.header : col.id} #${r + 1}`}
                   />
                 </td>
               ))}
+              {after.map((x) => <td key={x.id} className={cn("px-3 py-1 align-middle", x.className)}>{x.render(row)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -100,7 +149,7 @@ export function KeyboardGrid<R>({
 type Status = "idle" | "saving" | "saved" | "error";
 
 function GridCell<R>({
-  row, column, r, c, disabled, onCommit, onNav, ariaLabel,
+  row, column, r, c, disabled, onCommit, onNav, onEnter, onInvalidChange, ariaLabel,
 }: {
   row: R;
   column: GridColumn<R>;
@@ -109,6 +158,8 @@ function GridCell<R>({
   disabled?: boolean;
   onCommit: (row: R, column: GridColumn<R>, value: string) => void | string | Promise<void | string>;
   onNav: (dr: number, dc: number) => void;
+  onEnter: (shift: boolean) => void;
+  onInvalidChange?: (row: R, column: GridColumn<R>, error: string | null) => void;
   ariaLabel: string;
 }) {
   const t = useTranslations("ui");
@@ -131,13 +182,19 @@ function GridCell<R>({
   }
 
   const check = (v: string) => column.validate?.(v.trim(), row) ?? null;
+  const invalidRef = React.useRef<string | null>(null);
+  const flag = (err: string | null) => {
+    setInvalid(err);
+    if (invalidRef.current !== err) onInvalidChange?.(row, column, err);
+    invalidRef.current = err;
+  };
 
   const commit = async (value: string) => {
     const v = value.trim();
-    if (v === committed.trim()) { setInvalid(null); return; }
+    if (v === committed.trim()) { flag(null); return; }
     const err = check(v);
-    if (err) { setInvalid(err); return; }
-    setInvalid(null);
+    if (err) { flag(err); return; }
+    flag(null);
     setStatus("saving");
     setMessage(null);
     try {
@@ -165,7 +222,8 @@ function GridCell<R>({
           value={draft}
           readOnly={readOnly}
           inputMode={column.inputMode}
-          placeholder={column.placeholder}
+          placeholder={readOnly ? (column.placeholder ?? "–") : column.placeholder}
+          enterKeyHint="next"
           aria-label={ariaLabel}
           aria-invalid={showError}
           autoComplete="off"
@@ -174,20 +232,20 @@ function GridCell<R>({
           onChange={(e) => {
             setDraft(e.target.value);
             setStatus("idle");
-            setInvalid(check(e.target.value));
+            flag(check(e.target.value));
           }}
           onKeyDown={(e) => {
             const el = e.currentTarget;
-            if (e.key === "Enter") { e.preventDefault(); void commit(draft); onNav(e.shiftKey ? -1 : 1, 0); }
+            if (e.key === "Enter") { e.preventDefault(); void commit(draft); onEnter(e.shiftKey); }
             else if (e.key === "ArrowDown") { e.preventDefault(); onNav(1, 0); }
             else if (e.key === "ArrowUp") { e.preventDefault(); onNav(-1, 0); }
             else if (e.key === "ArrowRight" && el.selectionStart === el.value.length && el.selectionEnd === el.value.length) { e.preventDefault(); onNav(0, 1); }
             else if (e.key === "ArrowLeft" && el.selectionStart === 0 && el.selectionEnd === 0) { e.preventDefault(); onNav(0, -1); }
-            else if (e.key === "Escape") { setDraft(committed); setInvalid(null); setStatus("idle"); }
+            else if (e.key === "Escape") { setDraft(committed); flag(null); setStatus("idle"); }
           }}
           className={cn(
             "nums h-11 w-full min-w-20 rounded-[8px] border border-transparent bg-background/50 px-3 pr-8 text-base focus-visible:border-primary focus-visible:bg-card read-only:bg-transparent read-only:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft",
-            column.className,
+            typeof column.className === "function" ? column.className(row) : column.className,
           )}
         />
       </Tooltip>

@@ -15,7 +15,7 @@ const button = cva(
         danger: "bg-danger text-white shadow-sm [@media(hover:hover)]:hover:brightness-110",
         gold: "bg-accent text-white shadow-sm [@media(hover:hover)]:hover:brightness-110",
       },
-      size: { sm: "h-8 px-3", md: "h-10 px-4", lg: "h-12 px-6 text-base", icon: "size-10" },
+      size: { sm: "h-8 px-3 pointer-coarse:h-11", md: "h-10 px-4 pointer-coarse:h-11", lg: "h-12 px-6 text-base", icon: "size-10 pointer-coarse:size-11" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

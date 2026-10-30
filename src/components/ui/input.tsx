@@ -5,7 +5,7 @@ const field =
   "w-full rounded-[8px] border border-border bg-card px-3 text-foreground shadow-sm placeholder:text-muted/70 focus-visible:border-primary disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...p }, ref) => <input ref={ref} className={cn(field, "h-10", className)} {...p} />,
+  ({ className, ...p }, ref) => <input ref={ref} className={cn(field, "h-10 pointer-coarse:h-11", className)} {...p} />,
 );
 Input.displayName = "Input";
 
@@ -15,7 +15,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 Textarea.displayName = "Textarea";
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className, ...p }, ref) => <select ref={ref} className={cn(field, "h-10 pr-8", className)} {...p} />,
+  ({ className, ...p }, ref) => <select ref={ref} className={cn(field, "h-10 pr-8 pointer-coarse:h-11", className)} {...p} />,
 );
 Select.displayName = "Select";
 

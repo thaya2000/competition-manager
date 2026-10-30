@@ -32,7 +32,8 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
       const saved = localStorage.getItem("cm_theme");
       const d = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       setDark(d);
-      setCollapsed(localStorage.getItem("cm_sidebar") === "1");
+      const pref = localStorage.getItem("cm_sidebar");
+      setCollapsed(pref ? pref === "1" : matchMedia("(max-width: 1023px)").matches);
     } catch {}
   }, []);
   useEffect(() => { setDrawer(false); }, [pathname]);
@@ -70,7 +71,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
                     title={compact ? t(`nav.${i.key}`) : undefined}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "press flex min-h-10 items-center gap-3 rounded-[8px] px-3 py-2 text-sm font-medium",
+                      "press flex min-h-10 items-center gap-3 pointer-coarse:min-h-11 rounded-[8px] px-3 py-2 text-sm font-medium",
                       active ? "bg-primary-soft text-primary" : "text-muted [@media(hover:hover)]:hover:bg-primary-soft/60 [@media(hover:hover)]:hover:text-foreground",
                       compact && "justify-center px-0",
                     )}
@@ -94,6 +95,28 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
     </div>
   );
 
+  const iconBtn = "press flex size-11 items-center justify-center rounded-[8px] text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
+  const langBtn = (
+    <button
+      className="press flex h-11 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium sm:h-10"
+      onClick={() => start(() => setLocale(locale === "ta" ? "en" : "ta"))}
+    >
+      <Languages className="size-4" aria-hidden />
+      <span lang={locale === "ta" ? "en" : "ta"}>{locale === "ta" ? "EN" : "தமிழ்"}</span>
+      <span className="sr-only">{t("shell.language")}</span>
+    </button>
+  );
+  const themeBtn = (
+    <button className={iconBtn} onClick={toggleTheme} aria-label={t("shell.theme")}>
+      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </button>
+  );
+  const signOutBtn = (
+    <button className={iconBtn} onClick={() => start(() => logout())} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
+      <LogOut className="size-[18px]" />
+    </button>
+  );
+
   return (
     <div className="h-app flex bg-background">
       <CommandPalette role={user.role} />
@@ -113,21 +136,30 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
           <div className="animate-in absolute inset-y-0 left-0 flex w-[84%] max-w-[320px] flex-col bg-card shadow-lg pt-safe">
-            <div className="flex items-center justify-between pr-3">{brand(false)}<button aria-label={t("close")} className="press rounded-md p-2" onClick={() => setDrawer(false)}><X className="size-5" /></button></div>
+            <div className="flex items-center justify-between pr-3">{brand(false)}<button aria-label={t("close")} className={iconBtn} onClick={() => setDrawer(false)}><X className="size-5" /></button></div>
             {nav(false)}
+            <div className="border-t border-border p-3 pb-safe">
+              <p className="px-1 pb-2 text-sm"><span className="font-medium">{user.name}</span> <span className="text-muted">· {t(`roles.${user.role}`)}</span></p>
+              <div className="flex items-center gap-2">
+                {langBtn}
+                {themeBtn}
+                <div className="flex-1" />
+                {signOutBtn}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border/70 px-3 pt-safe sm:gap-3 sm:px-6">
-          <button className="press rounded-md p-2 md:hidden" aria-label={t("nav.more")} onClick={() => setDrawer(true)}><Menu className="size-5" /></button>
+          <button className={cn(iconBtn, "-ml-2 md:hidden")} aria-label={t("nav.more")} onClick={() => setDrawer(true)}><Menu className="size-5" /></button>
           <label className="sr-only" htmlFor="edition-switch">{t("shell.edition")}</label>
           <select
             id="edition-switch"
             value={currentEditionId ?? ""}
             onChange={(e) => start(() => setEdition(e.target.value))}
-            className="h-10 max-w-[44vw] rounded-[8px] border border-border bg-card px-3 text-sm font-semibold shadow-sm"
+            className="h-11 min-w-0 max-w-[60vw] flex-1 truncate rounded-[8px] sm:h-10 sm:max-w-[16rem] sm:flex-none border border-border bg-card px-3 text-sm font-semibold shadow-sm"
           >
             {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
             {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
@@ -138,28 +170,19 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           >
             <Search className="size-4" aria-hidden /><span className="flex-1 text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
           </button>
-          <div className="flex-1" />
-          <button className="press rounded-md p-2.5 text-muted lg:hidden" aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
-          <button
-            className="press flex h-10 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium"
-            onClick={() => start(() => setLocale(locale === "ta" ? "en" : "ta"))}
-          >
-            <Languages className="size-4" aria-hidden />
-            <span lang={locale === "ta" ? "en" : "ta"}>{locale === "ta" ? "EN" : "தமிழ்"}</span>
-            <span className="sr-only">{t("shell.language")}</span>
-          </button>
-          <button className="press rounded-md p-2.5 text-muted [@media(hover:hover)]:hover:bg-primary-soft" onClick={toggleTheme} aria-label={t("shell.theme")}>
-            {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
-          </button>
-          <div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex">
-            <div className="text-right leading-tight">
-              <p className="text-sm font-medium">{user.name}</p>
-              <p className="text-xs text-muted">{t(`roles.${user.role}`)}</p>
+          <div className="hidden flex-1 sm:block" />
+          <button className={cn(iconBtn, "lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
+          <div className="hidden items-center gap-2 sm:flex sm:gap-3">
+            {langBtn}
+            {themeBtn}
+            <div className="hidden items-center gap-3 border-l border-border pl-3 xl:flex">
+              <div className="text-right leading-tight">
+                <p className="whitespace-nowrap text-sm font-medium">{user.name}</p>
+                <p className="whitespace-nowrap text-xs text-muted">{t(`roles.${user.role}`)}</p>
+              </div>
             </div>
+            {signOutBtn}
           </div>
-          <button className="press rounded-md p-2.5 text-muted [@media(hover:hover)]:hover:bg-primary-soft" onClick={() => start(() => logout())} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
-            <LogOut className="size-[18px]" />
-          </button>
         </header>
         <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-safe sm:px-6 sm:py-8">{children}</div>

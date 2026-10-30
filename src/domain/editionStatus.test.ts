@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedTransitions, canTransition } from "./status";
+import { allowedTransitions, canTransition } from "./editionStatus";
 
 describe("edition status flow", () => {
   it("allows adjacent steps only", () => {

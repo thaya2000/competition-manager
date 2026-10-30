@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import type { SchemeUsage } from "@/components/schemes/schema";
+import type { SchemeUsage } from "@/domain";
 
 type Client = Prisma.TransactionClient | typeof db;
 

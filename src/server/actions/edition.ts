@@ -8,7 +8,7 @@ import { requireCan } from "@/lib/auth/session";
 import { getStorage } from "@/lib/storage";
 import { imageMatches } from "@/lib/storage/sniff";
 import { cloneOptionsSchema, editionBasicsSchema, fieldErrors, type ActionResult, type CloneOptions } from "@/components/setup/schemas";
-import { canTransition } from "@/components/setup/status";
+import { canTransition } from "@/domain";
 
 const LOGO_TYPES = new Map([
   ["image/png", "png"],

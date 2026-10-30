@@ -1,4 +1,4 @@
-import { normalizeName, normalizePhone } from "@/domain";
+import { normalizeName, normalizePhone } from "./duplicates";
 
 export type ParsedQuery = {
   raw: string;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { schemeTotal } from "./schema";
+import { schemeTotal } from "@/domain";
 
 export type PreviewCriterion = { key: string; name: string; nameTa: string; description: string; maxMarks: number; step: number };
 

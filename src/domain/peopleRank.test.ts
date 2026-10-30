@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseQuery, scorePerson, type RankablePerson } from "./people-rank";
+import { parseQuery, scorePerson, type RankablePerson } from "./peopleRank";
 
 const person = (o: Partial<RankablePerson> = {}): RankablePerson => ({
   personCode: "P-00042",

@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { parseQuery, scorePerson } from "./people-rank";
+import { parseQuery, scorePerson } from "@/domain";
 
 export type PersonDetails = {
   id: string;

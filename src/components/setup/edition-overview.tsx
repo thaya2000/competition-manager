@@ -13,7 +13,7 @@ import { Pill, type Tone } from "@/components/status-badge";
 import { setEditionStatus } from "@/server/actions/edition";
 import type { EditionRow } from "@/server/queries/setup";
 import { BasicsForm } from "./basics-form";
-import { EDITION_FLOW, allowedTransitions } from "./status";
+import { EDITION_FLOW, allowedTransitions } from "@/domain";
 import { useRun } from "./use-run";
 
 const TONE: Record<string, Tone> = { DRAFT: "neutral", REGISTRATION: "info", PLANNING: "info", COMPETING: "primary", RESULTS: "success", ARCHIVED: "neutral" };

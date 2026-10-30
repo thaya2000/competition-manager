@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { criterionSchema, schemeTotal } from "./schema";
+import { criterionSchema, schemeTotal } from "./schemes";
 
 describe("scheme schema", () => {
   it("totals without float drift", () => {

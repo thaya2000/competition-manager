@@ -6,3 +6,7 @@ export * from "./ranking";
 export * from "./advancement";
 export * from "./certificates";
 export * from "./markCells";
+export * from "./grade";
+export * from "./schemes";
+export * from "./editionStatus";
+export * from "./peopleRank";

@@ -16,7 +16,7 @@ import {
 } from "@/server/actions/registration";
 import type { PersonMatch } from "@/server/queries/people-search";
 import { DuplicateCallout } from "./duplicate-callout";
-import { GRADE_OPTIONS, suggestNextGrade } from "./grade";
+import { GRADE_OPTIONS, suggestNextGrade } from "@/domain";
 import { PersonFinder } from "./person-finder";
 import { registrationInputSchema } from "./schema";
 
@@ -336,7 +336,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
                     on ? "bg-card text-primary shadow-sm" : "text-muted [@media(hover:hover)]:hover:text-foreground",
                   )}
                 >
-                  <span className="nums mr-1.5 text-xs opacity-70">{c.code}</span>{catName(c)}
+                  <span className="nums mr-1.5 text-xs">{c.code}</span>{catName(c)}
                 </button>
               );
             })}

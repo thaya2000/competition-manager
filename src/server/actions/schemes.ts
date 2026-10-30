@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import { requireCan } from "@/lib/auth/session";
 import { currentEdition } from "@/lib/edition";
-import { fieldErrors, schemeInputSchema, type SchemeInput, type SchemeUsage } from "@/components/schemes/schema";
+import { fieldErrors, schemeInputSchema, type SchemeInput, type SchemeUsage } from "@/domain";
 import { schemeUsage } from "@/server/queries/schemes";
 
 export type SaveResult =

@@ -16,7 +16,7 @@ import { Pill } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { saveScheme, type SaveResult } from "@/server/actions/schemes";
 import { PaperPreview, PhonePreview } from "./preview";
-import { criterionSchema, fieldErrors, isLocked, schemeTotal, type SchemeUsage } from "./schema";
+import { criterionSchema, fieldErrors, isLocked, schemeTotal, type SchemeUsage } from "@/domain";
 
 export type EditorCriterion = { id?: string; name: string; nameTa: string; description: string; maxMarks: number; step: number };
 type Row = { key: string; id?: string; name: string; nameTa: string; description: string; max: string; step: string };

@@ -91,6 +91,12 @@ Code check (2026-12-20, read-only): **already built this way.**
 - **A participant entered in two competitions must never be scheduled in two places at once** (avoid; at minimum warn).
 - Owner note: this is a common pain in competition management, so it should be handled well.
 
+**Waiting-time priority (owner rule, from the voice call):**
+- Hard rules (never broken): no clashes, no child in two places at once, room capacity and blocked times respected.
+- Soft preference: when the timetable is auto-generated, **reduce the waiting gaps between a child's competitions** (no event in the morning and the next in the evening).
+- The organizer **chooses which age groups get priority for less waiting time** when generating (example: LKG and UKG first). Older age groups can tolerate more waiting. These priorities can be changed and the timetable regenerated.
+- Understood as per age group. Not confirmed whether it also needs to be per competition; ask if it comes up.
+
 Code check (2026-12-20, read-only, quick): **only partly built.**
 - Exists: `Room` (name, building, capacity, notes, per edition), and each `Round` can have a room, a start time (`scheduledAt`) and `durationMinutes` (default 60), plus seating by room capacity.
 - Not found: room blocked times, automatic timetable generation, a drag-and-drop timetable screen, clash checks for rooms, and a check that one participant is not in two places at once. Verify in the running app before building (search `src/domain` shows no scheduling logic).

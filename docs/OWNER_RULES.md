@@ -77,5 +77,10 @@ Code check (2026-12-20, read-only): **already built this way.**
 - To verify in the running app: that registration offers "pick existing person" first, that a returning child keeps their history, and that the CSV import also matches existing people instead of creating copies.
 - **Decision (owner): staff must confirm contact details each year.** Phone and address carry over from the person record, but when a returning child is registered, show them pre-filled and require staff to confirm or update them before saving. Check whether the current registration screen does this; if not, add it.
 
+## Index numbers
+- **Owner rule: a fresh index number every year** (the lifelong identity is the person code, e.g. P-00342, which never changes).
+- Code check (2026-12-20): **already built this way.** The counter belongs to the edition (`IndexCounter`, keyed by edition + scope), so each year restarts. The format is configurable: default pattern `{YY}-{CAT}-{SEQ:4}` (year, age group code, 4-digit sequence), and the sequence can run per edition or per age group. Demo data shows `25-JR-0001` for 2025 and `26-JR-0001` for 2026.
+- Open: confirm the owner is happy with the default format (year + age group + number), or wants something simpler (a plain 1, 2, 3 ...).
+
 ## Open questions
 The first round is answered. Ask the owner what else to cover next (for example: spreadsheet import columns, rooms and seating rules, dashboard layout).

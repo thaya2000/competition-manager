@@ -82,5 +82,19 @@ Code check (2026-12-20, read-only): **already built this way.**
 - Code check (2026-12-20): **already built this way.** The counter belongs to the edition (`IndexCounter`, keyed by edition + scope), so each year restarts. The format is configurable: default pattern `{YY}-{CAT}-{SEQ:4}` (year, age group code, 4-digit sequence), and the sequence can run per edition or per age group. Demo data shows `25-JR-0001` for 2025 and `26-JR-0001` for 2026.
 - **Decision (owner): the index number format must stay configurable and customizable by the organizer. Do not hard-code or decide it for them.** The current pattern tokens ({YYYY}, {YY}, {CAT}, {SEQ:n}) and per-edition or per-age-group sequence already allow this; keep it in the Rust version, and verify there is a settings screen with a live preview.
 
+## Rooms, places and timetable (owner's rules)
+- The rooms/places **vary every year**; each room has a **capacity** (how many people it holds).
+- A room can host **several competitions in sequence** on a day.
+- Each competition or heat has an **expected duration**, predefined, so the app knows how long it takes.
+- Each room can have **blocked times** (e.g. lunch, maintenance) when nothing can be scheduled.
+- The app **auto-generates a timetable draft**; the organizer then fixes it with a **drag-and-drop interface** (move items between rooms and time slots). Moves are checked immediately and warn on: room capacity exceeded, blocked time, room double-booked.
+- **A participant entered in two competitions must never be scheduled in two places at once** (avoid; at minimum warn).
+- Owner note: this is a common pain in competition management, so it should be handled well.
+
+Code check (2026-12-20, read-only, quick): **only partly built.**
+- Exists: `Room` (name, building, capacity, notes, per edition), and each `Round` can have a room, a start time (`scheduledAt`) and `durationMinutes` (default 60), plus seating by room capacity.
+- Not found: room blocked times, automatic timetable generation, a drag-and-drop timetable screen, clash checks for rooms, and a check that one participant is not in two places at once. Verify in the running app before building (search `src/domain` shows no scheduling logic).
+- This is the biggest new feature so far. Plan it as its own phase: domain scheduling logic first (pure functions with tests), then API, then the timetable screen. The project already includes dnd-kit for drag and drop.
+
 ## Open questions
 The first round is answered. Ask the owner what else to cover next (for example: spreadsheet import columns, rooms and seating rules, dashboard layout).

@@ -12,9 +12,11 @@ browser -> nginx -> static frontend files (built from React/Next export)
 Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build tools (node_modules ~1.2 GB) are needed only when building.
 
 ## Phase 0 — Upgrade to latest (do first, on a branch/copy)
-- [ ] `git switch -c upgrade-latest`
+- [x] branch `upgrade-latest`, worktree `~/competition-manager-upgrade` (2026-12-20)
 - [ ] Check latest Next.js, React, Prisma, next-auth, other deps (`pnpm outdated`); read Next breaking changes in `node_modules/next/dist/docs/` (AGENTS.md says this Next differs from older ones).
-- [ ] Upgrade, then `pnpm typecheck`, `pnpm lint`, `pnpm test`, and a manual login + page check.
+- [x] Upgraded within safe ranges: Next 16.4.3 -> 16.5.3, React 19.3.0 -> 19.3.1, plus minor/patch bumps (Radix, TanStack, next-intl, recharts, lucide, etc.). `pnpm typecheck` clean, `pnpm lint` 0 errors, `pnpm test` 263 passed, `pnpm build` OK.
+- [ ] Not upgraded (major versions, do deliberately later): eslint 9 -> 10, typescript 5 -> 7, @types/node 20 -> 26, prisma 7 -> 8 (release candidate only), puppeteer-core 25 -> 26, @sparticuz/chromium 153 -> 158 (test PDFs first).
+- [ ] Manual login + page check on the upgraded build.
 - [ ] Restart dev server on :3010, confirm https://competition.161-153-51-208.sslip.io works.
 - [ ] Commit. Note versions here: ________
 

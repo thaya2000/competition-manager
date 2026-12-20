@@ -22,6 +22,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["competition.161-153-51-208.sslip.io"],
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core", "@prisma/client", "exceljs"],
   headers: async () => [
     {

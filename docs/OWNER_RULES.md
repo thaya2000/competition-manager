@@ -75,7 +75,7 @@ Code check (2026-12-20, read-only): **already built this way.**
 - `Person` is permanent (name, Tamil name, date of birth, address, phone, email, guardian, `personCode` like P-00342). `Entry` is the yearly registration (edition, age group, index number, school, grade) and is unique per person per edition.
 - `src/domain/duplicates.ts` finds returning people by normalized name + date of birth + phone, returning "exact" and "likely" matches (typo-tolerant), and the seed even contains a near-duplicate pair on purpose (P-00241 / P-00401).
 - To verify in the running app: that registration offers "pick existing person" first, that a returning child keeps their history, and that the CSV import also matches existing people instead of creating copies.
-- Decision still open: contact details (phone, address) live on the person, so they carry over; decide whether staff should confirm them each year.
+- **Decision (owner): staff must confirm contact details each year.** Phone and address carry over from the person record, but when a returning child is registered, show them pre-filled and require staff to confirm or update them before saving. Check whether the current registration screen does this; if not, add it.
 
 ## Open questions
 The first round is answered. Ask the owner what else to cover next (for example: spreadsheet import columns, rooms and seating rules, dashboard layout).

@@ -2,9 +2,13 @@ use axum::{Router, routing::get};
 use sqlx::PgPool;
 
 mod auth;
+mod catalog;
+mod edition_settings;
 mod editions;
+mod guard;
 mod health;
 mod judge_auth;
+mod rooms_users;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -19,5 +23,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/setup/list-editions", get(editions::list_editions))
         .merge(auth::routes())
         .merge(judge_auth::routes())
+        .merge(edition_settings::routes())
+        .merge(catalog::routes())
+        .merge(rooms_users::routes())
         .with_state(state)
 }

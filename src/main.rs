@@ -3,6 +3,7 @@ mod auth;
 mod config;
 mod domain;
 mod error;
+mod http;
 mod judge;
 mod rate_limit;
 mod routes;

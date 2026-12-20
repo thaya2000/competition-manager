@@ -68,5 +68,14 @@ Code check (reading the schema and `src/domain`, not yet tried by hand in the ru
 - **To verify:** the default max of 10 per criterion (the schema has no default; check the seed and the "new criterion" form). Also test the printed sheet visually (layout, Tamil font, many columns) and compare against the owner's real paper sheet when they have one.
 - **Gap, minor:** schemes belong to an edition (`MarkingScheme.editionId`), so they are copied per year, like age groups. Decide whether to make them reusable across years.
 
+## Returning participants (one person record for all years)
+Owner rule: the same children usually return every year, so a person is created once and each year's registration links to it. Stable details live on the person; yearly details (grade, school, age group, index number) live on that year's registration.
+
+Code check (2026-12-20, read-only): **already built this way.**
+- `Person` is permanent (name, Tamil name, date of birth, address, phone, email, guardian, `personCode` like P-00342). `Entry` is the yearly registration (edition, age group, index number, school, grade) and is unique per person per edition.
+- `src/domain/duplicates.ts` finds returning people by normalized name + date of birth + phone, returning "exact" and "likely" matches (typo-tolerant), and the seed even contains a near-duplicate pair on purpose (P-00241 / P-00401).
+- To verify in the running app: that registration offers "pick existing person" first, that a returning child keeps their history, and that the CSV import also matches existing people instead of creating copies.
+- Decision still open: contact details (phone, address) live on the person, so they carry over; decide whether staff should confirm them each year.
+
 ## Open questions
 The first round is answered. Ask the owner what else to cover next (for example: spreadsheet import columns, rooms and seating rules, dashboard layout).

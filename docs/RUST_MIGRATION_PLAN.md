@@ -30,11 +30,13 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - [ ] Group endpoints: Setup, Registration/People/Import, Planning/Heats/Seating/Rooms, Marking/Judges/Judge app, Results/Advancement/Awards, Certificates/PDF, Users/Settings.
 
 ## Phase 2 — Rust skeleton
-- [ ] `cargo new ~/competition-manager-rs` (Axum, SQLx with Postgres, tokio, serde, tracing, tower-http).
-- [ ] Config from env (same `.env` names: DATABASE_URL, AUTH_SECRET, JUDGE_SESSION_SECRET, CODE_PEPPER, TZ_EVENT, APP_URL).
+- [x] `~/competition-manager-rs` created (Axum 0.8, SQLx 0.9, tokio, serde, tracing, tower-http), builds with `cargo build -j2`.
+- [x] Config from env (same `.env` names: DATABASE_URL, AUTH_SECRET, JUDGE_SESSION_SECRET, CODE_PEPPER, TZ_EVENT, APP_URL).
 - [ ] Connect to the existing `competition` DB (read the schema; do NOT change migrations while Prisma still owns them). Decide who owns migrations after cutover (SQLx migrate, baseline from Prisma SQL).
-- [ ] `/api/health` on a new port (e.g. 3020), behind a test nginx path or just localhost.
+- [x] `/api/health` and `/api/setup/list-editions` on 127.0.0.1:3020 (not public). Reads the existing DB; ~10 MB RAM.
 - [ ] Add build/run notes to HANDOFF.md.
+
+- Phase 2 done 2026-12-20. Remaining Phase 2 item: decide who owns migrations after cutover.
 
 ## Phase 3 — Auth
 - [ ] Verify Rust can check existing bcrypt hashes (so no password resets). Use argon2 for new hashes only if desired.

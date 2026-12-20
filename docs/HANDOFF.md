@@ -72,6 +72,9 @@ do not re-argue it. A production build (`next build` + `next start`) is a cheap 
 
 Owner's business rules and default numbers (heats advance 5, finalists 5, 3 judges, marks /10, ties share place, age group by grade, etc.): `docs/OWNER_RULES.md`. A visual flow is in `docs/flow.html`.
 
+### Rust API (Phase 2 done)
+Project `~/competition-manager-rs` (own git repo). Running on 127.0.0.1:3020 (pid in its `.pid`), not public. Start: `cd ~/competition-manager-rs && cargo run -j2` (PATH needs `$HOME/.cargo/bin`). Next is Phase 3 (auth). Note: spec paths already contain `/api` while `servers` also says `/api`; fix the `servers` entry when generating the client.
+
 ## 6. Next actions, in order
 See `docs/RUST_MIGRATION_PLAN.md` for the checklist. Short version:
 1. Ask the owner whether to commit the current small changes (they said nothing about committing; no co-author lines in commits).

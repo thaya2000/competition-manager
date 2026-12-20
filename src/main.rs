@@ -1,6 +1,7 @@
 mod audit;
 mod auth;
 mod config;
+mod domain;
 mod error;
 mod judge;
 mod rate_limit;

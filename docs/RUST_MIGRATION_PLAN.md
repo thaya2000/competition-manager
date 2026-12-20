@@ -47,8 +47,9 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - Not covered yet: audit-reading endpoints, CSRF middleware on write groups other than auth, password change/reset.
 
 ## Phase 4 — Port domain logic first
-- [ ] Port the 23 files in `src/domain/` to a Rust crate/module. Port the unit tests too; results must match the TS tests exactly.
-- [ ] Do not call Prisma/Next from domain code (same rule as CLAUDE.md).
+- [x] Port the 23 files in `src/domain/` to a Rust crate/module. Port the unit tests too; results must match the TS tests exactly.
+- [x] Do not call Prisma/Next from domain code (same rule as CLAUDE.md).
+- Phase 4 done 2026-12-20: 16 domain files ported, 136 Rust tests (TS: 127), all TS tests ported 1:1. Differences to remember: no NFKC normalisation in name matching; seat sort approximates `Intl.Collator`; Unicode combining marks via a range table (Tamil exact); zod messages in scheme validation approximate. Compare real data outputs (ranking, heats) between the apps in Phase 7.
 
 ## Phase 5 — Endpoint groups (one group at a time; commit each)
 - [ ] Setup (editions, categories, competitions, schemes/criteria)

@@ -1,0 +1,72 @@
+# Owner rules and defaults (confirmed by the owner on a voice call, 2026-12-20)
+
+Source: owner's own words. Principle: make everything configurable where it can change; default values below.
+Unverified: how much of this the current app already supports. Check each row against the code and README before relying on it.
+
+## The event
+- One organization, one competition event per year (an "edition").
+- Age groups are predefined (examples: pre-LKG, LKG, UKG, grade 1, 2, 3 ... mid age, high age). Can be made dynamic if needed.
+- Each age group has its own predefined set of competitions. Participants pick any competitions available in their group.
+- **Age group is decided by school grade** (not date of birth). Date of birth is collected as information only.
+- No limit on how many competitions one participant can enter within their age group.
+
+## Registration data collected
+First name, last name, date of birth, school, current grade, address, parent mobile number, email.
+- Today: the organizer collects details and enters participants manually. This continues after the deadline (late entries allowed, added by the organizer).
+- **Future phase: self-registration** by parents/participants through a public form. Do not lose this; keep the data model ready for it.
+
+## Rounds and formats (decided per competition after registration closes)
+- Default format: **single round, straight to a final**. Pre-rounds (heats) are switched on by the organizer only for busy competitions.
+- **Heat size: no default.** The organizer decides per competition after seeing the entry count (for 35 entries they might split in halves). Idea: the app may suggest a split, the organizer accepts or changes it.
+- **Advance from each heat: default 5**, changeable per competition. Example: 100 entries -> 5 heats of 20 -> top 5 of each -> 25 in the final.
+- **Finalists: default 5**, changeable per competition. For a small competition, the top 5 are picked directly.
+
+## Marking
+- Marking sheet = list of participants with a column per criterion and a final mark.
+- **Judges per competition: default 3**, changeable per competition.
+- **Final score = average of the judges' marks.**
+- **Max mark per criterion: default 10**, changeable per competition.
+- Marks come from paper (typed in) now; judges marking in the app (code or QR) later.
+
+## Results
+- All finalists are ranked (1st to 5th, as many as the finalist count). Positions follow the finalist count if it changes.
+- **Ties share the place, and the next place is skipped** (two tied for 2nd -> next is 4th; standard competition ranking 1, 2, 2, 4).
+- Winners are approved by an admin before certificates are printed (from the project spec).
+
+## Certificates
+- **Default: only the ranked winners (1st to 5th) get a certificate.**
+- **Participation certificates are a setting**, per competition or per age group (example: LKG and UKG children may all get one). Off by default.
+- Certificate must show the place (first, second, ...).
+- **Design/template: the owner will supply it after development.** Build a configurable template with a sample design for now; swapping in the real artwork later is a small job, not a blocker.
+
+## Winner approval
+- **Admin and organizer can both approve winners** before certificates print.
+- **Only the admin can undo an approval and correct marks** after a mistake is found.
+- Note: the earlier project spec says the admin approves; this rule widens it to the organizer. Check the app's permission table (`src/lib`, `requireCan`) and update it.
+
+## Judge sign-in
+- **Judges use a one-day QR code / link, not a normal account.** It works only for that day and their assigned competition. (Matches the existing spec: one-day code or QR link.)
+
+## Who sees results
+- Results stay with the organizers. No public results page for parents or participants.
+- The dashboard may show the **prize order** (1st, 2nd, 3rd, 4th, 5th and who they are) **without the scores**.
+- Check what the existing dashboard and the public `board` / `verify` routes (`src/app/board`, `src/app/verify`) show, and keep scores hidden there.
+
+## Age groups
+- **Set up once, as one global list, and reused every year.** No yearly editing needed.
+- Every competition links to the shared list (no per-competition copies). A rename happens in one place and updates everywhere.
+- **Gap to fix:** in the current app, `AgeCategory` belongs to an edition (`editionId`, unique per edition + code), so each year has its own copy. To match this rule, make age groups global (or auto-copy them into each new edition) and keep the Tamil names (`nameTa`).
+
+## Marking columns and printable sheets (owner's rule, then code check 2026-12-20)
+Owner rule: each competition has its own marking columns (e.g. Speech: skill 1, skill 2, skill 3, 4 to 5 columns), fully dynamic. A judge's marks are added up, then all judges are averaged for the final score. Professional printable sheets for judges must exist next to the digital phone marking.
+
+Code check (reading the schema and `src/domain`, not yet tried by hand in the running app):
+- **Matches:** `MarkingScheme` holds any number of `Criterion` rows (name, Tamil name, `maxMarks`, `step` default 0.5, sort order). A competition points to a scheme, and a round can override it (`schemeOverrideId`). So columns are dynamic per competition and per round.
+- **Matches:** `scoring.ts` does exactly "sum per judge (`judgeTotal`), then average the judges (`averageScore`)", exact to 4 decimals. Marks are validated against max and step.
+- **Matches:** `ranking.ts` gives tied scores the same place; mode `STANDARD` skips the next place (1, 2, 2, 4), `DENSE` does not. The edition setting `rankingMode` defaults to `STANDARD`, which is the owner's rule.
+- **Matches:** `src/components/print/mark-sheets.tsx` prints an A4 portrait sheet, one per judge per round, with a column per criterion, a total with the max, and a judge signature line, in English or Tamil. Other print kinds: attendance lists, door lists, registration slips.
+- **To verify:** the default max of 10 per criterion (the schema has no default; check the seed and the "new criterion" form). Also test the printed sheet visually (layout, Tamil font, many columns) and compare against the owner's real paper sheet when they have one.
+- **Gap, minor:** schemes belong to an edition (`MarkingScheme.editionId`), so they are copied per year, like age groups. Decide whether to make them reusable across years.
+
+## Open questions
+The first round is answered. Ask the owner what else to cover next (for example: spreadsheet import columns, rooms and seating rules, dashboard layout).

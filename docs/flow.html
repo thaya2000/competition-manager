@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Manager: how it works</title>
+<meta name="claude:search" content="A two-diagram explainer of a competition management web app. The first shows the five-step flow from setup to certificates and who does each step. The second compares how the app is built today with the planned Rust version. Simple boxes and arrows, light and dark friendly.">
+<style>
+  :root { color-scheme: light dark; --bg:#fafaf7; --fg:#1d1d1b; --muted:#6b6b66; --accent:#0b6e4f; --line:#d8d8d0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161614; --fg:#ecece6; --muted:#a2a29a; --accent:#5fd3a6; --line:#34342f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 40px 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 8px; }
+  figure { margin: 14px 0 0; }
+  svg { width: 100%; height: auto; display: block; color: var(--fg); }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+  svg text { fill: currentColor; font-family: inherit; }
+  .t { font-size: 18px; font-weight: 650; }
+  .d { font-size: 14px; }
+  .w { font-size: 13px; fill: var(--accent); font-weight: 600; }
+  .n { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .m { font-size: 12px; fill: var(--muted); }
+  .box { fill: currentColor; fill-opacity: .05; stroke: currentColor; stroke-opacity: .35; stroke-width: 1.5; }
+  .hot { fill: var(--accent); fill-opacity: .14; stroke: var(--accent); stroke-width: 2; }
+  .ln { stroke: currentColor; stroke-opacity: .6; stroke-width: 2; fill: none; }
+  .ac { stroke: var(--accent); stroke-width: 2.5; fill: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Competition Manager: how it works</h1>
+  <p class="lead">Five steps, one after another. Read top to bottom.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 680" role="img" aria-label="Five steps: set up, sign people up, organise the day, collect marks, finish with results and certificates, each with who does it">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" fill-opacity=".7"/></marker>
+      </defs>
+
+      <rect class="box" x="10" y="10" width="700" height="100" rx="12"/>
+      <circle class="ln" cx="52" cy="60" r="20"/><text class="n" x="52" y="66" text-anchor="middle">1</text>
+      <text class="t" x="90" y="42">Set it up</text>
+      <text class="d" x="90" y="66">Create this year's event: age groups, competitions, marking rules.</text>
+      <text class="w" x="90" y="92">Who: Admin</text>
+      <line class="ln" x1="52" y1="110" x2="52" y2="136" marker-end="url(#arr)"/>
+
+      <rect class="box" x="10" y="140" width="700" height="100" rx="12"/>
+      <circle class="ln" cx="52" cy="190" r="20"/><text class="n" x="52" y="196" text-anchor="middle">2</text>
+      <text class="t" x="90" y="172">Sign people up</text>
+      <text class="d" x="90" y="196">Add participants one by one, or import a spreadsheet (CSV).</text>
+      <text class="w" x="90" y="222">Who: Data entry, Organizer</text>
+      <line class="ln" x1="52" y1="240" x2="52" y2="266" marker-end="url(#arr)"/>
+
+      <rect class="box" x="10" y="270" width="700" height="100" rx="12"/>
+      <circle class="ln" cx="52" cy="320" r="20"/><text class="n" x="52" y="326" text-anchor="middle">3</text>
+      <text class="t" x="90" y="302">Organise the day</text>
+      <text class="d" x="90" y="326">Split into heats, pick who goes to the final, set the seating.</text>
+      <text class="w" x="90" y="352">Who: Organizer</text>
+      <line class="ln" x1="52" y1="370" x2="52" y2="396" marker-end="url(#arr)"/>
+
+      <rect class="box" x="10" y="400" width="700" height="100" rx="12"/>
+      <circle class="ln" cx="52" cy="450" r="20"/><text class="n" x="52" y="456" text-anchor="middle">4</text>
+      <text class="t" x="90" y="432">Collect the marks</text>
+      <text class="d" x="90" y="456">Type in paper scores, or judges tap scores on their phones (code or QR).</text>
+      <text class="w" x="90" y="482">Who: Data entry, Judges</text>
+      <line class="ln" x1="52" y1="500" x2="52" y2="526" marker-end="url(#arr)"/>
+
+      <rect class="hot" x="10" y="530" width="700" height="130" rx="12"/>
+      <circle class="ac" cx="52" cy="580" r="20"/><text class="n" x="52" y="586" text-anchor="middle">5</text>
+      <text class="t" x="90" y="562">Finish</text>
+      <text class="d" x="90" y="586">Results are ranked. An admin approves the winners.</text>
+      <text class="d" x="90" y="608">Then print certificates in English or Tamil (PDF).</text>
+      <text class="w" x="90" y="640">Who: Admin</text>
+    </svg>
+    <figcaption>The yearly flow. Every change is recorded in an audit log, and the screens work in English and Tamil.</figcaption>
+  </figure>
+
+  <h2>How it is built: today and the plan</h2>
+  <p class="lead">Top is what runs now. Bottom is the planned Rust version, which keeps the same screens.</p>
+
+  <figure>
+    <svg viewBox="0 0 720 400" role="img" aria-label="Today one Next.js server handles pages and data using about 950 megabytes. The plan splits it into static files plus a small Rust API, both using the same Postgres database">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" fill-opacity=".7"/></marker>
+        <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e4f"/></marker>
+      </defs>
+
+      <text class="s" x="10" y="20" font-weight="700">TODAY</text>
+      <rect class="box" x="10" y="32" width="150" height="70" rx="10"/>
+      <text class="t" x="85" y="62" text-anchor="middle">Browser</text>
+      <text class="m" x="85" y="82" text-anchor="middle">staff and judges</text>
+
+      <rect class="box" x="280" y="32" width="220" height="70" rx="10"/>
+      <text class="t" x="390" y="58" text-anchor="middle">Next.js server</text>
+      <text class="m" x="390" y="78" text-anchor="middle">pages + data + login</text>
+      <text class="m" x="390" y="94" text-anchor="middle">about 950 MB RAM</text>
+
+      <rect class="box" x="580" y="32" width="130" height="70" rx="10"/>
+      <text class="t" x="645" y="62" text-anchor="middle">Postgres</text>
+      <text class="m" x="645" y="82" text-anchor="middle">12 MB data</text>
+
+      <line class="ln" x1="160" y1="67" x2="278" y2="67" marker-end="url(#arr2)"/>
+      <line class="ln" x1="500" y1="67" x2="578" y2="67" marker-end="url(#arr2)"/>
+
+      <line x1="10" y1="140" x2="710" y2="140" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="5 5"/>
+
+      <text class="s" x="10" y="172" font-weight="700" style="fill:var(--accent)">PLAN (Rust)</text>
+      <rect class="box" x="10" y="190" width="150" height="70" rx="10"/>
+      <text class="t" x="85" y="220" text-anchor="middle">Browser</text>
+      <text class="m" x="85" y="240" text-anchor="middle">same React screens</text>
+
+      <rect class="box" x="230" y="190" width="150" height="70" rx="10"/>
+      <text class="t" x="305" y="220" text-anchor="middle">nginx</text>
+      <text class="m" x="305" y="240" text-anchor="middle">serves static files</text>
+
+      <rect class="hot" x="440" y="190" width="150" height="70" rx="10"/>
+      <text class="t" x="515" y="216" text-anchor="middle">Rust API</text>
+      <text class="m" x="515" y="236" text-anchor="middle">Axum + SQLx</text>
+      <text class="m" x="515" y="252" text-anchor="middle">under 100 MB (goal)</text>
+
+      <rect class="box" x="580" y="300" width="130" height="70" rx="10"/>
+      <text class="t" x="645" y="330" text-anchor="middle">Postgres</text>
+      <text class="m" x="645" y="350" text-anchor="middle">same database</text>
+
+      <rect class="box" x="230" y="300" width="150" height="70" rx="10"/>
+      <text class="t" x="305" y="326" text-anchor="middle">PDF maker</text>
+      <text class="m" x="305" y="346" text-anchor="middle">Chromium, for now</text>
+      <text class="m" x="305" y="362" text-anchor="middle">+0.5 to 1 GB while printing</text>
+
+      <line class="ln" x1="160" y1="225" x2="228" y2="225" marker-end="url(#arr2)"/>
+      <line class="ac" x1="380" y1="225" x2="438" y2="225" marker-end="url(#arr3)"/>
+      <text class="m" x="409" y="215" text-anchor="middle">/api</text>
+      <path class="ln" d="M515,260 L515,335 L580,335" marker-end="url(#arr2)"/>
+      <path class="ln" d="M440,240 L410,240 L410,335 L382,335" marker-end="url(#arr2)" stroke-dasharray="4 4"/>
+    </svg>
+    <figcaption>The plan swaps the heavy Next.js server for static files plus a small Rust API. Postgres and the screens stay the same. PDFs keep using Chromium at first.</figcaption>
+  </figure>
+</main>
+</body>
+</html>

@@ -66,6 +66,8 @@ Size: ~25k lines TS, 42 pages, 22 files with "use server", 14 route handlers, 23
 I advised the owner that a Rust rewrite is not needed for this load (1-4 users). They chose it anyway; respect that,
 do not re-argue it. A production build (`next build` + `next start`) is a cheap RAM win and can be done at any time.
 
+Owner's business rules and default numbers (heats advance 5, finalists 5, 3 judges, marks /10, ties share place, age group by grade, etc.): `docs/OWNER_RULES.md`. A visual flow is in `docs/flow.html`.
+
 ## 6. Next actions, in order
 See `docs/RUST_MIGRATION_PLAN.md` for the checklist. Short version:
 1. Ask the owner whether to commit the current small changes (they said nothing about committing; no co-author lines in commits).

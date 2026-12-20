@@ -61,6 +61,10 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - [ ] nginx: serve static files + proxy `/api` to Rust; stop the Next server; run Rust under systemd.
 - [ ] Re-measure RAM/disk and update HANDOFF.md section 3.
 
+## Requirements to carry into every phase
+- Business rules and default numbers confirmed by the owner are in `docs/OWNER_RULES.md`. Verify each against the current app/spec, and keep them configurable (per competition/year) in the Rust API.
+- Future phase after the migration: public self-registration for parents/participants.
+
 ## Risks
 - Auth (next-auth + judge cookies) is the riskiest piece.
 - Tamil PDF rendering: test early; keep Chromium for PDFs until a native option is proven.

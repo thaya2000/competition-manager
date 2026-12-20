@@ -274,7 +274,11 @@ Permission table lives in: `src/lib/auth/permissions.ts`. Remember the owner rul
 5. Results, certificates (+ PDF)
 6. Shell/dashboard queries, print views, public board and verify
 
+## Companion files (generated)
+- `docs/API_QUERIES.md`: the read endpoints (64 query functions from `src/server/queries`).
+- `docs/API_SCHEMAS.md`: the zod request schemas to port to Rust (setup, registration, plus inline schemas).
+
 ## Next steps
-- Read each `src/server/queries/*.ts` and list the GET endpoints (not generated yet).
-- Write the exact JSON shapes from the zod schemas.
+- Decide the JSON conventions once (dates, decimals, error format) and write them into this file.
+- Write the OpenAPI spec (`docs/openapi.yaml`) from these three files, then generate the React API client from it.
 - Decide the auth cookie design (staff session vs judge cookie) before Phase 3.

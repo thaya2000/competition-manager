@@ -23,5 +23,8 @@ Measured 2026-12-20: ~10 MB RAM running (debug build), vs ~950 MB for the Next.j
 ## Auth (Phase 3, done 2026-12-20)
 Staff: `GET /api/auth/csrf`, `POST /api/auth/login` (needs `X-CSRF-Token`), `POST /api/auth/logout`, `GET /api/auth/session`; cookie `cm_session` (JWT, 12 h) + `cm_csrf`. Judges: `POST /api/judge/sign-in-with-code`, `GET /api/judge/link?token=`, `POST /api/judge/sign-out`, `GET /api/judge/session`; cookie `cm_judge`. Protect a route by adding an `AuthUser` argument and `user.require(Action::X)?`; add the CSRF middleware (`csrf::require`) to write route groups. `cargo test -j2`: 15 pass.
 
-## Next (Phase 4)
-Port `src/domain` (pure business logic and its tests) to Rust.
+## Domain logic (Phase 4, done 2026-12-20)
+`src/domain/*` is a port of the Next.js `src/domain` (scoring, ranking, advancement, mark cells, schemes, grade, edition status, heats, round labels, seating, index numbers, entry rules, certificates, duplicates, people rank, spreadsheet import). 136 domain tests (TS has 127); all TS tests ported with the same inputs; heat shuffle verified bit-for-bit against Node. Known differences: no NFKC normalisation, approximate Intl.Collator ordering for seat sort, hand-written Unicode mark ranges, scheme validation messages approximate zod.
+
+## Next (Phase 5)
+Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), starting with Setup. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.

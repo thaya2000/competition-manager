@@ -9,6 +9,8 @@ pub enum ApiError {
     NotFound,
     #[error("forbidden")]
     Forbidden,
+    #[error("unauthorized")]
+    Unauthorized,
     #[error("database")]
     Db(#[from] sqlx::Error),
 }
@@ -18,6 +20,7 @@ impl IntoResponse for ApiError {
         let (status, key) = match &self {
             ApiError::NotFound => (StatusCode::NOT_FOUND, "notFound"),
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "forbidden"),
+            ApiError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized"),
             ApiError::Db(e) => {
                 // Log the detail, never send it to the client.
                 tracing::error!(error = %e, "database error");

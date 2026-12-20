@@ -1,5 +1,9 @@
+mod audit;
+mod auth;
 mod config;
 mod error;
+mod judge;
+mod rate_limit;
 mod routes;
 
 use anyhow::Result;
@@ -18,7 +22,7 @@ async fn main() -> Result<()> {
     let db = PgPoolOptions::new().max_connections(5).connect(&cfg.database_url).await?;
     tracing::info!("connected to database");
 
-    let app = routes::router(routes::AppState { db })
+    let app = routes::router(routes::AppState { db, cfg: std::sync::Arc::new(cfg.clone()) })
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http());
 

@@ -97,6 +97,8 @@ Code check (2026-12-20, read-only): **already built this way.**
 - The organizer **chooses which age groups get priority for less waiting time** when generating (example: LKG and UKG first). Older age groups can tolerate more waiting. These priorities can be changed and the timetable regenerated.
 - Understood as per age group. Not confirmed whether it also needs to be per competition; ask if it comes up.
 
+**Best-overall timetable (owner rule):** the generator should search many possible timetables and pick the **best overall one**, minimizing waiting time for everyone (total waiting across all participants), with the age-group priorities above as the tie-breaker/weight. It is an optimization problem, not just a first valid layout. Suggested approach: build a valid timetable first, then improve it (local search or constraint solver), show the total and per-age-group waiting as a score, and let the organizer regenerate with changed priorities. Keep it fast enough for ~1,000 participants.
+
 Code check (2026-12-20, read-only, quick): **only partly built.**
 - Exists: `Room` (name, building, capacity, notes, per edition), and each `Round` can have a room, a start time (`scheduledAt`) and `durationMinutes` (default 60), plus seating by room capacity.
 - Not found: room blocked times, automatic timetable generation, a drag-and-drop timetable screen, clash checks for rooms, and a check that one participant is not in two places at once. Verify in the running app before building (search `src/domain` shows no scheduling logic).

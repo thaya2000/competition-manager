@@ -7,7 +7,10 @@ mod edition_settings;
 mod editions;
 mod guard;
 mod health;
+mod import_routes;
 mod judge_auth;
+mod people;
+mod registration;
 mod rooms_users;
 
 #[derive(Clone)]
@@ -26,5 +29,8 @@ pub fn router(state: AppState) -> Router {
         .merge(edition_settings::routes())
         .merge(catalog::routes())
         .merge(rooms_users::routes())
+        .merge(registration::routes())
+        .merge(people::routes())
+        .merge(import_routes::routes())
         .with_state(state)
 }

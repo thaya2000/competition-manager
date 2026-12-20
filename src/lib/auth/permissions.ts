@@ -25,7 +25,7 @@ const MATRIX: Record<Action, Role[]> = {
   "marksheet.submit": ["ADMIN", "ORGANIZER", "DATA_ENTRY"],
   "marksheet.unlock": ["ADMIN"],
   "advancement.confirm": ["ADMIN", "ORGANIZER"],
-  "winners.approve": ["ADMIN"],
+  "winners.approve": ["ADMIN", "ORGANIZER"], // owner rule 2026-12-20: organizers may approve too
   "certificates.manage": ["ADMIN", "ORGANIZER"],
   "audit.read": ["ADMIN", "ORGANIZER"],
   "dashboard.view": ["ADMIN", "ORGANIZER", "DATA_ENTRY"],

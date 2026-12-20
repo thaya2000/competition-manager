@@ -39,10 +39,12 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - Phase 2 done 2026-12-20. Remaining Phase 2 item: decide who owns migrations after cutover.
 
 ## Phase 3 — Auth
-- [ ] Verify Rust can check existing bcrypt hashes (so no password resets). Use argon2 for new hashes only if desired.
-- [ ] Cookie sessions for staff; separate signed cookie for judges (one-day code / QR link, `CODE_PEPPER`). Rate limiting (table `RateLimit` exists).
-- [ ] Roles: ADMIN, ORGANIZER, DATA_ENTRY + a `can()` permission check ported from `src/lib`.
-- [ ] Audit log writes (`AuditLog` table) on every change.
+- [x] Verify Rust can check existing bcrypt hashes (so no password resets). Use argon2 for new hashes only if desired.
+- [x] Cookie sessions for staff; separate signed cookie for judges (one-day code / QR link, `CODE_PEPPER`). Rate limiting (table `RateLimit` exists).
+- [x] Roles: ADMIN, ORGANIZER, DATA_ENTRY + a `can()` permission check ported from `src/lib`.
+- [x] Audit log writes (`AuditLog` table) on every change.
+- Phase 3 done 2026-12-20: tested against real data (login with existing bcrypt hashes works; judge codes hash-compatible with the old app; rate limits; revoke takes effect at once). Permission matrix now lets organizers approve winners (also changed in the Next.js app). Staff session is re-checked against the User row on every request.
+- Not covered yet: audit-reading endpoints, CSRF middleware on write groups other than auth, password change/reset.
 
 ## Phase 4 — Port domain logic first
 - [ ] Port the 23 files in `src/domain/` to a Rust crate/module. Port the unit tests too; results must match the TS tests exactly.

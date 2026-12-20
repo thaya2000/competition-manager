@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 Project: Competition Manager. README.md is the full spec and the source of truth.
+New session? Read docs/HANDOFF.md first (VM state, decisions, next steps), then docs/RUST_MIGRATION_PLAN.md.
 
 ## Rules
 - Nothing hard-coded: categories, competitions, criteria, marks, counts, certificate texts come from the database.

@@ -1,0 +1,2798 @@
+# Part C: results, certificates, shell, dashboard, print, export, auth. Paths are relative to servers[0].url (/api). Shared components in part-0-common.yaml.
+# Header param components/parameters/CsrfToken must be defined by part-0 (see note); X-CSRF-Token on every POST.
+paths:
+  /results/approve-winners:
+    post:
+      operationId: approveWinners
+      tags:
+      - results
+      summary: 'Approve winners: create Award rows from the locked final''s ranking'
+      x-permission: winners.approve
+      x-source: src/server/actions/results.ts
+      description: 'Audit event: winners.approve. Failure keys: see ResultsActionError (HTTP 422 for INVALID, 404 NOT_FOUND, 409 for state conflicts).'
+      security:
+      - staffSession: []
+      parameters:
+      - &id001
+        $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundIdRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApproveWinnersResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /results/publish-results:
+    post:
+      operationId: publishResults
+      tags:
+      - results
+      summary: Publish approved results
+      x-permission: winners.approve
+      x-source: src/server/actions/results.ts
+      description: 'Audit event: results.publish. Failure keys: see ResultsActionError (HTTP 422 for INVALID, 404 NOT_FOUND, 409 for state conflicts).'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundIdRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /results/unpublish-results:
+    post:
+      operationId: unpublishResults
+      tags:
+      - results
+      summary: Take published results offline, keep approval
+      x-permission: winners.approve
+      x-source: src/server/actions/results.ts
+      description: 'Audit event: results.unpublish. Failure keys: see ResultsActionError (HTTP 422 for INVALID, 404 NOT_FOUND, 409 for state conflicts).'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoundIdRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /results/revoke-approval:
+    post:
+      operationId: revokeApproval
+      tags:
+      - results
+      summary: Revoke approval (audited); warns with PRINTED if winner certificates were printed
+      x-permission: winners.approve
+      x-source: src/server/actions/results.ts
+      description: 'Audit event: winners.revoke. 409 `PRINTED` (detail = count) until acknowledgePrinted=true. Failure body shape: ResultsActionError.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeApprovalRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /certificates/preview-generation:
+    post:
+      operationId: previewGeneration
+      tags:
+      - certificates
+      summary: Eligible count + live preview of first certificate (read-only, POST because of body)
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'No audit. Error keys: invalid, noEdition. Failure body: CertificateActionError.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateGenerationRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificatePreviewResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/plan-generation:
+    post:
+      operationId: planGeneration
+      tags:
+      - certificates
+      summary: 'Step 1 of a run: ids to generate in chunks of 50'
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'No audit. Failure body: CertificateActionError.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateGenerationRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificatePlanResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/generate-chunk:
+    post:
+      operationId: generateChunk
+      tags:
+      - certificates
+      summary: 'Step 2: create one CertificateBatch (<=50 certificates), allocating serials'
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificate.batch.create. Errors: invalid, noEdition, nothingEligible (404), missingTemplate (409). Failure body: CertificateActionError.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateChunkRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateChunkResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /certificates/batches/{batchId}/mark-batch-printed:
+    post:
+      operationId: markBatchPrinted
+      tags:
+      - certificates
+      summary: Record a print or reprint of a batch (increments printCount)
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificate.batch.print. Error: invalid, notFound.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkBatchPrintedResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/save-template:
+    post:
+      operationId: saveTemplate
+      tags:
+      - certificates
+      summary: Update template name/html/css/background
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificateTemplate.update. Errors: invalid, noEdition, notFound.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateTemplateSaveRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/upload-template-background:
+    post:
+      operationId: uploadTemplateBackground
+      tags:
+      - certificates
+      summary: Upload a template background image
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificateTemplate.background. Errors: invalid, badType, tooLarge (HTTP 413 suggested; source key tooLarge). Failure
+        body: CertificateActionError.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateBackgroundUploadRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateBackgroundUploadResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/templates/{id}/duplicate-template:
+    post:
+      operationId: duplicateTemplate
+      tags:
+      - certificates
+      summary: Duplicate a template (name gets ' (copy)')
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificateTemplate.create. Errors: noEdition, notFound.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    const: true
+                  id:
+                    type: string
+                required:
+                - ok
+                - id
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/templates/{id}/set-default-template:
+    post:
+      operationId: setDefaultTemplate
+      tags:
+      - certificates
+      summary: Make template the default for its kind+locale
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificateTemplate.setDefault. Errors: noEdition, notFound.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/templates/{id}/delete-template:
+    post:
+      operationId: deleteTemplate
+      tags:
+      - certificates
+      summary: Delete a non-default, unused template
+      x-permission: certificates.manage
+      x-source: src/server/actions/certificates.ts
+      description: 'Audit: certificateTemplate.delete. 409 for isDefault / inUse. Errors: noEdition, notFound, isDefault, inUse.'
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /shell/set-locale:
+    post:
+      operationId: setLocale
+      tags:
+      - shell
+      summary: Set UI locale cookie (and user.locale when signed in)
+      x-permission: none
+      x-source: src/server/actions/shell.ts
+      description: Public-capable (works without a session). Any value other than 'ta' is stored as 'en'. No audit.
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocaleRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /shell/editions/{editionId}/set-edition:
+    post:
+      operationId: setEdition
+      tags:
+      - shell
+      summary: Select the active edition (cookie)
+      x-permission: authenticated
+      x-source: src/server/actions/shell.ts
+      description: Source returns void and silently no-ops when not signed in or edition missing; API should return 401/404. No audit.
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      - name: editionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /shell/logout:
+    post:
+      operationId: logout
+      tags:
+      - shell
+      summary: Sign out (clears session cookie)
+      x-permission: authenticated
+      x-source: src/server/actions/shell.ts
+      description: Source redirects to /login; API returns ok and the client navigates.
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /results/list-result-competitions:
+    get:
+      operationId: listResultCompetitions
+      tags:
+      - results
+      summary: Competitions of an edition with round state
+      x-permission: dashboard.view (inferred)
+      x-source: src/server/queries/results.ts
+      security:
+      - staffSession: []
+      parameters:
+      - &id003
+        name: editionId
+        in: query
+        required: true
+        schema:
+          type: string
+      - &id002
+        name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - ta
+          default: en
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResultCompetition'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /results/get-competition-results:
+    get:
+      operationId: getCompetitionResults
+      tags:
+      - results
+      summary: Ranked results per round for one competition
+      x-permission: dashboard.view (inferred)
+      x-source: src/server/queries/results.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: competitionId
+        in: query
+        required: true
+        schema:
+          type: string
+      - *id002
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompetitionResults'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/find-candidates:
+    get:
+      operationId: findCandidates
+      tags:
+      - certificates
+      summary: Eligible participations for a certificate run
+      x-permission: certificates.manage (inferred)
+      x-source: src/server/queries/certificates.ts
+      description: Scope object flattened to scopeType/scopeId for query string.
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      - name: kind
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - WINNER
+          - PARTICIPATION
+      - name: scopeType
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - all
+          - category
+          - competition
+        description: CandidateFilter.scope.type
+      - name: scopeId
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Required unless scopeType=all
+      - name: onlyUnprinted
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: includeAbsent
+        in: query
+        required: true
+        schema:
+          type: boolean
+      - name: participationIds
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+          style: form
+          explode: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CertificateCandidate'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/get-scope-options:
+    get:
+      operationId: getScopeOptions
+      tags:
+      - certificates
+      summary: Categories/competitions for scope pickers + includeAbsent flag
+      x-permission: certificates.manage (inferred)
+      x-source: src/server/queries/certificates.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScopeOptions'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/list-batches:
+    get:
+      operationId: listBatches
+      tags:
+      - certificates
+      summary: Latest 100 certificate batches with print log
+      x-permission: certificates.manage (inferred)
+      x-source: src/server/queries/certificates.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CertificateBatchSummary'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/list-templates:
+    get:
+      operationId: listTemplates
+      tags:
+      - certificates
+      summary: Templates of an edition with usage counts
+      x-permission: certificates.manage (inferred)
+      x-source: src/server/queries/certificates.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CertificateTemplateListItem'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/get-template:
+    get:
+      operationId: getTemplate
+      tags:
+      - certificates
+      summary: One template
+      x-permission: certificates.manage (inferred)
+      x-source: src/server/queries/certificates.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+      - *id003
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateTemplate'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certificates/get-verification:
+    get:
+      operationId: getVerification
+      tags:
+      - certificates
+      summary: Verify a certificate by its verify code
+      x-permission: none (public)
+      x-source: src/server/queries/certificates.ts
+      description: Public verification lookup; permission inferred (no gate in query).
+      security: []
+      parameters:
+      - name: code
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateVerification'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /dashboard/published-results:
+    get:
+      operationId: publishedResults
+      tags:
+      - dashboard
+      summary: Latest published single/final rounds with approved winners
+      x-permission: dashboard.view (inferred)
+      x-source: src/server/queries/dashboard.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      - name: limit
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: scores
+        in: query
+        required: true
+        schema:
+          type: boolean
+        description: Never true for public callers
+      - name: order
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - recent
+          - program
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResultCard'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /print/get-print-rounds:
+    get:
+      operationId: getPrintRounds
+      tags:
+      - print
+      summary: Rounds in scope with seats, criteria, judges
+      x-permission: planning.manage (inferred)
+      x-source: src/server/queries/print.ts
+      security:
+      - staffSession: []
+      parameters: &id004
+      - *id003
+      - name: scope
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - round
+          - competition
+          - category
+          - all
+      - name: id
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Required unless scope=all
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - en
+          - ta
+          default: en
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintRoundsResult'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print/get-print-slips:
+    get:
+      operationId: getPrintSlips
+      tags:
+      - print
+      summary: One slip per registered participant in scope
+      x-permission: planning.manage (inferred)
+      x-source: src/server/queries/print.ts
+      security:
+      - staffSession: []
+      parameters: *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrintSlipsResult'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print/get-print-options:
+    get:
+      operationId: getPrintOptions
+      tags:
+      - print
+      summary: Category/competition/round option lists for Print center
+      x-permission: planning.manage (inferred)
+      x-source: src/server/queries/print.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id003
+      - name: locale
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - en
+          - ta
+          default: en
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrintOptionCategory'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /board:
+    get:
+      operationId: getBoardSnapshot
+      tags:
+      - dashboard
+      summary: Public results board (published, never scores)
+      x-permission: none when edition.publicResultsEnabled, else any signed-in staff
+      x-source: src/app/api/board/route.ts
+      description: 'Uses getBoardSnapshot in src/server/queries/dashboard.ts. Cache-Control: no-store. Route returns {error} bodies (RouteError),
+        not ActionError.'
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /dashboard:
+    get:
+      operationId: getDashboardSnapshot
+      tags:
+      - dashboard
+      summary: Staff dashboard snapshot
+      x-permission: dashboard.view
+      x-source: src/app/api/dashboard/route.ts
+      description: 'Source: getDashboardSnapshot in src/server/queries/dashboard.ts; canApprove derived from winners.approve. Cache-Control: no-store.'
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSnapshot'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pdf:
+    post:
+      operationId: renderPrintPdf
+      tags:
+      - print
+      summary: Render a print document (mark sheets, attendance, doors, slips) to PDF
+      x-permission: planning.manage
+      x-source: src/app/api/pdf/route.ts
+      description: maxDuration 60s.
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrintPdfRequest'
+      responses:
+        '200':
+          description: PDF attachment, name {kind}-{scope}-{locale}.pdf
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: badRequest (source uses 400 rather than 422)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteError'
+        '500':
+          description: pdfFailed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /certificates/zip:
+    get:
+      operationId: downloadCertificatesZip
+      tags:
+      - certificates
+      summary: ZIP of one PDF per certificate batch
+      x-permission: certificates.manage
+      x-source: src/app/api/certificates/zip/route.ts
+      description: maxDuration 300s. 404 noEdition or some ids not in current edition.
+      security:
+      - staffSession: []
+      parameters:
+      - name: ids
+        in: query
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+          style: form
+          explode: false
+          minItems: 1
+          maxItems: 60
+        description: Comma-separated batch ids, unique, max 60
+      responses:
+        '200':
+          description: ZIP, stored (level 0)
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: 'badRequest: ids empty or more than 60'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteError'
+        '500':
+          description: pdfFailed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /export/counts:
+    get:
+      operationId: exportCounts
+      tags:
+      - export
+      summary: Excel counts matrix (category x format)
+      x-permission: planning.manage
+      x-source: src/app/api/export/counts/route.ts
+      description: Source returns plain-text 403/404 bodies; API should use shared JSON errors. Locale from cookie/Accept-Language.
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: counts-{year}.xlsx
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /export/everything:
+    get:
+      operationId: exportEverything
+      tags:
+      - export
+      summary: Full edition data dump as Excel (secrets stripped)
+      x-permission: users.manage
+      x-source: src/app/api/export/everything/route.ts
+      description: 'Audit: export.everything. passwordHash/codeHash/linkTokenHash columns removed.'
+      security:
+      - staffSession: []
+      parameters:
+      - name: edition
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Edition id; default latest non-archived
+      responses:
+        '200':
+          description: competition-{year}-export-{date}.xlsx
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /export/results:
+    get:
+      operationId: exportResults
+      tags:
+      - export
+      summary: Excel of results for one competition or whole edition
+      x-permission: dashboard.view
+      x-source: src/app/api/export/results/route.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: competitionId
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Omit for the whole current edition
+      - *id002
+      responses:
+        '200':
+          description: results-{year}[-{competitionId last 6}].xlsx
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /print/certificates/{batchId}/pdf:
+    get:
+      operationId: getCertificateBatchPdf
+      tags:
+      - certificates
+      summary: PDF of one certificate batch (<=50)
+      x-permission: certificates.manage
+      x-source: src/app/print/certificates/[batchId]/pdf/route.ts
+      description: Path is under /print on the Next app; API should expose it as /print/certificates/{batchId}/pdf under the server base.
+      security:
+      - staffSession: []
+      parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: PDF attachment
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '500':
+          description: pdfFailed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteError'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /auth/csrf:
+    get:
+      operationId: authCsrf
+      tags:
+      - auth
+      summary: Get CSRF token for sign-in
+      x-permission: none
+      x-source: src/app/api/auth/[...nextauth]/route.ts
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfToken'
+  /auth/login:
+    post:
+      operationId: authLogin
+      tags:
+      - auth
+      summary: Sign in with credentials (Auth.js credentials provider; Next path POST /auth/callback/credentials)
+      x-permission: none
+      x-source: src/app/api/auth/[...nextauth]/route.ts
+      description: Bad credentials -> 401. Rust API may switch to a JSON body.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Signed in; sets HttpOnly staff session cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /auth/logout:
+    post:
+      operationId: authLogout
+      tags:
+      - auth
+      summary: Sign out (Auth.js POST /auth/signout); clears session cookie
+      x-permission: authenticated
+      x-source: src/app/api/auth/[...nextauth]/route.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/session:
+    get:
+      operationId: authSession
+      tags:
+      - auth
+      summary: Current session or empty object
+      x-permission: none
+      x-source: src/app/api/auth/[...nextauth]/route.ts
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionInfo'
+components:
+  schemas:
+    RoundIdRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - roundId
+    ApproveWinnersResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        count:
+          type: integer
+          minimum: 1
+          description: Number of Award rows created
+      required:
+      - ok
+      - count
+    RevokeApprovalRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Trimmed
+        acknowledgePrinted:
+          type: boolean
+          description: Set after the UI warned that printed winner certificates exist
+      required:
+      - roundId
+      - reason
+    ResultsActionError:
+      type: object
+      properties:
+        ok:
+          const: false
+        error:
+          type: string
+          enum:
+          - INVALID
+          - NOT_FOUND
+          - NOT_FINAL
+          - NOT_LOCKED
+          - NO_WINNERS
+          - NOT_APPROVED
+          - NEEDS_REVIEW
+          - PRINTED
+          - NOT_PUBLISHED
+        detail:
+          type: string
+          description: 'For PRINTED: count of printed winner certificates'
+      required:
+      - ok
+      - error
+    CertificateKind:
+      type: string
+      enum:
+      - WINNER
+      - PARTICIPATION
+    CertificateLanguage:
+      type: string
+      enum:
+      - entry
+      - en
+      - ta
+      description: entry = each entry's certificateLocale
+    CertificateScope:
+      oneOf:
+      - type: object
+        properties:
+          type:
+            const: all
+        required:
+        - type
+      - type: object
+        properties:
+          type:
+            const: category
+          id:
+            type: string
+            minLength: 1
+        required:
+        - type
+        - id
+      - type: object
+        properties:
+          type:
+            const: competition
+          id:
+            type: string
+            minLength: 1
+        required:
+        - type
+        - id
+      discriminator:
+        propertyName: type
+    CertificateGenerationRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CertificateKind'
+        language:
+          $ref: '#/components/schemas/CertificateLanguage'
+        scope:
+          $ref: '#/components/schemas/CertificateScope'
+        onlyUnprinted:
+          type: boolean
+      required:
+      - kind
+      - language
+      - scope
+      - onlyUnprinted
+    CertificateChunkRequest:
+      allOf:
+      - $ref: '#/components/schemas/CertificateGenerationRequest'
+      - type: object
+        properties:
+          participationIds:
+            type: array
+            minItems: 1
+            maxItems: 50
+            items:
+              type: string
+              minLength: 1
+          label:
+            type: string
+            maxLength: 80
+          part:
+            type: integer
+            minimum: 1
+          parts:
+            type: integer
+            minimum: 1
+        required:
+        - participationIds
+        - label
+        - part
+        - parts
+    CertificateSpec:
+      type: object
+      additionalProperties: true
+      description: Render spec from renderPreview (page size, orientation); shape defined in src/server/services/certificateRender
+    CertificatePreviewResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        total:
+          type: integer
+        document:
+          type:
+          - string
+          - 'null'
+          description: Full HTML document of first certificate, null when none or no template
+        spec:
+          $ref: '#/components/schemas/CertificateSpec'
+        name:
+          type:
+          - string
+          - 'null'
+        missingTemplate:
+          type: boolean
+      required:
+      - ok
+      - total
+      - document
+      - name
+      - missingTemplate
+    CertificatePlanResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        ids:
+          type: array
+          items:
+            type: string
+          description: participationIds to send back in chunks
+        batchSize:
+          type: integer
+          const: 50
+      required:
+      - ok
+      - ids
+      - batchSize
+    CertificateChunkResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        batchId:
+          type: string
+        count:
+          type: integer
+      required:
+      - ok
+      - batchId
+      - count
+    MarkBatchPrintedResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        runs:
+          type: integer
+          description: Print runs including this one; >1 means reprint
+      required:
+      - ok
+      - runs
+    CertificateTemplateSaveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        html:
+          type: string
+          minLength: 1
+          maxLength: 100000
+        css:
+          type: string
+          maxLength: 100000
+        backgroundUrl:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+      required:
+      - id
+      - name
+      - html
+      - css
+      - backgroundUrl
+    TemplateBackgroundUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: image/png, image/jpeg or image/webp, <= 8 MiB; magic bytes are sniffed
+        id:
+          type: string
+          description: Template id, used only for the audit event
+      required:
+      - file
+    TemplateBackgroundUploadResult:
+      type: object
+      properties:
+        ok:
+          const: true
+        url:
+          type: string
+      required:
+      - ok
+      - url
+    CertificateActionError:
+      type: object
+      properties:
+        ok:
+          const: false
+        error:
+          type: string
+          enum:
+          - invalid
+          - noEdition
+          - notFound
+          - nothingEligible
+          - missingTemplate
+          - badType
+          - tooLarge
+          - isDefault
+          - inUse
+      required:
+      - ok
+      - error
+    LocaleRequest:
+      type: object
+      properties:
+        locale:
+          type: string
+          enum:
+          - en
+          - ta
+      required:
+      - locale
+    Locale:
+      type: string
+      enum:
+      - en
+      - ta
+    LocalizedText:
+      type: object
+      properties:
+        en:
+          type: string
+        ta:
+          type:
+          - string
+          - 'null'
+      required:
+      - en
+      - ta
+      description: Bilingual text; client picks with localized()
+    ResultCompetitionRound:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        stage:
+          type: string
+          enum:
+          - SINGLE
+          - HEAT
+          - FINAL
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - SEATED
+          - MARKING
+          - LOCKED
+          - PUBLISHED
+        approved:
+          type: boolean
+        needsReview:
+          type: boolean
+      required:
+      - id
+      - label
+      - stage
+      - status
+      - approved
+      - needsReview
+    ResultCompetition:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        categorySort:
+          type: integer
+        sortOrder:
+          type: integer
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultCompetitionRound'
+      required:
+      - id
+      - name
+      - category
+      - categorySort
+      - sortOrder
+      - rounds
+    ResultRow:
+      type: object
+      properties:
+        seatId:
+          type: string
+        participationId:
+          type: string
+        place:
+          type:
+          - integer
+          - 'null'
+        indexNumber:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        present:
+          type: boolean
+        attendance:
+          type: string
+        judgeTotals:
+          type: array
+          items:
+            type:
+            - number
+            - 'null'
+          description: One per judge slot, 4 dp
+        average:
+          type:
+          - number
+          - 'null'
+        advances:
+          type: boolean
+        tieAdvance:
+          type: boolean
+        winner:
+          type: boolean
+      required:
+      - seatId
+      - participationId
+      - place
+      - indexNumber
+      - name
+      - school
+      - present
+      - attendance
+      - judgeTotals
+      - average
+      - advances
+      - tieAdvance
+      - winner
+    RoundResultsView:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        stage:
+          type: string
+          enum:
+          - SINGLE
+          - HEAT
+          - FINAL
+        status:
+          type: string
+        needsReview:
+          type: boolean
+        lockReason:
+          type:
+          - string
+          - 'null'
+        approved:
+          type: boolean
+        judges:
+          type: array
+          items:
+            type: object
+            properties:
+              slot:
+                type: integer
+              name:
+                type: string
+              submitted:
+                type: boolean
+            required:
+            - slot
+            - name
+            - submitted
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultRow'
+        advanceCount:
+          type:
+          - integer
+          - 'null'
+        advanceNotice:
+          oneOf:
+          - type: 'null'
+          - type: object
+            properties:
+              actual:
+                type: integer
+              advanceCount:
+                type: integer
+              extra:
+                type: integer
+              score:
+                type: number
+            required:
+            - actual
+            - advanceCount
+            - extra
+            - score
+        winnerPlaces:
+          type: integer
+        winnerCount:
+          type: integer
+        printedCertificates:
+          type: integer
+      required:
+      - id
+      - label
+      - stage
+      - status
+      - needsReview
+      - lockReason
+      - approved
+      - judges
+      - rows
+      - advanceCount
+      - advanceNotice
+      - winnerPlaces
+      - winnerCount
+      - printedCertificates
+    CompetitionResults:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        winnerPlaces:
+          type: integer
+        publicEnabled:
+          type: boolean
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundResultsView'
+      required:
+      - id
+      - name
+      - category
+      - winnerPlaces
+      - publicEnabled
+      - rounds
+    CertificateCandidate:
+      type: object
+      properties:
+        participationId:
+          type: string
+        entryId:
+          type: string
+        place:
+          type:
+          - integer
+          - 'null'
+        entryLocale:
+          type: string
+      required:
+      - participationId
+      - entryId
+      - place
+      - entryLocale
+    ScopeOptions:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              nameTa:
+                type:
+                - string
+                - 'null'
+              competitions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    nameTa:
+                      type:
+                      - string
+                      - 'null'
+                  required:
+                  - id
+                  - name
+                  - nameTa
+            required:
+            - id
+            - name
+            - nameTa
+            - competitions
+        includeAbsent:
+          type: boolean
+      required:
+      - categories
+      - includeAbsent
+    CertificateBatchSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type:
+          - string
+          - 'null'
+        kind:
+          $ref: '#/components/schemas/CertificateKind'
+        count:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        printed:
+          type: boolean
+        printRuns:
+          type: integer
+        log:
+          type: array
+          items:
+            type: object
+            properties:
+              at:
+                type: string
+                format: date-time
+              actor:
+                type: string
+              action:
+                type: string
+                enum:
+                - certificate.batch.print
+                - certificate.batch.create
+            required:
+            - at
+            - actor
+            - action
+      required:
+      - id
+      - label
+      - kind
+      - count
+      - createdAt
+      - printed
+      - printRuns
+      - log
+    CertificateTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+        editionId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/CertificateKind'
+        locale:
+          $ref: '#/components/schemas/Locale'
+        name:
+          type: string
+        pageSize:
+          type: string
+        orientation:
+          type: string
+        backgroundUrl:
+          type:
+          - string
+          - 'null'
+        html:
+          type: string
+        css:
+          type: string
+        isDefault:
+          type: boolean
+      required:
+      - id
+      - editionId
+      - kind
+      - locale
+      - name
+      - pageSize
+      - orientation
+      - backgroundUrl
+      - html
+      - css
+      - isDefault
+      description: Prisma CertificateTemplate row; see docs/API_SCHEMAS.md for exact column set
+    CertificateTemplateListItem:
+      allOf:
+      - $ref: '#/components/schemas/CertificateTemplate'
+      - type: object
+        properties:
+          _count:
+            type: object
+            properties:
+              certificates:
+                type: integer
+            required:
+            - certificates
+        required:
+        - _count
+    CertificateVerification:
+      type: object
+      properties:
+        serial:
+          type: string
+        kind:
+          $ref: '#/components/schemas/CertificateKind'
+        place:
+          type:
+          - integer
+          - 'null'
+        entry:
+          type: object
+          properties:
+            person:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                firstNameTa:
+                  type:
+                  - string
+                  - 'null'
+                lastNameTa:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - firstName
+              - lastName
+              - firstNameTa
+              - lastNameTa
+            ageCategory:
+              type: object
+              properties:
+                name:
+                  type: string
+                nameTa:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+              - nameTa
+            edition:
+              type: object
+              properties:
+                year:
+                  type: integer
+                name:
+                  type: string
+                nameTa:
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - year
+              - name
+              - nameTa
+          required:
+          - person
+          - ageCategory
+          - edition
+        participation:
+          oneOf:
+          - type: 'null'
+          - type: object
+            properties:
+              competition:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  nameTa:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - name
+                - nameTa
+            required:
+            - competition
+      required:
+      - serial
+      - kind
+      - place
+      - entry
+      - participation
+    Podium:
+      type: object
+      properties:
+        place:
+          type: integer
+        name:
+          $ref: '#/components/schemas/LocalizedText'
+        school:
+          type: string
+        score:
+          type:
+          - number
+          - 'null'
+          description: null unless scores requested
+      required:
+      - place
+      - name
+      - school
+      - score
+    ResultCard:
+      type: object
+      properties:
+        roundId:
+          type: string
+        competition:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/LocalizedText'
+        publishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/Podium'
+      required:
+      - roundId
+      - competition
+      - category
+      - publishedAt
+      - places
+    PipelineStep:
+      type: object
+      properties:
+        done:
+          type: integer
+        total:
+          type: integer
+      required:
+      - done
+      - total
+    MarkingRow:
+      type: object
+      properties:
+        id:
+          type: string
+        competition:
+          $ref: '#/components/schemas/LocalizedText'
+        category:
+          $ref: '#/components/schemas/LocalizedText'
+        label:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - SEATED
+          - MARKING
+          - LOCKED
+          - PUBLISHED
+        room:
+          type:
+          - string
+          - 'null'
+        scheduledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        judgesAssigned:
+          type: integer
+        judgesExpected:
+          type: integer
+        submitted:
+          type: integer
+        seats:
+          type: integer
+      required:
+      - id
+      - competition
+      - category
+      - label
+      - status
+      - room
+      - scheduledAt
+      - judgesAssigned
+      - judgesExpected
+      - submitted
+      - seats
+    AlertGroup:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - ties
+          - missingJudges
+          - overCapacity
+          - duplicates
+        href:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              values:
+                type: object
+                additionalProperties:
+                  type:
+                  - string
+                  - number
+            required:
+            - key
+            - label
+            - values
+      required:
+      - kind
+      - href
+      - items
+    DashboardSnapshot:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        tz:
+          type: string
+        canApprove:
+          type: boolean
+        edition:
+          type: object
+          properties:
+            id:
+              type: string
+            year:
+              type: integer
+            name:
+              $ref: '#/components/schemas/LocalizedText'
+            publicResultsEnabled:
+              type: boolean
+          required:
+          - id
+          - year
+          - name
+          - publicResultsEnabled
+        stats:
+          type: object
+          properties:
+            registered:
+              type: integer
+            registeredToday:
+              type: integer
+            participations:
+              type: integer
+            competitions:
+              type: integer
+            judgesActive:
+              type: integer
+          required:
+          - registered
+          - registeredToday
+          - participations
+          - competitions
+          - judgesActive
+        pipeline:
+          type: object
+          properties:
+            registration:
+              $ref: '#/components/schemas/PipelineStep'
+            planning:
+              $ref: '#/components/schemas/PipelineStep'
+            marking:
+              $ref: '#/components/schemas/PipelineStep'
+            results:
+              $ref: '#/components/schemas/PipelineStep'
+            certificates:
+              $ref: '#/components/schemas/PipelineStep'
+          required:
+          - registration
+          - planning
+          - marking
+          - results
+          - certificates
+        live:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultCard'
+        awaiting:
+          type: array
+          description: Empty unless canApprove
+          items:
+            type: object
+            properties:
+              roundId:
+                type: string
+              competition:
+                $ref: '#/components/schemas/LocalizedText'
+              category:
+                $ref: '#/components/schemas/LocalizedText'
+              label:
+                type: string
+              participants:
+                type: integer
+            required:
+            - roundId
+            - competition
+            - category
+            - label
+            - participants
+        marking:
+          type: array
+          maxItems: 40
+          items:
+            $ref: '#/components/schemas/MarkingRow'
+        charts:
+          type: object
+          properties:
+            perCategory:
+              type: array
+              items:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  name:
+                    $ref: '#/components/schemas/LocalizedText'
+                  count:
+                    type: integer
+                required:
+                - code
+                - name
+                - count
+            overTime:
+              type: array
+              items:
+                type: object
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  count:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - date
+                - count
+                - total
+          required:
+          - perCategory
+          - overTime
+        certificates:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                $ref: '#/components/schemas/CertificateKind'
+              generated:
+                type: integer
+              printed:
+                type: integer
+            required:
+            - kind
+            - generated
+            - printed
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlertGroup'
+      required:
+      - generatedAt
+      - tz
+      - canApprove
+      - edition
+      - stats
+      - pipeline
+      - live
+      - awaiting
+      - marking
+      - charts
+      - certificates
+      - alerts
+    BoardSnapshot:
+      type: object
+      properties:
+        generatedAt:
+          type: string
+          format: date-time
+        tz:
+          type: string
+        publicResultsEnabled:
+          type: boolean
+        edition:
+          type: object
+          properties:
+            year:
+              type: integer
+            name:
+              $ref: '#/components/schemas/LocalizedText'
+            venue:
+              type:
+              - string
+              - 'null'
+            logoUrl:
+              type:
+              - string
+              - 'null'
+          required:
+          - year
+          - name
+          - venue
+          - logoUrl
+        competitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultCard'
+      required:
+      - generatedAt
+      - tz
+      - publicResultsEnabled
+      - edition
+      - competitions
+    PrintScope:
+      type: string
+      enum:
+      - round
+      - competition
+      - category
+      - all
+    PrintKind:
+      type: string
+      enum:
+      - marksheets
+      - attendance
+      - doors
+      - slips
+    PrintContext:
+      type: object
+      properties:
+        editionName:
+          type: string
+        year:
+          type: integer
+        venue:
+          type:
+          - string
+          - 'null'
+      required:
+      - editionName
+      - year
+      - venue
+    PrintRound:
+      type: object
+      properties:
+        id:
+          type: string
+        editionName:
+          type: string
+        year:
+          type: integer
+        venue:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+        competition:
+          type: string
+        roundLabel:
+          type: string
+        stage:
+          type: string
+          enum:
+          - SINGLE
+          - HEAT
+          - FINAL
+        room:
+          type:
+          - string
+          - 'null'
+        scheduledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        criteria:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              max:
+                type: number
+            required:
+            - id
+            - name
+            - max
+        judges:
+          type: array
+          items:
+            type: object
+            properties:
+              slot:
+                type: integer
+              name:
+                type:
+                - string
+                - 'null'
+                description: null = blank slot
+            required:
+            - slot
+            - name
+        seats:
+          type: array
+          items:
+            type: object
+            properties:
+              seat:
+                type: integer
+              indexNumber:
+                type: string
+              name:
+                type: string
+              school:
+                type: string
+              grade:
+                type: string
+            required:
+            - seat
+            - indexNumber
+            - name
+            - school
+            - grade
+      required:
+      - id
+      - editionName
+      - year
+      - venue
+      - category
+      - competition
+      - roundLabel
+      - stage
+      - room
+      - scheduledAt
+      - criteria
+      - judges
+      - seats
+    PrintRoundsResult:
+      type: object
+      properties:
+        context:
+          $ref: '#/components/schemas/PrintContext'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintRound'
+        empty:
+          type: integer
+          description: Rounds in scope without seats
+      required:
+      - context
+      - rounds
+      - empty
+    PrintSlip:
+      type: object
+      properties:
+        indexNumber:
+          type: string
+        name:
+          type: string
+        school:
+          type: string
+        grade:
+          type: string
+        category:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              competition:
+                type: string
+              round:
+                type:
+                - string
+                - 'null'
+              room:
+                type:
+                - string
+                - 'null'
+              scheduledAt:
+                type:
+                - string
+                - 'null'
+                format: date-time
+              seat:
+                type:
+                - integer
+                - 'null'
+            required:
+            - competition
+            - round
+            - room
+            - scheduledAt
+            - seat
+      required:
+      - indexNumber
+      - name
+      - school
+      - grade
+      - category
+      - items
+    PrintSlipsResult:
+      type: object
+      properties:
+        context:
+          $ref: '#/components/schemas/PrintContext'
+        slips:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrintSlip'
+      required:
+      - context
+      - slips
+    PrintOptionCategory:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        competitions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              rounds:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    label:
+                      type: string
+                    seats:
+                      type: integer
+                  required:
+                  - id
+                  - label
+                  - seats
+            required:
+            - id
+            - name
+            - rounds
+      required:
+      - id
+      - name
+      - competitions
+    PrintPdfRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PrintKind'
+        scope:
+          $ref: '#/components/schemas/PrintScope'
+        id:
+          type: string
+          minLength: 1
+          description: Required unless scope is all
+        edition:
+          type: string
+          minLength: 1
+        locale:
+          type: string
+          enum:
+          - en
+          - ta
+          default: en
+      required:
+      - kind
+      - scope
+      - edition
+    RouteError:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 'Route-handler error key (no `ok` field): unauthorized, forbidden, notFound, no-edition, noEdition, badRequest, pdfFailed'
+      required:
+      - error
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          format: password
+        csrfToken:
+          type: string
+      required:
+      - email
+      - password
+      - csrfToken
+      description: Credentials sign-in form (Auth.js credentials provider). Field names defined in src/lib/auth/config; confirm email vs username
+        there.
+    SessionInfo:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            role:
+              type: string
+              enum:
+              - ADMIN
+              - ORGANIZER
+              - DATA_ENTRY
+          description: Absent/empty body when signed out
+        expires:
+          type: string
+          format: date-time
+      description: Auth.js session; `{}` when signed out
+    CsrfToken:
+      type: object
+      properties:
+        csrfToken:
+          type: string
+      required:
+      - csrfToken

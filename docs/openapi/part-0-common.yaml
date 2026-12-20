@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Competition Manager API
+  version: 0.1.0
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    staffSession:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Staff session cookie (HttpOnly, Secure, SameSite=Lax). Every POST also needs the X-CSRF-Token header.
+    judgeSession:
+      type: apiKey
+      in: cookie
+      name: judge_session
+      description: Separate signed judge cookie used by judge endpoints.
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: CSRF token required on every POST made with the staff session.
+      schema:
+        type: string
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 40
+      description: Opaque resource id.
+    ActionOk:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          const: true
+    ActionError:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          const: false
+        error:
+          type: string
+          description: Error key, same strings as the TypeScript ActionResult.
+        fieldErrors:
+          $ref: '#/components/schemas/FieldErrors'
+    FieldErrors:
+      type: object
+      description: Map of field name to i18n message key (never English text).
+      additionalProperties:
+        type: string
+  responses:
+    Invalid:
+      description: Validation error.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ActionError'
+              - type: object
+                properties:
+                  error:
+                    const: invalid
+    Forbidden:
+      description: Signed in but lacks the required permission.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ActionError'
+              - type: object
+                properties:
+                  error:
+                    const: forbidden
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ActionError'
+              - type: object
+                properties:
+                  error:
+                    const: notFound
+    Unauthorized:
+      description: Not signed in.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ActionError'
+    Conflict:
+      description: Conflict with current state (e.g. already exists); error carries the key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ActionError'
+    RateLimited:
+      description: Too many requests.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ActionError'

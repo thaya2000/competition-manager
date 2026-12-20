@@ -1,0 +1,4515 @@
+# OpenAPI 3.1 fragment: part A (setup, people, registration, entries, import). Merged by another step; ActionOk/ActionError/FieldErrors and Invalid/Forbidden/NotFound are defined elsewhere.
+paths:
+  /api/edition/create-edition:
+    post:
+      operationId: createEdition
+      summary: Create an edition (multipart, optional logo)
+      tags:
+      - Edition
+      x-permission: setup.manage
+      x-source: src/server/actions/edition.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EditionBasicsForm'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedId'
+        '422': &id001
+          $ref: '#/components/responses/Invalid'
+        '403': &id002
+          $ref: '#/components/responses/Forbidden'
+  /api/edition/{id}/update-edition:
+    post:
+      operationId: updateEdition
+      summary: Update edition basics / logo
+      tags:
+      - Edition
+      x-permission: setup.manage
+      x-source: src/server/actions/edition.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateEditionForm'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': &id003
+          $ref: '#/components/responses/NotFound'
+  /api/edition/{id}/set-edition-status:
+    post:
+      operationId: setEditionStatus
+      summary: Move an edition to another lifecycle status
+      tags:
+      - Edition
+      x-permission: setup.manage
+      x-source: src/server/actions/edition.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetEditionStatusRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: transition not allowed by canTransition'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - badTransition
+  /api/edition/clone-into-edition:
+    post:
+      operationId: cloneIntoEdition
+      summary: Copy configuration (never people/entries) from one edition into an empty target
+      tags:
+      - Edition
+      x-permission: setup.manage
+      x-source: src/server/actions/edition.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloneIntoEditionRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CloneIntoEditionResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: target already has data of a requested kind'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - targetNotEmpty
+  /api/categories/{editionId}/create-category:
+    post:
+      operationId: createCategory
+      summary: Create an age category
+      tags:
+      - Categories
+      x-permission: setup.manage
+      x-source: src/server/actions/categories.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: editionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedId'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/categories/{id}/update-category:
+    post:
+      operationId: updateCategory
+      summary: Update an age category
+      tags:
+      - Categories
+      x-permission: setup.manage
+      x-source: src/server/actions/categories.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/categories/{id}/delete-category:
+    post:
+      operationId: deleteCategory
+      summary: Delete an age category with no entries or participations
+      tags:
+      - Categories
+      x-permission: setup.manage
+      x-source: src/server/actions/categories.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: category has entries/participations'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - hasEntries
+  /api/categories/{editionId}/reorder-categories:
+    post:
+      operationId: reorderCategories
+      summary: Reorder all categories of an edition
+      tags:
+      - Categories
+      x-permission: setup.manage
+      x-source: src/server/actions/categories.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: editionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/competitions/{categoryId}/create-competition:
+    post:
+      operationId: createCompetition
+      summary: Create a competition in a category
+      tags:
+      - Competitions
+      description: Error key invalidScheme is returned when markingSchemeId is not in the same edition.
+      x-permission: setup.manage
+      x-source: src/server/actions/competitions.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetitionInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedId'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/competitions/{id}/update-competition:
+    post:
+      operationId: updateCompetition
+      summary: Update a competition
+      tags:
+      - Competitions
+      description: Error key invalidScheme is returned when markingSchemeId is not in the same edition.
+      x-permission: setup.manage
+      x-source: src/server/actions/competitions.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompetitionInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/competitions/{id}/delete-competition:
+    post:
+      operationId: deleteCompetition
+      summary: Delete a competition with no participations
+      tags:
+      - Competitions
+      x-permission: setup.manage
+      x-source: src/server/actions/competitions.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: competition has participations'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - hasEntries
+  /api/competitions/{categoryId}/reorder-competitions:
+    post:
+      operationId: reorderCompetitions
+      summary: Reorder all competitions of a category
+      tags:
+      - Competitions
+      x-permission: setup.manage
+      x-source: src/server/actions/competitions.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/rooms/{editionId}/create-room:
+    post:
+      operationId: createRoom
+      summary: Create a room
+      tags:
+      - Rooms
+      x-permission: setup.manage
+      x-source: src/server/actions/rooms.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: editionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedId'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/rooms/{id}/update-room:
+    post:
+      operationId: updateRoom
+      summary: Update a room
+      tags:
+      - Rooms
+      x-permission: setup.manage
+      x-source: src/server/actions/rooms.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/rooms/{id}/delete-room:
+    post:
+      operationId: deleteRoom
+      summary: Delete a room not used by any round
+      tags:
+      - Rooms
+      x-permission: setup.manage
+      x-source: src/server/actions/rooms.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: room is used by rounds'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - inUse
+  /api/settings/{editionId}/update-settings:
+    post:
+      operationId: updateSettings
+      summary: Update edition settings (index pattern, ranking, thresholds, public results)
+      tags:
+      - Settings
+      x-permission: setup.manage
+      x-source: src/server/actions/settings.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: editionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SettingsInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/schemes/save-scheme:
+    post:
+      operationId: saveScheme
+      summary: Create or update a marking scheme (copy-on-write when marks exist)
+      tags:
+      - Schemes
+      description: 'Other error keys: noEdition (create with no current edition), failed. Validation field errors are keyed by dotted path.'
+      x-permission: setup.manage
+      x-source: src/server/actions/schemes.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SchemeInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveSchemeResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: scheme has marks; resend with confirmCopy=true'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeNeedsCopy'
+  /api/schemes/{schemeId}/duplicate-scheme:
+    post:
+      operationId: duplicateScheme
+      summary: Duplicate a marking scheme under a free name
+      tags:
+      - Schemes
+      x-permission: setup.manage
+      x-source: src/server/actions/schemes.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: schemeId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedId'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/schemes/{schemeId}/delete-scheme:
+    post:
+      operationId: deleteScheme
+      summary: Delete an unused scheme
+      tags:
+      - Schemes
+      x-permission: setup.manage
+      x-source: src/server/actions/schemes.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: schemeId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: scheme in use'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - inUse
+  /api/users/create-user:
+    post:
+      operationId: createUser
+      summary: Create a staff user
+      tags:
+      - Users
+      description: Never returns the password hash.
+      x-permission: users.manage
+      x-source: src/server/actions/users.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '409':
+          description: 'Conflict: email already used'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - emailTaken
+  /api/users/update-user:
+    post:
+      operationId: updateUser
+      summary: Update name/role/locale of a user
+      tags:
+      - Users
+      description: Audit action is user.role_change when role changed, else user.update.
+      x-permission: users.manage
+      x-source: src/server/actions/users.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: would leave no active admin'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - lastAdmin
+  /api/users/set-user-active:
+    post:
+      operationId: setUserActive
+      summary: Activate or deactivate a user
+      tags:
+      - Users
+      description: Audit action user.reactivate / user.deactivate.
+      x-permission: users.manage
+      x-source: src/server/actions/users.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetUserActiveRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: rule violated (lastAdmin: would remove the last active admin; self: cannot deactivate yourself; emailTaken)'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - lastAdmin
+                      - self
+                      - emailTaken
+  /api/users/reset-user-password:
+    post:
+      operationId: resetUserPassword
+      summary: Set a new password for a user
+      tags:
+      - Users
+      description: Error key "password" (422) when the password is invalid.
+      x-permission: users.manage
+      x-source: src/server/actions/users.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetUserPasswordRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/people/update-person:
+    post:
+      operationId: updatePerson
+      summary: Update a person record
+      tags:
+      - People
+      x-permission: registration.write
+      x-source: src/server/actions/people.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePersonRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/people/search-people-for-merge:
+    get:
+      operationId: searchPeopleForMerge
+      summary: Search people for the merge picker (admin)
+      tags:
+      - People
+      description: Server action returns a bare array ([] when q is shorter than 2 chars); wrapped as {items} here.
+      x-permission: users.manage
+      x-source: src/server/actions/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonBrief'
+                required:
+                - items
+        '403': *id002
+  /api/people/merge-people:
+    post:
+      operationId: mergePeople
+      summary: 'Merge two people: move entries to keepId, fill blanks, delete removeId'
+      tags:
+      - People
+      x-permission: users.manage
+      x-source: src/server/actions/people.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergePeopleRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergePeopleResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: both people have an entry in the same edition (mergeConflict)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergeConflict'
+  /api/registration/create-registration:
+    post:
+      operationId: createRegistration
+      summary: Register one participant (person + entry + participations) in the current edition
+      tags:
+      - Registration
+      description: 'Source error keys: validation, noEdition, edition, category, competitions, personNotFound, alreadyRegistered, failed. validation
+        -> 422 (source returns a `fields` array of dotted paths; this API returns fieldErrors keyed by those paths); noEdition/personNotFound
+        -> 404; edition/category/competitions -> 422; failed -> 500. Index number allocation is atomic.'
+      x-permission: registration.write
+      x-source: src/server/actions/registration.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateRegistrationResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: person already has an entry in this edition (error alreadyRegistered, with entryId)'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - alreadyRegistered
+                    entryId:
+                      type: string
+  /api/registration/search-people-action:
+    get:
+      operationId: searchPeopleAction
+      summary: Ranked person search within the session edition
+      tags:
+      - Registration
+      description: Server action returns a bare PersonMatch[]; wrapped as {items}.
+      x-permission: registration.write
+      x-source: src/server/actions/registration.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 100
+        description: Fewer than 2 chars returns an empty list.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonMatch'
+                required:
+                - items
+        '403': *id002
+  /api/registration/search-schools-action:
+    get:
+      operationId: searchSchoolsAction
+      summary: School autocomplete from earlier entries
+      tags:
+      - Registration
+      description: Server action returns string[]; wrapped as {items}.
+      x-permission: registration.write
+      x-source: src/server/actions/registration.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 100
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - items
+        '403': *id002
+  /api/registration/check-duplicates-action:
+    get:
+      operationId: checkDuplicatesAction
+      summary: Soft duplicate check for a new person
+      tags:
+      - Registration
+      description: Invalid input yields empty exact/likely lists, not an error. Never blocks saving.
+      x-permission: registration.write
+      x-source: src/server/actions/registration.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: firstName
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: lastName
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: dateOfBirth
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: phone
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 30
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateCheck'
+        '403': *id002
+  /api/registration/get-person-match-action:
+    get:
+      operationId: getPersonMatchAction
+      summary: One person with last-year info (prefill)
+      tags:
+      - Registration
+      x-permission: registration.write
+      x-source: src/server/actions/registration.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonMatch'
+        '403': *id002
+        '404': *id003
+  /api/entries/load-entry-detail:
+    get:
+      operationId: loadEntryDetail
+      summary: Entry detail for the edit sheet (staff only)
+      tags:
+      - Entries
+      description: Same payload as getEntryDetail; permission-checked wrapper.
+      x-permission: registration.write
+      x-source: src/server/actions/entries.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: entryId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryDetail'
+        '403': *id002
+        '404': *id003
+  /api/entries/update-entry:
+    post:
+      operationId: updateEntry
+      summary: Update an entry and its competitions
+      tags:
+      - Entries
+      description: 'Error key needsOrganizer (403): changing/withdrawing already-seated competitions needs planning.manage.'
+      x-permission: registration.write
+      x-source: src/server/actions/entries.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEntryRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/entries/set-entries-status:
+    post:
+      operationId: setEntriesStatus
+      summary: Withdraw or restore entries (index numbers never released)
+      tags:
+      - Entries
+      description: 'Error key needsOrganizer (403): changing/withdrawing already-seated competitions needs planning.manage. Audit entry.withdraw
+        / entry.restore per entry.'
+      x-permission: registration.write
+      x-source: src/server/actions/entries.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetEntriesStatusRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetEntriesStatusResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/entries/reissue-index-number:
+    post:
+      operationId: reissueIndexNumber
+      summary: Issue a fresh index number for an entry
+      tags:
+      - Entries
+      x-permission: planning.manage
+      x-source: src/server/actions/entries.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReissueIndexNumberRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReissueIndexNumberResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/import/validate-rows-action:
+    post:
+      operationId: validateRowsAction
+      summary: Validate and match a chunk of rows (max 200)
+      tags:
+      - Import
+      description: 'Operates on the edition in the session. Source error keys: validation (422), noEdition (404), failed (500), batch (409), archived
+        (409).'
+      x-permission: registration.write
+      x-source: src/server/actions/import.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidateRowsRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidateRowsResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+  /api/import/start-import-action:
+    post:
+      operationId: startImportAction
+      summary: Create an import batch (idempotent by file hash)
+      tags:
+      - Import
+      description: 'Operates on the edition in the session. Source error keys: validation (422), noEdition (404), failed (500), batch (409), archived
+        (409).'
+      x-permission: registration.write
+      x-source: src/server/actions/import.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartImportRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartImportResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: edition archived'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - archived
+  /api/import/commit-chunk-action:
+    post:
+      operationId: commitChunkAction
+      summary: Commit up to 200 rows in one transaction (safe to repeat)
+      tags:
+      - Import
+      description: 'Operates on the edition in the session. Source error keys: validation (422), noEdition (404), failed (500), batch (409), archived
+        (409).'
+      x-permission: registration.write
+      x-source: src/server/actions/import.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommitChunkRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommitChunkResponse'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: batch missing/not owned by edition'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - batch
+  /api/import/finish-import-action:
+    post:
+      operationId: finishImportAction
+      summary: Mark the import batch finished
+      tags:
+      - Import
+      description: 'Operates on the edition in the session. Source error keys: validation (422), noEdition (404), failed (500), batch (409), archived
+        (409).'
+      x-permission: registration.write
+      x-source: src/server/actions/import.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinishImportRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionOk'
+        '422': *id001
+        '403': *id002
+        '404': *id003
+        '409':
+          description: 'Conflict: batch missing'
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ActionError'
+                - type: object
+                  properties:
+                    error:
+                      type: string
+                      enum:
+                      - batch
+  /api/import/parse:
+    post:
+      operationId: importParse
+      summary: Upload and parse an .xlsx/.csv file (multipart field "file")
+      tags:
+      - Import
+      description: 'Route handler (operationId named after the route since it has no function name; its exported handler is POST). Error keys:
+        noFile, type, empty (400); size, tooManyRows (413); unreadable (422).'
+      x-permission: registration.write
+      x-source: src/app/api/import/parse/route.ts
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportParseRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportParseResponse'
+        '403': *id002
+        '404': *id003
+        '400':
+          description: noFile | type | empty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+        '413':
+          description: size | tooManyRows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/import/template:
+    get:
+      operationId: importTemplate
+      summary: Download the bilingual import template (.xlsx)
+      tags:
+      - Import
+      description: Route handler GET (no function name; operationId from route).
+      x-permission: registration.write
+      x-source: src/app/api/import/template/route.ts
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Excel workbook import-template.xlsx (participants, reference, notes sheets)
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403': *id002
+  /api/import/report/{batchId}:
+    get:
+      operationId: importReport
+      summary: Download the per-batch import report (.xlsx)
+      tags:
+      - Import
+      description: Route handler GET (no function name; operationId from route). Locale of labels follows the request locale.
+      x-permission: registration.write
+      x-source: src/app/api/import/report/[batchId]/route.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: batchId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Excel workbook <file>-report.xlsx (summary + rows)
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '403': *id002
+        '404': *id003
+  /api/setup/list-editions:
+    get:
+      operationId: listEditions
+      summary: List editions, newest first
+      tags:
+      - Setup
+      description: 'x-permission: no explicit permission (requireUser in the page); any authenticated staff.'
+      x-permission: any signed-in user
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EditionListItem'
+                required:
+                - items
+  /api/setup/get-edition:
+    get:
+      operationId: getEdition
+      summary: Get one edition
+      tags:
+      - Setup
+      description: Source returns null when missing -> 404.
+      x-permission: any signed-in user
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Edition'
+        '404': *id003
+  /api/setup/get-category-tree:
+    get:
+      operationId: getCategoryTree
+      summary: Categories with competitions and participant counts
+      tags:
+      - Setup
+      x-permission: setup.manage
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      parameters:
+      - &id004
+        name: editionId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CategoryNode'
+                required:
+                - items
+        '403': *id002
+  /api/setup/list-scheme-options:
+    get:
+      operationId: listSchemeOptions
+      summary: Marking scheme id/name pairs for pickers
+      tags:
+      - Setup
+      x-permission: setup.manage
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SchemeRef'
+                required:
+                - items
+        '403': *id002
+  /api/setup/list-rooms:
+    get:
+      operationId: listRooms
+      summary: Rooms with round counts
+      tags:
+      - Setup
+      x-permission: setup.manage
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RoomRow'
+                required:
+                - items
+        '403': *id002
+  /api/setup/list-clone-sources:
+    get:
+      operationId: listCloneSources
+      summary: Editions available to clone from
+      tags:
+      - Setup
+      x-permission: setup.manage
+      x-source: src/server/queries/setup.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: excludeId
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CloneSource'
+                required:
+                - items
+        '403': *id002
+  /api/schemes/list-schemes:
+    get:
+      operationId: listSchemes
+      summary: Marking schemes with usage/lock flags
+      tags:
+      - Schemes
+      x-permission: setup.manage
+      x-source: src/server/queries/schemes.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SchemeListItem'
+                required:
+                - items
+        '403': *id002
+  /api/schemes/get-scheme:
+    get:
+      operationId: getScheme
+      summary: One scheme with criteria and usage
+      tags:
+      - Schemes
+      x-permission: setup.manage
+      x-source: src/server/queries/schemes.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SchemeDetail'
+        '403': *id002
+        '404': *id003
+  /api/users/list-users:
+    get:
+      operationId: listUsers
+      summary: List staff users (active first, then by name)
+      tags:
+      - Users
+      description: x-permission follows the admin users page (users.manage).
+      x-permission: users.manage
+      x-source: src/server/queries/users.ts
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserRow'
+                required:
+                - items
+        '403': *id002
+  /api/people/list-people:
+    get:
+      operationId: listPeople
+      summary: Paged people list with search
+      tags:
+      - People
+      description: Source page size 25; response also carries pageCount in the source.
+      x-permission: registration.write
+      x-source: src/server/queries/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Name, Tamil name, person code, phone or YYYY-MM-DD DOB.
+      - &id005
+        name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - &id006
+        name: pageSize
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+        description: Convention default 50, max 200 (the TypeScript source uses a fixed page size, 25).
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonListRow'
+                  total:
+                    type: integer
+                    minimum: 0
+                required:
+                - items
+                - total
+        '403': *id002
+  /api/people/get-person-profile:
+    get:
+      operationId: getPersonProfile
+      summary: Person profile with entries, results and certificates
+      tags:
+      - People
+      x-permission: registration.write
+      x-source: src/server/queries/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonProfile'
+        '403': *id002
+        '404': *id003
+  /api/people/search-people-basic:
+    get:
+      operationId: searchPeopleBasic
+      summary: Quick people search (id, code, name, entry count)
+      tags:
+      - People
+      x-permission: registration.write
+      x-source: src/server/queries/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 8
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonBrief'
+                required:
+                - items
+        '403': *id002
+  /api/people/preview-merge:
+    get:
+      operationId: previewMerge
+      summary: 'Preview a merge: what moves and whether it is refused'
+      tags:
+      - People
+      x-permission: users.manage
+      x-source: src/server/queries/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: keepId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: removeId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MergePreview'
+        '403': *id002
+  /api/people/person-brief:
+    get:
+      operationId: personBrief
+      summary: Brief person card
+      tags:
+      - People
+      x-permission: registration.write
+      x-source: src/server/queries/people.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonBrief'
+        '403': *id002
+        '404': *id003
+  /api/people-search/search-people:
+    get:
+      operationId: searchPeople
+      summary: Ranked person search (name EN/TA, DOB, phone, person code)
+      tags:
+      - Registration
+      x-permission: registration.write
+      x-source: src/server/queries/people-search.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Fewer than 2 chars returns an empty list.
+      - name: editionId
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Edition to compute registered; session edition if omitted.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 8
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonMatch'
+                required:
+                - items
+        '403': *id002
+  /api/people-search/get-person-match:
+    get:
+      operationId: getPersonMatch
+      summary: One person with last-entry and registered info
+      tags:
+      - Registration
+      x-permission: registration.write
+      x-source: src/server/queries/people-search.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: editionId
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonMatch'
+        '403': *id002
+        '404': *id003
+  /api/people-search/search-schools:
+    get:
+      operationId: searchSchools
+      summary: Distinct schools by usage for autocomplete
+      tags:
+      - Registration
+      x-permission: registration.write
+      x-source: src/server/queries/people-search.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 8
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: string
+                required:
+                - items
+        '403': *id002
+  /api/people-search/duplicate-candidates:
+    get:
+      operationId: duplicateCandidates
+      summary: Candidate pool for duplicate detection (same DOB / phone)
+      tags:
+      - Registration
+      description: Up to 200 candidates; the caller runs findDuplicates on them.
+      x-permission: registration.write
+      x-source: src/server/queries/people-search.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: firstName
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: lastName
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: dateOfBirth
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: phone
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PersonDetails'
+                required:
+                - items
+        '403': *id002
+  /api/entries/list-entries:
+    get:
+      operationId: listEntries
+      summary: Paged entries of an edition with filters
+      tags:
+      - Entries
+      description: Source page size 25; invalid status/source filters are ignored.
+      x-permission: registration.write
+      x-source: src/server/queries/entries.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id004
+      - &id007
+        name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+        description: Index number, name or person code.
+      - &id008
+        name: category
+        in: query
+        required: false
+        schema:
+          type: string
+        description: ageCategoryId
+      - &id009
+        name: competition
+        in: query
+        required: false
+        schema:
+          type: string
+        description: competitionId (non-withdrawn participation)
+      - &id010
+        name: school
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - &id011
+        name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/EntryStatus'
+      - &id012
+        name: source
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/EntrySource'
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EntryListRow'
+                  total:
+                    type: integer
+                    minimum: 0
+                required:
+                - items
+                - total
+        '403': *id002
+  /api/entries/entry-filter-options:
+    get:
+      operationId: entryFilterOptions
+      summary: Categories, competitions and schools for filter dropdowns
+      tags:
+      - Entries
+      x-permission: registration.write
+      x-source: src/server/queries/entries.ts
+      security:
+      - staffSession: []
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryFilterOptions'
+        '403': *id002
+  /api/entries/get-entry-detail:
+    get:
+      operationId: getEntryDetail
+      summary: Entry detail incl. DOB and phone (staff only)
+      tags:
+      - Entries
+      x-permission: registration.write
+      x-source: src/server/queries/entries.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: entryId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntryDetail'
+        '403': *id002
+        '404': *id003
+  /api/export/entries:
+    get:
+      operationId: exportEntries
+      summary: Export entries of the session edition as .xlsx or .csv
+      tags:
+      - Entries
+      description: Route handler GET plus the exportEntries query (all matching rows, no pagination).
+      x-permission: registration.write
+      x-source: src/app/api/export/entries/route.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - xlsx
+          - csv
+          default: xlsx
+      - *id007
+      - *id008
+      - *id009
+      - *id010
+      - *id011
+      - *id012
+      responses:
+        '200':
+          description: 'entries-<year>.xlsx or .csv. Columns: Index number, Person code, First name, Last name, First name (Tamil), Last name
+            (Tamil), Category, School, Grade, Competitions, Status, Source, Phone. DOB is deliberately excluded.'
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv; charset=utf-8:
+              schema:
+                type: string
+              description: UTF-8 with BOM
+        '403': *id002
+        '404': *id003
+  /api/audit/list-audit:
+    get:
+      operationId: listAudit
+      summary: Paged audit log, newest first
+      tags:
+      - Audit
+      description: Source page size 25.
+      x-permission: users.manage
+      x-source: src/server/queries/audit.ts
+      security:
+      - staffSession: []
+      parameters:
+      - name: actor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Actor name (contains, case-insensitive) or exact actor id.
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+        description: contains, case-insensitive
+      - name: entity
+        in: query
+        required: false
+        schema:
+          type: string
+        description: entityType contains, or exact entityId
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+        description: Inclusive end of day (UTC).
+      - name: edition
+        in: query
+        required: false
+        schema:
+          type: string
+        description: editionId
+      - *id005
+      - *id006
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditLogRow'
+                  total:
+                    type: integer
+                    minimum: 0
+                  page:
+                    type: integer
+                  pageSize:
+                    type: integer
+                  pages:
+                    type: integer
+                required:
+                - items
+                - total
+        '403': *id002
+  /api/audit/audit-editions:
+    get:
+      operationId: auditEditions
+      summary: Editions for the audit filter dropdown
+      tags:
+      - Audit
+      x-permission: users.manage
+      x-source: src/server/queries/audit.ts
+      security:
+      - staffSession: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        year:
+                          type: integer
+                        name:
+                          type: string
+                      required:
+                      - id
+                      - year
+                      - name
+                required:
+                - items
+        '403': *id002
+components:
+  schemas:
+    EditionStatus:
+      type: string
+      enum:
+      - DRAFT
+      - REGISTRATION
+      - PLANNING
+      - COMPETING
+      - RESULTS
+      - ARCHIVED
+    Locale:
+      type: string
+      enum:
+      - en
+      - ta
+    CreatedId:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          id:
+            type: string
+        required:
+        - id
+    EditionBasicsForm:
+      type: object
+      properties:
+        year:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+          description: Must be unique across editions (else 422 fieldErrors.year=yearTaken).
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nameTa:
+          maxLength: 120
+          type:
+          - string
+          - 'null'
+        startDate:
+          format: date
+          type:
+          - string
+          - 'null'
+        endDate:
+          format: date
+          description: Must be >= startDate (else fieldErrors.endDate=dateOrder).
+          type:
+          - string
+          - 'null'
+        venue:
+          maxLength: 200
+          type:
+          - string
+          - 'null'
+        logo:
+          type: string
+          format: binary
+          description: 'Optional image, png/jpeg/webp/svg, max 2 MiB; sniffed against its content type. Errors: fieldErrors.logo = logoType |
+            logoSize.'
+      required:
+      - year
+      - name
+    UpdateEditionForm:
+      allOf:
+      - $ref: '#/components/schemas/EditionBasicsForm'
+      - type: object
+        properties:
+          removeLogo:
+            type: string
+            enum:
+            - '1'
+            description: '"1" clears the stored logo when no new logo is uploaded.'
+    SetEditionStatusRequest:
+      type: object
+      properties:
+        to:
+          $ref: '#/components/schemas/EditionStatus'
+      required:
+      - to
+    CloneOptions:
+      type: object
+      properties:
+        categories:
+          type: boolean
+        schemes:
+          type: boolean
+        competitions:
+          type: boolean
+        rooms:
+          type: boolean
+        templates:
+          type: boolean
+      required:
+      - categories
+      - schemes
+      - competitions
+      - rooms
+      - templates
+      description: competitions=true forces categories and schemes on.
+    CloneIntoEditionRequest:
+      type: object
+      properties:
+        targetId:
+          type: string
+          minLength: 1
+        sourceId:
+          type: string
+          minLength: 1
+          description: Must differ from targetId.
+        options:
+          $ref: '#/components/schemas/CloneOptions'
+      required:
+      - targetId
+      - sourceId
+      - options
+    CloneIntoEditionResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          copied:
+            type: object
+            properties:
+              categories:
+                type: integer
+                minimum: 0
+              schemes:
+                type: integer
+                minimum: 0
+              competitions:
+                type: integer
+                minimum: 0
+              rooms:
+                type: integer
+                minimum: 0
+              templates:
+                type: integer
+                minimum: 0
+        required:
+        - copied
+    ReorderRequest:
+      type: object
+      properties:
+        orderedIds:
+          type: array
+          items:
+            type: string
+          maxItems: 200
+          description: Every existing id exactly once, in the new order (else 422 invalid).
+      required:
+      - orderedIds
+    CategoryInput:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 12
+          pattern: ^[A-Za-z0-9_-]+$
+          description: Trimmed, stored upper-cased; unique per edition (fieldErrors.code=codeTaken).
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nameTa:
+          maxLength: 120
+          type:
+          - string
+          - 'null'
+        description:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+      required:
+      - code
+      - name
+    CompetitionInput:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 12
+          pattern: ^[A-Za-z0-9_-]+$
+          description: Stored upper-cased; unique per category (fieldErrors.code=codeTaken).
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nameTa:
+          maxLength: 120
+          type:
+          - string
+          - 'null'
+        description:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        markingSchemeId:
+          type: string
+          minLength: 1
+          description: Must belong to the same edition (else 404-style error key invalidScheme).
+        winnerPlaces:
+          type: integer
+          minimum: 1
+          maximum: 10
+        defaultJudges:
+          type: integer
+          minimum: 1
+          maximum: 15
+      required:
+      - code
+      - name
+      - markingSchemeId
+      - winnerPlaces
+      - defaultJudges
+    RoomInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        building:
+          maxLength: 80
+          type:
+          - string
+          - 'null'
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        notes:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+      required:
+      - name
+      - capacity
+    SettingsInput:
+      type: object
+      properties:
+        indexPattern:
+          type: string
+          maxLength: 80
+          description: Validated by validateIndexPattern (fieldErrors.indexPattern=pattern).
+        sequenceScope:
+          type: string
+          enum:
+          - EDITION
+          - CATEGORY
+        rankingMode:
+          type: string
+          enum:
+          - STANDARD
+          - DENSE
+        formatThreshold:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        participationCertsForAbsent:
+          type: boolean
+        publicResultsEnabled:
+          type: boolean
+      required:
+      - indexPattern
+      - sequenceScope
+      - rankingMode
+      - formatThreshold
+      - participationCertsForAbsent
+      - publicResultsEnabled
+    SchemeUsage:
+      type: object
+      properties:
+        competitions:
+          type: integer
+        lockedCompetitions:
+          type: integer
+          description: Competitions with rounds that already have marks/sheets.
+        lockedRounds:
+          type: integer
+      required:
+      - competitions
+      - lockedCompetitions
+      - lockedRounds
+    CriterionInput:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Existing criterion id to update in place; omit for new.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: 'Error keys: nameRequired, tooLong.'
+        nameTa:
+          type: string
+          maxLength: 120
+          default: ''
+        description:
+          type: string
+          maxLength: 500
+          default: ''
+        maxMarks:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000
+          multipleOf: 0.01
+          description: Max 2 decimals. Error key maxInvalid.
+        step:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 99
+          multipleOf: 0.01
+          description: Max 2 decimals; must be <= maxMarks (stepTooBig) and divide maxMarks evenly (stepNotDivisor). Error key stepInvalid.
+      required:
+      - name
+      - maxMarks
+      - step
+    SchemeInput:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          description: Omit to create a scheme in the session edition.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        nameTa:
+          type: string
+          maxLength: 120
+          default: ''
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionInput'
+          minItems: 1
+          maxItems: 30
+          description: 'Error keys: criteriaRequired, tooMany. Field error paths look like "criteria.0.maxMarks".'
+        confirmCopy:
+          type: boolean
+          default: false
+          description: Set true to accept copy-on-write when marks already exist.
+      required:
+      - name
+      - criteria
+    SaveSchemeResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          id:
+            type: string
+          copied:
+            type: boolean
+          repointedCompetitions:
+            type: integer
+          repointedRounds:
+            type: integer
+        required:
+        - id
+        - copied
+        - repointedCompetitions
+        - repointedRounds
+    SchemeNeedsCopy:
+      allOf:
+      - $ref: '#/components/schemas/ActionError'
+      - type: object
+        properties:
+          error:
+            type: string
+            enum:
+            - needsCopy
+          usage:
+            $ref: '#/components/schemas/SchemeUsage'
+          repoint:
+            type: object
+            properties:
+              competitions:
+                type: integer
+              rounds:
+                type: integer
+            required:
+            - competitions
+            - rounds
+        required:
+        - usage
+        - repoint
+    UserRole:
+      type: string
+      enum:
+      - ADMIN
+      - ORGANIZER
+      - DATA_ENTRY
+    CreateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          description: Trimmed and lower-cased; unique (error emailTaken).
+        role:
+          $ref: '#/components/schemas/UserRole'
+        locale:
+          $ref: '#/components/schemas/Locale'
+        password: &id013
+          type: string
+          minLength: 10
+          maxLength: 200
+          writeOnly: true
+          description: Error key "password" when too short/long.
+      required:
+      - name
+      - email
+      - role
+      - locale
+      - password
+    UpdateUserRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        role:
+          $ref: '#/components/schemas/UserRole'
+        locale:
+          $ref: '#/components/schemas/Locale'
+      required:
+      - id
+      - name
+      - role
+      - locale
+    SetUserActiveRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        active:
+          type: boolean
+      required:
+      - id
+      - active
+    ResetUserPasswordRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        password: *id013
+      required:
+      - id
+      - password
+    UpdatePersonRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        firstNameTa:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        lastNameTa:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        dateOfBirth:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          format: date
+        phone:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        email:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        address:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        guardianName:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        guardianPhone:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+        notes:
+          maxLength: 300
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - firstName
+      - lastName
+      - dateOfBirth
+    MergePeopleRequest:
+      type: object
+      properties:
+        keepId:
+          type: string
+          minLength: 1
+        removeId:
+          type: string
+          minLength: 1
+          description: Must differ from keepId.
+      required:
+      - keepId
+      - removeId
+    MergePeopleResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          moved:
+            type: integer
+            minimum: 0
+            description: Number of entries moved to keepId.
+        required:
+        - moved
+    MergeConflict:
+      allOf:
+      - $ref: '#/components/schemas/ActionError'
+      - type: object
+        properties:
+          error:
+            type: string
+            enum:
+            - mergeConflict
+          conflictYears:
+            type: array
+            items:
+              type: integer
+    PersonBrief:
+      type: object
+      properties:
+        id:
+          type: string
+        personCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        firstNameTa:
+          type:
+          - string
+          - 'null'
+        lastNameTa:
+          type:
+          - string
+          - 'null'
+        dateOfBirth: &id014
+          type: string
+          format: date
+        entryCount:
+          type: integer
+      required:
+      - id
+      - personCode
+      - firstName
+      - lastName
+      - dateOfBirth
+      - entryCount
+    PersonInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        firstNameTa:
+          type: string
+          maxLength: 100
+        lastNameTa:
+          type: string
+          maxLength: 100
+        dateOfBirth:
+          type: string
+          format: date
+          pattern: ^\d{4}-\d{2}-\d{2}$
+          description: Real calendar date, not in the future.
+        phone:
+          type: string
+          maxLength: 30
+        guardianName:
+          type: string
+          maxLength: 150
+        guardianPhone:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+          maxLength: 300
+      required:
+      - firstName
+      - lastName
+      - dateOfBirth
+    RegistrationInput:
+      type: object
+      properties:
+        personId:
+          type: string
+          minLength: 1
+          description: Existing person to attach the entry to; omit to create/match from `person`.
+        person:
+          $ref: '#/components/schemas/PersonInput'
+        school:
+          type: string
+          minLength: 1
+          maxLength: 200
+        grade:
+          type: string
+          minLength: 1
+          maxLength: 50
+        ageCategoryId:
+          type: string
+          minLength: 1
+        competitionIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          maxItems: 50
+        certificateLocale:
+          allOf:
+          - $ref: '#/components/schemas/Locale'
+          default: en
+        notes:
+          type: string
+          maxLength: 500
+      required:
+      - person
+      - school
+      - grade
+      - ageCategoryId
+      - competitionIds
+    CreateRegistrationResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          entryId:
+            type: string
+          indexNumber:
+            type: string
+          personId:
+            type: string
+          personCode:
+            type: string
+          personName:
+            type: string
+        required:
+        - entryId
+        - indexNumber
+        - personId
+        - personCode
+        - personName
+    PersonDetails:
+      type: object
+      properties:
+        id:
+          type: string
+        personCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        firstNameTa:
+          type:
+          - string
+          - 'null'
+        lastNameTa:
+          type:
+          - string
+          - 'null'
+        dateOfBirth: *id014
+        phone:
+          type:
+          - string
+          - 'null'
+        guardianName:
+          type:
+          - string
+          - 'null'
+        guardianPhone:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - personCode
+      - firstName
+      - lastName
+      - dateOfBirth
+    LastEntryInfo:
+      type: object
+      properties:
+        year:
+          type: integer
+        school:
+          type: string
+        grade:
+          type: string
+        categoryName:
+          type: string
+        categoryNameTa:
+          type:
+          - string
+          - 'null'
+      required:
+      - year
+      - school
+      - grade
+      - categoryName
+    PersonMatch:
+      allOf:
+      - $ref: '#/components/schemas/PersonDetails'
+      - type: object
+        properties:
+          score:
+            type: number
+          last:
+            oneOf:
+            - $ref: '#/components/schemas/LastEntryInfo'
+            - type: 'null'
+            description: Latest entry from another edition.
+          registered:
+            oneOf:
+            - type: object
+              properties:
+                entryId:
+                  type: string
+                indexNumber:
+                  type: string
+              required:
+              - entryId
+              - indexNumber
+            - type: 'null'
+            description: Set when already registered in the target edition.
+        required:
+        - score
+        - last
+        - registered
+    DuplicateCheck:
+      type: object
+      properties:
+        exact:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonDetails'
+        likely:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonDetails'
+      required:
+      - exact
+      - likely
+    EntryStatus:
+      type: string
+      enum:
+      - REGISTERED
+      - WITHDRAWN
+    EntrySource:
+      type: string
+      enum:
+      - MANUAL
+      - IMPORT
+      - ONLINE
+    UpdateEntryRequest:
+      type: object
+      properties:
+        entryId:
+          type: string
+          minLength: 1
+        school:
+          type: string
+          minLength: 1
+          maxLength: 200
+        grade:
+          type: string
+          minLength: 1
+          maxLength: 20
+        ageCategoryId:
+          type: string
+          minLength: 1
+          description: Must be in the entry's edition.
+        competitionIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          description: All must belong to ageCategoryId (error competitionCategory).
+        certificateLocale:
+          $ref: '#/components/schemas/Locale'
+        notes:
+          type: string
+          maxLength: 1000
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - entryId
+      - school
+      - grade
+      - ageCategoryId
+      - competitionIds
+      - certificateLocale
+    SetEntriesStatusRequest:
+      type: object
+      properties:
+        entryIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          maxItems: 500
+        status:
+          $ref: '#/components/schemas/EntryStatus'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - entryIds
+      - status
+    SetEntriesStatusResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          count:
+            type: integer
+            minimum: 0
+            description: Entries actually changed.
+        required:
+        - count
+    ReissueIndexNumberRequest:
+      type: object
+      properties:
+        entryId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Error key reasonRequired when invalid.
+      required:
+      - entryId
+      - reason
+    ReissueIndexNumberResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          indexNumber:
+            type: string
+        required:
+        - indexNumber
+    ImportField:
+      type: string
+      enum:
+      - firstName
+      - lastName
+      - firstNameTa
+      - lastNameTa
+      - dateOfBirth
+      - school
+      - grade
+      - category
+      - competitions
+      - phone
+      - guardianName
+      - guardianPhone
+      - email
+      - address
+    ImportRawRow:
+      type: object
+      properties:
+        firstName:
+          type: string
+          maxLength: 1000
+          default: ''
+        lastName:
+          type: string
+          maxLength: 1000
+          default: ''
+        firstNameTa:
+          type: string
+          maxLength: 1000
+          default: ''
+        lastNameTa:
+          type: string
+          maxLength: 1000
+          default: ''
+        dateOfBirth:
+          type: string
+          maxLength: 1000
+          default: ''
+        school:
+          type: string
+          maxLength: 1000
+          default: ''
+        grade:
+          type: string
+          maxLength: 1000
+          default: ''
+        category:
+          type: string
+          maxLength: 1000
+          default: ''
+        competitions:
+          type: string
+          maxLength: 1000
+          default: ''
+        phone:
+          type: string
+          maxLength: 1000
+          default: ''
+        guardianName:
+          type: string
+          maxLength: 1000
+          default: ''
+        guardianPhone:
+          type: string
+          maxLength: 1000
+          default: ''
+        email:
+          type: string
+          maxLength: 1000
+          default: ''
+        address:
+          type: string
+          maxLength: 1000
+          default: ''
+      description: 'Raw cell text per import field; missing fields default to "". Required for a valid row: firstName, lastName, dateOfBirth,
+        school, grade, category, competitions.'
+    ImportIssue:
+      type: object
+      properties:
+        field:
+          $ref: '#/components/schemas/ImportField'
+        code:
+          type: string
+          enum:
+          - required
+          - invalidDate
+          - futureDate
+          - unknownCategory
+          - unknownCompetition
+          - invalidPhone
+          - invalidEmail
+        value:
+          type: string
+      required:
+      - field
+      - code
+    ImportNormalizedRow:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        firstNameTa:
+          type: string
+        lastNameTa:
+          type: string
+        dateOfBirth: *id014
+        school:
+          type: string
+        grade:
+          type: string
+        categoryId:
+          type: string
+        categoryCode:
+          type: string
+        competitionIds:
+          type: array
+          items:
+            type: string
+        phone:
+          type: string
+        guardianName:
+          type: string
+        guardianPhone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+    ImportCandidate:
+      type: object
+      properties:
+        ref:
+          oneOf:
+          - type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - person
+              personId:
+                type: string
+            required:
+            - kind
+            - personId
+          - type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - row
+              rowIndex:
+                type: integer
+            required:
+            - kind
+            - rowIndex
+        name:
+          type: string
+        dateOfBirth:
+          format: date
+          type:
+          - string
+          - 'null'
+        school:
+          type: string
+        strength:
+          type: string
+          enum:
+          - exact
+          - likely
+      required:
+      - ref
+      - name
+      - dateOfBirth
+      - strength
+    ImportRowResult:
+      type: object
+      properties:
+        index:
+          type: integer
+          minimum: 0
+          description: 0-based data row index.
+        raw:
+          $ref: '#/components/schemas/ImportRawRow'
+        status:
+          type: string
+          enum:
+          - NEW
+          - MATCHED
+          - DUPLICATE
+          - ERROR
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportIssue'
+        values:
+          oneOf:
+          - $ref: '#/components/schemas/ImportNormalizedRow'
+          - type: 'null'
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportCandidate'
+        alreadyRegistered:
+          type: boolean
+      required:
+      - index
+      - raw
+      - status
+      - issues
+      - values
+      - candidates
+      - alreadyRegistered
+    ValidateRowsRequest:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              index: &id015
+                type: integer
+                minimum: 0
+                maximum: 1000000
+              raw:
+                $ref: '#/components/schemas/ImportRawRow'
+            required:
+            - index
+            - raw
+          minItems: 1
+          maxItems: 200
+      required:
+      - rows
+    ValidateRowsResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          rows:
+            type: array
+            items:
+              $ref: '#/components/schemas/ImportRowResult'
+        required:
+        - rows
+    StartImportRequest:
+      type: object
+      properties:
+        fileName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        fileHash:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: SHA-256 hex of the file; makes the call idempotent.
+        rowCount:
+          type: integer
+          minimum: 1
+          maximum: 20000
+      required:
+      - fileName
+      - fileHash
+      - rowCount
+    StartImportResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          batchId:
+            type: string
+          existing:
+            oneOf:
+            - type: string
+              enum:
+              - RUNNING
+              - DONE
+            - type: 'null'
+            description: Non-null when a batch for the same file already exists.
+        required:
+        - batchId
+        - existing
+    ImportRowDecision:
+      oneOf:
+      - type: object
+        properties:
+          kind:
+            type: string
+            enum:
+            - new
+        required:
+        - kind
+      - type: object
+        properties:
+          kind:
+            type: string
+            enum:
+            - person
+          personId:
+            type: string
+            minLength: 1
+        required:
+        - kind
+        - personId
+      - type: object
+        properties:
+          kind:
+            type: string
+            enum:
+            - row
+          rowIndex: *id015
+        required:
+        - kind
+        - rowIndex
+      discriminator:
+        propertyName: kind
+    ImportReportRow:
+      type: object
+      properties:
+        index:
+          type: integer
+        name:
+          type: string
+        outcome:
+          type: string
+          enum:
+          - CREATED
+          - LINKED
+          - SKIPPED
+          - ERROR
+        reason:
+          type: string
+          description: i18n key under import.report.reasons
+        indexNumber:
+          type: string
+        personCode:
+          type: string
+        personId:
+          type: string
+      required:
+      - index
+      - name
+      - outcome
+    CommitChunkRequest:
+      type: object
+      properties:
+        batchId:
+          type: string
+          minLength: 1
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              index: *id015
+              raw:
+                $ref: '#/components/schemas/ImportRawRow'
+              decision:
+                $ref: '#/components/schemas/ImportRowDecision'
+            required:
+            - index
+            - raw
+            - decision
+          minItems: 1
+          maxItems: 200
+        knownPersons:
+          type: object
+          additionalProperties:
+            type: string
+          default: {}
+          description: rowIndex (as string) -> personId from earlier chunks, for "same as row N" decisions.
+      required:
+      - batchId
+      - rows
+    CommitChunkResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          rows:
+            type: array
+            items:
+              $ref: '#/components/schemas/ImportReportRow'
+          persons:
+            type: object
+            additionalProperties:
+              type: string
+            description: rowIndex -> personId created/linked in this chunk.
+        required:
+        - rows
+        - persons
+    FinishImportRequest:
+      type: object
+      properties:
+        batchId:
+          type: string
+          minLength: 1
+      required:
+      - batchId
+    ImportParseRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: .xlsx or .csv, max 10 MiB, max 5000 data rows.
+      required:
+      - file
+    ImportParseResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          fileName:
+            type: string
+          fileHash:
+            type: string
+          headers:
+            type: array
+            items:
+              type: string
+          rows:
+            type: array
+            items:
+              type: array
+              items:
+                type: string
+            description: Raw cell text, row-major.
+          mapping:
+            type: object
+            additionalProperties:
+              type:
+              - integer
+              - 'null'
+            description: ImportField -> guessed column index (or null).
+          existing:
+            oneOf:
+            - type: object
+              properties:
+                batchId:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                  - RUNNING
+                  - DONE
+              required:
+              - batchId
+              - status
+            - type: 'null'
+        required:
+        - fileName
+        - fileHash
+        - headers
+        - rows
+        - mapping
+        - existing
+    Edition:
+      type: object
+      properties:
+        id:
+          type: string
+        year:
+          type: integer
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+        status:
+          $ref: '#/components/schemas/EditionStatus'
+        startDate:
+          format: date
+          type:
+          - string
+          - 'null'
+        endDate:
+          format: date
+          type:
+          - string
+          - 'null'
+        venue:
+          type:
+          - string
+          - 'null'
+        indexPattern:
+          type: string
+        sequenceScope:
+          type: string
+          enum:
+          - EDITION
+          - CATEGORY
+        rankingMode:
+          type: string
+          enum:
+          - STANDARD
+          - DENSE
+        formatThreshold:
+          type: integer
+        participationCertsForAbsent:
+          type: boolean
+        publicResultsEnabled:
+          type: boolean
+        logoUrl:
+          type:
+          - string
+          - 'null'
+        createdAt: &id016
+          type: string
+          format: date-time
+        updatedAt: *id016
+      required:
+      - id
+      - year
+      - name
+      - status
+    EditionListItem:
+      allOf:
+      - $ref: '#/components/schemas/Edition'
+      - type: object
+        properties:
+          _count:
+            type: object
+            properties:
+              ageCategories:
+                type: integer
+              entries:
+                type: integer
+              rooms:
+                type: integer
+              markingSchemes:
+                type: integer
+    SchemeRef:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - name
+    CompetitionNode:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        format:
+          enum:
+          - SINGLE
+          - HEATS_FINAL
+          - null
+          type:
+          - string
+          - 'null'
+        winnerPlaces:
+          type: integer
+        defaultJudges:
+          type: integer
+        markingScheme:
+          $ref: '#/components/schemas/SchemeRef'
+        participants:
+          type: integer
+          description: Non-withdrawn, REGISTERED entries.
+      required:
+      - id
+      - code
+      - name
+      - winnerPlaces
+      - defaultJudges
+      - markingScheme
+      - participants
+    CategoryNode:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+        description:
+          type:
+          - string
+          - 'null'
+        entryCount:
+          type: integer
+        competitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompetitionNode'
+      required:
+      - id
+      - code
+      - name
+      - entryCount
+      - competitions
+    RoomRow:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        building:
+          type:
+          - string
+          - 'null'
+        capacity:
+          type: integer
+        notes:
+          type:
+          - string
+          - 'null'
+        roundCount:
+          type: integer
+      required:
+      - id
+      - name
+      - capacity
+      - roundCount
+    CloneSource:
+      type: object
+      properties:
+        id:
+          type: string
+        year:
+          type: integer
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+        counts:
+          type: object
+          properties:
+            categories:
+              type: integer
+            competitions:
+              type: integer
+            schemes:
+              type: integer
+            rooms:
+              type: integer
+            templates:
+              type: integer
+      required:
+      - id
+      - year
+      - name
+      - counts
+    SchemeListItem:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        nameTa:
+          type:
+          - string
+          - 'null'
+        criteriaCount:
+          type: integer
+        total:
+          type: number
+          description: Sum of maxMarks, 2 dp.
+        competitions:
+          type: integer
+        rounds:
+          type: integer
+        locked:
+          type: boolean
+      required:
+      - id
+      - name
+      - criteriaCount
+      - total
+      - competitions
+      - rounds
+      - locked
+    SchemeDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        editionId:
+          type: string
+        name:
+          type: string
+        nameTa:
+          type: string
+        criteria:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              nameTa:
+                type: string
+              description:
+                type: string
+              maxMarks:
+                type: number
+              step:
+                type: number
+            required:
+            - id
+            - name
+            - maxMarks
+            - step
+        usage:
+          $ref: '#/components/schemas/SchemeUsage'
+      required:
+      - id
+      - editionId
+      - name
+      - criteria
+      - usage
+    UserRow:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+        locale:
+          type: string
+        active:
+          type: boolean
+        lastLoginAt:
+          format: date-time
+          type:
+          - string
+          - 'null'
+        createdAt: *id016
+      required:
+      - id
+      - name
+      - email
+      - role
+      - locale
+      - active
+      - createdAt
+      description: Never includes passwordHash.
+    PersonListRow:
+      type: object
+      properties:
+        id:
+          type: string
+        personCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        firstNameTa:
+          type:
+          - string
+          - 'null'
+        lastNameTa:
+          type:
+          - string
+          - 'null'
+        dateOfBirth: *id014
+        phone:
+          type:
+          - string
+          - 'null'
+        lastSchool:
+          type:
+          - string
+          - 'null'
+        years:
+          type: array
+          items:
+            type: integer
+          description: Years with a REGISTERED entry.
+      required:
+      - id
+      - personCode
+      - firstName
+      - lastName
+      - dateOfBirth
+      - years
+    PersonProfile:
+      type: object
+      properties:
+        id:
+          type: string
+        personCode:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        firstNameTa:
+          type:
+          - string
+          - 'null'
+        lastNameTa:
+          type:
+          - string
+          - 'null'
+        dateOfBirth: *id014
+        phone:
+          type:
+          - string
+          - 'null'
+        email:
+          type:
+          - string
+          - 'null'
+        address:
+          type:
+          - string
+          - 'null'
+        guardianName:
+          type:
+          - string
+          - 'null'
+        guardianPhone:
+          type:
+          - string
+          - 'null'
+        notes:
+          type:
+          - string
+          - 'null'
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              indexNumber:
+                type: string
+              school:
+                type: string
+              grade:
+                type: string
+              status:
+                $ref: '#/components/schemas/EntryStatus'
+              edition:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  year:
+                    type: integer
+                  name:
+                    type: string
+                  nameTa:
+                    type:
+                    - string
+                    - 'null'
+              category:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  name:
+                    type: string
+                  nameTa:
+                    type:
+                    - string
+                    - 'null'
+              certificates:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    serial:
+                      type: string
+                    kind:
+                      type: string
+                    place:
+                      type:
+                      - integer
+                      - 'null'
+                    participationId:
+                      type:
+                      - string
+                      - 'null'
+              competitions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    withdrawn:
+                      type: boolean
+                    competition:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        nameTa:
+                          type:
+                          - string
+                          - 'null'
+                    place:
+                      type:
+                      - integer
+                      - 'null'
+                    result:
+                      oneOf:
+                      - type: object
+                        properties:
+                          round:
+                            type: string
+                            description: Localised round label
+                          rank:
+                            type: integer
+                          average:
+                            type: number
+                      - type: 'null'
+      required:
+      - id
+      - personCode
+      - firstName
+      - lastName
+      - dateOfBirth
+      - entries
+    MergeSide:
+      allOf:
+      - $ref: '#/components/schemas/PersonBrief'
+      - type: object
+        properties:
+          phone:
+            type:
+            - string
+            - 'null'
+          email:
+            type:
+            - string
+            - 'null'
+          entries:
+            type: array
+            items:
+              type: object
+              properties:
+                id:
+                  type: string
+                year:
+                  type: integer
+                editionId:
+                  type: string
+                indexNumber:
+                  type: string
+                school:
+                  type: string
+                category:
+                  type: string
+                status:
+                  $ref: '#/components/schemas/EntryStatus'
+    MergePreview:
+      type: object
+      properties:
+        error:
+          oneOf:
+          - type: string
+            enum:
+            - same
+            - missing
+          - type: 'null'
+        keep:
+          $ref: '#/components/schemas/MergeSide'
+        remove:
+          $ref: '#/components/schemas/MergeSide'
+        conflictYears:
+          type: array
+          items:
+            type: integer
+      required:
+      - error
+      description: error is null on success; "same" / "missing" otherwise (then keep/remove/conflictYears are absent).
+    EntryListRow:
+      type: object
+      properties:
+        id:
+          type: string
+        editionId:
+          type: string
+        personId:
+          type: string
+        ageCategoryId:
+          type: string
+        indexNumber:
+          type: string
+        indexSeq:
+          type: integer
+        school:
+          type: string
+        grade:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntryStatus'
+        source:
+          $ref: '#/components/schemas/EntrySource'
+        notes:
+          type:
+          - string
+          - 'null'
+        certificateLocale:
+          $ref: '#/components/schemas/Locale'
+        createdAt: *id016
+        person:
+          type: object
+          properties:
+            id:
+              type: string
+            personCode:
+              type: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            firstNameTa:
+              type:
+              - string
+              - 'null'
+            lastNameTa:
+              type:
+              - string
+              - 'null'
+        ageCategory:
+          type: object
+          properties:
+            id:
+              type: string
+            code:
+              type: string
+            name:
+              type: string
+            nameTa:
+              type:
+              - string
+              - 'null'
+        participations:
+          type: array
+          items:
+            type: object
+            properties:
+              competition:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  code:
+                    type: string
+                  name:
+                    type: string
+                  nameTa:
+                    type:
+                    - string
+                    - 'null'
+                  sortOrder:
+                    type: integer
+      required:
+      - id
+      - indexNumber
+      - school
+      - grade
+      - status
+      - source
+      - person
+      - ageCategory
+      - participations
+      description: Entry row; the Prisma entry also carries further scalar columns.
+    EntryFilterOptions:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              code:
+                type: string
+              name:
+                type: string
+              nameTa:
+                type:
+                - string
+                - 'null'
+              competitions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    nameTa:
+                      type:
+                      - string
+                      - 'null'
+        schools:
+          type: array
+          items:
+            type: string
+          description: Up to 500 distinct schools.
+      required:
+      - categories
+      - schools
+    EntryDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        editionId:
+          type: string
+        indexNumber:
+          type: string
+        status:
+          $ref: '#/components/schemas/EntryStatus'
+        source:
+          $ref: '#/components/schemas/EntrySource'
+        school:
+          type: string
+        grade:
+          type: string
+        notes:
+          type: string
+        certificateLocale:
+          $ref: '#/components/schemas/Locale'
+        ageCategoryId:
+          type: string
+        createdAt: *id016
+        person:
+          type: object
+          properties:
+            id:
+              type: string
+            personCode:
+              type: string
+            firstName:
+              type: string
+            lastName:
+              type: string
+            firstNameTa:
+              type:
+              - string
+              - 'null'
+            lastNameTa:
+              type:
+              - string
+              - 'null'
+            dateOfBirth: *id014
+            phone:
+              type:
+              - string
+              - 'null'
+        competitionIds:
+          type: array
+          items:
+            type: string
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              code:
+                type: string
+              name:
+                type: string
+              nameTa:
+                type:
+                - string
+                - 'null'
+              competitions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    nameTa:
+                      type:
+                      - string
+                      - 'null'
+        seatedByCompetition:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: competitionId -> first round already seated.
+      required:
+      - id
+      - editionId
+      - indexNumber
+      - status
+      - person
+      - competitionIds
+      - categories
+      - seatedByCompetition
+    AuditLogRow:
+      type: object
+      properties:
+        id:
+          type: string
+        at: *id016
+        actorType:
+          type: string
+        actorId:
+          type:
+          - string
+          - 'null'
+        actorName:
+          type:
+          - string
+          - 'null'
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+        editionId:
+          type:
+          - string
+          - 'null'
+        before:
+          description: JSON snapshot; never contains password hashes.
+        after: {}
+        reason:
+          type:
+          - string
+          - 'null'
+        ip:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - at
+      - actorType
+      - action
+      - entityType
+      - entityId

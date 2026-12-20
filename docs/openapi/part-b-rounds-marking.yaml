@@ -1,0 +1,2817 @@
+# OpenAPI 3.1 fragment: rounds, planning, advancement, seating, marks, judges, judge session.
+# Generated for part B; ActionOk, ActionError, FieldErrors and components.responses (Invalid, Forbidden, NotFound) are defined elsewhere.
+paths:
+  /api/rounds/clear-plan:
+    post:
+      operationId: clearPlan
+      tags:
+      - rounds
+      summary: Remove every round of a competition (back to unplanned)
+      x-permission: planning.manage
+      x-source: src/server/actions/rounds.ts#clearPlan
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClearPlanRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: frozen, reasonRequired'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/planning/save-plan:
+    post:
+      operationId: savePlan
+      tags:
+      - planning
+      summary: Save the plan (rounds and seats) for one competition
+      x-permission: planning.manage
+      x-source: src/server/actions/planning.ts#savePlan
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavePlanRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: emptyHeat, frozen, reasonRequired, participantsChanged'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/advancement/confirm-advancement:
+    post:
+      operationId: confirmAdvancement
+      tags:
+      - advancement
+      summary: Confirm or redo advancement and create/replace the final round
+      x-permission: advancement.confirm
+      x-source: src/server/actions/advancement.ts#confirmAdvancement
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmAdvancementRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: notHeats, heatsNotLocked, finalSeated, nobodyAdvances'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/planning/get-counts-matrix:
+    get:
+      operationId: getCountsMatrix
+      tags:
+      - planning
+      summary: Participant counts per category and competition
+      x-permission: planning.manage
+      x-source: src/server/queries/planning.ts#getCountsMatrix
+      security:
+      - staffSession: []
+      parameters:
+      - &id002
+        name: editionId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - &id001
+        name: locale
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - en
+          - ta
+          default: en
+        description: 'Selects the localized name fields (deviation from conventions: these reads return localized text, see source `locale` argument).'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountsMatrix'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/planning/get-planner-data:
+    get:
+      operationId: getPlannerData
+      tags:
+      - planning
+      summary: Round planner data for one competition (404 when not found)
+      x-permission: planning.manage
+      x-source: src/server/queries/planning.ts#getPlannerData
+      security:
+      - staffSession: []
+      parameters:
+      - name: competitionId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlannerData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/planning/get-round-rows:
+    get:
+      operationId: getRoundRows
+      tags:
+      - planning
+      summary: All rounds of an edition
+      x-permission: planning.manage
+      x-source: src/server/queries/planning.ts#getRoundRows
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoundRowList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/seating/set-round-schedule:
+    post:
+      operationId: setRoundSchedule
+      tags:
+      - seating
+      summary: Set room, time and duration of a round
+      x-permission: planning.manage
+      x-source: src/server/actions/seating.ts#setRoundSchedule
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetRoundScheduleRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetRoundScheduleResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: locked'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/seating/generate-seating:
+    post:
+      operationId: generateSeating
+      tags:
+      - seating
+      summary: Renumber the seats of a round in index or seeded random order
+      x-permission: planning.manage
+      x-source: src/server/actions/seating.ts#generateSeating
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateSeatingRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateSeatingResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: locked, noSeats'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/seating/mark-seated:
+    post:
+      operationId: markSeated
+      tags:
+      - seating
+      summary: Move DRAFT rounds to SEATED
+      x-permission: planning.manage
+      x-source: src/server/actions/seating.ts#markSeated
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkSeatedRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkSeatedResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: needsRoomAndTime'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/seating/get-seating-data:
+    get:
+      operationId: getSeatingData
+      tags:
+      - seating
+      summary: Rounds and rooms for the seating screen
+      x-permission: planning.manage
+      x-source: src/server/queries/seating.ts#getSeatingData
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatingData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/marks/save-mark:
+    post:
+      operationId: saveMark
+      tags:
+      - marks
+      summary: Autosave one mark cell
+      x-permission: marks.enter
+      x-source: src/server/actions/marks.ts#saveMark
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveMarkRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveMarkResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, DIGITAL_ROUND, ROUND_CLOSED, NOT_ASSIGNED, ABSENT, SHEET_LOCKED,
+            (mark validation keys from validateMark, e.g. out of range / step)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/set-attendance:
+    post:
+      operationId: setAttendance
+      tags:
+      - marks
+      summary: Set attendance of a seat
+      x-permission: marks.enter
+      x-source: src/server/actions/marks.ts#setAttendance
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetAttendanceRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, ROUND_CLOSED, SHEET_LOCKED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/submit-sheet:
+    post:
+      operationId: submitSheet
+      tags:
+      - marks
+      summary: Submit and lock one judge sheet
+      x-permission: marksheet.submit
+      x-source: src/server/actions/marks.ts#submitSheet
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitSheetRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmitSheetResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, DIGITAL_ROUND, ROUND_CLOSED, INCOMPLETE, SHEET_LOCKED, ATTENDANCE_UNSET,
+            NO_PRESENT'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/lock-round:
+    post:
+      operationId: lockRound
+      tags:
+      - marks
+      summary: Organizer lock of a round
+      x-permission: planning.manage
+      x-source: src/server/actions/marks.ts#lockRound
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LockRoundRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, ROUND_CLOSED, NO_SUBMITTED, REASON_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/unlock-sheet:
+    post:
+      operationId: unlockSheet
+      tags:
+      - marks
+      summary: 'Admin: reopen a submitted sheet'
+      x-permission: marksheet.unlock
+      x-source: src/server/actions/marks.ts#unlockSheet
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnlockSheetRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnlockSheetResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, NOT_SUBMITTED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/switch-round-to-paper:
+    post:
+      operationId: switchRoundToPaper
+      tags:
+      - marks
+      summary: Switch a DIGITAL round to PAPER
+      x-permission: planning.manage
+      x-source: src/server/actions/marks.ts#switchRoundToPaper
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchRoundToPaperRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: NOT_FOUND, SHEET_LOCKED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/marks/list-markable-rounds:
+    get:
+      operationId: listMarkableRounds
+      tags:
+      - marks
+      summary: Rounds that can receive marks
+      x-permission: marks.enter
+      x-source: src/server/queries/marks.ts#listMarkableRounds
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkableRoundList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/marks/get-sheet-data:
+    get:
+      operationId: getSheetData
+      tags:
+      - marks
+      summary: Mark-entry grid data for one round and judge slot (404 when round not found)
+      x-permission: marks.enter
+      x-source: src/server/queries/marks.ts#getSheetData
+      security:
+      - staffSession: []
+      parameters:
+      - name: roundId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: slot
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Judge slot; omit for null (no judge selected).
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SheetData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/judges/create-judge:
+    post:
+      operationId: createJudge
+      tags:
+      - judges
+      summary: Create a judge in the current edition
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#createJudge
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJudgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateJudgeResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/update-judge:
+    post:
+      operationId: updateJudge
+      tags:
+      - judges
+      summary: Update a judge
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#updateJudge
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateJudgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/delete-judge:
+    post:
+      operationId: deleteJudge
+      tags:
+      - judges
+      summary: Delete a judge (blocked once the judge has sheets)
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#deleteJudge
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteJudgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: hasSheets, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/assign-judge:
+    post:
+      operationId: assignJudge
+      tags:
+      - judges
+      summary: Assign a judge to a round
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#assignJudge
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignJudgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignJudgeResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: locked, alreadyAssigned, slotTaken, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/change-slot:
+    post:
+      operationId: changeSlot
+      tags:
+      - judges
+      summary: Change the slot of a judge assignment
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#changeSlot
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeSlotRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: locked, slotTaken, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/unassign-judge:
+    post:
+      operationId: unassignJudge
+      tags:
+      - judges
+      summary: Remove a judge assignment
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#unassignJudge
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnassignJudgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: locked, hasSheets, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/set-mark-source:
+    post:
+      operationId: setMarkSource
+      tags:
+      - judges
+      summary: Set per-round mark source
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#setMarkSource
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetMarkSourceRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: noChange, locked, reasonRequired, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/generate-access-code:
+    post:
+      operationId: generateAccessCode
+      tags:
+      - judges
+      summary: Create an access code and revoke earlier active ones
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#generateAccessCode
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateAccessCodeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateAccessCodeResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: badWindow, noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/revoke-access-code:
+    post:
+      operationId: revokeAccessCode
+      tags:
+      - judges
+      summary: Revoke all active access codes of a judge
+      x-permission: judges.manage
+      x-source: src/server/actions/judges.ts#revokeAccessCode
+      security:
+      - staffSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevokeAccessCodeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevokeAccessCodeResponse'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Business-rule conflict. `error` is one of: noEdition'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionError'
+  /api/judges/get-judges-data:
+    get:
+      operationId: getJudgesData
+      tags:
+      - judges
+      summary: Judges, assignments, code state and rounds of an edition
+      x-permission: judges.manage
+      x-source: src/server/queries/judges.ts#getJudgesData
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgesData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/judges/get-judge-progress:
+    get:
+      operationId: getJudgeProgress
+      tags:
+      - judges
+      summary: Sheets submitted vs assigned per judge
+      x-permission: judges.manage
+      x-source: src/server/queries/judges.ts#getJudgeProgress
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeProgressList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/judges/get-judge-card-data:
+    get:
+      operationId: getJudgeCardData
+      tags:
+      - judges
+      summary: Printable judge card data (404 when judge not in edition)
+      x-permission: judges.manage
+      x-source: src/server/queries/judges.ts#getJudgeCardData
+      security:
+      - staffSession: []
+      parameters:
+      - *id002
+      - name: judgeId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeCardData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/judge/sign-in-with-code:
+    post:
+      operationId: signInWithCode
+      tags:
+      - judge
+      summary: Sign a judge in with an access code
+      x-permission: none (public; rate limited, judge session cookie is issued)
+      x-source: src/server/actions/judge.ts#signInWithCode
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInWithCodeRequest'
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInResult'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          description: 'Code expired, revoked or not yet valid (`error`: expired, revoked, notYet).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          description: 'Rate limited (`error`: rate).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInError'
+  /api/judge/sign-out-judge:
+    post:
+      operationId: signOutJudge
+      tags:
+      - judge
+      summary: End the judge session
+      x-permission: judge session
+      x-source: src/server/actions/judge.ts#signOutJudge
+      security:
+      - judgeSession: []
+      responses:
+        '200':
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/judge/save-judge-draft:
+    post:
+      operationId: saveJudgeDraft
+      tags:
+      - judge
+      summary: Debounced autosave of marks, attendance and notes
+      x-permission: judge session
+      x-source: src/server/actions/judge.ts#saveJudgeDraft
+      security:
+      - judgeSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveJudgeDraftRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveJudgeDraftResponse'
+        '401':
+          description: 'No judge session (`error`: session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeFail'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: '`error`: locked or incomplete (with `missing`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeFail'
+      x-audit: roundseat.attendance
+  /api/judge/submit-judge-sheet:
+    post:
+      operationId: submitJudgeSheet
+      tags:
+      - judge
+      summary: Final submit of the judge sheet
+      x-permission: judge session
+      x-source: src/server/actions/judge.ts#submitJudgeSheet
+      security:
+      - judgeSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitJudgeSheetRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionOk'
+        '401':
+          description: 'No judge session (`error`: session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeFail'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: '`error`: locked or incomplete (with `missing`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeFail'
+      x-audit: marksheet.submit
+  /api/judge/judge-rounds:
+    get:
+      operationId: judgeRounds
+      tags:
+      - judge
+      summary: DIGITAL rounds assigned to the signed-in judge (judgeId taken from the session)
+      x-permission: judge session
+      x-source: src/server/queries/judge.ts#judgeRounds
+      security:
+      - judgeSession: []
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeRoundCardList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+  /api/judge/judge-marking-data:
+    get:
+      operationId: judgeMarkingData
+      tags:
+      - judge
+      summary: Marking sheet of one round for the signed-in judge (404 unless a DIGITAL round assigned to the judge)
+      x-permission: judge session
+      x-source: src/server/queries/judge.ts#judgeMarkingData
+      security:
+      - judgeSession: []
+      parameters:
+      - name: roundId
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeMarkingData'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /judge/link:
+    get:
+      operationId: judgeLink
+      tags:
+      - judge
+      summary: 'QR link target: signs the judge in with a link token, then redirects'
+      x-permission: none (public; rate limited)
+      x-source: src/app/judge/link/route.ts#GET
+      servers:
+      - url: /
+        description: 'Not under /api: a browser navigation target.'
+      security: []
+      parameters:
+      - name: t
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+        description: Link token from the QR code.
+      responses:
+        '302':
+          description: 'Redirect to /judge/rounds on success (judge cookie set); to /judge?e=<error> on failure (error: invalid, rate, expired,
+            revoked, notYet).'
+          headers:
+            Location:
+              schema:
+                type: string
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Invalid'
+components:
+  schemas:
+    PlanFormat:
+      type: string
+      enum:
+      - SINGLE
+      - HEATS_FINAL
+    RoundStage:
+      type: string
+      enum:
+      - SINGLE
+      - HEAT
+      - FINAL
+    RoundStatus:
+      type: string
+      enum:
+      - DRAFT
+      - SEATED
+      - MARKING
+      - LOCKED
+      - PUBLISHED
+    MarkSource:
+      type: string
+      enum:
+      - PAPER
+      - DIGITAL
+    Attendance:
+      type: string
+      enum:
+      - UNKNOWN
+      - PRESENT
+      - ABSENT
+    ClearPlanRequest:
+      type: object
+      properties:
+        competitionId:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          maxLength: 300
+          description: Trimmed. Required when plan lock state is seated.
+      required:
+      - competitionId
+      additionalProperties: false
+    SavePlanRequest:
+      type: object
+      properties:
+        competitionId:
+          type: string
+          minLength: 1
+        format:
+          $ref: '#/components/schemas/PlanFormat'
+        advancePerHeat:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 100
+        heatAdvance:
+          type: array
+          items:
+            type:
+            - integer
+            - 'null'
+            minimum: 1
+            maximum: 100
+          description: Per-heat override aligned with `heats`; null = use advancePerHeat.
+        heats:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            description: Participation ids in one heat.
+          description: SINGLE needs exactly 1 heat; HEATS_FINAL needs >=2 heats and non-null advancePerHeat. Empty heats -> emptyHeat.
+        reason:
+          type: string
+          maxLength: 300
+          description: Trimmed. Required when plan lock state is seated.
+        options:
+          type: object
+          additionalProperties: true
+          description: Free-form planner options, stored only in the audit event.
+      required:
+      - competitionId
+      - format
+      - advancePerHeat
+      - heats
+      additionalProperties: false
+    ConfirmAdvancementRequest:
+      type: object
+      properties:
+        competitionId:
+          type: string
+          minLength: 1
+      required:
+      - competitionId
+      additionalProperties: false
+    CountCell:
+      type: object
+      properties:
+        competitionId:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+        format:
+          oneOf:
+          - $ref: '#/components/schemas/PlanFormat'
+          - type: 'null'
+        suggested:
+          $ref: '#/components/schemas/PlanFormat'
+        roundCount:
+          type: integer
+          minimum: 0
+      required:
+      - competitionId
+      - count
+      - format
+      - suggested
+      - roundCount
+      additionalProperties: false
+    CountsMatrix:
+      type: object
+      properties:
+        threshold:
+          type: integer
+        columns:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              name:
+                type: string
+            required:
+            - code
+            - name
+            additionalProperties: false
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              code:
+                type: string
+              name:
+                type: string
+              cells:
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/CountCell'
+                description: Keyed by competition code; a code is absent when the category has no such competition.
+              total:
+                type: integer
+                minimum: 0
+            required:
+            - id
+            - code
+            - name
+            - cells
+            - total
+            additionalProperties: false
+        colTotals:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        grandTotal:
+          type: integer
+          minimum: 0
+        max:
+          type: integer
+          minimum: 0
+      required:
+      - threshold
+      - columns
+      - rows
+      - colTotals
+      - grandTotal
+      - max
+      additionalProperties: false
+    PlannerParticipant:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Participation id.
+        indexNumber:
+          type: string
+        indexSeq:
+          type: integer
+        school:
+          type: string
+        name:
+          type: string
+      required:
+      - id
+      - indexNumber
+      - indexSeq
+      - school
+      - name
+      additionalProperties: false
+    PlannerRound:
+      type: object
+      properties:
+        id:
+          type: string
+        stage:
+          $ref: '#/components/schemas/RoundStage'
+        label:
+          type: string
+        sequence:
+          type: integer
+        status:
+          $ref: '#/components/schemas/RoundStatus'
+        advanceCount:
+          type:
+          - integer
+          - 'null'
+        roomName:
+          type:
+          - string
+          - 'null'
+        participationIds:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - stage
+      - label
+      - sequence
+      - status
+      - advanceCount
+      - roomName
+      - participationIds
+      additionalProperties: false
+    PlannerData:
+      type: object
+      properties:
+        competition:
+          type: object
+          properties:
+            id:
+              type: string
+            code:
+              type: string
+            name:
+              type: string
+            format:
+              oneOf:
+              - $ref: '#/components/schemas/PlanFormat'
+              - type: 'null'
+            advancePerHeat:
+              type:
+              - integer
+              - 'null'
+            category:
+              type: object
+              properties:
+                id:
+                  type: string
+                name:
+                  type: string
+              required:
+              - id
+              - name
+              additionalProperties: false
+            editionId:
+              type: string
+          required:
+          - id
+          - code
+          - name
+          - format
+          - advancePerHeat
+          - category
+          - editionId
+          additionalProperties: false
+        threshold:
+          type: integer
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannerParticipant'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannerRound'
+      required:
+      - competition
+      - threshold
+      - participants
+      - rounds
+      additionalProperties: false
+    RoundRow:
+      type: object
+      properties:
+        id:
+          type: string
+        competitionId:
+          type: string
+        competitionName:
+          type: string
+        categoryName:
+          type: string
+        stage:
+          $ref: '#/components/schemas/RoundStage'
+        label:
+          type: string
+        status:
+          $ref: '#/components/schemas/RoundStatus'
+        seatCount:
+          type: integer
+          minimum: 0
+        roomName:
+          type:
+          - string
+          - 'null'
+        scheduledAt: &id003
+          type:
+          - string
+          - 'null'
+          format: date-time
+        needsReview:
+          type: boolean
+      required:
+      - id
+      - competitionId
+      - competitionName
+      - categoryName
+      - stage
+      - label
+      - status
+      - seatCount
+      - roomName
+      - scheduledAt
+      - needsReview
+      additionalProperties: false
+    RoundRowList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundRow'
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      description: Not paginated in the TypeScript query; `total` equals items.length.
+      additionalProperties: false
+    SetRoundScheduleRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+        roomId:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        scheduledAt:
+          type:
+          - string
+          - 'null'
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Wall-clock YYYY-MM-DDTHH:mm in the event time zone (TZ_EVENT, default Asia/Colombo).
+        durationMinutes:
+          type: integer
+          minimum: 5
+          maximum: 1440
+      required:
+      - roundId
+      - roomId
+      - scheduledAt
+      additionalProperties: false
+    SetRoundScheduleResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          scheduledAt: *id003
+          durationMinutes:
+            type: integer
+        required:
+        - scheduledAt
+        - durationMinutes
+        additionalProperties: false
+    GenerateSeatingRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+        mode:
+          type: string
+          enum:
+          - INDEX
+          - RANDOM
+        seed:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Only used with RANDOM; generated server-side when omitted.
+      required:
+      - roundId
+      - mode
+      additionalProperties: false
+    GenerateSeatingResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          seed:
+            type:
+            - integer
+            - 'null'
+            description: Null for INDEX mode.
+        required:
+        - seed
+        additionalProperties: false
+    MarkSeatedRequest:
+      type: object
+      properties:
+        roundIds:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: string
+            minLength: 1
+      required:
+      - roundIds
+      additionalProperties: false
+    MarkSeatedResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          seated:
+            type: array
+            items:
+              type: string
+          skipped:
+            type: array
+            items:
+              type: string
+            description: Rounds not in DRAFT, or missing room, time or seats.
+        required:
+        - seated
+        - skipped
+        additionalProperties: false
+    SeatingRound:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        stage:
+          $ref: '#/components/schemas/RoundStage'
+        status:
+          $ref: '#/components/schemas/RoundStatus'
+        competition:
+          type: object
+          properties:
+            name:
+              type: string
+            nameTa:
+              type:
+              - string
+              - 'null'
+          required:
+          - name
+          - nameTa
+          additionalProperties: false
+        category:
+          type: object
+          properties:
+            name:
+              type: string
+            nameTa:
+              type:
+              - string
+              - 'null'
+          required:
+          - name
+          - nameTa
+          additionalProperties: false
+        roomId:
+          type:
+          - string
+          - 'null'
+        scheduledAt: *id003
+        seats:
+          type: integer
+          minimum: 0
+        durationMinutes:
+          type: integer
+      required:
+      - id
+      - label
+      - stage
+      - status
+      - competition
+      - category
+      - roomId
+      - scheduledAt
+      - seats
+      - durationMinutes
+      additionalProperties: false
+    SeatingRoom:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        building:
+          type:
+          - string
+          - 'null'
+        capacity:
+          type: integer
+      required:
+      - id
+      - name
+      - building
+      - capacity
+      additionalProperties: false
+    SeatingData:
+      type: object
+      properties:
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatingRound'
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeatingRoom'
+      required:
+      - rounds
+      - rooms
+      additionalProperties: false
+    SaveMarkRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        judgeId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        seatId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        criterionId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        value:
+          type:
+          - number
+          - 'null'
+          description: Finite; null clears the cell. Range and step checked against the criterion.
+      required:
+      - roundId
+      - judgeId
+      - seatId
+      - criterionId
+      - value
+      additionalProperties: false
+    SaveMarkResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          total:
+            type: number
+            description: Row total for this judge and seat.
+        required:
+        - total
+        additionalProperties: false
+    SetAttendanceRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        seatId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        attendance:
+          $ref: '#/components/schemas/Attendance'
+      required:
+      - roundId
+      - seatId
+      - attendance
+      additionalProperties: false
+    SubmitSheetRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        judgeId:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - roundId
+      - judgeId
+      additionalProperties: false
+    SubmitSheetResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          roundLocked:
+            type: boolean
+            description: True when this submission was the last assigned judge and the round was locked.
+        required:
+        - roundLocked
+        additionalProperties: false
+    LockRoundRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        reason:
+          type: string
+          maxLength: 500
+          description: Required when some assigned judges have not submitted.
+      required:
+      - roundId
+      additionalProperties: false
+    UnlockSheetRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        judgeId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - roundId
+      - judgeId
+      - reason
+      additionalProperties: false
+    UnlockSheetResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          downstream:
+            type: boolean
+            description: True when approval or advancement existed and was flagged needsReview.
+        required:
+        - downstream
+        additionalProperties: false
+    SwitchRoundToPaperRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+      required:
+      - roundId
+      - reason
+      additionalProperties: false
+    MarkableRound:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        stage:
+          type: string
+        status:
+          type: string
+        markSource:
+          $ref: '#/components/schemas/MarkSource'
+        competition:
+          type: string
+        category:
+          type: string
+        categorySort:
+          type: integer
+        competitionSort:
+          type: integer
+        sequence:
+          type: integer
+        seats:
+          type: integer
+          minimum: 0
+        judges:
+          type: integer
+          minimum: 0
+        submitted:
+          type: integer
+          minimum: 0
+        roomName:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - label
+      - stage
+      - status
+      - markSource
+      - competition
+      - category
+      - categorySort
+      - competitionSort
+      - sequence
+      - seats
+      - judges
+      - submitted
+      - roomName
+      additionalProperties: false
+    MarkableRoundList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarkableRound'
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      description: Rounds in SEATED, MARKING, LOCKED or PUBLISHED status. Not paginated.
+      additionalProperties: false
+    SheetData:
+      type: object
+      properties:
+        round:
+          type: object
+          properties:
+            id:
+              type: string
+            label:
+              type: string
+            stage:
+              type: string
+            status:
+              type: string
+            markSource:
+              $ref: '#/components/schemas/MarkSource'
+            competition:
+              type: string
+            category:
+              type: string
+            lockReason:
+              type:
+              - string
+              - 'null'
+            approved:
+              type: boolean
+            hasAdvancement:
+              type: boolean
+          required:
+          - id
+          - label
+          - stage
+          - status
+          - markSource
+          - competition
+          - category
+          - lockReason
+          - approved
+          - hasAdvancement
+          additionalProperties: false
+        slots:
+          type: array
+          items:
+            type: object
+            properties:
+              slot:
+                type: integer
+              judgeId:
+                type: string
+              judgeName:
+                type: string
+              submitted:
+                type: boolean
+            required:
+            - slot
+            - judgeId
+            - judgeName
+            - submitted
+            additionalProperties: false
+        judgeId:
+          type:
+          - string
+          - 'null'
+        sheet:
+          oneOf:
+          - type: object
+            properties:
+              status:
+                type: string
+                enum:
+                - DRAFT
+                - SUBMITTED
+              submittedAt: *id003
+            required:
+            - status
+            - submittedAt
+            additionalProperties: false
+          - type: 'null'
+        criteria:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              max:
+                type: number
+              step:
+                type: number
+            required:
+            - id
+            - name
+            - max
+            - step
+            additionalProperties: false
+        rows:
+          type: array
+          items:
+            type: object
+            properties:
+              seatId:
+                type: string
+              seatNumber:
+                type: integer
+              indexNumber:
+                type: string
+              name:
+                type: string
+              school:
+                type: string
+              attendance:
+                $ref: '#/components/schemas/Attendance'
+              marks:
+                type: object
+                additionalProperties:
+                  type: number
+                description: criterionId -> mark.
+            required:
+            - seatId
+            - seatNumber
+            - indexNumber
+            - name
+            - school
+            - attendance
+            - marks
+            additionalProperties: false
+        roundSubmitted:
+          type: integer
+          minimum: 0
+        roundAssigned:
+          type: integer
+          minimum: 0
+      required:
+      - round
+      - slots
+      - judgeId
+      - sheet
+      - criteria
+      - rows
+      - roundSubmitted
+      - roundAssigned
+      additionalProperties: false
+    JudgeInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          description: Trimmed.
+        title:
+          type: string
+          maxLength: 60
+          description: Trimmed; empty string allowed.
+        phone:
+          type: string
+          maxLength: 40
+          description: Trimmed; empty string allowed.
+        email:
+          type: string
+          maxLength: 120
+          oneOf:
+          - format: email
+          - maxLength: 0
+          description: Trimmed; valid email or empty string.
+      required:
+      - name
+      additionalProperties: false
+    CreateJudgeRequest:
+      allOf:
+      - $ref: '#/components/schemas/JudgeInput'
+    CreateJudgeResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          id:
+            type: string
+        required:
+        - id
+        additionalProperties: false
+    UpdateJudgeRequest:
+      allOf:
+      - $ref: '#/components/schemas/JudgeInput'
+      - type: object
+        properties:
+          id:
+            type: string
+            minLength: 1
+        required:
+        - id
+        additionalProperties: false
+    DeleteJudgeRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+      required:
+      - id
+      additionalProperties: false
+    AssignJudgeRequest:
+      type: object
+      properties:
+        judgeId:
+          type: string
+          minLength: 1
+        roundId:
+          type: string
+          minLength: 1
+        slot:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Lowest free slot when omitted.
+      required:
+      - judgeId
+      - roundId
+      additionalProperties: false
+    AssignJudgeResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          slot:
+            type: integer
+        required:
+        - slot
+        additionalProperties: false
+    ChangeSlotRequest:
+      type: object
+      properties:
+        assignmentId:
+          type: string
+          minLength: 1
+        slot:
+          type: integer
+          minimum: 1
+          maximum: 99
+      required:
+      - assignmentId
+      - slot
+      additionalProperties: false
+    UnassignJudgeRequest:
+      type: object
+      properties:
+        assignmentId:
+          type: string
+          minLength: 1
+      required:
+      - assignmentId
+      additionalProperties: false
+    SetMarkSourceRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+        source:
+          $ref: '#/components/schemas/MarkSource'
+        reason:
+          type: string
+          maxLength: 500
+          description: Required for DIGITAL -> PAPER.
+      required:
+      - roundId
+      - source
+      additionalProperties: false
+    GenerateAccessCodeRequest:
+      type: object
+      properties:
+        judgeId:
+          type: string
+          minLength: 1
+        validFrom: &id004
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Wall-clock YYYY-MM-DDTHH:mm in the event time zone (TZ_EVENT, default Asia/Colombo).
+        validUntil: *id004
+      required:
+      - judgeId
+      - validFrom
+      - validUntil
+      additionalProperties: false
+    GenerateAccessCodeResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          code:
+            type: string
+            description: Formatted plain code; returned once, never stored.
+          linkUrl:
+            type: string
+            description: '`<APP_URL>/judge?t=<token>`; token returned once.'
+          validFrom: &id005
+            type: string
+            format: date-time
+          validUntil: *id005
+        required:
+        - code
+        - linkUrl
+        - validFrom
+        - validUntil
+        additionalProperties: false
+    RevokeAccessCodeRequest:
+      type: object
+      properties:
+        judgeId:
+          type: string
+          minLength: 1
+      required:
+      - judgeId
+      additionalProperties: false
+    RevokeAccessCodeResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          revoked:
+            type: integer
+            minimum: 0
+        required:
+        - revoked
+        additionalProperties: false
+    JudgeRoundRef:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        stage:
+          $ref: '#/components/schemas/RoundStage'
+        status:
+          type: string
+        markSource:
+          $ref: '#/components/schemas/MarkSource'
+        competition:
+          type: object
+          properties:
+            name:
+              type: string
+            nameTa:
+              type:
+              - string
+              - 'null'
+          required:
+          - name
+          - nameTa
+          additionalProperties: false
+        category:
+          type: object
+          properties:
+            name:
+              type: string
+            nameTa:
+              type:
+              - string
+              - 'null'
+          required:
+          - name
+          - nameTa
+          additionalProperties: false
+        room:
+          oneOf:
+          - type: object
+            properties:
+              name:
+                type: string
+              building:
+                type:
+                - string
+                - 'null'
+            required:
+            - name
+            - building
+            additionalProperties: false
+          - type: 'null'
+        scheduledAt: *id003
+      required:
+      - id
+      - label
+      - stage
+      - status
+      - markSource
+      - competition
+      - category
+      - room
+      - scheduledAt
+      additionalProperties: false
+    CodeState:
+      type: string
+      enum:
+      - NONE
+      - ACTIVE
+      - UPCOMING
+      - EXPIRED
+      - REVOKED
+    JudgeView:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        title:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        email:
+          type:
+          - string
+          - 'null'
+        assignments:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              slot:
+                type: integer
+              round:
+                $ref: '#/components/schemas/JudgeRoundRef'
+              sheet:
+                type: string
+                enum:
+                - NONE
+                - DRAFT
+                - SUBMITTED
+            required:
+            - id
+            - slot
+            - round
+            - sheet
+            additionalProperties: false
+        submitted:
+          type: integer
+          minimum: 0
+        code:
+          type: object
+          properties:
+            state:
+              $ref: '#/components/schemas/CodeState'
+            validFrom: *id003
+            validUntil: *id003
+            lastUsedAt: *id003
+          required:
+          - state
+          - validFrom
+          - validUntil
+          - lastUsedAt
+          description: Latest access code; hashes are never exposed.
+          additionalProperties: false
+      required:
+      - id
+      - name
+      - title
+      - phone
+      - email
+      - assignments
+      - submitted
+      - code
+      additionalProperties: false
+    RoundJudgeSetup:
+      allOf:
+      - $ref: '#/components/schemas/JudgeRoundRef'
+      - type: object
+        properties:
+          defaultJudges:
+            type: integer
+          judgeCount:
+            type: integer
+            minimum: 0
+          submittedSheets:
+            type: integer
+            minimum: 0
+        required:
+        - defaultJudges
+        - judgeCount
+        - submittedSheets
+        additionalProperties: false
+    JudgesData:
+      type: object
+      properties:
+        judges:
+          type: array
+          items:
+            $ref: '#/components/schemas/JudgeView'
+        rounds:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundJudgeSetup'
+      required:
+      - judges
+      - rounds
+      additionalProperties: false
+    JudgeProgress:
+      type: object
+      properties:
+        judgeId:
+          type: string
+        name:
+          type: string
+        assigned:
+          type: integer
+          minimum: 0
+        submitted:
+          type: integer
+          minimum: 0
+      required:
+      - judgeId
+      - name
+      - assigned
+      - submitted
+      additionalProperties: false
+    JudgeProgressList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JudgeProgress'
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      additionalProperties: false
+    JudgeCardData:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        title:
+          type:
+          - string
+          - 'null'
+        assignments:
+          type: array
+          items:
+            type: object
+            properties:
+              slot:
+                type: integer
+              round:
+                $ref: '#/components/schemas/JudgeRoundRef'
+            required:
+            - slot
+            - round
+            additionalProperties: false
+      required:
+      - id
+      - name
+      - title
+      - assignments
+      additionalProperties: false
+    SignInWithCodeRequest:
+      type: object
+      properties:
+        raw:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Access code as typed (normalised server-side; 8 significant characters).
+      required:
+      - raw
+      additionalProperties: false
+    SignInResult:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      description: Sets the signed judge cookie on success.
+    SignInError:
+      allOf:
+      - $ref: '#/components/schemas/ActionError'
+      - type: object
+        properties:
+          error:
+            type: string
+            enum:
+            - invalid
+            - rate
+            - expired
+            - revoked
+            - notYet
+        additionalProperties: false
+    JudgeSaveChange:
+      type: object
+      properties:
+        seatId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        criterionId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        value:
+          type:
+          - number
+          - 'null'
+          description: Finite; null clears the mark. Only with criterionId.
+        attendance:
+          type: string
+          enum:
+          - PRESENT
+          - ABSENT
+        note:
+          type: string
+          maxLength: 1000
+          description: Empty/blank removes the note.
+      required:
+      - seatId
+      additionalProperties: false
+    SaveJudgeDraftRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+        changes:
+          type: array
+          minItems: 1
+          maxItems: 300
+          items:
+            $ref: '#/components/schemas/JudgeSaveChange'
+      required:
+      - roundId
+      - changes
+      additionalProperties: false
+    SaveJudgeDraftResponse:
+      allOf:
+      - $ref: '#/components/schemas/ActionOk'
+      - type: object
+        properties:
+          savedAt: *id005
+        required:
+        - savedAt
+        additionalProperties: false
+    JudgeFail:
+      allOf:
+      - $ref: '#/components/schemas/ActionError'
+      - type: object
+        properties:
+          error:
+            type: string
+            enum:
+            - session
+            - forbidden
+            - locked
+            - invalid
+            - incomplete
+          missing:
+            type: integer
+            minimum: 0
+            description: Present with `incomplete`.
+        additionalProperties: false
+    SubmitJudgeSheetRequest:
+      type: object
+      properties:
+        roundId:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - roundId
+      additionalProperties: false
+    JudgeRoundCard:
+      type: object
+      properties:
+        roundId:
+          type: string
+        competition:
+          type: string
+        category:
+          type: string
+        roundLabel:
+          type: string
+        room:
+          type:
+          - string
+          - 'null'
+        scheduledAt: *id003
+        status:
+          $ref: '#/components/schemas/RoundStatus'
+        submitted:
+          type: boolean
+        total:
+          type: integer
+          minimum: 0
+        done:
+          type: integer
+          minimum: 0
+      required:
+      - roundId
+      - competition
+      - category
+      - roundLabel
+      - room
+      - scheduledAt
+      - status
+      - submitted
+      - total
+      - done
+      additionalProperties: false
+    JudgeRoundCardList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JudgeRoundCard'
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      additionalProperties: false
+    JudgeMarkingData:
+      type: object
+      properties:
+        roundId:
+          type: string
+        competition:
+          type: string
+        category:
+          type: string
+        roundLabel:
+          type: string
+        room:
+          type:
+          - string
+          - 'null'
+        scheduledAt: *id003
+        editable:
+          type: boolean
+        submittedAt: *id003
+        roundClosed:
+          type: boolean
+        criteria:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              description:
+                type:
+                - string
+                - 'null'
+              max:
+                type: number
+              step:
+                type: number
+            required:
+            - id
+            - name
+            - description
+            - max
+            - step
+            additionalProperties: false
+        seats:
+          type: array
+          items:
+            type: object
+            properties:
+              seatId:
+                type: string
+              seatNumber:
+                type: integer
+              indexNumber:
+                type: string
+              name:
+                type: string
+              attendance:
+                $ref: '#/components/schemas/Attendance'
+              marks:
+                type: object
+                additionalProperties:
+                  type: number
+              note:
+                type: string
+            required:
+            - seatId
+            - seatNumber
+            - indexNumber
+            - name
+            - attendance
+            - marks
+            - note
+            additionalProperties: false
+      required:
+      - roundId
+      - competition
+      - category
+      - roundLabel
+      - room
+      - scheduledAt
+      - editable
+      - submittedAt
+      - roundClosed
+      - criteria
+      - seats
+      additionalProperties: false

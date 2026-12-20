@@ -26,5 +26,8 @@ Staff: `GET /api/auth/csrf`, `POST /api/auth/login` (needs `X-CSRF-Token`), `POS
 ## Domain logic (Phase 4, done 2026-12-20)
 `src/domain/*` is a port of the Next.js `src/domain` (scoring, ranking, advancement, mark cells, schemes, grade, edition status, heats, round labels, seating, index numbers, entry rules, certificates, duplicates, people rank, spreadsheet import). 136 domain tests (TS has 127); all TS tests ported with the same inputs; heat shuffle verified bit-for-bit against Node. Known differences: no NFKC normalisation, approximate Intl.Collator ordering for seat sort, hand-written Unicode mark ranges, scheme validation messages approximate zod.
 
-## Next (Phase 5)
+## Endpoints (Phase 5)
+Group 1 Setup done 2026-12-20 (34 operations): editions, settings, setup queries (`routes/edition_settings.rs`, `editions.rs`), age categories, competitions, marking schemes (`catalog.rs`), rooms, users, audit (`rooms_users.rs`). Tested on a COPY of the database: `competition_test` (env in `.env.test`, not committed; recreate with `pg_dump competition | psql competition_test`). Run a test server: `set -a; . ./.env.test; set +a; PORT=3050 cargo run -j2`. Pattern for new endpoints: `AuthUser` + `user.require(Action::X)?`, validate -> `ApiError::Invalid`, one transaction, `audit::write` inside it, `routes()` wrapped by `csrf_guarded`.
+
+## Next (Phase 5, remaining groups)
 Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), starting with Setup. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.

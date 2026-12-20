@@ -21,9 +21,9 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - [ ] Commit. Note versions here: ________
 
 ## Phase 1 — Map the API (read-only)
-- [ ] For each of the 21 files in `src/server/actions/` list every exported action: inputs (zod), permission (`requireCan`), tables touched, side effects (audit log, revalidate).
+- [x] For each of the 21 files in `src/server/actions/` list every exported action: permission, audit event, tables written (generated into `docs/API_MAP.md`, 80 actions; zod input shapes still to add).
 - [ ] List the 14 `route.ts` handlers and the data each of the 42 pages loads.
-- [ ] Write `docs/API_MAP.md`: one row per endpoint (method, path, request, response, permission).
+- [~] `docs/API_MAP.md` exists (actions, routes, pages). Still to do: GET endpoints from `src/server/queries/*`, exact JSON shapes.
 - [ ] Group endpoints: Setup, Registration/People/Import, Planning/Heats/Seating/Rooms, Marking/Judges/Judge app, Results/Advancement/Awards, Certificates/PDF, Users/Settings.
 
 ## Phase 2 — Rust skeleton

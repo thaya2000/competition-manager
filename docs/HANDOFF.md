@@ -20,7 +20,11 @@ Cloned from https://github.com/thaya2000/competition-manager (owner thaya2000).
 | pnpm | installed to `~/.local/bin` (add to PATH: `export PATH=~/.local/bin:$PATH`) |
 | nginx site | `/etc/nginx/sites-available/competition` (symlinked in sites-enabled); ERP config untouched |
 
-### Uncommitted local changes (nothing has been committed or pushed)
+### LIVE SITE NOW RUNS FROM THE UPGRADE COPY (2026-12-20)
+The public site is served by `next dev` from `~/competition-manager-upgrade` (git worktree, branch `upgrade-latest`, Next 16.5.3 / React 19.3.1), port 3010.
+`~/competition-manager` still holds the old version (branch main). To finish the swap: merge `upgrade-latest` into main, restart the server from `~/competition-manager`, then remove the worktree (`git worktree remove ~/competition-manager-upgrade`). Until then, work and run commands in the upgrade folder. The `.env` file was copied there.
+
+### Uncommitted local changes (as of the first setup; the upgrade branch already includes both) (nothing has been committed or pushed)
 - `next.config.ts`: added `allowedDevOrigins: ["competition.161-153-51-208.sslip.io"]` (needed so the dev server accepts the public domain).
 - `pnpm-workspace.yaml`: modified by `pnpm approve-builds` (build scripts allowed).
 - `.env` is git-ignored; `.dev.pid` is an untracked helper file (holds the PID of the pnpm wrapper, which may be stale; find the real process by port, see below).

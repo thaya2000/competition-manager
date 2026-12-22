@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ArrowRight, Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
@@ -47,17 +47,21 @@ export function LoginForm() {
         </div>
       )}
       <Field label={t("email")} htmlFor="email">
+        <div className="relative">
         <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoFocus className="h-12 text-base" aria-invalid={problem === "invalid" || undefined} />
+          <Mail className="signin-icon pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" aria-hidden />
+        </div>
       </Field>
       <Field label={t("password")} htmlFor="password">
         <div className="relative">
           <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required className="h-12 pr-12 text-base" aria-invalid={problem === "invalid" || undefined} />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0 top-0 flex size-12 items-center justify-center text-muted">
+          <Lock className="signin-icon pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" aria-hidden />
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0 top-0 flex size-[3.25rem] items-center justify-center text-muted">
             {show ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
           </button>
         </div>
       </Field>
-      <Button type="submit" size="lg" className="w-full" loading={pending}>{t("signIn")}</Button>
+      <Button type="submit" size="lg" className="w-full" loading={pending}>{t("signIn")}{!pending && <ArrowRight aria-hidden />}</Button>
     </form>
   );
 }

@@ -13,8 +13,8 @@ import { ReasonDialog } from "@/components/reason-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
-import { lockRound, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/server/actions/marks";
-import type { SheetData } from "@/server/queries/marks";
+import { lockRound, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/lib/api/marks";
+import type { SheetData } from "@/lib/api/marks";
 import { AttendanceToggle } from "./attendance-toggle";
 
 type CellText = Record<string, Record<string, string>>;

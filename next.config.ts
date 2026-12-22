@@ -25,7 +25,7 @@ const csp = [
 const rustApi = process.env.RUST_API_URL ?? "http://127.0.0.1:3020";
 const onRust = ["/api/auth/:path*", "/api/shell/:path*", "/api/dashboard", "/api/board",
   "/api/setup/:path*", "/api/edition/:path*", "/api/categories/:path*", "/api/competitions/:path*",
-  "/api/rooms/:path*", "/api/schemes/:path*", "/api/certificates/:path*",
+  "/api/rooms/:path*", "/api/schemes/:path*", "/api/certificates/:path*", "/api/marks/:path*", "/api/judges/:path*",
   "/api/registration/:path*", "/api/people/:path*", "/api/people-search/:path*", "/api/entries/:path*", "/api/import/:path*", "/api/export/entries", "/api/planning/:path*", "/api/rounds/:path*", "/api/advancement/:path*", "/api/seating/:path*", "/api/print/:path*", "/api/pdf", "/api/export/counts", "/api/results/:path*", "/api/export/results", "/api/certificates/:path*"];
 
 const nextConfig: NextConfig = {

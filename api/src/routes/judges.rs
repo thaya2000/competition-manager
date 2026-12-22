@@ -471,7 +471,8 @@ async fn judge_views(c: &mut PgConnection, edition: &str, locale: &str) -> Resul
         .collect())
 }
 
-async fn judges_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn judges_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::JudgesManage)?;
     let Some(edition) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let mut c = s.db.acquire().await?;
@@ -510,7 +511,8 @@ async fn judge_progress(State(s): State<AppState>, _user: AuthUser, Query(q): Qu
     Ok(Json(json!({ "items": items, "total": total })).into_response())
 }
 
-async fn judge_card(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn judge_card(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::JudgesManage)?;
     let get = |k: &str| q.get(k).filter(|v| !v.is_empty());
     let (Some(edition), Some(judge_id)) = (get("editionId"), get("judgeId")) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);

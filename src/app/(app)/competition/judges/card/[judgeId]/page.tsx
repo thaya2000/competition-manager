@@ -1,27 +1,44 @@
+"use client";
+
+import { use } from "react";
 import { Gavel } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import { JudgeCardView } from "@/components/judges/judge-card-view";
 import { PageHeader } from "@/components/page-header";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
+import type { JudgeCard } from "@/lib/api/judges";
+import type { EditionRow } from "@/lib/api/setup-types";
 import { localized } from "@/lib/i18n/localized";
-import { getJudgeCardData } from "@/server/queries/judges";
 
-export default async function JudgeCardPage({ params }: { params: Promise<{ judgeId: string }> }) {
-  const { judgeId } = await params;
-  const [user, t, locale, edition] = await Promise.all([requireUser(), getTranslations("judges"), getLocale(), currentEdition()]);
-  if (!can(user, "judges.manage")) return <EmptyState icon={<Gavel />} title={t("noAccess")} />;
-  if (!edition) return <EmptyState icon={<Gavel />} title={t("noEdition")} description={t("noEditionDesc")} />;
-  const judge = await getJudgeCardData(edition.id, judgeId);
-  if (!judge) return <EmptyState icon={<Gavel />} title={t("card.notFound")} />;
+function Card({ edition, judgeId }: { edition: EditionRow; judgeId: string }) {
+  const t = useTranslations("judges");
+  const locale = useLocale();
+  const query = useApi<JudgeCard>(`/api/judges/get-judge-card-data?editionId=${edition.id}&judgeId=${encodeURIComponent(judgeId)}`);
   return (
-    <>
-      <div className="print:hidden">
-        <PageHeader title={t("card.title")} crumbs={[{ label: t("title"), href: "/competition/judges" }, { label: judge.name }]} />
-      </div>
-      <JudgeCardView judge={judge} edition={`${edition.year} · ${localized(locale, edition.name, edition.nameTa)}`} />
-    </>
+    <Loaded query={query}>
+      {(judge) =>
+        judge ? (
+          <>
+            <div className="print:hidden">
+              <PageHeader title={t("card.title")} crumbs={[{ label: t("title"), href: "/competition/judges" }, { label: judge.name }]} />
+            </div>
+            <JudgeCardView judge={judge} edition={`${edition.year} · ${localized(locale, edition.name, edition.nameTa)}`} />
+          </>
+        ) : (
+          <EmptyState icon={<Gavel />} title={t("card.notFound")} />
+        )
+      }
+    </Loaded>
+  );
+}
+
+export default function JudgeCardPage({ params }: { params: Promise<{ judgeId: string }> }) {
+  const { judgeId } = use(params);
+  const t = useTranslations("judges");
+  return (
+    <StaffPage need="judges.manage">
+      {({ edition }) => (edition ? <Card edition={edition} judgeId={judgeId} /> : <EmptyState icon={<Gavel />} title={t("noEdition")} description={t("noEditionDesc")} />)}
+    </StaffPage>
   );
 }

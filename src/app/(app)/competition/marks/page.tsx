@@ -1,56 +1,26 @@
+"use client";
+
+import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ClipboardList, Lock, Keyboard } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { SheetEditor } from "@/components/marks/sheet-editor";
 import { RoundList } from "@/components/marks/round-list";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
+import type { MarkableRound, SheetData } from "@/lib/api/marks";
+import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
-import { getSheetData, listMarkableRounds } from "@/server/queries/marks";
 
-export default async function MarkEntryPage({ searchParams }: { searchParams: Promise<{ round?: string; slot?: string }> }) {
-  const user = await requireUser();
-  const [sp, locale, t, edition] = await Promise.all([searchParams, getLocale(), getTranslations("marks"), currentEdition()]);
-  const crumbs = [{ label: t("crumb") }];
+const sheetPath = (round: string, slot: number | null) => `/api/marks/get-sheet-data?roundId=${encodeURIComponent(round)}${slot === null ? "" : `&slot=${slot}`}`;
 
-  if (!edition) {
-    return (
-      <>
-        <PageHeader title={t("title")} crumbs={crumbs} />
-        <EmptyState icon={<ClipboardList />} title={t("noEdition")} />
-      </>
-    );
-  }
-
-  if (!sp.round) {
-    const rounds = await listMarkableRounds(edition.id, locale);
-    return (
-      <>
-        <PageHeader title={t("title")} description={t("subtitle")} crumbs={crumbs} />
-        <RoundList rounds={rounds} />
-      </>
-    );
-  }
-
-  const slotParam = sp.slot ? Number(sp.slot) : null;
-  const first = await getSheetData(sp.round, slotParam, locale);
-  if (!first) {
-    return (
-      <>
-        <PageHeader title={t("title")} crumbs={crumbs} />
-        <EmptyState icon={<Keyboard />} title={t("roundMissing")} actions={<Button asChild><Link href="/competition/marks">{t("backToRounds")}</Link></Button>} />
-      </>
-    );
-  }
-  const slot = slotParam ?? first.slots.find((s) => !s.submitted)?.slot ?? first.slots[0]?.slot ?? null;
-  const data = slotParam === null && slot !== null ? ((await getSheetData(sp.round, slot, locale)) ?? first) : first;
+function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; role: Role }) {
+  const t = useTranslations("marks");
   const { round } = data;
-
   return (
     <>
       <PageHeader
@@ -62,7 +32,7 @@ export default async function MarkEntryPage({ searchParams }: { searchParams: Pr
       {data.slots.length === 0 ? (
         <EmptyState
           icon={<Lock />} title={t("noJudges")} description={t("noJudgesDesc")}
-          actions={can(user, "judges.manage") ? <Button asChild><Link href="/competition/judges">{t("assignJudges")}</Link></Button> : undefined}
+          actions={can({ role }, "judges.manage") ? <Button asChild><Link href="/competition/judges">{t("assignJudges")}</Link></Button> : undefined}
         />
       ) : (
         <>
@@ -86,12 +56,72 @@ export default async function MarkEntryPage({ searchParams }: { searchParams: Pr
           <SheetEditor
             key={`${round.id}:${slot}`}
             data={data}
-            canUnlock={can(user, "marksheet.unlock")}
-            canLock={can(user, "planning.manage")}
-            canSwitch={can(user, "planning.manage")}
+            canUnlock={can({ role }, "marksheet.unlock")}
+            canLock={can({ role }, "planning.manage")}
+            canSwitch={can({ role }, "planning.manage")}
           />
         </>
       )}
     </>
+  );
+}
+
+function Rounds({ editionId }: { editionId: string }) {
+  const t = useTranslations("marks");
+  const query = useApi<{ items: MarkableRound[] }>(`/api/marks/list-markable-rounds?editionId=${editionId}`);
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("subtitle")} crumbs={[{ label: t("crumb") }]} />
+      <Loaded query={query}>{(d) => <RoundList rounds={d!.items} />}</Loaded>
+    </>
+  );
+}
+
+function Round({ roundId, slotParam, role }: { roundId: string; slotParam: number | null; role: Role }) {
+  const t = useTranslations("marks");
+  // Without a slot in the address, the first one still to be submitted is shown.
+  const first = useApi<SheetData>(sheetPath(roundId, slotParam));
+  const slot = slotParam ?? first.data?.slots.find((s) => !s.submitted)?.slot ?? first.data?.slots[0]?.slot ?? null;
+  const chosen = useApi<SheetData>(slotParam === null && slot !== null ? sheetPath(roundId, slot) : null);
+  return (
+    <Loaded query={slotParam === null && slot !== null ? chosen : first}>
+      {(data) =>
+        data ? (
+          <Sheet data={data} slot={slot} role={role} />
+        ) : (
+          <>
+            <PageHeader title={t("title")} crumbs={[{ label: t("crumb") }]} />
+            <EmptyState icon={<Keyboard />} title={t("roundMissing")} actions={<Button asChild><Link href="/competition/marks">{t("backToRounds")}</Link></Button>} />
+          </>
+        )
+      }
+    </Loaded>
+  );
+}
+
+function FromUrl({ editionId, role }: { editionId: string; role: Role }) {
+  const sp = useSearchParams();
+  const round = sp.get("round");
+  if (!round) return <Rounds editionId={editionId} />;
+  return <Round roundId={round} slotParam={sp.get("slot") ? Number(sp.get("slot")) : null} role={role} />;
+}
+
+export default function MarkEntryPage() {
+  const t = useTranslations("marks");
+  return (
+    <StaffPage need="marks.enter">
+      {({ edition, role }) =>
+        edition ? (
+          <Suspense>
+            <FromUrl editionId={edition.id} role={role} />
+          </Suspense>
+        ) : (
+          <>
+            <PageHeader title={t("title")} crumbs={[{ label: t("crumb") }]} />
+            <EmptyState icon={<ClipboardList />} title={t("noEdition")} />
+          </>
+        )
+      }
+    </StaffPage>
   );
 }

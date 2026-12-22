@@ -12,8 +12,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
-import { setMarkSource } from "@/server/actions/judges";
-import type { RoundJudgeSetup } from "@/server/queries/judges";
+import { setMarkSource } from "@/lib/api/judges";
+import type { RoundJudgeSetup } from "@/lib/api/judges";
 
 const SOURCES = ["PAPER", "DIGITAL"] as const;
 

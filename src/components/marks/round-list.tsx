@@ -1,14 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Keyboard } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Card } from "@/components/ui/card";
-import type { MarkableRound } from "@/server/queries/marks";
+import type { MarkableRound } from "@/lib/api/marks";
 
 /** Step 1 of mark entry: pick a round. Grouped by age category. */
-export async function RoundList({ rounds }: { rounds: MarkableRound[] }) {
-  const t = await getTranslations("marks");
+export function RoundList({ rounds }: { rounds: MarkableRound[] }) {
+  const t = useTranslations("marks");
   if (rounds.length === 0) {
     return <EmptyState icon={<Keyboard />} title={t("empty.title")} description={t("empty.body")} />;
   }

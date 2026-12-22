@@ -8,7 +8,7 @@ import { ArrowLeft, Printer, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { localized } from "@/lib/i18n/localized";
-import type { JudgeRoundRef } from "@/server/queries/judges";
+import type { JudgeRoundRef } from "@/lib/api/judges";
 import { clearCard, parseCard, rawCard } from "./card-store";
 
 type CardJudge = { id: string; name: string; title: string | null; assignments: { slot: number; round: JudgeRoundRef }[] };

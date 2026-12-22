@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { createJudge, updateJudge } from "@/server/actions/judges";
+import { createJudge, updateJudge } from "@/lib/api/judges";
 
 export type JudgeFormValue = { id?: string; name: string; title: string; phone: string; email: string };
 

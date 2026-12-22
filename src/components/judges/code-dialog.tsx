@@ -9,7 +9,7 @@ import { Copy, Printer } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { generateAccessCode } from "@/server/actions/judges";
+import { generateAccessCode } from "@/lib/api/judges";
 import { storeCard } from "./card-store";
 
 type Issued = { code: string; linkUrl: string; validFrom: string; validUntil: string };

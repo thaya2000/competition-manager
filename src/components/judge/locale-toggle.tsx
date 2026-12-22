@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { setLocale } from "@/server/actions/shell";
+import { apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
@@ -24,7 +24,7 @@ export function JudgeLocaleToggle() {
           type="button"
           aria-pressed={locale === o.value}
           disabled={pending}
-          onClick={() => start(async () => { await setLocale(o.value); router.refresh(); })}
+          onClick={() => start(async () => { await apiPost("/api/shell/set-locale", { locale: o.value }); router.refresh(); })}
           className={cn(
             "press min-h-11 min-w-12 rounded-full px-3 text-sm font-semibold",
             locale === o.value ? "bg-primary text-primary-fg" : "text-muted",

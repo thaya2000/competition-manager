@@ -1,16 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Layers, ClipboardList, Gavel, Users } from "lucide-react";
+import { Layers, ClipboardList, Gavel, Users, LayoutDashboard } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
-import { ErrorState } from "@/components/states";
+import { EmptyState, ErrorState } from "@/components/states";
 import { Button } from "@/components/ui/button";
+import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { AlertsPanel } from "./alerts-panel";
 import { AnimatedNumber } from "./animated-number";
 import { CertificatesCard } from "./certificates-card";
+import { DashboardSkeleton } from "./dashboard-skeleton";
 import { Charts } from "./charts";
 import { formatClock, useL } from "./hooks";
 import { AwaitingApproval, LiveResults } from "./live-results";
@@ -18,30 +21,52 @@ import { MarkingTable } from "./marking-table";
 import { PipelineStrip } from "./pipeline-strip";
 import type { DashboardSnapshot } from "@/server/queries/dashboard";
 
-async function fetchSnapshot(): Promise<DashboardSnapshot> {
+/** `null` when there is no edition yet. */
+async function fetchSnapshot(): Promise<DashboardSnapshot | null> {
   const res = await fetch("/api/dashboard", { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (res.status === 401) window.location.assign("/login");
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
 
+function NoEdition() {
+  const t = useTranslations("dashboard");
+  const { data: role } = useQuery({
+    queryKey: ["session-role"],
+    queryFn: async () => ((await (await fetch("/api/auth/session")).json()) as { user: { role: Role } | null }).user?.role ?? null,
+  });
+  return (
+    <>
+      <PageHeader title={t("title")} />
+      <EmptyState
+        icon={<LayoutDashboard />}
+        title={t("noEdition.title")}
+        description={t("noEdition.desc")}
+        actions={role && can({ role }, "setup.manage") ? <Button asChild className="min-h-11"><Link href="/setup/edition">{t("noEdition.action")}</Link></Button> : undefined}
+      />
+    </>
+  );
+}
+
 export const POLL_MS = 10_000;
 
-export function DashboardView({ initial }: { initial: DashboardSnapshot }) {
+export function DashboardView() {
   const t = useTranslations("dashboard");
   const locale = useLocale();
   const l = useL();
   const { data, isError, refetch, dataUpdatedAt } = useQuery({
-    queryKey: ["dashboard", initial.edition.id],
+    queryKey: ["dashboard"],
     queryFn: fetchSnapshot,
-    initialData: initial,
-    initialDataUpdatedAt: Date.parse(initial.generatedAt),
     refetchInterval: POLL_MS,
     staleTime: POLL_MS / 2,
   });
 
-  if (isError && !data) {
+  if (data === undefined) {
+    if (!isError) return <DashboardSkeleton />;
     return <ErrorState title={t("error.title")} description={t("error.desc")} action={<Button onClick={() => refetch()} className="min-h-11">{t("error.retry")}</Button>} />;
   }
+  if (data === null) return <NoEdition />;
 
   const { stats } = data;
   return (

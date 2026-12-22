@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { setLocale } from "@/server/actions/shell";
+import { apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 /** Two-option segmented control. Works signed out: setLocale only writes the cookie then. */
@@ -24,7 +24,7 @@ export function LanguageToggle() {
           lang={o.v}
           aria-pressed={locale === o.v}
           disabled={pending}
-          onClick={() => { if (locale !== o.v) start(async () => { await setLocale(o.v); router.refresh(); }); }}
+          onClick={() => { if (locale !== o.v) start(async () => { await apiPost("/api/shell/set-locale", { locale: o.v }); router.refresh(); }); }}
           className={cn("press min-h-11 min-w-11 rounded-full px-3 text-sm font-medium", locale === o.v ? "bg-primary text-primary-fg shadow-sm" : "text-muted [@media(hover:hover)]:hover:bg-primary-soft")}
         >
           {o.label}

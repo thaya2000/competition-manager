@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
@@ -9,7 +10,7 @@ import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command-palette";
-import { logout, setEdition, setLocale } from "@/server/actions/shell";
+import { apiPost } from "@/lib/api/client";
 
 type Props = {
   user: { name: string; role: Role };
@@ -26,6 +27,20 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const [drawer, setDrawer] = useState(false);
   const [dark, setDark] = useState(false);
   const [, start] = useTransition();
+  const router = useRouter();
+  const queries = useQueryClient();
+
+  /** Changes a cookie on the server, then reloads what depends on it. */
+  const change = (path: string, body?: unknown) =>
+    start(async () => {
+      await apiPost(path, body);
+      await queries.invalidateQueries();
+      router.refresh();
+    });
+  const logout = async () => {
+    await apiPost("/api/shell/logout");
+    window.location.assign("/login");
+  };
 
   useEffect(() => {
     try {
@@ -99,7 +114,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const langBtn = (
     <button
       className="press flex h-11 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium sm:h-10"
-      onClick={() => start(() => setLocale(locale === "ta" ? "en" : "ta"))}
+      onClick={() => change("/api/shell/set-locale", { locale: locale === "ta" ? "en" : "ta" })}
     >
       <Languages className="size-4" aria-hidden />
       <span lang={locale === "ta" ? "en" : "ta"}>{locale === "ta" ? "EN" : "தமிழ்"}</span>
@@ -112,7 +127,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
     </button>
   );
   const signOutBtn = (
-    <button className={iconBtn} onClick={() => start(() => logout())} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
+    <button className={iconBtn} onClick={() => start(logout)} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
       <LogOut className="size-[18px]" />
     </button>
   );
@@ -158,7 +173,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           <select
             id="edition-switch"
             value={currentEditionId ?? ""}
-            onChange={(e) => start(() => setEdition(e.target.value))}
+            onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
             className="h-11 min-w-0 max-w-[60vw] flex-1 truncate rounded-[8px] sm:h-10 sm:max-w-[16rem] sm:flex-none border border-border bg-card px-3 text-sm font-semibold shadow-sm"
           >
             {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}

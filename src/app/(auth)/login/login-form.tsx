@@ -6,7 +6,7 @@ import { AlertCircle, Clock, Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { loginAction } from "./actions";
+import { apiPost } from "@/lib/api/client";
 
 type Problem = "invalid" | "limited" | "unavailable";
 
@@ -28,9 +28,9 @@ export function LoginForm() {
         setProblem(null);
         start(async () => {
           try {
-            const r = await loginAction(String(fd.get("email")), String(fd.get("password")));
-            if (r === "ok") router.replace("/dashboard");
-            else setProblem(r);
+            const r = await apiPost("/api/auth/login", { email: fd.get("email"), password: fd.get("password") });
+            if (r.ok) router.replace("/dashboard");
+            else setProblem(r.error === "limited" || r.error === "invalid" ? r.error : "unavailable");
           } catch {
             setProblem("unavailable");
           }

@@ -21,7 +21,16 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+// Endpoint groups already moved to the Rust API. The rest is still served by Next.
+const rustApi = process.env.RUST_API_URL ?? "http://127.0.0.1:3020";
+const onRust = ["/api/auth/:path*", "/api/shell/:path*", "/api/dashboard", "/api/board"];
+
 const nextConfig: NextConfig = {
+  rewrites: async () => ({
+    beforeFiles: onRust.map((source) => ({ source, destination: `${rustApi}${source}` })),
+    afterFiles: [],
+    fallback: [],
+  }),
   allowedDevOrigins: ["competition.161-153-51-208.sslip.io"],
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core", "@prisma/client", "exceljs"],
   headers: async () => [

@@ -1,69 +1,8 @@
-/* Sign-in page: a lamp-lit hall on one side, a quiet ivory desk on the other. */
-.login { display: grid; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 1024px) { .login { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } }
-
-.login-hero {
-  --foreground: #fff3dc;
-  --accent: #efc06a;
-  --card: #3a0f17;
-  --glass-strong: rgb(255 236 200 / 0.08);
-  --glass-edge: rgb(255 222 160 / 0.28);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 4.5rem) 1.25rem 3.5rem;
-  color: var(--foreground);
-  background: radial-gradient(120% 90% at 50% 30%, #7d2130, #3d0d16 55%, #1d060b);
-}
-.login-hero .memorial-glass { box-shadow: none; }
-
-/* Aurora: two large soft lights drifting. Transform only, so it stays smooth. */
-.login-hero::before, .login-hero::after { content: ""; position: absolute; z-index: -2; width: 70%; aspect-ratio: 1; border-radius: 999px; pointer-events: none; }
-.login-hero::before { left: -18%; top: -14%; background: radial-gradient(closest-side, rgb(232 160 60 / 0.55), transparent); animation: drift 22s ease-in-out infinite alternate; }
-.login-hero::after { right: -22%; bottom: -18%; background: radial-gradient(closest-side, rgb(190 45 75 / 0.6), transparent); animation: drift 28s ease-in-out infinite alternate-reverse; }
-@keyframes drift { to { transform: translate3d(22%, 16%, 0) scale(1.18); } }
-
-.login-art { position: absolute; z-index: -1; left: 50%; top: 34%; width: min(46rem, 150%); aspect-ratio: 1; translate: -50% -50%; color: rgb(239 192 106 / 0.2); pointer-events: none; }
-.login-art g { transform-origin: 0 0; animation: turn 140s linear infinite; }
-.login-art .login-art-back { animation-duration: 100s; animation-direction: reverse; }
-@keyframes turn { to { transform: rotate(360deg); } }
-
-.login-mote { position: absolute; z-index: -1; bottom: -8px; width: 5px; height: 5px; border-radius: 999px; background: #ffd98a; box-shadow: 0 0 10px 3px rgb(255 196 90 / 0.55); opacity: 0; animation: rise 11s linear infinite; }
-@keyframes rise { 12% { opacity: 0.9; } 70% { opacity: 0.35; } to { opacity: 0; transform: translate3d(24px, -70vh, 0); } }
-
-/* Arrival: each part rises in turn. */
-.rise { animation: rise-in 700ms var(--ease-out) both; }
+/* Sign-in card. The page around it is the shared memorial look. */
 @keyframes rise-in { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-.login-hero .memorial-portrait { animation: rise-in 800ms var(--ease-out) both, halo 7s ease-in-out 1s infinite alternate; }
-@keyframes halo { to { box-shadow: 0 0 0 14px rgb(239 192 106 / 0.1), 0 0 70px 6px rgb(239 162 60 / 0.45); } }
-.login-hero .memorial-rule { animation: rise-in 700ms var(--ease-out) 120ms both; }
-.login-hero .memorial-rule + p { animation: rise-in 700ms var(--ease-out) 220ms both; background: linear-gradient(100deg, #fff3dc 40%, #efc06a 50%, #fff3dc 60%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
-.login-hero .memorial-rule + p { animation: rise-in 700ms var(--ease-out) 220ms both, gleam 2.4s var(--ease-out) 900ms both; }
-@keyframes gleam { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.login-hero .memorial-rule ~ p + p { animation: rise-in 700ms var(--ease-out) 320ms both; }
-.login-hero li { animation: rise-in 600ms var(--ease-out) both; }
-.login-hero li:nth-child(1) { animation-delay: 420ms; }
-.login-hero li:nth-child(2) { animation-delay: 500ms; }
-.login-hero li:nth-child(3) { animation-delay: 580ms; }
 
-@media (min-width: 1024px) {
-  .login-hero { min-height: 100dvh; padding-block: 3rem; }
-  .login-hero .memorial-portrait { width: clamp(11rem, 30vh, 16rem); height: clamp(11rem, 30vh, 16rem); }
-  .login-art { top: 36%; }
-}
-
-/* Form side. On a phone it is a sheet that slides up over the hall. */
-.login-side { position: relative; z-index: 1; display: flex; flex-direction: column; margin-top: -1.75rem; border-radius: 28px 28px 0 0; background: var(--background); padding: 0.5rem 1rem max(1.5rem, env(safe-area-inset-bottom, 0px)); }
-@media (min-width: 1024px) { .login-side { margin-top: 0; border-radius: 0; background: transparent; padding-inline: 2rem; } }
-.login-lang { position: absolute; z-index: 2; right: 0.75rem; top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
-
-/* The desk: still ivory, with rings of light that breathe slowly behind the card. */
-.login-side { isolation: isolate; overflow: hidden; }
-@media (min-width: 1024px) { .login-side { background: radial-gradient(90% 70% at 50% 45%, var(--card), var(--background) 75%); } }
 .signin { position: relative; isolation: isolate; }
+/* Rings of light breathe slowly behind the card. */
 .signin::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: 62rem; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; border-radius: 999px; background: repeating-radial-gradient(closest-side, transparent 0 4.4rem, color-mix(in oklab, var(--gold) 20%, transparent) 4.4rem calc(4.4rem + 1px)); -webkit-mask: radial-gradient(closest-side, #000 35%, transparent); mask: radial-gradient(closest-side, #000 35%, transparent); animation: breathe 9s ease-in-out infinite alternate; }
 @keyframes breathe { to { scale: 1.07; opacity: 0.6; } }
 
@@ -111,8 +50,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-mote { display: none; }
-  .login *, .login *::before, .login *::after { animation-delay: 0ms !important; }
+  .signin *, .signin *::before { animation-delay: 0ms !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .signin::before { display: none; }

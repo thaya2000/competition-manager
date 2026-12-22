@@ -2,7 +2,7 @@
 
 import { useL } from "./hooks";
 import { ResultCardView } from "./result-card";
-import type { ResultCard } from "@/server/queries/dashboard";
+import type { ResultCard } from "@/lib/api/dashboard-types";
 
 /** Published winners grouped by age category. Name, school and place only (the query strips scores). */
 export function PublicResults({ cards }: { cards: ResultCard[] }) {

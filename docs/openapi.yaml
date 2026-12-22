@@ -5412,6 +5412,12 @@ components:
           schema:
             $ref: '#/components/schemas/ActionError'
 paths:
+  /api/public/results:
+    get:
+      summary: Published winners for the open results page (no sign-in, no scores)
+      security: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
   /api/planning/get-heat-blocks:
     get:
       summary: Heat rounds with each seat's average and attendance

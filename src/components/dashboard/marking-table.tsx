@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { formatClock, useL } from "./hooks";
-import type { MarkingRow } from "@/server/queries/dashboard";
+import type { MarkingRow } from "@/lib/api/dashboard-types";
 
 /** Dots + count: one dot per expected judge, filled when that sheet is submitted. */
 function JudgesCell({ row }: { row: MarkingRow }) {

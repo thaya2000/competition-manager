@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { ProgressRing, type RingTone } from "./progress-ring";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 const STEPS = ["registration", "planning", "marking", "results", "certificates"] as const;
 

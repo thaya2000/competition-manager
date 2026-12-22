@@ -1,35 +1,24 @@
+"use client";
+
+import { Suspense } from "react";
 import Link from "next/link";
-import { NextIntlClientProvider, createTranslator } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { useSearchParams } from "next/navigation";
+import { NextIntlClientProvider, createTranslator, useLocale } from "next-intl";
 import { Lock, Trophy } from "lucide-react";
 import { PublicResults } from "@/components/dashboard/public-results";
 import { dashboardMessages, resolveLang } from "@/components/dashboard/messages";
+import { Loaded, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
-import { currentEdition } from "@/lib/edition";
+import type { ResultCard } from "@/lib/api/dashboard-types";
 import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
-import { publishedResults } from "@/server/queries/dashboard";
 
-export const dynamic = "force-dynamic";
-
-type Props = { searchParams: Promise<{ lang?: string }> };
-
-async function setup(searchParams: Props["searchParams"]) {
-  const { lang: param } = await searchParams;
-  const lang = resolveLang(param, await getLocale());
-  const messages = dashboardMessages(lang);
-  return { lang, messages, t: createTranslator({ locale: lang, messages, namespace: "dashboard.public" }) };
-}
-
-export async function generateMetadata({ searchParams }: Props) {
-  const { t } = await setup(searchParams);
-  return { title: t("title") };
-}
+type Data = { edition: { year: number; name: string; nameTa: string | null; publicResultsEnabled: boolean } | null; cards: ResultCard[] };
 
 /** Public, read-only winners list: place, name and school only. Lives at /public/results because /results is the staff area. */
-export default async function PublicResultsPage({ searchParams }: Props) {
-  const { lang, messages, t } = await setup(searchParams);
-  const edition = await currentEdition();
+function Page({ lang, edition, cards }: Data & { lang: "en" | "ta" }) {
+  const messages = dashboardMessages(lang);
+  const t = createTranslator({ locale: lang, messages, namespace: "dashboard.public" });
 
   let body: React.ReactNode;
   if (!edition) {
@@ -37,7 +26,6 @@ export default async function PublicResultsPage({ searchParams }: Props) {
   } else if (!edition.publicResultsEnabled) {
     body = <EmptyState icon={<Lock />} title={t("disabledTitle")} description={t("disabledDesc")} />;
   } else {
-    const cards = await publishedResults(edition.id, { limit: 200, scores: false, order: "program" });
     body =
       cards.length === 0 ? (
         <EmptyState icon={<Trophy />} title={t("emptyTitle")} description={t("emptyDesc")} />
@@ -77,5 +65,19 @@ export default async function PublicResultsPage({ searchParams }: Props) {
         <main className="pb-16">{body}</main>
       </div>
     </div>
+  );
+}
+
+function FromUrl() {
+  const lang = resolveLang(useSearchParams().get("lang") ?? undefined, useLocale());
+  const query = useApi<Data>("/api/public/results");
+  return <Loaded query={query}>{(d) => <Page lang={lang} edition={d!.edition} cards={d!.cards} />}</Loaded>;
+}
+
+export default function PublicResultsPage() {
+  return (
+    <Suspense>
+      <FromUrl />
+    </Suspense>
   );
 }

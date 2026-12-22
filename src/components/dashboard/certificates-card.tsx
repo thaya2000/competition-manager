@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { ScrollText } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 export function CertificatesCard({ rows }: { rows: DashboardSnapshot["certificates"] }) {
   const t = useTranslations("dashboard.certificates");

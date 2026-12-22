@@ -1,14 +1,16 @@
+"use client";
+
 import Link from "next/link";
 import { Filter, X } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
-import type { AuditFilters } from "@/server/queries/audit";
+import type { AuditFilters } from "@/lib/api/admin";
 
 /** Plain GET form: filters live in the URL, so pages are shareable and need no client state. */
-export async function AuditFiltersForm({ values, editions }: { values: AuditFilters; editions: { id: string; year: number; name: string }[] }) {
-  const t = await getTranslations("admin.audit");
+export function AuditFiltersForm({ values, editions }: { values: AuditFilters; editions: { id: string; year: number; name: string }[] }) {
+  const t = useTranslations("admin.audit");
   return (
     <Card className="mb-4 p-4 sm:p-5">
       <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">

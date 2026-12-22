@@ -1,19 +1,16 @@
-import { redirect } from "next/navigation";
+"use client";
+
 import { CalendarX, ShieldAlert } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { ExportButton } from "@/components/admin/export-button";
 import { PageHeader } from "@/components/page-header";
+import { StaffPage } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { Card, CardContent } from "@/components/ui/card";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
+import type { EditionRow } from "@/lib/api/setup-types";
 
-export default async function ExportPage() {
-  const user = await requireUser();
-  if (!can(user, "users.manage")) redirect("/dashboard");
-  const t = await getTranslations("admin.export");
-  const edition = await currentEdition();
+function Export({ edition }: { edition: EditionRow | null }) {
+  const t = useTranslations("admin.export");
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
@@ -31,4 +28,8 @@ export default async function ExportPage() {
       )}
     </>
   );
+}
+
+export default function ExportPage() {
+  return <StaffPage need="users.manage">{({ edition }) => <Export edition={edition} />}</StaffPage>;
 }

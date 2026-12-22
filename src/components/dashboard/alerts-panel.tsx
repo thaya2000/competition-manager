@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/status-badge";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 export function AlertsPanel({ alerts }: { alerts: DashboardSnapshot["alerts"] }) {
   const t = useTranslations("dashboard.alerts");

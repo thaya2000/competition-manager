@@ -5,8 +5,8 @@ import { Eye, EyeOff, Wand2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
-import { createUser, resetUserPassword, setUserActive, updateUser } from "@/server/actions/users";
-import type { UserRow } from "@/server/queries/users";
+import { createUser, resetUserPassword, setUserActive, updateUser } from "@/lib/api/admin";
+import type { UserRow } from "@/lib/api/admin";
 import { generatePassword } from "@/lib/password";
 import { Dialog } from "@/components/ui/dialog";
 

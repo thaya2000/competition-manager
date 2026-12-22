@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { MedalBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { useL } from "./hooks";
-import type { ResultCard } from "@/server/queries/dashboard";
+import type { ResultCard } from "@/lib/api/dashboard-types";
 
 /** One competition's podium. Winner row sits on a soft gold surface; names and schools wrap, never truncate. */
 export function ResultCardView({ card, className, style }: { card: ResultCard; className?: string; style?: React.CSSProperties }) {

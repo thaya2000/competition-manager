@@ -1,21 +1,32 @@
-import type { Metadata } from "next";
+"use client";
+
+import { Suspense, use } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { BadgeCheck, SearchX } from "lucide-react";
+import { Loaded, useApi } from "@/components/setup/staff-page";
 import { ordinal } from "@/domain/certificates";
-import { getVerification } from "@/server/queries/certificates";
 import en from "../../../../messages/en/certificates.json";
 import ta from "../../../../messages/ta/certificates.json";
 
-export const metadata: Metadata = { title: "Certificate verification", robots: { index: false, follow: false } };
-
 const MSG = { en: en.verify, ta: ta.verify };
 
+type Verification = {
+  serial: string;
+  kind: "WINNER" | "PARTICIPATION";
+  place: number | null;
+  entry: {
+    person: { firstName: string; lastName: string; firstNameTa: string | null; lastNameTa: string | null };
+    ageCategory: { name: string; nameTa: string | null };
+    edition: { year: number };
+  };
+  participation: { competition: { name: string; nameTa: string | null } } | null;
+};
+
 // Public page: only name, competition, place and year are exposed (no DOB, phone or school).
-export default async function VerifyPage({ params, searchParams }: { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> }) {
-  const [{ code }, sp] = await Promise.all([params, searchParams]);
-  const lang = sp.lang === "ta" ? "ta" : "en";
+function Certificate({ cert }: { cert: Verification | null }) {
+  const lang = useSearchParams().get("lang") === "ta" ? "ta" : "en";
   const m = MSG[lang];
-  const cert = /^[A-Za-z0-9]{6,32}$/.test(code) ? await getVerification(code.toUpperCase()) : null;
   const pick = (a: string, b?: string | null) => (lang === "ta" && b ? b : a);
 
   let rows: { label: string; value: string }[] = [];
@@ -70,5 +81,21 @@ export default async function VerifyPage({ params, searchParams }: { params: Pro
         )}
       </div>
     </main>
+  );
+}
+
+function Lookup({ code }: { code: string }) {
+  const valid = /^[A-Za-z0-9]{6,32}$/.test(code);
+  const query = useApi<Verification>(valid ? `/api/certificates/get-verification?code=${code.toUpperCase()}` : null);
+  if (!valid) return <Certificate cert={null} />;
+  return <Loaded query={query}>{(cert) => <Certificate cert={cert} />}</Loaded>;
+}
+
+export default function VerifyPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = use(params);
+  return (
+    <Suspense>
+      <Lookup code={code} />
+    </Suspense>
   );
 }

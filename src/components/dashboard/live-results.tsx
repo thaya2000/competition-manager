@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/states";
 import { Pill } from "@/components/status-badge";
 import { useL } from "./hooks";
 import { ResultCardView } from "./result-card";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 export function LiveResults({ cards }: { cards: DashboardSnapshot["live"] }) {
   const t = useTranslations("dashboard.results");

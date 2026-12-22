@@ -1,17 +1,19 @@
+"use client";
+
 import { ChevronDown } from "lucide-react";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";
 import { DiffView } from "./diff-view";
 
 export type AuditRowData = {
-  id: string; at: Date; actorType: string; actorName: string | null; actorId: string | null;
+  id: string; at: string; actorType: string; actorName: string | null; actorId: string | null;
   action: string; entityType: string; entityId: string; reason: string | null; before: unknown; after: unknown;
 };
 
 /** Read-only timeline. Expansion uses native <details>, so it works without client JS and exposes no mutation. */
-export async function AuditTimeline({ rows }: { rows: AuditRowData[] }) {
-  const t = await getTranslations("admin.audit");
-  const f = await getFormatter();
+export function AuditTimeline({ rows }: { rows: AuditRowData[] }) {
+  const t = useTranslations("admin.audit");
+  const f = useFormatter();
   return (
     <Card className="overflow-hidden">
       <ol className="divide-y divide-border">
@@ -29,7 +31,7 @@ export async function AuditTimeline({ rows }: { rows: AuditRowData[] }) {
                       <span className="break-words text-sm font-medium">{r.entityType}</span>
                       <span className="break-all font-mono text-xs text-muted">{r.entityId}</span>
                     </span>
-                    <span className="mt-0.5 block text-sm text-muted"><span className="break-words">{actor}</span> · <time dateTime={r.at.toISOString()} className="nums">{f.dateTime(r.at, { dateStyle: "medium", timeStyle: "medium" })}</time></span>
+                    <span className="mt-0.5 block text-sm text-muted"><span className="break-words">{actor}</span> · <time dateTime={r.at} className="nums">{f.dateTime(new Date(r.at), { dateStyle: "medium", timeStyle: "medium" })}</time></span>
                     {r.reason && <span className="mt-1 block break-words text-sm"><span className="text-muted">{t("reason")}: </span>{r.reason}</span>}
                   </span>
                   <ChevronDown aria-hidden className="mt-2 size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />

@@ -55,3 +55,5 @@ export const uploadTemplateBackground = (form: FormData) => apiPost<{ ok: true; 
 export const duplicateTemplate = (templateId: string) => apiPost<{ ok: true; id: string }>(`/api/certificates/templates/${id(templateId)}/duplicate-template`);
 export const setDefaultTemplate = (templateId: string) => apiPost(`/api/certificates/templates/${id(templateId)}/set-default-template`);
 export const deleteTemplate = (templateId: string) => apiPost(`/api/certificates/templates/${id(templateId)}/delete-template`);
+
+export const updateSettings = (editionId: string, input: unknown): Promise<ActionResult> => apiPost(`/api/settings/${editionId}/update-settings`, input);

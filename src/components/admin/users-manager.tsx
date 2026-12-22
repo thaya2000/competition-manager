@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states";
 import { PageHeader } from "@/components/page-header";
 import { cn } from "@/lib/utils";
-import type { UserRow } from "@/server/queries/users";
+import type { UserRow } from "@/lib/api/admin";
 import { UserDialogs, type Dialog } from "./user-forms";
 
 const ROLE_TONE = { ADMIN: "bg-primary-soft text-primary", ORGANIZER: "bg-info-soft text-info", DATA_ENTRY: "bg-border/60 text-muted" } as const;
@@ -36,7 +36,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
     </span>
   );
   const role = (u: UserRow) => <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", ROLE_TONE[u.role])}>{tr(u.role)}</span>;
-  const last = (u: UserRow) => (u.lastLoginAt ? f.dateTime(u.lastLoginAt, { dateStyle: "medium", timeStyle: "short" }) : t("never"));
+  const last = (u: UserRow) => (u.lastLoginAt ? f.dateTime(new Date(u.lastLoginAt), { dateStyle: "medium", timeStyle: "short" }) : t("never"));
   const lang = (u: UserRow) => (u.locale === "ta" ? "தமிழ்" : "English");
 
   return (

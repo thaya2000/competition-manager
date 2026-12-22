@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { changedCount, diffJson, formatValue, type DiffRow } from "@/lib/diff";
 import { cn } from "@/lib/utils";
 
@@ -15,8 +17,8 @@ function Val({ v, strike }: { v: unknown; strike?: boolean }) {
 }
 
 /** Readable before/after view: one row per JSON path, changed keys highlighted (text label + colour). */
-export async function DiffView({ before, after }: { before: unknown; after: unknown }) {
-  const t = await getTranslations("admin.audit");
+export function DiffView({ before, after }: { before: unknown; after: unknown }) {
+  const t = useTranslations("admin.audit");
   const rows = diffJson(before, after);
   if (rows.length === 0) return <p className="text-sm text-muted">{t("noChanges")}</p>;
   const hasSame = rows.some((r) => r.kind === "same");

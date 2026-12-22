@@ -1,14 +1,26 @@
+"use client";
+
+import { useEffect } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Trophy } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth/session";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { LanguageToggle } from "./language-toggle";
 import { LoginForm } from "./login-form";
 
-export default async function LoginPage() {
-  if (await currentUser()) redirect("/dashboard");
-  const t = await getTranslations("common");
+export default function LoginPage() {
+  const t = useTranslations("common");
+  const router = useRouter();
+  // Someone already signed in goes straight on. A plain fetch: "not signed in" is the normal answer here.
+  const session = useQuery({
+    queryKey: ["signed-in"],
+    queryFn: async () => ((await (await fetch("/api/auth/session", { cache: "no-store" })).json()) as { user: unknown }).user !== null,
+    gcTime: 0,
+  });
+  useEffect(() => {
+    if (session.data) router.replace("/dashboard");
+  }, [session.data, router]);
   return (
     <main className="h-app relative flex flex-col overflow-y-auto bg-[radial-gradient(900px_500px_at_15%_-10%,color-mix(in_oklab,var(--primary)_16%,transparent),transparent),radial-gradient(700px_450px_at_100%_0%,color-mix(in_oklab,var(--accent)_10%,transparent),transparent)] px-4 pb-safe pt-safe">
       <div className="flex justify-end py-3"><LanguageToggle /></div>

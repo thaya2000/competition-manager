@@ -1,14 +1,15 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { NoEdition } from "@/components/setup/no-edition";
 import { SettingsForm } from "@/components/setup/settings-form";
-import { currentEdition } from "@/lib/edition";
-import { requireSetupUser } from "@/server/queries/setup";
+import { StaffPage } from "@/components/setup/staff-page";
+import type { EditionRow } from "@/lib/api/setup-types";
 
-export default async function SettingsPage() {
-  await requireSetupUser();
-  const [t, edition] = await Promise.all([getTranslations("setup.settings"), currentEdition()]);
+function Settings({ edition }: { edition: EditionRow | null }) {
+  const t = useTranslations("setup.settings");
   if (!edition) return (<div><PageHeader title={t("title")} /><NoEdition /></div>);
   return (
     <div>
@@ -32,4 +33,8 @@ export default async function SettingsPage() {
       </Card>
     </div>
   );
+}
+
+export default function SettingsPage() {
+  return <StaffPage need="setup.manage">{({ edition }) => <Settings edition={edition} />}</StaffPage>;
 }

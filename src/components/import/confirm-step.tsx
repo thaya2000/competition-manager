@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Download, RotateCw } from "lucide-react";
 import type { ImportSummary } from "@/domain/import";
-import type { ReportRow } from "@/server/services/importer";
+import type { ReportRow } from "@/domain/import/report";
 import { Pill, type Tone } from "@/components/status-badge";
 import { ErrorState } from "@/components/states";
 import { Button } from "@/components/ui/button";

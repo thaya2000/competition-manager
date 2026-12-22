@@ -19,7 +19,7 @@ import { formatClock, useL } from "./hooks";
 import { AwaitingApproval, LiveResults } from "./live-results";
 import { MarkingTable } from "./marking-table";
 import { PipelineStrip } from "./pipeline-strip";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 /** `null` when there is no edition yet. */
 async function fetchSnapshot(): Promise<DashboardSnapshot | null> {

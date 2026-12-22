@@ -1,22 +1,40 @@
-import { getLocale } from "next-intl/server";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
 import { AppShell } from "@/components/shell/app-shell";
-import { requireUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
-import { currentEdition } from "@/lib/edition";
+import { Loaded, useApi } from "@/components/setup/staff-page";
+import type { EditionRow } from "@/lib/api/setup-types";
+import type { Role } from "@/lib/auth/permissions";
 import { localized } from "@/lib/i18n/localized";
 
-export default async function StaffLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
-  const locale = await getLocale();
-  const [editions, current] = await Promise.all([db.edition.findMany({ orderBy: { year: "desc" } }), currentEdition()]);
+export default function StaffLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const locale = useLocale();
+  const session = useApi<{ user: { name: string; role: Role } | null }>("/api/auth/session");
+  const list = useApi<{ items: EditionRow[]; currentId: string | null }>(session.data?.user ? "/api/setup/list-editions" : null);
+  const signedOut = session.data !== undefined && !session.data?.user;
+  useEffect(() => {
+    if (signedOut) router.replace("/login");
+  }, [signedOut, router]);
+  if (signedOut) return null;
   return (
-    <AppShell
-      user={{ name: user.name, role: user.role }}
-      locale={locale}
-      editions={editions.map((e) => ({ id: e.id, label: `${e.year} · ${localized(locale, e.name, e.nameTa)}` }))}
-      currentEditionId={current?.id ?? null}
-    >
-      {children}
-    </AppShell>
+    <Loaded query={session}>
+      {(who) => (
+        <Loaded query={list}>
+          {(data) => (
+            <AppShell
+              user={{ name: who!.user!.name, role: who!.user!.role }}
+              locale={locale}
+              editions={(data?.items ?? []).map((e) => ({ id: e.id, label: `${e.year} · ${localized(locale, e.name, e.nameTa)}` }))}
+              currentEditionId={data?.currentId ?? null}
+            >
+              {children}
+            </AppShell>
+          )}
+        </Loaded>
+      )}
+    </Loaded>
   );
 }

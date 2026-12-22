@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { CalendarRange, Plus } from "lucide-react";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 
 /** Shown by setup pages that need an edition before anything can be configured. */
-export async function NoEdition() {
-  const t = await getTranslations("setup.edition");
+export function NoEdition() {
+  const t = useTranslations("setup.edition");
   return (
     <EmptyState
       icon={<CalendarRange />}

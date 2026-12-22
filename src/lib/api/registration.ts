@@ -1,7 +1,7 @@
 /** Registration, people, entry and import calls. Validation, permissions and audit happen in the Rust API. */
 import type { RegistrationInput } from "@/components/register/schema";
 import type { ImportRowResult } from "@/domain/import";
-import type { ReportRow } from "@/server/services/importer";
+import type { ReportRow } from "@/domain/import/report";
 import { apiGet, apiPost } from "./client";
 import type { EntryDetail, PersonBrief, PersonDetails, PersonMatch } from "./registration-types";
 

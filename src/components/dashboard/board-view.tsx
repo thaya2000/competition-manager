@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Maximize2, Pause, Play, Trophy, LogOut } fro
 import { MedalBadge } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { formatClock, useL } from "./hooks";
-import type { BoardSnapshot } from "@/server/queries/dashboard";
+import type { BoardSnapshot } from "@/lib/api/dashboard-types";
 import "./board.css";
 
 export const ROTATE_MS = 12_000;

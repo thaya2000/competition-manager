@@ -1,60 +1,80 @@
+"use client";
+
+import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { History } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { AuditFiltersForm } from "@/components/admin/audit-filters";
 import { AuditTimeline } from "@/components/admin/audit-timeline";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState, ErrorState } from "@/components/states";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { auditEditions, listAudit, type AuditFilters } from "@/server/queries/audit";
+import type { AuditFilters } from "@/lib/api/admin";
 
-type SP = Record<string, string | string[] | undefined>;
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+type Page = { items: React.ComponentProps<typeof AuditTimeline>["rows"]; total: number; page: number; pages: number };
+type Editions = { items: React.ComponentProps<typeof AuditFiltersForm>["editions"] };
 
-export default async function AuditPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const user = await requireUser();
-  if (!can(user, "audit.read")) redirect("/dashboard");
-  const sp = await searchParams;
-  const filters: AuditFilters = {
-    actor: one(sp.actor), action: one(sp.action), entity: one(sp.entity), from: one(sp.from), to: one(sp.to), edition: one(sp.edition),
-    page: Number(one(sp.page)) || 1,
-  };
-  const filtered = !!(filters.actor || filters.action || filters.entity || filters.from || filters.to || filters.edition);
-  const t = await getTranslations("admin.audit");
+const PAGE_SIZE = 25;
+const KEYS = ["actor", "action", "entity", "from", "to", "edition"] as const;
 
-  let data: Awaited<ReturnType<typeof listAudit>> | null = null;
-  let editions: Awaited<ReturnType<typeof auditEditions>> = [];
-  try { [data, editions] = await Promise.all([listAudit(filters), auditEditions()]); } catch { data = null; }
-  if (!data) return (<><PageHeader title={t("title")} description={t("description")} /><ErrorState title={t("loadError")} description={t("loadErrorDesc")} action={<Button asChild variant="secondary"><Link href="/admin/audit">{t("clear")}</Link></Button>} /></>);
-
-  const href = (page: number) => {
+function Audit() {
+  const t = useTranslations("admin.audit");
+  const sp = useSearchParams();
+  const filters: AuditFilters = { page: Number(sp.get("page")) || 1 };
+  for (const k of KEYS) filters[k] = sp.get(k) || undefined;
+  const filtered = KEYS.some((k) => filters[k]);
+  const url = (page: number) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries({ ...filters, page: page > 1 ? page : undefined })) if (v) q.set(k, String(v));
-    const s = q.toString();
-    return s ? `/admin/audit?${s}` : "/admin/audit";
+    return q.toString();
   };
+  const href = (page: number) => (url(page) ? `/admin/audit?${url(page)}` : "/admin/audit");
+  const list = useApi<Page>(`/api/audit/list-audit?pageSize=${PAGE_SIZE}&${url(filters.page ?? 1)}`);
+  const editions = useApi<Editions>("/api/audit/audit-editions");
 
   return (
-    <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <AuditFiltersForm values={filters} editions={editions} />
-      {data.total === 0 ? (
-        <EmptyState icon={<History />} title={filtered ? t("noMatch") : t("empty")} description={filtered ? t("noMatchDesc") : t("emptyDesc")} actions={filtered ? <Button asChild variant="secondary"><Link href="/admin/audit">{t("clear")}</Link></Button> : undefined} />
-      ) : (
+    <Loaded query={editions}>
+      {(e) => (
         <>
-          <p className="nums mb-2 text-sm text-muted" aria-live="polite">{t("results", { count: data.total })}</p>
-          <AuditTimeline rows={data.rows} />
-          <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3">
-            <Button asChild variant="secondary" className={data.page <= 1 ? "pointer-events-none opacity-50" : ""}><Link href={href(data.page - 1)} aria-disabled={data.page <= 1} tabIndex={data.page <= 1 ? -1 : undefined}>{t("prev")}</Link></Button>
-            <span className="nums text-sm text-muted">{t("pageOf", { page: data.page, pages: data.pages })}</span>
-            <Button asChild variant="secondary" className={data.page >= data.pages ? "pointer-events-none opacity-50" : ""}><Link href={href(data.page + 1)} aria-disabled={data.page >= data.pages} tabIndex={data.page >= data.pages ? -1 : undefined}>{t("next")}</Link></Button>
-          </nav>
-          <p className="mt-6 text-center text-xs text-muted">{t("readOnlyNote")}</p>
+          <AuditFiltersForm key={sp.toString()} values={filters} editions={e!.items} />
+          <Loaded query={list}>
+            {(d) =>
+              d!.total === 0 ? (
+                <EmptyState icon={<History />} title={filtered ? t("noMatch") : t("empty")} description={filtered ? t("noMatchDesc") : t("emptyDesc")} actions={filtered ? <Button asChild variant="secondary"><Link href="/admin/audit">{t("clear")}</Link></Button> : undefined} />
+              ) : (
+                <>
+                  <p className="nums mb-2 text-sm text-muted" aria-live="polite">{t("results", { count: d!.total })}</p>
+                  <AuditTimeline rows={d!.items} />
+                  <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3">
+                    <Button asChild variant="secondary" className={d!.page <= 1 ? "pointer-events-none opacity-50" : ""}><Link href={href(d!.page - 1)} aria-disabled={d!.page <= 1} tabIndex={d!.page <= 1 ? -1 : undefined}>{t("prev")}</Link></Button>
+                    <span className="nums text-sm text-muted">{t("pageOf", { page: d!.page, pages: d!.pages })}</span>
+                    <Button asChild variant="secondary" className={d!.page >= d!.pages ? "pointer-events-none opacity-50" : ""}><Link href={href(d!.page + 1)} aria-disabled={d!.page >= d!.pages} tabIndex={d!.page >= d!.pages ? -1 : undefined}>{t("next")}</Link></Button>
+                  </nav>
+                  <p className="mt-6 text-center text-xs text-muted">{t("readOnlyNote")}</p>
+                </>
+              )
+            }
+          </Loaded>
         </>
       )}
-    </>
+    </Loaded>
+  );
+}
+
+export default function AuditPage() {
+  const t = useTranslations("admin.audit");
+  return (
+    <StaffPage need="audit.read">
+      {() => (
+        <>
+          <PageHeader title={t("title")} description={t("description")} />
+          <Suspense>
+            <Audit />
+          </Suspense>
+        </>
+      )}
+    </StaffPage>
   );
 }

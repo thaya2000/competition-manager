@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
-import { updateSettings } from "@/server/actions/settings";
+import { updateSettings } from "@/lib/api/setup";
 import { IndexPatternField } from "./index-pattern-field";
 import { SwitchRow } from "./switch";
 import { useRun } from "./use-run";

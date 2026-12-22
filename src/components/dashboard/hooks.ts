@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
 import { localized } from "@/lib/i18n/localized";
-import type { L } from "@/server/queries/dashboard";
+import type { L } from "@/lib/api/dashboard-types";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 

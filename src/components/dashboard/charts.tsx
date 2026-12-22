@@ -8,7 +8,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { useL, useReducedMotion } from "./hooks";
-import type { DashboardSnapshot } from "@/server/queries/dashboard";
+import type { DashboardSnapshot } from "@/lib/api/dashboard-types";
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
 const tooltipStyle = {

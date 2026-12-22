@@ -137,7 +137,7 @@ export function CurrentEditionCard({ edition, locale }: { edition: EditionView; 
 export function EditionsList({ editions, currentId, locale }: { editions: EditionView[]; currentId: string | null; locale: string }) {
   const t = useTranslations("setup.edition");
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-[12px] border border-border bg-card">
+    <ul className="ui-card divide-y divide-border overflow-hidden rounded-[12px] border border-border bg-card">
       {editions.map((e) => (
         <li key={e.id}>
           <Link href={`/setup/edition?edition=${e.id}`} className="press flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 [@media(hover:hover)]:hover:bg-primary-soft" aria-current={e.id === currentId ? "true" : undefined}>

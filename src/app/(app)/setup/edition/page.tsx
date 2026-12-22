@@ -22,7 +22,7 @@ function Overview({ editions, edition }: Omit<Editions, "role">) {
   );
 
   return (
-    <div>
+    <div className="mac-page mx-auto max-w-5xl">
       <PageHeader title={t("title")} description={t("description")} actions={selected ? newButton : undefined} />
       {!selected ? (
         <EmptyState icon={<CalendarRange />} title={t("emptyTitle")} description={t("emptyDesc")} actions={newButton} />

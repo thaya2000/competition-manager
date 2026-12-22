@@ -41,7 +41,7 @@ export function BasicsForm({
 
   return (
     <form
-      className="space-y-5"
+      className="mac-form space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -61,7 +61,9 @@ export function BasicsForm({
       }}
     >
       {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
-      <div className="grid gap-5 sm:grid-cols-[8rem_1fr]">
+      <fieldset className="mac-section">
+      <legend>{t("section.name")}</legend>
+      <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
         <Field label={t("year")} htmlFor="year" error={fe("year")}>
           <Input id="year" name="year" type="number" inputMode="numeric" className="nums h-11" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
         </Field>
@@ -72,7 +74,10 @@ export function BasicsForm({
       <Field label={t("nameTa")} htmlFor="nameTa" hint={t("nameTaHint")} error={fe("nameTa")}>
         <Input id="nameTa" name="nameTa" lang="ta" className="h-11" defaultValue={defaults.nameTa ?? ""} maxLength={120} />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      </fieldset>
+      <fieldset className="mac-section">
+      <legend>{t("section.when")}</legend>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("startDate")} htmlFor="startDate" error={fe("startDate")}>
           <Input id="startDate" name="startDate" type="date" className="h-11" defaultValue={defaults.startDate} />
         </Field>
@@ -83,7 +88,10 @@ export function BasicsForm({
       <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
         <Input id="venue" name="venue" className="h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      </fieldset>
+      <fieldset className="mac-section">
+      <legend>{t("section.memorial")}</legend>
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("memorialText")} htmlFor="memorialText" hint={t("memorialTextHint")} error={fe("memorialText")}>
           <Textarea id="memorialText" name="memorialText" defaultValue={defaults.memorialText ?? ""} maxLength={300} />
         </Field>
@@ -137,7 +145,8 @@ export function BasicsForm({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+      </fieldset>
+      <div className="mac-actions flex flex-wrap items-center justify-end gap-2">
         {secondary}
         <Button type="submit" size="lg" loading={pending}>{submitLabel}</Button>
       </div>

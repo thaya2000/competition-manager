@@ -15,7 +15,7 @@ function Wizard({ editions }: { editions: EditionRow[] }) {
   // Fixed on arrival: creating the edition must not change what the open wizard shows.
   const [defaultYear] = useState(() => (editions[0]?.year ?? new Date().getFullYear() - 1) + 1);
   return (
-    <div>
+    <div className="mac-page mx-auto max-w-3xl">
       <PageHeader title={t("title")} description={t("description")} crumbs={[{ label: te("title"), href: "/setup/edition" }, { label: t("title") }]} />
       <Loaded query={sources}>{(s) => <EditionWizard sources={s?.items ?? []} locale={locale} defaultYear={defaultYear} />}</Loaded>
     </div>

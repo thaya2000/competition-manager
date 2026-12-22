@@ -63,6 +63,7 @@
     }
   },
   "basics": {
+    "section": { "name": "Name", "when": "When and where", "memorial": "Memorial and logo" },
     "memorialText": "Memorial text (English)",
     "memorialTextHint": "Shown under the name on the sign-in page. Line 1: title and years. Line 2: highlights, separated by commas. Optional.",
     "memorialTextTa": "Memorial text (Tamil)",

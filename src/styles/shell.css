@@ -1,0 +1,68 @@
+/* Staff shell: Mac-style glass. A still wash of colour sits behind, so the glass has something to show. */
+.mac-shell {
+  --wash-1: rgb(99 102 241 / 0.22); --wash-2: rgb(168 85 247 / 0.16); --wash-3: rgb(14 165 233 / 0.14); --wash-4: rgb(232 180 90 / 0.14);
+  --pane: rgb(255 255 255 / 0.62); --pane-edge: rgb(255 255 255 / 0.85); --pane-line: rgb(30 35 80 / 0.08);
+  --field: rgb(255 255 255 / 0.7); --hover: rgb(67 56 202 / 0.08);
+  --pane-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 18px 40px -24px rgb(25 30 80 / 0.35);
+  position: relative; isolation: isolate;
+}
+:root[data-theme="dark"] .mac-shell {
+  --wash-1: rgb(99 102 241 / 0.34); --wash-2: rgb(147 51 234 / 0.24); --wash-3: rgb(14 165 233 / 0.18); --wash-4: rgb(232 160 60 / 0.12);
+  --pane: rgb(34 39 70 / 0.5); --pane-edge: rgb(255 255 255 / 0.14); --pane-line: rgb(255 255 255 / 0.07);
+  --field: rgb(10 12 28 / 0.45); --hover: rgb(255 255 255 / 0.07);
+  --pane-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+}
+.mac-shell::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48rem 36rem at 4% 8%, var(--wash-1), transparent 70%),
+    radial-gradient(44rem 34rem at 96% 4%, var(--wash-3), transparent 70%),
+    radial-gradient(52rem 40rem at 78% 100%, var(--wash-2), transparent 70%),
+    radial-gradient(34rem 28rem at 26% 104%, var(--wash-4), transparent 70%);
+}
+
+.mac-pane { background: var(--pane); backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%); box-shadow: var(--pane-shadow); }
+
+/* Thin scrollbars that stay out of the way. */
+.mac-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent; }
+
+/* Sidebar rows: a small coloured tile per section, as in macOS settings. */
+.mac-group { --tile: #3b82f6; }
+.mac-group[data-group="setup"] { --tile: #7c5cf0; }
+.mac-group[data-group="registration"] { --tile: #16a37f; }
+.mac-group[data-group="competition"] { --tile: #e8772e; }
+.mac-group[data-group="results"] { --tile: #c8912e; }
+.mac-group[data-group="admin"] { --tile: #6b7390; }
+.mac-tile { display: flex; width: 1.75rem; height: 1.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; color: #fff; background: linear-gradient(165deg, color-mix(in oklab, var(--tile) 78%, #fff), var(--tile)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 3px 8px -3px color-mix(in oklab, var(--tile) 80%, transparent); }
+.mac-row { color: var(--foreground); border-radius: 12px; }
+.mac-row[aria-current="page"] { color: #fff; background: linear-gradient(135deg, #5b63f0, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(67 56 202 / 0.9); }
+@media (hover: hover) { .mac-row:not([aria-current="page"]):hover { background: var(--hover); } }
+
+/* Top bar controls: glass capsules. */
+.mac-shell .mac-control { border-radius: 999px; border: 1px solid var(--pane-line); background: var(--field); box-shadow: inset 0 1px 0 var(--pane-edge); }
+@media (hover: hover) { .mac-shell .mac-control:hover { background: color-mix(in oklab, var(--card) 80%, transparent); } }
+
+/* Content panels and fields on glass pages (the edition screens, and their edit dialog). */
+.mac-page .ui-card { border: 0; border-radius: 24px; background: var(--pane); backdrop-filter: blur(32px) saturate(180%); -webkit-backdrop-filter: blur(32px) saturate(180%); box-shadow: var(--pane-shadow); }
+.mac-form input:not([type="file"]), .mac-form textarea { border-radius: 12px; border-color: color-mix(in oklab, var(--muted-foreground) 24%, transparent); background: var(--field, var(--card)); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08); transition: border-color 150ms, box-shadow 150ms; }
+.mac-form input:not([type="file"]):focus-visible, .mac-form textarea:focus-visible { outline: 2px solid transparent; border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 22%, transparent); }
+.mac-form input[aria-invalid="true"] { border-color: var(--danger); }
+
+/* A form is read as a few small groups, not one long column. */
+.mac-section { border-radius: 18px; padding: 1.125rem; border: 1px solid color-mix(in oklab, var(--muted-foreground) 14%, transparent); background: color-mix(in oklab, var(--card) 30%, transparent); }
+.mac-section > legend { float: left; width: 100%; margin-bottom: 0.875rem; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted-foreground); }
+.mac-section > legend + * { clear: left; }
+.mac-section > * + * { margin-top: 1rem; }
+.mac-section > legend + * { margin-top: 0; }
+
+/* Save stays in reach while the form scrolls. */
+.mac-actions { position: sticky; bottom: 0.5rem; z-index: 5; padding: 0.625rem; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 16%, transparent), 0 14px 30px -16px rgb(0 0 0 / 0.5); }
+.mac-page .press.inline-flex, .mac-form button { border-radius: 999px; }
+
+/* Wizard steps as one glass capsule. */
+.mac-steps { border-radius: 999px; padding: 0.625rem 0.875rem; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .mac-shell::before { display: none; }
+  .mac-pane, .mac-page .ui-card, .mac-actions { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

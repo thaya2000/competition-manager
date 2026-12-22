@@ -33,8 +33,8 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
   const idx = STEPS.indexOf(step);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <ol className="mb-6 flex items-center gap-2" aria-label={t("progress")}>
+    <div>
+      <ol className="mac-pane mac-steps mb-5 flex items-center gap-2" aria-label={t("progress")}>
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={i === idx ? "step" : undefined}>
             <span
@@ -44,12 +44,12 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
             >
               {i < idx ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
-            <span className={`hidden text-sm lg:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
+            <span className={`hidden whitespace-nowrap text-sm md:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
             {i < STEPS.length - 1 && <span className="h-px flex-1 bg-border" aria-hidden />}
           </li>
         ))}
       </ol>
-      <p className="mb-3 text-sm font-medium text-muted lg:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
+      <p className="mb-3 text-sm font-medium text-muted md:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
 
       <Card>
         <CardContent className="sm:p-8">

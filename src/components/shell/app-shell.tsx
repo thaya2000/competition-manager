@@ -67,9 +67,9 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   const nav = (compact: boolean) => (
-    <nav aria-label="Main" className="flex-1 overflow-y-auto overscroll-contain px-3 pb-6">
+    <nav aria-label="Main" className="mac-scroll flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
       {groups.map((g) => (
-        <div key={g.key} className="mt-5 first:mt-2">
+        <div key={g.key} data-group={g.key} className="mac-group mt-5 first:mt-2">
           {!compact && <p className="mb-1.5 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-muted">{t(`nav.${g.key}`)}</p>}
           <ul className="space-y-0.5">
             {g.items.map((i) => {
@@ -81,12 +81,11 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
                     title={compact ? t(`nav.${i.key}`) : undefined}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "press flex min-h-10 items-center gap-3 pointer-coarse:min-h-11 rounded-[8px] px-3 py-2 text-sm font-medium",
-                      active ? "bg-primary-soft text-primary" : "text-muted [@media(hover:hover)]:hover:bg-primary-soft/60 [@media(hover:hover)]:hover:text-foreground",
+                      "mac-row press flex min-h-11 items-center gap-3 px-2 py-1.5 text-sm font-medium",
                       compact && "justify-center px-0",
                     )}
                   >
-                    <i.icon className="size-[18px] shrink-0" aria-hidden />
+                    <span className="mac-tile"><i.icon className="size-4" aria-hidden /></span>
                     {!compact && <span className="leading-snug">{t(`nav.${i.key}`)}</span>}
                   </Link>
                 </li>
@@ -100,15 +99,15 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
 
   const brand = (compact: boolean) => (
     <div className={cn("flex h-16 shrink-0 items-center gap-3 px-5", compact && "justify-center px-0")}>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-fg shadow-sm"><Trophy className="size-[18px]" aria-hidden /></span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md"><Trophy className="size-[18px]" aria-hidden /></span>
       {!compact && <span className="text-[0.9375rem] font-semibold leading-tight">{t("appName")}</span>}
     </div>
   );
 
-  const iconBtn = "press flex size-11 items-center justify-center rounded-[8px] text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
+  const iconBtn = "press flex size-11 items-center justify-center rounded-full text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
   const langBtn = (
     <button
-      className="press flex h-11 items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm font-medium sm:h-10"
+      className="mac-control press flex h-11 items-center gap-2 px-4 text-sm font-medium sm:h-10"
       onClick={() => change("/api/shell/set-locale", { locale: locale === "ta" ? "en" : "ta" })}
     >
       <Languages className="size-4" aria-hidden />
@@ -128,15 +127,15 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   );
 
   return (
-    <div className="h-app flex bg-background">
+    <div className="mac-shell h-app flex bg-background md:gap-3 md:p-3">
       <CommandPalette role={user.role} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">{t("shell.skip")}</a>
 
       {/* Desktop / tablet sidebar */}
-      <aside className={cn("no-print hidden shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 md:flex", collapsed ? "w-[72px]" : "w-[264px]")}>
+      <aside className={cn("mac-pane no-print hidden shrink-0 flex-col rounded-[24px] transition-[width] duration-200 md:flex", collapsed ? "w-[72px]" : "w-[264px]")}>
         {brand(collapsed)}
         {nav(collapsed)}
-        <button onClick={toggleSidebar} className="press m-3 flex h-10 items-center justify-center gap-2 rounded-[8px] text-sm text-muted [@media(hover:hover)]:hover:bg-primary-soft" aria-label={collapsed ? t("shell.expand") : t("shell.collapse")}>
+        <button onClick={toggleSidebar} className="press m-3 flex h-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm text-muted [@media(hover:hover)]:hover:bg-primary-soft" aria-label={collapsed ? t("shell.expand") : t("shell.collapse")}>
           {collapsed ? <PanelLeftOpen className="size-[18px]" /> : <><PanelLeftClose className="size-[18px]" /><span>{t("shell.collapse")}</span></>}
         </button>
       </aside>
@@ -145,7 +144,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
       {drawer && (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
-          <div className="animate-in absolute inset-y-0 left-0 flex w-[84%] max-w-[320px] flex-col bg-card shadow-lg pt-safe">
+          <div className="animate-in absolute inset-y-0 left-0 flex w-[84%] max-w-[320px] flex-col rounded-r-[24px] bg-card shadow-lg pt-safe">
             <div className="flex items-center justify-between pr-3">{brand(false)}<button aria-label={t("close")} className={iconBtn} onClick={() => setDrawer(false)}><X className="size-5" /></button></div>
             {nav(false)}
             <div className="border-t border-border p-3 pb-safe">
@@ -161,21 +160,21 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b border-border/70 px-3 pt-safe sm:gap-3 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col md:gap-3">
+        <header className="mac-pane no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 px-3 pt-safe sm:gap-3 sm:px-4 md:rounded-[24px]">
           <button className={cn(iconBtn, "-ml-2 md:hidden")} aria-label={t("nav.more")} onClick={() => setDrawer(true)}><Menu className="size-5" /></button>
           <label className="sr-only" htmlFor="edition-switch">{t("shell.edition")}</label>
           <select
             id="edition-switch"
             value={currentEditionId ?? ""}
             onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
-            className="h-11 min-w-0 max-w-[60vw] flex-1 truncate rounded-[8px] sm:h-10 sm:max-w-[16rem] sm:flex-none border border-border bg-card px-3 text-sm font-semibold shadow-sm"
+            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[24rem] sm:flex-none"
           >
             {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
             {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
           <button
-            className="press hidden h-10 min-w-[220px] items-center gap-2 rounded-[8px] border border-border bg-card px-3 text-sm text-muted shadow-sm lg:flex"
+            className="mac-control press hidden h-10 min-w-[240px] items-center gap-2 px-4 text-sm text-muted lg:flex"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           >
             <Search className="size-4" aria-hidden /><span className="flex-1 text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
@@ -194,8 +193,8 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             {signOutBtn}
           </div>
         </header>
-        <main id="main" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-safe sm:px-6 sm:py-8">{children}</div>
+        <main id="main" className="mac-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">
+          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-safe sm:px-6 sm:py-5">{children}</div>
         </main>
       </div>
     </div>

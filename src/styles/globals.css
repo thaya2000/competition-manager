@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./memorial.css";
 @import "./login.css";
+@import "./shell.css";
 
 /* Design tokens — README §8.2. Light is default; dark follows the OS or data-theme. */
 :root {

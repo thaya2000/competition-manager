@@ -10,8 +10,10 @@ mod health;
 mod import_routes;
 mod judge_auth;
 mod people;
+mod planning;
 mod registration;
 mod rooms_users;
+mod seating;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -32,5 +34,7 @@ pub fn router(state: AppState) -> Router {
         .merge(registration::routes())
         .merge(people::routes())
         .merge(import_routes::routes())
+        .merge(planning::routes())
+        .merge(seating::routes())
         .with_state(state)
 }

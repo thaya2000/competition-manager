@@ -11,6 +11,7 @@ base64 = "0.23.1"
 bcrypt = "0.19.3"
 calamine = { version = "0.40.0", features = ["dates"] }
 chrono = "0.4.46"
+chrono-tz = "0.10"
 csv = "1.4.0"
 cuid2 = "0.1.6"
 dotenvy = "0.15.7"

@@ -54,7 +54,7 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 ## Phase 5 — Endpoint groups (one group at a time; commit each)
 - [x] Setup (editions, categories, competitions, schemes/criteria) (2026-12-20)
 - [x] People, entries, registration, CSV/Excel import (2026-12-22)
-- [ ] Rooms, rounds, planning (heats, advancement), seating
+- [x] Rooms, rounds, planning (heats, advancement), seating (2026-12-22)
 - [ ] Marking, judges, access codes, judge phone app endpoints
 - [ ] Results, awards, winner approval
 - [ ] Certificates + PDF (keep Chromium first; native PDF later only if RAM demands)

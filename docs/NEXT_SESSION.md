@@ -8,9 +8,9 @@ Open Claude Code in `~/competition-manager-rust` (git worktree, branch `rust-mig
 Owner style: short, step by step, plain words (ADHD). Sub-agents welcome (2-3 at a time).
 
 ## 2. Where we stopped
-- Phases 0-4 done. Phase 5 groups 1 (Setup) and 2 (people, registration, import) are done and committed in the Rust repo (2026-12-22).
-- Next: group 3, rooms/rounds/planning/seating (check what group 1 already covers for rooms).
-- Then: Marks/Judges, Results/Certificates (+PDF), Shell/print/public pages; the new timetable feature, Phase 6 (static frontend), Phase 7 (cutover).
+- Phases 0-4 done. Phase 5 groups 1 (Setup) and 2 (people, registration, import) are done (2026-12-22); group 3 (rounds, planning, seating) too.
+- Next: group 4, marks/judges/judge app.
+- Then: Results/Certificates (+PDF), Shell/print/public pages; the new timetable feature, Phase 6 (static frontend), Phase 7 (cutover).
 - Rust code lives in `api/` on branch `rust-migration`. Edit it only there. `~/competition-manager-rs` is a backup.
 - `api/.env` and `api/.env.test` are local copies (git-ignored).
 - The live site still runs from `~/competition-manager-upgrade` (branch `upgrade-latest`). Ask the owner before switching that folder's branch.

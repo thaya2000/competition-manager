@@ -32,5 +32,7 @@ Group 1 Setup done 2026-12-20 (34 operations): editions, settings, setup queries
 
 Group 2 People, registration, import done 2026-12-22 (32 operations): `registration.rs`, `registration_entries.rs`, `people.rs`, `import_routes.rs`, `import_files.rs`. Every endpoint tested against `competition_test`.
 
+Group 3 Rounds, planning, advancement, seating done 2026-12-22 (10 operations; rooms were in group 1): `planning.rs`, `seating.rs`. Tested against `competition_test`. Round names are compiled in from `../messages/*/common.json`.
+
 ## Next (Phase 5, remaining groups)
-Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), next is Rooms/Rounds/Planning/Seating. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.
+Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), next is Marks/Judges/Judge app. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.

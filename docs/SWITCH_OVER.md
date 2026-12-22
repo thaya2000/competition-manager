@@ -1,6 +1,27 @@
 # Switching the live site to Rust
 
-Rehearsed 2026-12-22 on a copy of the live data. **Not done on the live site yet.** It takes about five minutes.
+## Done on 2026-12-22: the live site runs on Rust
+- Service `competition` (systemd, starts at boot), port 3010, run from `~/competition-live` (program, `web/`, `api/.env`, `api/public/uploads`). It is separate from the development folders.
+- Backup taken just before: `~/backups/competition-switch-2026-12-22-*.dump`.
+- Checked through the public HTTPS address: sign-in, 18 pages, Excel export, Tamil PDF, sign-out. Judge app on a real phone: still to do.
+
+### Release a new version
+```bash
+cd ~/competition-manager-rust && git pull && pnpm install --frozen-lockfile && (set -a; . ~/competition-live/api/.env; set +a; pnpm build) && (cd api && ~/.cargo/bin/cargo build --release -j2)
+```
+Apply any new migration (back up first), then:
+
+```bash
+cd ~/competition-manager-rust && sudo systemctl stop competition && cp api/target/release/competition-manager-rs ~/competition-live/api/competition-manager && rm -rf ~/competition-live/web && cp -r out ~/competition-live/web && rm -rf ~/competition-live/web/uploads && sudo systemctl start competition
+```
+
+Logs: `sudo journalctl -u competition -f`
+
+---
+
+The rest is the plan used for the switch (paths in the service file below are now `~/competition-live`).
+
+Rehearsed 2026-12-22 on a copy of the live data.
 
 ## What the rehearsal showed
 - The new database migration applies cleanly (adds the `RoomBlock` table).
@@ -32,8 +53,8 @@ After=network.target postgresql.service
 
 [Service]
 User=ubuntu
-WorkingDirectory=/home/ubuntu/competition-manager-rust/api
-ExecStart=/home/ubuntu/competition-manager-rust/api/target/release/competition-manager-rs
+WorkingDirectory=/home/ubuntu/competition-live/api
+ExecStart=/home/ubuntu/competition-live/api/competition-manager
 Restart=on-failure
 
 [Install]

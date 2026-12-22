@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 6 done. Next: Phase 7, switch over (needs your OK: it touches the live site).** Phases are numbered 0 to 7.
+**You are here: Phase 7. The live site runs on Rust (2026-12-22). Next: test the judge app on a real phone, then merge to `main`.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -52,10 +52,10 @@ Uploaded logos and backgrounds are saved by Rust in `api/public/uploads`. For lo
 project root so Next can show them: `ln -s ../api/public/uploads public/uploads`.
 13. [ ] Phase 7: switch over
     - [x] Rehearsal on a copy: old and new results match (2026-12-22); steps in docs/SWITCH_OVER.md
-    - [ ] Back up the database
-    - [ ] Apply the new migration `prisma/migrations/20261222000000_room_blocks` (test database only so far)
-    - [ ] Serve `/uploads` from `api/public/uploads` (copy old uploads there first)
-    - [ ] Run `pnpm build` (static site in `out/`), point the website at Rust and stop the old Next server
+    - [x] Back up the database
+    - [x] Apply the new migration `prisma/migrations/20261222000000_room_blocks` (test database only so far)
+    - [x] Serve `/uploads` from `api/public/uploads` (copy old uploads there first)
+    - [x] Run `pnpm build` (static site in `out/`), point the website at Rust and stop the old Next server
     - [ ] Vercel deploy no longer applies (the API is a Rust server): remove `vercel.json` and `vercel-build` if unused
     - [ ] Test the judge app on a real phone
 

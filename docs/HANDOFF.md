@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-22. Owner prefers short, step-by-step, scannable answers (ADHD). Keep replies simple.
 
+> **2026-12-22: the live site now runs on Rust** (service `competition`, folder `~/competition-live`; see `docs/SWITCH_OVER.md`). Parts below about the Next dev server are history.
+
 ## 1. What this is
 Competition Manager: Next.js app for running an annual multi-category competition (registration, heats/finals,
 marking, results, certificates; English + Tamil). `README.md` is the full spec. `CLAUDE.md` has project rules.

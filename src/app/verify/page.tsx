@@ -3,6 +3,7 @@
 import { Suspense, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, SearchX } from "lucide-react";
+import { MemorialCrest, MemorialPage } from "@/components/memorial";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import { ordinal } from "@/domain/certificates";
 import en from "../../../messages/en/certificates.json";
@@ -43,15 +44,17 @@ function Certificate({ cert }: { cert: Verification | null }) {
   }
 
   return (
-    <main lang={lang} className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
-      <div className="mb-4 flex justify-end gap-1 text-sm" aria-label={m.language}>
+    <MemorialPage lang={lang}>
+    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-4 px-4 py-10 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+      <div className="flex justify-end gap-1 text-sm" aria-label={m.language}>
         {(["en", "ta"] as const).map((l) => (
           <a key={l} href={`?lang=${l}`} className={`press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 ${l === lang ? "bg-primary-soft font-medium text-primary" : "text-muted"}`}>
             {l === "en" ? "English" : "தமிழ்"}
           </a>
         ))}
       </div>
-      <div className="rounded-[16px] border border-border bg-card p-6 shadow-md sm:p-8">
+      <MemorialCrest lang={lang} size="sm" />
+      <div className="memorial-glass p-6 sm:p-8">
         <p className="text-sm font-medium text-muted">{m.title}</p>
         {cert ? (
           <>
@@ -80,6 +83,7 @@ function Certificate({ cert }: { cert: Verification | null }) {
         )}
       </div>
     </main>
+    </MemorialPage>
   );
 }
 

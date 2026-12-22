@@ -85,6 +85,9 @@
     "judges": "Judge? Enter your code",
     "tooMany": "Too many attempts. Please wait a few minutes."
   },
+  "memorial": {
+    "tribute": "In loving memory"
+  },
   "roles": {
     "ADMIN": "Admin",
     "ORGANIZER": "Organizer",

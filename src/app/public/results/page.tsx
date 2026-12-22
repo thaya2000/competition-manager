@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { NextIntlClientProvider, createTranslator, useLocale } from "next-intl";
 import { Lock, Trophy } from "lucide-react";
+import { MemorialCrest, MemorialPage } from "@/components/memorial";
 import { PublicResults } from "@/components/dashboard/public-results";
 import { dashboardMessages, resolveLang } from "@/components/dashboard/messages";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import type { ResultCard } from "@/lib/api/dashboard-types";
-import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
 
 type Data = { edition: { year: number; name: string; nameTa: string | null; publicResultsEnabled: boolean } | null; cards: ResultCard[] };
@@ -37,17 +37,17 @@ function Page({ lang, edition, cards }: Data & { lang: "en" | "ta" }) {
   }
 
   return (
-    <div lang={lang} className="min-h-dvh bg-background">
+    <MemorialPage lang={lang}>
       <div className="mx-auto w-full max-w-6xl px-4 pb-safe pt-safe sm:px-6">
-        <header className="flex flex-wrap items-end justify-between gap-4 py-8">
+        <div className="pt-8"><MemorialCrest lang={lang} size="sm" /></div>
+        <header className="flex flex-wrap items-end justify-between gap-4 py-6">
           <div className="min-w-0">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">{t("title")}</p>
             <h1 className="mt-1 text-[1.75rem] font-semibold sm:text-[2.25rem]">
-              {edition ? `${edition.year} · ${localized(lang, edition.name, edition.nameTa)}` : t("title")}
+              {edition ? edition.year : t("title")}
             </h1>
-            {edition?.publicResultsEnabled && <p className="mt-1 text-muted">{t("subtitle", { name: localized(lang, edition.name, edition.nameTa) })}</p>}
           </div>
-          <nav className="flex items-center rounded-full border border-border bg-card p-1 text-sm font-medium shadow-sm">
+          <nav className="flex items-center rounded-full memorial-glass !rounded-full p-1 text-sm font-medium">
             {(["en", "ta"] as const).map((code) => (
               <Link
                 key={code}
@@ -64,7 +64,7 @@ function Page({ lang, edition, cards }: Data & { lang: "en" | "ta" }) {
         </header>
         <main className="pb-16">{body}</main>
       </div>
-    </div>
+    </MemorialPage>
   );
 }
 

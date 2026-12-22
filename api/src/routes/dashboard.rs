@@ -30,6 +30,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/dashboard/published-results", get(published_results))
         .route("/api/board", get(board))
         .route("/api/public/results", get(public_results))
+        .route("/api/public/edition", get(public_edition))
 }
 
 fn event_tz() -> chrono_tz::Tz {
@@ -107,6 +108,15 @@ async fn published(c: &mut PgConnection, edition: &str, limit: i64, scores: bool
 }
 
 /// The open winners page: no sign-in, no scores. Says when there is no edition or publishing is off.
+async fn public_edition(State(s): State<AppState>, jar: CookieJar) -> Result<Response, ApiError> {
+    let mut c = s.db.acquire().await?;
+    let Some(edition) = current_edition(&mut c, &jar).await? else { return Ok(no_store(json!({ "edition": null }))) };
+    let e = sqlx::query(r#"SELECT year, name, "nameTa", "logoUrl" FROM "Edition" WHERE id = $1"#).bind(&edition).fetch_one(&mut *c).await?;
+    Ok(no_store(json!({
+        "edition": { "year": e.get::<i32, _>("year"), "name": e.get::<String, _>("name"), "nameTa": e.get::<Option<String>, _>("nameTa"), "logoUrl": e.get::<Option<String>, _>("logoUrl") },
+    })))
+}
+
 async fn public_results(State(s): State<AppState>, jar: CookieJar) -> Result<Response, ApiError> {
     let mut c = s.db.acquire().await?;
     let Some(edition) = current_edition(&mut c, &jar).await? else {

@@ -57,6 +57,25 @@ pub struct Page {
     pub body: String,
 }
 
+/// Mark sheets, attendance, door lists and slips, styled by the web app's print.css.
+pub fn print_document(lang: &str, main: &str) -> String {
+    let style = format!(
+        "{}:where(body,h1,p,dl,dd,ul){{margin:0;padding:0}}body{{margin:0}}.pr-table{{width:calc(100% - 1px)}}",
+        include_str!("../../src/app/print/print.css")
+    );
+    wrap(lang, &style, &format!(r#"<div class="print-root"><main>{main}</main></div>"#))
+}
+
+fn wrap(lang: &str, style: &str, body: &str) -> String {
+    let lang = if lang == "ta" { "ta" } else { "en" };
+    format!(
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\">\
+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data: https:; font-src data:\">\
+<style>{}</style><style>{style}</style></head><body>{body}</body></html>",
+        *FONT_CSS
+    )
+}
+
 /// One certificate per page. Templates are staff-authored, so the policy blocks scripts and frames.
 pub fn document(pages: &[Page], css: &str, page_size: &str, orientation: &str) -> String {
     let size = match page_size.to_ascii_uppercase().as_str() {
@@ -69,12 +88,10 @@ pub fn document(pages: &[Page], css: &str, page_size: &str, orientation: &str) -
         .iter()
         .map(|p| format!(r#"<section class="cm-page" lang="{}">{}</section>"#, if p.lang == "ta" { "ta" } else { "en" }, p.body))
         .collect();
-    format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\">\
-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data: https:; font-src data:\">\
-<style>{fonts}</style><style>@page{{size:{size} {turn};margin:0}}html,body{{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact}}.cm-page{{overflow:hidden}}.cm-page+.cm-page{{break-before:page}}{css}</style></head><body>{sections}</body></html>",
-        fonts = *FONT_CSS
-    )
+    let style = format!(
+        "@page{{size:{size} {turn};margin:0}}html,body{{margin:0;padding:0;background:#fff;-webkit-print-color-adjust:exact}}.cm-page{{overflow:hidden}}.cm-page+.cm-page{{break-before:page}}{css}"
+    );
+    wrap(pages.first().map_or("en", |p| p.lang.as_str()), &style, &sections)
 }
 
 fn chromium() -> PathBuf {

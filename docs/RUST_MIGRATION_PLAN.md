@@ -27,7 +27,7 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - [x] Phase 1b: `docs/API_CONVENTIONS.md` + merged `docs/openapi.yaml` (143 operations, valid, lint 0 errors) done 2026-12-20. Guesses to confirm are listed in `docs/openapi/README.md`.
 - [ ] Review the spec's guesses with the owner/code (auth paths, pagination, error statuses) before Phase 2.
 - [ ] Generate the typed frontend client from the spec (e.g. `openapi-typescript`) when Phase 6 starts.
-- [ ] Group endpoints: Setup, Registration/People/Import, Planning/Heats/Seating/Rooms, Marking/Judges/Judge app, Results/Advancement/Awards, Certificates/PDF, Users/Settings.
+- [x] Group endpoints: Setup, Registration/People/Import, Planning/Heats/Seating/Rooms, Marking/Judges/Judge app, Results/Advancement/Awards, Certificates/PDF, Users/Settings.
 
 ## Phase 2 — Rust skeleton
 - [x] `~/competition-manager-rs` created (Axum 0.8, SQLx 0.9, tokio, serde, tracing, tower-http), builds with `cargo build -j2`.

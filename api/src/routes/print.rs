@@ -1,0 +1,597 @@
+//! Print center: src/server/queries/print.ts, components/print/* and app/api/pdf/route.ts.
+use std::{collections::HashMap, sync::LazyLock};
+
+use axum::{
+    Json, Router,
+    body::Bytes,
+    extract::{Query, State},
+    http::{StatusCode, header},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+};
+use axum_extra::extract::cookie::CookieJar;
+use chrono::{NaiveDateTime, TimeZone};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use sqlx::{PgConnection, Row};
+
+use super::{
+    AppState,
+    guard::csrf_guarded,
+    planning::{iso, key_err, locale_of, localized, not_found, round_label},
+    seating::current_edition,
+};
+use crate::{
+    auth::{permissions::Action, session::AuthUser},
+    domain::certificates::escape_html,
+    error::ApiError,
+    pdf,
+};
+
+pub fn routes() -> Router<AppState> {
+    csrf_guarded(
+        Router::new()
+            .route("/api/pdf", post(print_pdf))
+            .route("/api/print/get-print-rounds", get(get_rounds))
+            .route("/api/print/get-print-slips", get(get_slips))
+            .route("/api/print/get-print-options", get(get_options)),
+    )
+}
+
+#[derive(Deserialize)]
+struct Params {
+    #[serde(default)]
+    kind: String,
+    scope: String,
+    id: Option<String>,
+    edition: String,
+    locale: Option<String>,
+}
+
+fn scope_ok(scope: &str, id: Option<&str>) -> bool {
+    match scope {
+        "all" => true,
+        "round" | "competition" | "category" => id.is_some_and(|i| !i.is_empty()),
+        _ => false,
+    }
+}
+
+struct Context {
+    edition: String,
+    year: i32,
+    venue: Option<String>,
+}
+
+impl Context {
+    fn json(&self) -> Value {
+        json!({ "editionName": self.edition, "year": self.year, "venue": self.venue })
+    }
+}
+
+async fn context(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Option<Context>, sqlx::Error> {
+    let row = sqlx::query(r#"SELECT name, "nameTa", year, venue FROM "Edition" WHERE id = $1"#).bind(edition).fetch_optional(c).await?;
+    Ok(row.map(|r| Context { edition: localized(locale, r.get("name"), r.get("nameTa")), year: r.get("year"), venue: r.get("venue") }))
+}
+
+fn person_name(r: &sqlx::postgres::PgRow, locale: &str) -> String {
+    let first = localized(locale, r.get("firstName"), r.get("firstNameTa"));
+    let last = localized(locale, r.get("lastName"), r.get("lastNameTa"));
+    format!("{first} {last}").trim().to_string()
+}
+
+struct Seat {
+    seat: i32,
+    index: String,
+    name: String,
+    school: String,
+    grade: String,
+}
+
+struct PrintRound {
+    id: String,
+    category: String,
+    competition: String,
+    label: String,
+    stage: String,
+    room: Option<String>,
+    scheduled: Option<NaiveDateTime>,
+    criteria: Vec<(String, String, f64)>,
+    /// assigned judges, or blank slots (name None) from the competition default
+    judges: Vec<(i32, Option<String>)>,
+    seats: Vec<Seat>,
+}
+
+/// Rounds in scope with their seats, criteria and judges. Rounds without seats are only counted.
+async fn rounds(c: &mut PgConnection, edition: &str, scope: &str, id: &str, locale: &str) -> Result<(Vec<PrintRound>, usize), sqlx::Error> {
+    let rows = sqlx::query(
+        r#"SELECT r.id, r.stage::text AS stage, r.sequence, r."scheduledAt", COALESCE(r."schemeOverrideId", k."markingSchemeId") AS scheme,
+                  m.name AS room, m.building, k.name, k."nameTa", k."defaultJudges", a.name AS category, a."nameTa" AS category_ta
+           FROM "Round" r JOIN "Competition" k ON k.id = r."competitionId" JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
+           LEFT JOIN "Room" m ON m.id = r."roomId"
+           WHERE a."editionId" = $1 AND ($2 = 'all' OR ($2 = 'round' AND r.id = $3) OR ($2 = 'competition' AND k.id = $3) OR ($2 = 'category' AND a.id = $3))
+           ORDER BY a."sortOrder", k."sortOrder", r.sequence"#,
+    )
+    .bind(edition)
+    .bind(scope)
+    .bind(id)
+    .fetch_all(&mut *c)
+    .await?;
+    let mut out = Vec::new();
+    let mut empty = 0;
+    for r in rows {
+        let round: String = r.get("id");
+        let seats: Vec<Seat> = sqlx::query(
+            r#"SELECT s."seatNumber", n."indexNumber", n.school, n.grade, p."firstName", p."lastName", p."firstNameTa", p."lastNameTa"
+               FROM "RoundSeat" s JOIN "Participation" q ON q.id = s."participationId" JOIN "Entry" n ON n.id = q."entryId" JOIN "Person" p ON p.id = n."personId"
+               WHERE s."roundId" = $1 AND NOT q.withdrawn AND n.status::text = 'REGISTERED' ORDER BY s."seatNumber""#,
+        )
+        .bind(&round)
+        .fetch_all(&mut *c)
+        .await?
+        .iter()
+        .map(|s| Seat { seat: s.get("seatNumber"), index: s.get("indexNumber"), name: person_name(s, locale), school: s.get("school"), grade: s.get("grade") })
+        .collect();
+        if seats.is_empty() {
+            empty += 1;
+            continue;
+        }
+        let criteria: Vec<(String, String, Option<String>, f64)> =
+            sqlx::query_as(r#"SELECT id, name, "nameTa", "maxMarks"::float8 FROM "Criterion" WHERE "schemeId" = $1 ORDER BY "sortOrder""#)
+                .bind(r.get::<Option<String>, _>("scheme"))
+                .fetch_all(&mut *c)
+                .await?;
+        let assigned: Vec<(i32, String, Option<String>)> =
+            sqlx::query_as(r#"SELECT a.slot, j.name, j.title FROM "JudgeAssignment" a JOIN "Judge" j ON j.id = a."judgeId" WHERE a."roundId" = $1 ORDER BY a.slot"#)
+                .bind(&round)
+                .fetch_all(&mut *c)
+                .await?;
+        let judges = if assigned.is_empty() {
+            (1..=r.get::<i32, _>("defaultJudges").max(1)).map(|i| (i, None)).collect()
+        } else {
+            assigned
+                .into_iter()
+                .map(|(slot, name, title)| (slot, Some(match title.filter(|t| !t.is_empty()) { Some(t) => format!("{t} {name}"), None => name })))
+                .collect()
+        };
+        let stage: String = r.get("stage");
+        let room = r
+            .get::<Option<String>, _>("room")
+            .map(|n| [Some(n), r.get::<Option<String>, _>("building")].into_iter().flatten().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", "));
+        out.push(PrintRound {
+            id: round,
+            category: localized(locale, r.get("category"), r.get("category_ta")),
+            competition: localized(locale, r.get("name"), r.get("nameTa")),
+            label: round_label(locale, &stage, r.get("sequence")),
+            stage,
+            room,
+            scheduled: r.get("scheduledAt"),
+            criteria: criteria.into_iter().map(|(id, en, ta, max)| (id, localized(locale, en, ta), max)).collect(),
+            judges,
+            seats,
+        });
+    }
+    Ok((out, empty))
+}
+
+struct Item {
+    competition: String,
+    round: Option<String>,
+    room: Option<String>,
+    scheduled: Option<NaiveDateTime>,
+    seat: Option<i32>,
+}
+
+struct Slip {
+    entry: String,
+    index: String,
+    name: String,
+    school: String,
+    grade: String,
+    category: String,
+    items: Vec<Item>,
+}
+
+/// One slip per registered participant in scope, listing their competitions with room, time and seat once seated.
+async fn slips(c: &mut PgConnection, edition: &str, scope: &str, id: &str, locale: &str) -> Result<Vec<Slip>, sqlx::Error> {
+    // One row per participation; the earliest round it is seated in.
+    let rows = sqlx::query(
+        r#"SELECT n.id AS entry, n."indexNumber", n.school, n.grade, p."firstName", p."lastName", p."firstNameTa", p."lastNameTa",
+                  a.name AS category, a."nameTa" AS category_ta, k.name, k."nameTa",
+                  s.stage, s.sequence, s.room, s."scheduledAt", s."seatNumber"
+           FROM "Participation" q JOIN "Entry" n ON n.id = q."entryId" JOIN "Person" p ON p.id = n."personId"
+           JOIN "AgeCategory" a ON a.id = n."ageCategoryId" JOIN "Competition" k ON k.id = q."competitionId"
+           LEFT JOIN LATERAL (SELECT r.stage::text AS stage, r.sequence, m.name AS room, r."scheduledAt", x."seatNumber"
+               FROM "RoundSeat" x JOIN "Round" r ON r.id = x."roundId" LEFT JOIN "Room" m ON m.id = r."roomId"
+               WHERE x."participationId" = q.id ORDER BY r.sequence LIMIT 1) s ON true
+           WHERE n."editionId" = $1 AND n.status::text = 'REGISTERED' AND NOT q.withdrawn
+             AND ($2 = 'all' OR ($2 = 'competition' AND k.id = $3) OR ($2 = 'category' AND k."ageCategoryId" = $3)
+                  OR ($2 = 'round' AND EXISTS (SELECT 1 FROM "RoundSeat" y WHERE y."participationId" = q.id AND y."roundId" = $3)))
+           ORDER BY a."sortOrder", n."indexSeq", n.id, k."sortOrder""#,
+    )
+    .bind(edition)
+    .bind(scope)
+    .bind(id)
+    .fetch_all(c)
+    .await?;
+    let mut out: Vec<Slip> = Vec::new();
+    for r in rows {
+        let entry: String = r.get("entry");
+        if out.last().is_none_or(|s| s.entry != entry) {
+            out.push(Slip {
+                entry,
+                index: r.get("indexNumber"),
+                name: person_name(&r, locale),
+                school: r.get("school"),
+                grade: r.get("grade"),
+                category: localized(locale, r.get("category"), r.get("category_ta")),
+                items: vec![],
+            });
+        }
+        let stage: Option<String> = r.get("stage");
+        let item = Item {
+            competition: localized(locale, r.get("name"), r.get("nameTa")),
+            round: stage.map(|s| round_label(locale, &s, r.get::<Option<i32>, _>("sequence").unwrap_or(1))),
+            room: r.get("room"),
+            scheduled: r.get("scheduledAt"),
+            seat: r.get("seatNumber"),
+        };
+        if let Some(slip) = out.last_mut() {
+            slip.items.push(item);
+        }
+    }
+    Ok(out)
+}
+
+// ───────────────────────── JSON reads ─────────────────────────
+
+fn read_params(q: &HashMap<String, String>) -> Option<(&str, &str, &str)> {
+    let scope = q.get("scope")?.as_str();
+    let id = q.get("id").map(String::as_str);
+    scope_ok(scope, id).then(|| (q.get("editionId").map(String::as_str).unwrap_or_default(), scope, id.unwrap_or_default()))
+}
+
+fn invalid() -> Response {
+    key_err(StatusCode::BAD_REQUEST, "badRequest")
+}
+
+async fn get_rounds(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Some((edition, scope, id)) = read_params(&q) else { return Ok(invalid()) };
+    let locale = locale_of(&q, &jar);
+    let mut c = s.db.acquire().await?;
+    let Some(ctx) = context(&mut c, edition, locale).await? else { return Ok(not_found()) };
+    let (list, empty) = rounds(&mut c, edition, scope, id, locale).await?;
+    let out: Vec<Value> = list
+        .iter()
+        .map(|r| {
+            json!({
+                "id": r.id, "editionName": ctx.edition, "year": ctx.year, "venue": ctx.venue,
+                "category": r.category, "competition": r.competition, "roundLabel": r.label, "stage": r.stage,
+                "room": r.room, "scheduledAt": r.scheduled.map(iso),
+                "criteria": r.criteria.iter().map(|(id, name, max)| json!({ "id": id, "name": name, "max": max })).collect::<Vec<_>>(),
+                "judges": r.judges.iter().map(|(slot, name)| json!({ "slot": slot, "name": name })).collect::<Vec<_>>(),
+                "seats": r.seats.iter().map(|s| json!({ "seat": s.seat, "indexNumber": s.index, "name": s.name, "school": s.school, "grade": s.grade })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "context": ctx.json(), "rounds": out, "empty": empty })).into_response())
+}
+
+async fn get_slips(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Some((edition, scope, id)) = read_params(&q) else { return Ok(invalid()) };
+    let locale = locale_of(&q, &jar);
+    let mut c = s.db.acquire().await?;
+    let Some(ctx) = context(&mut c, edition, locale).await? else { return Ok(not_found()) };
+    let out: Vec<Value> = slips(&mut c, edition, scope, id, locale)
+        .await?
+        .iter()
+        .map(|s| {
+            json!({
+                "indexNumber": s.index, "name": s.name, "school": s.school, "grade": s.grade, "category": s.category,
+                "items": s.items.iter().map(|i| json!({ "competition": i.competition, "round": i.round, "room": i.room, "scheduledAt": i.scheduled.map(iso), "seat": i.seat })).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "context": ctx.json(), "slips": out })).into_response())
+}
+
+async fn get_options(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let locale = locale_of(&q, &jar);
+    let mut c = s.db.acquire().await?;
+    let edition = match q.get("editionId") {
+        Some(id) => id.clone(),
+        None => current_edition(&mut c, &jar).await?.unwrap_or_default(),
+    };
+    let rows = sqlx::query(
+        r#"SELECT a.id AS category_id, a.name AS category, a."nameTa" AS category_ta, k.id AS competition_id, k.name, k."nameTa",
+                  r.id AS round_id, r.stage::text AS stage, r.sequence, (SELECT COUNT(*) FROM "RoundSeat" s WHERE s."roundId" = r.id) AS seats
+           FROM "AgeCategory" a LEFT JOIN "Competition" k ON k."ageCategoryId" = a.id LEFT JOIN "Round" r ON r."competitionId" = k.id
+           WHERE a."editionId" = $1 ORDER BY a."sortOrder", a.id, k."sortOrder", k.id, r.sequence"#,
+    )
+    .bind(&edition)
+    .fetch_all(&mut *c)
+    .await?;
+    let mut out: Vec<Value> = Vec::new();
+    for r in rows {
+        let category: String = r.get("category_id");
+        if out.last().is_none_or(|v| v["id"] != category.as_str()) {
+            out.push(json!({ "id": category, "name": localized(locale, r.get("category"), r.get("category_ta")), "competitions": [] }));
+        }
+        let Some(competition) = r.get::<Option<String>, _>("competition_id") else { continue };
+        let Some(list) = out.last_mut().and_then(|v| v["competitions"].as_array_mut()) else { continue };
+        if list.last().is_none_or(|v| v["id"] != competition.as_str()) {
+            list.push(json!({ "id": competition, "name": localized(locale, r.get("name"), r.get("nameTa")), "rounds": [] }));
+        }
+        let Some(round) = r.get::<Option<String>, _>("round_id") else { continue };
+        let stage: String = r.get("stage");
+        if let Some(rounds) = list.last_mut().and_then(|v| v["rounds"].as_array_mut()) {
+            rounds.push(json!({ "id": round, "label": round_label(locale, &stage, r.get("sequence")), "seats": r.get::<i64, _>("seats") }));
+        }
+    }
+    Ok(Json(out).into_response())
+}
+
+// ───────────────────────── documents ─────────────────────────
+
+/// `print.doc` messages of the document language (not the viewer's).
+struct Doc {
+    ta: bool,
+}
+
+impl Doc {
+    fn new(locale: &str) -> Self {
+        Self { ta: locale == "ta" }
+    }
+
+    /// Escaped message for a dot-separated key under `doc`.
+    fn t(&self, key: &str) -> String {
+        static EN: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("../../../messages/en/print.json")).expect("en/print.json"));
+        static TA: LazyLock<Value> = LazyLock::new(|| serde_json::from_str(include_str!("../../../messages/ta/print.json")).expect("ta/print.json"));
+        let root = &(if self.ta { &TA } else { &EN })["doc"];
+        escape_html(key.split('.').fold(root, |v, k| &v[k]).as_str().unwrap_or_default())
+    }
+
+    fn with(&self, key: &str, name: &str, value: &str) -> String {
+        self.t(key).replace(&format!("{{{name}}}"), value)
+    }
+
+    /// The ICU `{count, plural, one {..} other {..}}` form used by the two counting messages.
+    fn count(&self, key: &str, n: usize) -> String {
+        plural(&self.t(key), n)
+    }
+
+    /// Medium date and 24h time in the event time zone, as en-GB / ta-LK format it.
+    fn when(&self, t: Option<NaiveDateTime>) -> Option<String> {
+        use chrono::{Datelike, Timelike};
+        const EN: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
+        const TA: [&str; 12] = ["ஜன.", "பிப்.", "மார்.", "ஏப்.", "மே", "ஜூன்", "ஜூலை", "ஆக.", "செப்.", "அக்.", "நவ.", "டிச."];
+        let tz: chrono_tz::Tz = std::env::var("TZ_EVENT").ok().and_then(|t| t.parse().ok()).unwrap_or(chrono_tz::Asia::Colombo);
+        let d = tz.from_utc_datetime(&t?);
+        let month = if self.ta { TA } else { EN }[d.month0() as usize];
+        let comma = if self.ta { "," } else { "" };
+        Some(format!("{} {month}{comma} {}, {:02}:{:02}", d.day(), d.year(), d.hour(), d.minute()))
+    }
+}
+
+fn plural(message: &str, n: usize) -> String {
+    let branch = if n == 1 { "one {" } else { "other {" };
+    let Some(start) = message.find(branch).map(|i| i + branch.len()) else { return message.to_string() };
+    let mut depth = 0;
+    let end = message[start..]
+        .char_indices()
+        .find(|(_, c)| {
+            match c {
+                '{' => depth += 1,
+                '}' if depth == 0 => return true,
+                '}' => depth -= 1,
+                _ => {}
+            }
+            false
+        })
+        .map_or(message.len(), |(i, _)| start + i);
+    message[start..end].replace('#', &n.to_string())
+}
+
+fn max_marks(n: f64) -> String {
+    if n.fract() == 0.0 { format!("{n}") } else { format!("{n:.2}").trim_end_matches('0').trim_end_matches('.').to_string() }
+}
+
+fn head(ctx: &Context, kind: &str) -> String {
+    let venue = ctx.venue.as_deref().filter(|v| !v.is_empty()).map(|v| format!("<small>{}</small>", escape_html(v))).unwrap_or_default();
+    format!(r#"<div class="pr-head"><div class="pr-edition">{}{venue}</div><div class="pr-kind">{kind}</div></div>"#, escape_html(&ctx.edition))
+}
+
+fn meta_item(label: String, value: String, wide: bool) -> String {
+    format!(r#"<div{}><dt>{label}</dt><dd>{value}</dd></div>"#, if wide { r#" class="wide""# } else { "" })
+}
+
+fn round_meta(t: &Doc, r: &PrintRound, extra: &str) -> String {
+    let tba = t.t("toBeAnnounced");
+    format!(
+        r#"<dl class="pr-meta">{}{}{}{}{}{extra}</dl>"#,
+        meta_item(t.t("category"), escape_html(&r.category), false),
+        meta_item(t.t("competition"), escape_html(&r.competition), true),
+        meta_item(t.t("round"), format!("{} · {}", escape_html(&r.label), t.t(&format!("stage.{}", r.stage))), false),
+        meta_item(t.t("room"), r.room.as_deref().map(escape_html).unwrap_or_else(|| tba.clone()), false),
+        meta_item(t.t("time"), t.when(r.scheduled).unwrap_or(tba), false),
+    )
+}
+
+fn th(label: String, num: bool) -> String {
+    format!("<th{}>{label}</th>", if num { r#" class="num""# } else { "" })
+}
+
+fn seat_cells(s: &Seat) -> String {
+    format!(r#"<td class="seat">{}</td><td class="idx">{}</td><td class="nm">{}</td>"#, s.seat, escape_html(&s.index), escape_html(&s.name))
+}
+
+fn signatures(a: String, b: String) -> String {
+    format!(r#"<div class="pr-foot"><div class="pr-sign">{a}</div><div class="pr-sign">{b}</div></div>"#)
+}
+
+fn sheet(body: String) -> String {
+    format!(r#"<section class="pr-sheet">{body}</section>"#)
+}
+
+/// One sheet per judge per round, a column per criterion.
+fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
+    let mut out = String::new();
+    for r in rounds {
+        let total: f64 = r.criteria.iter().map(|c| c.2).sum();
+        let columns: String = r
+            .criteria
+            .iter()
+            .map(|c| th(format!("{}<small>{}</small>", escape_html(&c.1), t.with("max", "max", &max_marks(c.2))), true))
+            .collect();
+        let rows: String = r
+            .seats
+            .iter()
+            .map(|s| format!(r#"<tr>{}{}<td class="tot"></td><td class="rem"></td></tr>"#, seat_cells(s), r#"<td class="crit"></td>"#.repeat(r.criteria.len())))
+            .collect();
+        for (slot, name) in &r.judges {
+            let name = name.as_deref().map(escape_html).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
+            let judge = meta_item(t.t("judge"), format!("{} · {name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
+            out.push_str(&sheet(format!(
+                r#"{}{}<table class="pr-table pr-marks"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>{}"#,
+                head(ctx, &t.t("marksheet")),
+                round_meta(t, r, &judge),
+                th(t.t("seat"), true),
+                th(t.t("index"), false),
+                th(t.t("name"), false),
+                th(format!("{}<small>{}</small>", t.t("total"), t.with("max", "max", &max_marks(total))), true),
+                th(t.t("remarks"), false),
+                signatures(t.t("judgeSignature"), t.t("date")),
+            )));
+        }
+    }
+    out
+}
+
+/// Attendance list (present / absent boxes and signature) or, with `door`, the list posted at the room door.
+fn roll_lists(t: &Doc, ctx: &Context, rounds: &[PrintRound], door: bool) -> String {
+    let (present, absent) = (t.t("present"), t.t("absent"));
+    rounds
+        .iter()
+        .map(|r| {
+            let rows: String = r
+                .seats
+                .iter()
+                .map(|s| {
+                    let extra = if door {
+                        String::new()
+                    } else {
+                        format!(
+                            r#"<td>{}</td><td style="white-space:nowrap"><span class="pr-box"></span>{present} <span class="pr-box" style="margin-left:2mm"></span>{absent}</td><td style="width:28mm"></td>"#,
+                            escape_html(&s.grade)
+                        )
+                    };
+                    format!("<tr>{}<td>{}</td>{extra}</tr>", seat_cells(s), escape_html(&s.school))
+                })
+                .collect();
+            let mut columns = [th(t.t("seat"), true), th(t.t("index"), false), th(t.t("name"), false), th(t.t("school"), false)].concat();
+            if !door {
+                columns.push_str(&[th(t.t("grade"), false), th(format!("{present} / {absent}"), false), th(t.t("signature"), false)].concat());
+            }
+            let (kind, class) = if door { ("doorList", "pr-door") } else { ("attendance", "pr-roll") };
+            let foot = if door { String::new() } else { signatures(t.t("signature"), t.t("date")) };
+            sheet(format!(
+                r#"{}{}<table class="pr-table {class}"><thead><tr>{columns}</tr></thead><tbody>{rows}</tbody></table><p class="pr-count">{}</p>{foot}"#,
+                head(ctx, &t.t(kind)),
+                round_meta(t, r, ""),
+                t.count("participants", r.seats.len()),
+            ))
+        })
+        .collect()
+}
+
+/// Cut-out slips, 8 per A4 page.
+fn slip_pages(t: &Doc, ctx: &Context, slips: &[Slip]) -> String {
+    slips
+        .chunks(8)
+        .map(|page| {
+            let cards: String = page
+                .iter()
+                .map(|s| {
+                    let items: String = s
+                        .items
+                        .iter()
+                        .map(|i| {
+                            let parts = [
+                                Some(i.room.as_deref().map(escape_html).unwrap_or_else(|| t.t("toBeAnnounced"))),
+                                t.when(i.scheduled),
+                                i.seat.map(|n| format!("{} {n}", t.t("seat"))),
+                            ];
+                            format!("<li><b>{}</b><span>{}</span></li>", escape_html(&i.competition), parts.into_iter().flatten().collect::<Vec<_>>().join(" · "))
+                        })
+                        .collect();
+                    let sub = [&s.school, &s.grade].into_iter().filter(|v| !v.is_empty()).map(|v| escape_html(v)).collect::<Vec<_>>().join(" · ");
+                    format!(
+                        r#"<article class="pr-slip"><div class="pr-slip-top"><span class="pr-slip-ed">{}</span><span class="pr-slip-cat">{}</span></div><div class="pr-slip-idx">{}</div><div><div class="pr-slip-name">{}</div><div class="pr-slip-sub">{sub}</div></div><ul>{items}</ul></article>"#,
+                        escape_html(&ctx.edition),
+                        escape_html(&s.category),
+                        escape_html(&s.index),
+                        escape_html(&s.name),
+                    )
+                })
+                .collect();
+            sheet(format!(r#"<div class="pr-slips">{cards}</div>"#))
+        })
+        .collect()
+}
+
+fn empty_page(t: &Doc) -> String {
+    format!(r#"<div class="pr-empty"><h1>{}</h1><p>{}</p></div>"#, t.t("emptyTitle"), t.t("emptyDesc"))
+}
+
+async fn print_pdf(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Ok(p) = serde_json::from_slice::<Params>(&body) else { return Ok(invalid()) };
+    let locale = p.locale.as_deref().unwrap_or("en");
+    let kind_ok = matches!(p.kind.as_str(), "marksheets" | "attendance" | "doors" | "slips");
+    if !kind_ok || !matches!(locale, "en" | "ta") || p.edition.is_empty() || !scope_ok(&p.scope, p.id.as_deref()) {
+        return Ok(invalid());
+    }
+    let id = p.id.as_deref().unwrap_or_default();
+    let html = {
+        let mut c = s.db.acquire().await?;
+        let Some(ctx) = context(&mut c, &p.edition, locale).await? else { return Ok(not_found()) };
+        let t = Doc::new(locale);
+        let main = if p.kind == "slips" {
+            slip_pages(&t, &ctx, &slips(&mut c, &p.edition, &p.scope, id, locale).await?)
+        } else {
+            let (list, _) = rounds(&mut c, &p.edition, &p.scope, id, locale).await?;
+            match p.kind.as_str() {
+                "marksheets" => mark_sheets(&t, &ctx, &list),
+                kind => roll_lists(&t, &ctx, &list, kind == "doors"),
+            }
+        };
+        pdf::print_document(locale, &if main.is_empty() { empty_page(&t) } else { main })
+    };
+    Ok(match pdf::render(html).await {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/pdf".to_string()),
+                (header::CONTENT_DISPOSITION, format!("attachment; filename=\"{}-{}-{locale}.pdf\"", p.kind, p.scope)),
+                (header::CACHE_CONTROL, "no-store".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => {
+            tracing::error!(error = %format!("{e:#}"), "print pdf failed");
+            key_err(StatusCode::INTERNAL_SERVER_ERROR, "pdfFailed")
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn plural_picks_a_branch() {
+        let m = "{count, plural, one {# participant} other {# participants}}";
+        assert_eq!(super::plural(m, 1), "1 participant");
+        assert_eq!(super::plural(m, 3), "3 participants");
+    }
+}

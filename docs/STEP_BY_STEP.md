@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 5 of 7, group 6.** Phases are numbered 0 to 7.
+**You are here: Phase 5 of 7 is done. Next: the timetable feature, then Phase 6.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -13,6 +13,7 @@
 - [x] Phase 5, group 3: rounds, planning, seating (10 operations; 76 of 143 done, 2026-12-22)
 - [x] Phase 5, group 4: marks, judges, judge app (26 operations; 102 of 143 done, 2026-12-22)
 - [x] Phase 5, group 5: results, winner approval, certificates, PDF; Tamil text checked (2026-12-22)
+- [x] Phase 5, group 6: dashboard, print, public board, exports; all 143 operations done (2026-12-22)
 
 ## Where the code is
 - One GitHub repo: `thaya2000/competition-manager`. No separate Rust repo.
@@ -32,7 +33,7 @@
 7. [x] Group 3: rooms, rounds, planning, seating (check what group 1 already covers for rooms)
 8. [x] Group 4: marks, judges, judge phone app
 9. [x] Group 5: results, winner approval, certificates and PDF (check Tamil text early)
-10. [ ] Group 6: dashboard, print, public pages
+10. [x] Group 6: dashboard, print, public pages
 11. [ ] New timetable feature (rules in `OWNER_RULES.md`)
 12. [ ] Phase 6: connect the React screens to the Rust API
 13. [ ] Phase 7: switch over

@@ -506,13 +506,20 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
 
 async fn counts_matrix(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
-    let locale = locale_of(&q, &jar);
+    Ok(match counts_of(&s.db, edition_id, locale_of(&q, &jar)).await? {
+        Some(v) => Json(v).into_response(),
+        None => not_found(),
+    })
+}
+
+/// Participants per category and competition; `None` when the edition does not exist.
+pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str) -> Result<Option<Value>, sqlx::Error> {
     let Some(threshold) = sqlx::query_scalar::<_, i32>(r#"SELECT "formatThreshold" FROM "Edition" WHERE id = $1"#)
         .bind(edition_id)
-        .fetch_optional(&s.db)
+        .fetch_optional(db)
         .await?
     else {
-        return Ok(not_found());
+        return Ok(None);
     };
     let rows = sqlx::query(
         r#"SELECT a.id AS cat_id, a.code AS cat_code, a.name AS cat_name, a."nameTa" AS cat_ta,
@@ -524,7 +531,7 @@ async fn counts_matrix(State(s): State<AppState>, _user: AuthUser, jar: CookieJa
            WHERE a."editionId" = $1 ORDER BY a."sortOrder", a.code, c."sortOrder", c.code"#,
     )
     .bind(edition_id)
-    .fetch_all(&s.db)
+    .fetch_all(db)
     .await?;
 
     let mut columns = Vec::new();
@@ -557,7 +564,7 @@ async fn counts_matrix(State(s): State<AppState>, _user: AuthUser, jar: CookieJa
         grand += count;
         max = max.max(count);
     }
-    Ok(Json(json!({ "threshold": threshold, "columns": columns, "rows": out, "colTotals": col_totals, "grandTotal": grand, "max": max })).into_response())
+    Ok(Some(json!({ "threshold": threshold, "columns": columns, "rows": out, "colTotals": col_totals, "grandTotal": grand, "max": max })))
 }
 
 async fn planner_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {

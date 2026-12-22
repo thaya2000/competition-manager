@@ -158,7 +158,7 @@ async fn login(
     Ok((jar, Json(json!({ "ok": true, "user": user }))).into_response())
 }
 
-async fn logout(State(st): State<AppState>, jar: CookieJar) -> (CookieJar, Json<serde_json::Value>) {
+pub(super) async fn logout(State(st): State<AppState>, jar: CookieJar) -> (CookieJar, Json<serde_json::Value>) {
     (jar.add(session::clear_cookie(st.cfg.secure_cookies)), Json(json!({ "ok": true })))
 }
 

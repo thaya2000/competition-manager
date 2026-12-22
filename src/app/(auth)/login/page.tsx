@@ -7,8 +7,12 @@ import { ArrowRight, Flame } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { MemorialCrest, MemorialPage } from "@/components/memorial";
+import { HeroArt } from "./hero-art";
 import { LanguageToggle } from "./language-toggle";
 import { LoginForm } from "./login-form";
+
+/** Sparks of lamp light: [position across in %, start delay in seconds]. */
+const MOTES = [[12, 0], [27, 4.5], [44, 2], [61, 7], [76, 3], [88, 8.5]];
 
 export default function LoginPage() {
   const t = useTranslations("common");
@@ -25,15 +29,19 @@ export default function LoginPage() {
   }, [session.data, router]);
   return (
     <MemorialPage>
-      <main className="flex min-h-dvh flex-col px-4 pb-safe pt-safe">
-        <div className="flex justify-end py-3"><LanguageToggle /></div>
-        <div className="flex flex-1 items-center justify-center py-4">
-          <div className="animate-in grid w-full max-w-[400px] items-center gap-8 lg:max-w-[920px] lg:grid-cols-2 lg:gap-16">
-            <MemorialCrest lang={lang} />
-            <div className="signin">
+      <main className="login min-h-dvh">
+        <div className="login-lang"><LanguageToggle /></div>
+        <section className="login-hero">
+          <HeroArt />
+          {MOTES.map(([left, delay]) => <span key={left} className="login-mote" style={{ left: `${left}%`, animationDelay: `${delay}s` }} aria-hidden />)}
+          <MemorialCrest lang={lang} />
+        </section>
+        <section className="login-side">
+          <div className="flex flex-1 items-center justify-center py-6">
+            <div className="signin rise w-full max-w-[420px]" style={{ animationDelay: "200ms" }}>
               <div className="memorial-glass signin-card p-5 sm:p-9">
                 <div className="mb-5 flex flex-col items-center text-center sm:mb-7">
-                  <span className="signin-emblem mb-4 hidden size-14 sm:flex items-center justify-center rounded-2xl"><Flame className="size-7" aria-hidden /></span>
+                  <span className="signin-emblem mb-4 hidden size-14 items-center justify-center rounded-2xl sm:flex"><Flame className="size-7" aria-hidden /></span>
                   <h1 className="text-2xl font-semibold sm:text-3xl">{t("login.title")}</h1>
                   <p className="mt-1.5 text-muted">{t("login.subtitle")}</p>
                 </div>
@@ -46,7 +54,7 @@ export default function LoginPage() {
               </p>
             </div>
           </div>
-        </div>
+        </section>
       </main>
     </MemorialPage>
   );

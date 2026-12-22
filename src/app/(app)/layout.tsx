@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
+import { ShellSkeleton } from "@/components/skeletons";
 import { AppShell } from "@/components/shell/app-shell";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import type { EditionRow } from "@/lib/api/setup-types";
@@ -20,9 +21,9 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
   }, [signedOut, router]);
   if (signedOut) return null;
   return (
-    <Loaded query={session}>
+    <Loaded query={session} skeleton={<ShellSkeleton />}>
       {(who) => (
-        <Loaded query={list}>
+        <Loaded query={list} skeleton={<ShellSkeleton />}>
           {(data) => (
             <AppShell
               user={{ name: who!.user!.name, role: who!.user!.role }}

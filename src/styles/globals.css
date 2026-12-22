@@ -167,7 +167,8 @@ h1, h2, h3, .display { letter-spacing: -0.02em; line-height: 1.2; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-in { animation: fade-up 250ms var(--ease-out) both; }
 @keyframes shimmer { 100% { transform: translateX(100%); } }
-.skeleton { position: relative; overflow: hidden; background: var(--border); border-radius: 8px; }
+.skeleton { position: relative; overflow: hidden; background: var(--border); }
+@layer base { .skeleton { border-radius: 8px; } } /* a default that rounded-full and friends can replace */
 .skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent); animation: shimmer 1.4s infinite; }
 
 @media (prefers-reduced-motion: reduce) {

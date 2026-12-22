@@ -2,6 +2,7 @@
 
 import { Flame } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "./states";
 import en from "../../messages/en/common.json";
 import ta from "../../messages/ta/common.json";
 import { localized } from "@/lib/i18n/localized";
@@ -41,13 +42,14 @@ export function MemorialCrest({ lang, size = "lg" }: { lang: "en" | "ta"; size?:
             // eslint-disable-next-line @next/next/no-img-element
             <img src={edition.logoUrl} alt="" className="size-full object-cover object-top" />
           ) : (
-            !isPending && <Flame className="size-2/5" aria-hidden />
+            isPending ? <Skeleton className="size-full rounded-full" /> : <Flame className="size-2/5" aria-hidden />
           )}
         </span>
       </span>
       <p className="memorial-rule mt-5 text-sm font-semibold">{MSG[lang].tribute}</p>
       <p className={cn("mt-2 min-h-[2.4em] text-balance font-serif font-bold leading-tight", size === "lg" ? "text-2xl sm:text-[2.5rem]" : "text-xl sm:text-2xl")}>
         {edition && localized(lang, edition.name, edition.nameTa)}
+        {isPending && <Skeleton className="mx-auto h-9 w-64 max-w-full" />}
       </p>
       {title && <p className="mt-2 text-balance font-medium text-accent">{title}</p>}
       {highlights && (

@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// Staff area is everything except these public prefixes. Real authorization is
-// re-checked in every page/action (requireUser / requireCan); this is the fast redirect.
-const PUBLIC = ["/login", "/judge", "/board", "/results", "/public", "/api/board", "/verify", "/print", "/api/auth", "/api/shell", "/api/pdf", "/_next", "/fonts", "/images", "/favicon.ico"];
+// Staff area is everything except these public prefixes. Real authorization is checked by the
+// API on every call (/api decides for itself: judges and visitors use it too); this is the fast redirect.
+const PUBLIC = ["/login", "/judge", "/board", "/results", "/public", "/verify", "/print", "/api", "/_next", "/fonts", "/images", "/favicon.ico"];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

@@ -15,13 +15,13 @@ export async function csrfToken() {
 export async function apiGet<T>(path: string): Promise<T | null> {
   const res = await fetch(path, { cache: "no-store" });
   if (res.status === 404) return null;
-  if (res.status === 401) window.location.assign("/login");
+  if (res.status === 401) window.location.assign(path.startsWith("/api/judge/") ? "/judge" : "/login");
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return res.json();
 }
 
 /** POSTs JSON or a form. Resolves with the body for both outcomes (`ok` tells them apart); rejects when the server is unreachable. */
-export async function apiPost<T = { ok: true }>(path: string, body?: unknown): Promise<T | Failure> {
+export async function apiPost<T = { ok: true }>(path: string, body?: unknown, { quiet = false } = {}): Promise<T | Failure> {
   const form = body instanceof FormData;
   const res = await fetch(path, {
     method: "POST",
@@ -29,6 +29,6 @@ export async function apiPost<T = { ok: true }>(path: string, body?: unknown): P
     body: form ? body : JSON.stringify(body ?? {}),
   });
   const out = (await res.json()) as T | Failure;
-  if (res.ok) window.dispatchEvent(new Event(CHANGED_EVENT));
+  if (res.ok && !quiet) window.dispatchEvent(new Event(CHANGED_EVENT));
   return out;
 }

@@ -1,12 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, ChevronRight, Clock, DoorOpen, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { JudgeRoundCard } from "./types";
 
-export async function JudgeRoundCardView({ card }: { card: JudgeRoundCard }) {
-  const t = await getTranslations("judge.rounds");
-  const f = await getFormatter();
+export function JudgeRoundCardView({ card }: { card: JudgeRoundCard }) {
+  const t = useTranslations("judge.rounds");
+  const f = useFormatter();
   const closed = card.status === "LOCKED" || card.status === "PUBLISHED";
   const stage = card.submitted ? "submitted" : closed ? "closed" : card.done > 0 ? "inProgress" : "notStarted";
   const pct = card.total > 0 ? Math.round((card.done / card.total) * 100) : 0;

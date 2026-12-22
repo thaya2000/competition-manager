@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveJudgeDraft } from "@/server/actions/judge";
+import { saveJudgeDraft } from "@/lib/api/judge";
 import type { SaveChange } from "./types";
 
 export type SaveState = "idle" | "saving" | "saved" | "offline" | "error";

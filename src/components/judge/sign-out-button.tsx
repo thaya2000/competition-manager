@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { signOutJudge } from "@/server/actions/judge";
+import { signOutJudge } from "@/lib/api/judge";
 
 export function JudgeSignOutButton() {
   const t = useTranslations("judge");

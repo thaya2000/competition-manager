@@ -7,7 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Lock, Table2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
-import { submitJudgeSheet } from "@/server/actions/judge";
+import { submitJudgeSheet } from "@/lib/api/judge";
 import { cn } from "@/lib/utils";
 import { haptic } from "./haptics";
 import { blockingCount, missingMarks } from "./marking-utils";

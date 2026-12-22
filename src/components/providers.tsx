@@ -11,7 +11,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   useEffect(() => {
     // After a write: refetch API data, and re-render the pages that still read on the server.
-    const reload = () => { void client.invalidateQueries(); router.refresh(); };
+    // Screens not on view are dropped, so a form never starts from data that is out of date.
+    const reload = () => { client.removeQueries({ type: "inactive" }); void client.invalidateQueries(); router.refresh(); };
     window.addEventListener(CHANGED_EVENT, reload);
     return () => window.removeEventListener(CHANGED_EVENT, reload);
   }, [client, router]);

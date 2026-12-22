@@ -1,18 +1,18 @@
-import { redirect } from "next/navigation";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { useFormatter, useTranslations } from "next-intl";
 import { ClipboardList } from "lucide-react";
-import { getJudgeSession } from "@/lib/judge/session";
-import { judgeRounds } from "@/server/queries/judge";
 import { JudgeLocaleToggle } from "@/components/judge/locale-toggle";
 import { JudgeSignOutButton } from "@/components/judge/sign-out-button";
 import { JudgeRoundCardView } from "@/components/judge/round-card";
+import type { JudgeRoundCard } from "@/components/judge/types";
+import { Loaded, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
+import type { JudgeSession } from "@/lib/api/judge";
 
-export default async function JudgeRoundsPage() {
-  const session = await getJudgeSession();
-  if (!session) redirect("/judge");
-  const [locale, t, f] = await Promise.all([getLocale(), getTranslations("judge.rounds"), getFormatter()]);
-  const cards = await judgeRounds(session.judgeId, locale);
+function Rounds({ judge, cards }: { judge: JudgeSession["judge"]; cards: JudgeRoundCard[] }) {
+  const t = useTranslations("judge.rounds");
+  const f = useFormatter();
   const open = cards.filter((c) => !c.submitted && c.status !== "LOCKED" && c.status !== "PUBLISHED");
   const rest = cards.filter((c) => !open.includes(c));
 
@@ -24,8 +24,8 @@ export default async function JudgeRoundsPage() {
       </header>
       <div className="mb-5 mt-2">
         <h1 className="text-3xl font-semibold">{t("title")}</h1>
-        <p className="mt-1 text-muted">{t("greeting", { name: session.judgeName })}</p>
-        <p className="nums text-xs text-muted">{t("sessionEnds", { time: f.dateTime(session.expiresAt, { dateStyle: "medium", timeStyle: "short" }) })}</p>
+        <p className="mt-1 text-muted">{t("greeting", { name: judge.name })}</p>
+        <p className="nums text-xs text-muted">{t("sessionEnds", { time: f.dateTime(new Date(judge.expiresAt), { dateStyle: "medium", timeStyle: "short" }) })}</p>
       </div>
 
       {cards.length === 0 ? (
@@ -40,4 +40,10 @@ export default async function JudgeRoundsPage() {
       )}
     </main>
   );
+}
+
+export default function JudgeRoundsPage() {
+  const session = useApi<JudgeSession>("/api/judge/session", { gcTime: 0 });
+  const rounds = useApi<{ items: JudgeRoundCard[] }>("/api/judge/judge-rounds", { gcTime: 0 });
+  return <Loaded query={session}>{(s) => <Loaded query={rounds}>{(r) => <Rounds judge={s!.judge} cards={r!.items} />}</Loaded>}</Loaded>;
 }

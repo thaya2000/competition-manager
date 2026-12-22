@@ -13,14 +13,15 @@ import { can, type Action, type Role } from "@/lib/auth/permissions";
 export type Editions = { editions: EditionRow[]; edition: EditionRow | null; role: Role };
 
 /** Loads one API resource. `null` means the server has no such thing; a `null` path loads nothing. */
-export const useApi = <T,>(path: string | null) => useQuery({ queryKey: [path], queryFn: () => apiGet<T>(path!), enabled: path !== null });
+export const useApi = <T,>(path: string | null, options?: { gcTime?: number }) =>
+  useQuery({ queryKey: [path], queryFn: () => apiGet<T>(path!), enabled: path !== null, ...options });
 
 /** Renders a query's data, with the loading and error states. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => React.ReactNode }) {
-  const t = useTranslations("dashboard");
+  const t = useTranslations("common");
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isError)
-    return <ErrorState title={t("error.title")} description={t("error.desc")} action={<Button onClick={() => query.refetch()} className="min-h-11">{t("error.retry")}</Button>} />;
+    return <ErrorState title={t("somethingWrong")} description={t("somethingWrongDesc")} action={<Button onClick={() => query.refetch()} className="min-h-11">{t("tryAgain")}</Button>} />;
   return (
     <div className="space-y-4" aria-busy>
       <Skeleton className="h-10 w-64" />

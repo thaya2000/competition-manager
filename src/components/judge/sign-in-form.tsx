@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { signInWithCode } from "@/server/actions/judge";
+import { signInWithCode } from "@/lib/api/judge";
 import { haptic } from "./haptics";
 
 const ERROR_KEYS = ["invalid", "rate", "expired", "revoked", "notYet", "generic"] as const;

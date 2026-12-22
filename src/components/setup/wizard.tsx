@@ -44,12 +44,12 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
             >
               {i < idx ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
-            <span className={`hidden whitespace-nowrap text-sm md:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
+            <span className={`hidden whitespace-nowrap text-sm lg:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
             {i < STEPS.length - 1 && <span className={`h-0.5 min-w-4 flex-1 rounded-full ${i < idx ? "bg-primary" : "bg-border"}`} aria-hidden />}
           </li>
         ))}
       </ol>
-      <p className="mb-3 text-sm font-medium text-muted md:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
+      <p className="mb-3 text-sm font-medium text-muted lg:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
 
       <Card>
         <CardContent className="p-3 sm:p-4">

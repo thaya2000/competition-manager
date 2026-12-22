@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/states";
 import { cn } from "@/lib/utils";
-import { generateChunk, planGeneration, previewGeneration } from "@/server/actions/certificates";
+import { generateChunk, planGeneration, previewGeneration } from "@/lib/api/certificates";
 import { CertificatePreview } from "./certificate-preview";
 
 type Opt = { id: string; label: string };

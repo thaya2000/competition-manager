@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { MedalBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { approveWinners, publishResults, revokeApproval, unpublishResults } from "@/server/actions/results";
+import { approveWinners, publishResults, revokeApproval, unpublishResults } from "@/lib/api/results";
 
 type Result = { ok: boolean; error?: string; detail?: string };
 

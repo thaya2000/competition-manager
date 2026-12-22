@@ -1,20 +1,20 @@
+"use client";
+
+import { use } from "react";
 import { notFound } from "next/navigation";
 import { Download, Hourglass } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { ApprovalPanel, type PanelWinner } from "@/components/results/approval-panel";
 import { RoundTable } from "@/components/results/round-table";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { getCompetitionResults } from "@/server/queries/results";
+import { Loaded, useApi } from "@/components/setup/staff-page";
+import { can, type Role } from "@/lib/auth/permissions";
+import type { CompetitionResults } from "@/lib/api/results";
 
-export default async function CompetitionResultsPage({ params }: { params: Promise<{ competitionId: string }> }) {
-  const user = await requireUser();
-  const [{ competitionId }, locale, t] = await Promise.all([params, getLocale(), getTranslations("results")]);
-  const comp = await getCompetitionResults(competitionId, locale);
-  if (!comp) notFound();
+function Competition({ comp, role }: { comp: CompetitionResults; role: Role }) {
+  const t = useTranslations("results");
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function CompetitionResultsPage({ params }: { params: Promi
                 {round.stage !== "HEAT" ? (
                   <ApprovalPanel
                     roundId={round.id} status={round.status} approved={round.approved} needsReview={round.needsReview}
-                    winners={winners} winnerPlaces={round.winnerPlaces} canApprove={can(user, "winners.approve")}
+                    winners={winners} winnerPlaces={round.winnerPlaces} canApprove={can({ role }, "winners.approve")}
                     printedCertificates={round.printedCertificates}
                   />
                 ) : (
@@ -49,5 +49,23 @@ export default async function CompetitionResultsPage({ params }: { params: Promi
         </div>
       )}
     </>
+  );
+}
+
+export default function CompetitionResultsPage({ params }: { params: Promise<{ competitionId: string }> }) {
+  const { competitionId } = use(params);
+  const session = useApi<{ user: { role: Role } | null }>("/api/auth/session");
+  const results = useApi<CompetitionResults>(`/api/results/get-competition-results?competitionId=${encodeURIComponent(competitionId)}`);
+  return (
+    <Loaded query={session}>
+      {(who) => (
+        <Loaded query={results}>
+          {(comp) => {
+            if (!comp) notFound();
+            return <Competition comp={comp} role={who!.user!.role} />;
+          }}
+        </Loaded>
+      )}
+    </Loaded>
   );
 }

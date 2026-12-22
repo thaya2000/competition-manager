@@ -1,13 +1,15 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 import { MedalBadge, Pill, StatusBadge } from "@/components/status-badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { RoundResultsView } from "@/server/queries/results";
+import type { RoundResultsView } from "@/lib/api/results";
 
 /** Ranked table for one round: place, index, name, school, each judge total, average. */
-export async function RoundTable({ round, children }: { round: RoundResultsView; children?: React.ReactNode }) {
-  const t = await getTranslations("results");
+export function RoundTable({ round, children }: { round: RoundResultsView; children?: React.ReactNode }) {
+  const t = useTranslations("results");
   const isHeat = round.stage === "HEAT";
   const submitted = round.judges.filter((j) => j.submitted).length;
   const tieScore = round.advanceNotice?.score.toFixed(2);

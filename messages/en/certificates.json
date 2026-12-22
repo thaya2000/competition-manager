@@ -140,10 +140,5 @@
     "invalid": "Certificate not found",
     "invalidDesc": "We could not find a certificate for this code. Check the code or scan the QR again.",
     "language": "Language"
-  },
-  "print": {
-    "print": "Print",
-    "hint": "Choose A4, landscape, no margins, and turn on background graphics.",
-    "emptyTitle": "Batch not found"
   }
 }

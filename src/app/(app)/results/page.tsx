@@ -1,22 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Download, Trophy } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
-import { listResultCompetitions } from "@/server/queries/results";
+import { Loaded, useApi } from "@/components/setup/staff-page";
+import type { ResultCompetition } from "@/lib/api/results";
 
-export default async function ResultsPage() {
-  await requireUser();
-  const [locale, t, edition] = await Promise.all([getLocale(), getTranslations("results"), currentEdition()]);
-  const comps = edition ? await listResultCompetitions(edition.id, locale) : [];
+function Results({ comps }: { comps: ResultCompetition[] }) {
+  const t = useTranslations("results");
   const crumbs = [{ label: t("crumb") }];
 
-  if (!edition || comps.length === 0) {
+  if (comps.length === 0) {
     return (
       <>
         <PageHeader title={t("title")} description={t("subtitle")} crumbs={crumbs} />
@@ -69,4 +68,8 @@ export default async function ResultsPage() {
       </div>
     </>
   );
+}
+
+export default function ResultsPage() {
+  return <Loaded query={useApi<ResultCompetition[]>("/api/results/list-result-competitions")}>{(comps) => <Results comps={comps ?? []} />}</Loaded>;
 }

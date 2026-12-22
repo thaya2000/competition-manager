@@ -1,5 +1,6 @@
 //! Certificates and their templates: src/server/actions/certificates.ts + queries/certificates.ts,
 //! services/certificateRender.ts and the PDF / ZIP downloads.
+use axum::http::HeaderValue;
 use std::{
     collections::HashMap,
     io::{Cursor, Write},
@@ -707,7 +708,8 @@ async fn edition_param(c: &mut PgConnection, q: &HashMap<String, String>, jar: &
     })
 }
 
-async fn find(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn find(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
     let kind = q.get("kind").map(String::as_str).unwrap_or_default();
     let scope = q.get("scopeType").map(String::as_str).unwrap_or("all");
     if !is_kind(kind) || !matches!(scope, "all" | "category" | "competition") {
@@ -733,7 +735,8 @@ async fn find(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(
     Ok(Json(list).into_response())
 }
 
-async fn scope_options(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn scope_options(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
     let mut c = s.db.acquire().await?;
     let edition = edition_param(&mut c, &q, &jar).await?;
     let out: Value = sqlx::query_scalar(
@@ -750,7 +753,8 @@ async fn scope_options(_user: AuthUser, State(s): State<AppState>, jar: CookieJa
     Ok(Json(out).into_response())
 }
 
-async fn list_batches(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn list_batches(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
     let mut c = s.db.acquire().await?;
     let edition = edition_param(&mut c, &q, &jar).await?;
     let rows = sqlx::query(
@@ -798,7 +802,8 @@ async fn list_batches(_user: AuthUser, State(s): State<AppState>, jar: CookieJar
 const TEMPLATE_JSON: &str = r#"json_build_object('id', m.id, 'editionId', m."editionId", 'kind', m.kind, 'locale', m.locale, 'name', m.name,
     'pageSize', m."pageSize", 'orientation', m.orientation, 'backgroundUrl', m."backgroundUrl", 'html', m.html, 'css', m.css, 'isDefault', m."isDefault""#;
 
-async fn list_templates(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn list_templates(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
     let mut c = s.db.acquire().await?;
     let edition = edition_param(&mut c, &q, &jar).await?;
     let sql = format!(
@@ -809,7 +814,8 @@ async fn list_templates(_user: AuthUser, State(s): State<AppState>, jar: CookieJ
     Ok(Json(list).into_response())
 }
 
-async fn get_template(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn get_template(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
     let mut c = s.db.acquire().await?;
     let edition = edition_param(&mut c, &q, &jar).await?;
     let sql = format!(r#"SELECT {TEMPLATE_JSON}) FROM "CertificateTemplate" m WHERE m.id = $1 AND m."editionId" = $2"#);
@@ -862,7 +868,7 @@ fn download(content_type: &'static str, name: String, bytes: Vec<u8>) -> Respons
         .into_response()
 }
 
-async fn batch_pdf(user: AuthUser, State(s): State<AppState>, Path(id): Path<String>) -> Result<Response, ApiError> {
+async fn batch_pdf(user: AuthUser, State(s): State<AppState>, Path(id): Path<String>, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::CertificatesManage)?;
     let (label, html) = {
         let mut c = s.db.acquire().await?;
@@ -872,7 +878,14 @@ async fn batch_pdf(user: AuthUser, State(s): State<AppState>, Path(id): Path<Str
         (label, html)
     };
     Ok(match render_pdf(html).await {
-        Ok(bytes) => download("application/pdf", format!("{}.pdf", file_stem(label.as_deref(), "certificates")), bytes),
+        Ok(bytes) => {
+            let mut res = download("application/pdf", format!("{}.pdf", file_stem(label.as_deref(), "certificates")), bytes);
+            // `?inline=1` opens it in the browser's PDF viewer, to print from there.
+            if q.contains_key("inline") {
+                res.headers_mut().insert(header::CONTENT_DISPOSITION, HeaderValue::from_static("inline"));
+            }
+            res
+        }
         Err(r) => r,
     })
 }

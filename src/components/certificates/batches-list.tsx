@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states";
 import { Pill } from "@/components/status-badge";
 import { parseRunLabel } from "@/domain";
-import { markBatchPrinted } from "@/server/actions/certificates";
+import { markBatchPrinted } from "@/lib/api/certificates";
 
 export type BatchRow = {
   id: string;
@@ -83,7 +83,7 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="secondary" className="min-h-11">
-                    <a href={`/print/certificates/${b.id}/pdf`}><Download aria-hidden />{t("download")}</a>
+                    <a href={`/api/print/certificates/${b.id}/pdf`}><Download aria-hidden />{t("download")}</a>
                   </Button>
                   {runIds(b).length > 1 && (
                     <Button asChild variant="secondary" className="min-h-11">
@@ -91,7 +91,7 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
                     </Button>
                   )}
                   <Button asChild variant="secondary" className="min-h-11">
-                    <a href={`/print/certificates/${b.id}`} target="_blank" rel="noopener"><ExternalLink aria-hidden />{t("openPrint")}</a>
+                    <a href={`/api/print/certificates/${b.id}/pdf?inline=1`} target="_blank" rel="noopener"><ExternalLink aria-hidden />{t("openPrint")}</a>
                   </Button>
                   <Button className="min-h-11" variant={b.printed ? "secondary" : "primary"} loading={pending && busyId === b.id} onClick={() => mark(b.id)}>
                     <CheckCheck aria-hidden />

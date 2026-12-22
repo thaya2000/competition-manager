@@ -15,7 +15,7 @@ import {
 } from "@/domain/import";
 import { ErrorState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { commitChunkAction, finishImportAction, startImportAction, validateRowsAction } from "@/server/actions/import";
+import { commitChunkAction, finishImportAction, startImportAction, validateRowsAction } from "@/lib/api/registration";
 import type { ReportRow } from "@/server/services/importer";
 import { ConfirmStep, ReportStep, type CommitState } from "./confirm-step";
 import { Stepper } from "@/components/stepper";

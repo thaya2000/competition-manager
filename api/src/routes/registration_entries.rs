@@ -36,6 +36,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/entries/reissue-index-number", post(reissue_index_number))
         .route("/api/entries/list-entries", get(list_entries))
         .route("/api/entries/entry-filter-options", get(entry_filter_options))
+        .route("/api/entries/slips", get(slips))
         .route("/api/export/entries", get(export_entries))
 }
 
@@ -485,7 +486,7 @@ async fn entry_filter_options(State(s): State<AppState>, user: AuthUser, Query(m
     let edition_id = id_param(&m, "editionId")?;
     let cats = sqlx::query(r#"SELECT id, code, name, "nameTa" FROM "AgeCategory" WHERE "editionId"=$1 ORDER BY "sortOrder", code"#).bind(&edition_id).fetch_all(&s.db).await?;
     let comps = sqlx::query(
-        r#"SELECT c.id, c."ageCategoryId", c.name, c."nameTa" FROM "Competition" c JOIN "AgeCategory" a ON a.id=c."ageCategoryId" WHERE a."editionId"=$1 ORDER BY c."sortOrder", c.code"#,
+        r#"SELECT c.id, c."ageCategoryId", c.code, c.name, c."nameTa" FROM "Competition" c JOIN "AgeCategory" a ON a.id=c."ageCategoryId" WHERE a."editionId"=$1 ORDER BY c."sortOrder", c.code"#,
     )
     .bind(&edition_id)
     .fetch_all(&s.db)
@@ -498,12 +499,50 @@ async fn entry_filter_options(State(s): State<AppState>, user: AuthUser, Query(m
             let cl: Vec<Value> = comps
                 .iter()
                 .filter(|x| x.get::<String, _>("ageCategoryId") == cid)
-                .map(|x| json!({ "id": x.get::<String, _>("id"), "name": x.get::<String, _>("name"), "nameTa": x.get::<Option<String>, _>("nameTa") }))
+                .map(|x| json!({ "id": x.get::<String, _>("id"), "code": x.get::<String, _>("code"), "name": x.get::<String, _>("name"), "nameTa": x.get::<Option<String>, _>("nameTa") }))
                 .collect();
             json!({ "id": cid, "code": cat.get::<String, _>("code"), "name": cat.get::<String, _>("name"), "nameTa": cat.get::<Option<String>, _>("nameTa"), "competitions": cl })
         })
         .collect();
     Ok(Json(json!({ "categories": categories, "schools": schools.into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>() })))
+}
+
+/// Index-number slips for `?ids=a,b`, in that order; only entries of the first one's edition.
+async fn slips(State(s): State<AppState>, user: AuthUser, Query(m): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
+    user.require(Action::RegistrationWrite)?;
+    let mut ids: Vec<String> = Vec::new();
+    for id in id_param(&m, "ids")?.split(',').filter(|x| !x.is_empty()) {
+        if ids.len() < 200 && !ids.iter().any(|x| x == id) {
+            ids.push(id.to_string());
+        }
+    }
+    let rows = sqlx::query(
+        r#"SELECT e.id, e."indexNumber", e.school, e.grade, p."personCode", p."firstName", p."lastName", p."firstNameTa", p."lastNameTa",
+                  ed.name AS ed_name, ed."nameTa" AS ed_name_ta, a.name AS aname, a."nameTa" AS aname_ta
+           FROM "Entry" e JOIN "Person" p ON p.id = e."personId" JOIN "Edition" ed ON ed.id = e."editionId" JOIN "AgeCategory" a ON a.id = e."ageCategoryId"
+           WHERE e.id = ANY($1) AND e."editionId" = (SELECT "editionId" FROM "Entry" WHERE id = $2)"#,
+    )
+    .bind(&ids)
+    .bind(ids.first())
+    .fetch_all(&s.db)
+    .await?;
+    let mut parts = participations_of(&mut *s.db.acquire().await?, &ids).await?;
+    let items: Vec<Value> = ids
+        .iter()
+        .filter_map(|id| rows.iter().find(|r| r.get::<String, _>("id") == *id))
+        .map(|r| {
+            let id: String = r.get("id");
+            json!({
+                "id": id, "indexNumber": r.get::<String, _>("indexNumber"), "school": r.get::<String, _>("school"), "grade": r.get::<String, _>("grade"),
+                "person": { "personCode": r.get::<String, _>("personCode"), "firstName": r.get::<String, _>("firstName"), "lastName": r.get::<String, _>("lastName"),
+                    "firstNameTa": r.get::<Option<String>, _>("firstNameTa"), "lastNameTa": r.get::<Option<String>, _>("lastNameTa") },
+                "edition": { "name": r.get::<String, _>("ed_name"), "nameTa": r.get::<Option<String>, _>("ed_name_ta") },
+                "category": { "name": r.get::<String, _>("aname"), "nameTa": r.get::<Option<String>, _>("aname_ta") },
+                "participations": parts.remove(&id).unwrap_or_default(),
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "items": items })))
 }
 
 const HEADERS: [&str; 13] = ["Index number", "Person code", "First name", "Last name", "First name (Tamil)", "Last name (Tamil)", "Category", "School", "Grade", "Competitions", "Status", "Source", "Phone"];

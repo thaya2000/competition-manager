@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/input";
-import { setEntriesStatus } from "@/server/actions/entries";
+import { setEntriesStatus } from "@/lib/api/registration";
 
 /** Confirm withdraw / restore for one or many entries. */
 export function StatusDialog({ open, onOpenChange, entryIds, status, onDone }: {

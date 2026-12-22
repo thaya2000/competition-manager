@@ -1,11 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-/** Link-based pagination that keeps the other query params. Server component. */
-export async function Pager({ page, pageCount, params, base }: { page: number; pageCount: number; params: Record<string, string>; base: string }) {
-  const t = await getTranslations("entries");
+/** Link-based pagination that keeps the other query params. */
+export function Pager({ page, pageCount, params, base }: { page: number; pageCount: number; params: Record<string, string>; base: string }) {
+  const t = useTranslations("entries");
   if (pageCount <= 1) return null;
   const href = (p: number) => {
     const sp = new URLSearchParams(Object.entries(params).filter(([, v]) => v));

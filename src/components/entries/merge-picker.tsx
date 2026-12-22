@@ -7,8 +7,8 @@ import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { searchPeopleForMerge } from "@/server/actions/people";
-import type { PersonBrief } from "@/server/queries/people";
+import { searchPeopleForMerge } from "@/lib/api/registration";
+import type { PersonBrief } from "@/lib/api/registration-types";
 
 type Hit = Awaited<ReturnType<typeof searchPeopleForMerge>>[number];
 

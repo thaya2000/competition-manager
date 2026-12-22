@@ -1,6 +1,9 @@
+"use client";
+
+import { use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { GitMerge, History, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
@@ -8,17 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PersonEdit } from "@/components/entries/person-edit";
 import { PersonTimeline } from "@/components/entries/person-timeline";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { getPersonProfile } from "@/server/queries/people";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import { can, type Role } from "@/lib/auth/permissions";
+import type { PersonProfile } from "@/lib/api/registration-types";
 
-export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireUser();
-  const { id } = await params;
-  const t = await getTranslations("entries.profile");
-  const p = await getPersonProfile(id);
-  if (!p) notFound();
-
+function Profile({ p, role }: { p: PersonProfile; role: Role }) {
+  const t = useTranslations("entries.profile");
   const tamil = [p.firstNameTa, p.lastNameTa].filter(Boolean).join(" ");
   const none = t("none");
   const rows: [string, string | null, boolean?][] = [
@@ -39,7 +37,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         description={tamil || undefined}
         actions={
           <>
-            {can(user, "users.manage") && <Button variant="secondary" asChild className="min-h-11"><Link href={`/registration/people/merge?remove=${p.id}`}><GitMerge aria-hidden />{t("merge")}</Link></Button>}
+            {can({ role }, "users.manage") && <Button variant="secondary" asChild className="min-h-11"><Link href={`/registration/people/merge?remove=${p.id}`}><GitMerge aria-hidden />{t("merge")}</Link></Button>}
             <PersonEdit person={{ id: p.id, firstName: p.firstName, lastName: p.lastName, firstNameTa: p.firstNameTa, lastNameTa: p.lastNameTa, dateOfBirth: p.dateOfBirth, phone: p.phone, email: p.email, address: p.address, guardianName: p.guardianName, guardianPhone: p.guardianPhone, notes: p.notes }} />
             <Button asChild className="min-h-11"><Link href={`/registration/register?person=${p.id}`}><UserPlus aria-hidden />{t("registerNow")}</Link></Button>
           </>
@@ -74,4 +72,21 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
       </div>
     </>
   );
+}
+
+function Person({ id, role }: { id: string; role: Role }) {
+  const query = useApi<PersonProfile>(`/api/people/get-person-profile?id=${encodeURIComponent(id)}`);
+  return (
+    <Loaded query={query}>
+      {(p) => {
+        if (!p) notFound();
+        return <Profile p={p} role={role} />;
+      }}
+    </Loaded>
+  );
+}
+
+export default function PersonPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  return <StaffPage need="registration.write">{({ role }) => <Person id={decodeURIComponent(id)} role={role} />}</StaffPage>;
 }

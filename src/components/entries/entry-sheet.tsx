@@ -13,8 +13,8 @@ import { Pill } from "@/components/status-badge";
 import { Skeleton } from "@/components/states";
 import { diffCompetitions, lockedChanges } from "@/domain/entryRules";
 import { localized } from "@/lib/i18n/localized";
-import { loadEntryDetail, reissueIndexNumber, updateEntry } from "@/server/actions/entries";
-import type { EntryDetail } from "@/server/queries/entries";
+import { loadEntryDetail, reissueIndexNumber, updateEntry } from "@/lib/api/registration";
+import type { EntryDetail } from "@/lib/api/registration-types";
 import { StatusDialog } from "./status-dialog";
 
 /** Side sheet for one entry: read details, edit, withdraw/restore, reissue index (organizer+). */

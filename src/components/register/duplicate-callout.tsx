@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { AlertTriangle, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { PersonDetails } from "@/server/queries/people-search";
+import type { PersonDetails } from "@/lib/api/registration-types";
 
 type Props = {
   exact: PersonDetails[];

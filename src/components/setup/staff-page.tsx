@@ -10,10 +10,10 @@ import { apiGet } from "@/lib/api/client";
 import type { EditionRow } from "@/lib/api/setup-types";
 import { can, type Action, type Role } from "@/lib/auth/permissions";
 
-export type Editions = { editions: EditionRow[]; edition: EditionRow | null };
+export type Editions = { editions: EditionRow[]; edition: EditionRow | null; role: Role };
 
-/** Loads one API resource. `null` means the server has no such thing. */
-export const useApi = <T,>(path: string) => useQuery({ queryKey: [path], queryFn: () => apiGet<T>(path) });
+/** Loads one API resource. `null` means the server has no such thing; a `null` path loads nothing. */
+export const useApi = <T,>(path: string | null) => useQuery({ queryKey: [path], queryFn: () => apiGet<T>(path!), enabled: path !== null });
 
 /** Renders a query's data, with the loading and error states. */
 export function Loaded<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => React.ReactNode }) {
@@ -41,9 +41,9 @@ export function StaffPage({ need, children }: { need: Action; children: (data: E
   if (denied) return null;
   return (
     <Loaded query={session}>
-      {() => (
+      {(who) => (
         <Loaded query={list}>
-          {(data) => children({ editions: data?.items ?? [], edition: data?.items.find((e) => e.id === data.currentId) ?? null })}
+          {(data) => children({ editions: data?.items ?? [], edition: data?.items.find((e) => e.id === data.currentId) ?? null, role: who!.user!.role })}
         </Loaded>
       )}
     </Loaded>

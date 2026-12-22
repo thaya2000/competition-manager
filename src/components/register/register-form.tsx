@@ -13,8 +13,8 @@ import { localized } from "@/lib/i18n/localized";
 import {
   checkDuplicatesAction, createRegistration, getPersonMatchAction, searchSchoolsAction,
   type DuplicateCheck,
-} from "@/server/actions/registration";
-import type { PersonMatch } from "@/server/queries/people-search";
+} from "@/lib/api/registration";
+import type { PersonMatch } from "@/lib/api/registration-types";
 import { DuplicateCallout } from "./duplicate-callout";
 import { GRADE_OPTIONS, suggestNextGrade } from "@/domain";
 import { PersonFinder } from "./person-finder";

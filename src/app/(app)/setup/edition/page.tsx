@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { CurrentEditionCard, EditionsList } from "@/components/setup/edition-overview";
 import { StaffPage, type Editions } from "@/components/setup/staff-page";
 
-function Overview({ editions, edition }: Editions) {
+function Overview({ editions, edition }: Omit<Editions, "role">) {
   const t = useTranslations("setup.edition");
   const locale = useLocale();
   const wanted = useSearchParams().get("edition");

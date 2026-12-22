@@ -52,6 +52,7 @@ pub fn routes() -> Router<AppState> {
                 "/api/import/parse",
                 post(import_parse).layer(DefaultBodyLimit::max(files::MAX_BYTES + 256 * 1024)),
             )
+            .route("/api/import/batches", get(batches))
             .route("/api/import/template", get(import_template))
             .route("/api/import/report/{batch_id}", get(import_report)),
     )
@@ -289,6 +290,28 @@ async fn preview_rows(c: &mut PgConnection, edition_id: &str, rows: Vec<(usize, 
 }
 
 // ───────────────────────── start-import-action ─────────────────────────
+
+/// The five latest imports of the current edition.
+async fn batches(user: AuthUser, State(s): State<AppState>, jar: CookieJar) -> Result<Json<Value>, ApiError> {
+    user.require(Action::RegistrationWrite)?;
+    let mut c = s.db.acquire().await?;
+    let edition = current_edition(&mut c, &jar).await?.map(|e| e.id).unwrap_or_default();
+    let rows = sqlx::query(
+        r#"SELECT id, "fileName", "createdCount", "skippedCount", to_char("createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created
+           FROM "ImportBatch" WHERE "editionId" = $1 ORDER BY "createdAt" DESC LIMIT 5"#,
+    )
+    .bind(&edition)
+    .fetch_all(&mut *c)
+    .await?;
+    let items: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            json!({ "id": r.get::<String, _>("id"), "fileName": r.get::<String, _>("fileName"), "createdAt": r.get::<String, _>("created"),
+                "createdCount": r.get::<i32, _>("createdCount"), "skippedCount": r.get::<i32, _>("skippedCount") })
+        })
+        .collect();
+    Ok(Json(json!({ "items": items })))
+}
 
 async fn find_batch_by_hash(c: &mut PgConnection, edition_id: &str, hash: &str) -> Result<Option<(String, String)>, sqlx::Error> {
     let r = sqlx::query(

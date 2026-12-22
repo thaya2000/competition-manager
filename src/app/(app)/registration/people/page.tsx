@@ -1,35 +1,23 @@
+"use client";
+
+import { Suspense } from "react";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { UserPlus, Users } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { EmptyState, ErrorState } from "@/components/states";
+import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { PeopleSearch } from "@/components/entries/people-search";
 import { Pager } from "@/components/entries/pager";
-import { requireUser } from "@/lib/auth/session";
-import { listPeople } from "@/server/queries/people";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import type { PersonRow } from "@/lib/api/registration-types";
 
-export default async function PeoplePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireUser();
-  const t = await getTranslations("entries.people");
-  const tc = await getTranslations("common");
-  const sp = await searchParams;
-  const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim().slice(0, 100) ?? "";
-  const page = Math.max(1, parseInt((Array.isArray(sp.page) ? sp.page[0] : sp.page) ?? "1", 10) || 1);
+type Page = { items: PersonRow[]; total: number; pageCount: number };
 
-  let data: Awaited<ReturnType<typeof listPeople>>;
-  try {
-    data = await listPeople(q, page);
-  } catch {
-    return (
-      <>
-        <PageHeader title={t("title")} />
-        <ErrorState title={t("error.title")} description={t("error.desc")} action={<Button asChild><Link href="/registration/people">{tc("tryAgain")}</Link></Button>} />
-      </>
-    );
-  }
-
-  const nameOf = (p: (typeof data.rows)[number]) => ({
+function Results({ data, q, page }: { data: Page; q: string; page: number }) {
+  const t = useTranslations("entries.people");
+  const nameOf = (p: PersonRow) => ({
     main: `${p.firstName} ${p.lastName}`,
     alt: p.firstNameTa || p.lastNameTa ? `${p.firstNameTa ?? ""} ${p.lastNameTa ?? ""}`.trim() : null,
   });
@@ -42,7 +30,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         actions={<Button asChild className="min-h-11"><Link href="/registration/register"><UserPlus aria-hidden />{t("empty.action")}</Link></Button>}
       />
       <PeopleSearch />
-      {data.rows.length === 0 ? (
+      {data.items.length === 0 ? (
         q ? (
           <EmptyState icon={<Users />} title={t("empty.filteredTitle")} description={t("empty.filteredDesc")} />
         ) : (
@@ -58,7 +46,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((p) => {
+                {data.items.map((p) => {
                   const n = nameOf(p);
                   return (
                     <tr key={p.id} className="relative border-b border-border last:border-0 [@media(hover:hover)]:hover:bg-primary-soft">
@@ -78,7 +66,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             </table>
           </div>
           <ul className="space-y-2 md:hidden">
-            {data.rows.map((p) => {
+            {data.items.map((p) => {
               const n = nameOf(p);
               return (
                 <li key={p.id}>
@@ -100,4 +88,17 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       )}
     </>
   );
+}
+
+function People() {
+  const t = useTranslations("entries.people");
+  const sp = useSearchParams();
+  const q = (sp.get("q") ?? "").trim().slice(0, 100);
+  const page = Math.max(1, parseInt(sp.get("page") ?? "1", 10) || 1);
+  const list = useApi<Page>(`/api/people/list-people?q=${encodeURIComponent(q)}&page=${page}&pageSize=25`);
+  return <Loaded query={list}>{(data) => (data ? <Results data={data} q={q} page={page} /> : <EmptyState icon={<Users />} title={t("error.title")} />)}</Loaded>;
+}
+
+export default function PeoplePage() {
+  return <StaffPage need="registration.write">{() => <Suspense><People /></Suspense>}</StaffPage>;
 }

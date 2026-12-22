@@ -5412,7 +5412,23 @@ components:
           schema:
             $ref: '#/components/schemas/ActionError'
 paths:
-  /timetable/get:
+  /api/entries/slips:
+    get:
+      summary: Index-number slips for the given entries
+      security: [{ staffSession: [] }]
+      x-permission: registration.write
+      parameters:
+        - { name: ids, in: query, required: true, schema: { type: string }, description: Comma separated entry ids }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+  /api/import/batches:
+    get:
+      summary: Five latest imports of the current edition
+      security: [{ staffSession: [] }]
+      x-permission: registration.write
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+  /api/timetable/get:
     get:
       summary: Rooms with blocked times, rounds, warnings and waiting minutes
       security: [{ staffSession: [] }]
@@ -5421,7 +5437,7 @@ paths:
         - { name: editionId, in: query, schema: { type: string } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: object } } } }
-  /timetable/add-room-block:
+  /api/timetable/add-room-block:
     post:
       summary: Block a room for a time (local YYYY-MM-DDTHH:mm)
       security: [{ staffSession: [] }]
@@ -5429,7 +5445,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [roomId, startsAt, endsAt], properties: { roomId: { type: string }, startsAt: { type: string }, endsAt: { type: string }, note: { type: string, maxLength: 120 } } } } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: object } } } }
-  /timetable/delete-room-block:
+  /api/timetable/delete-room-block:
     post:
       summary: Remove a blocked time
       security: [{ staffSession: [] }]
@@ -5437,7 +5453,7 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: object } } } }
-  /timetable/generate:
+  /api/timetable/generate:
     post:
       summary: Draft a timetable; apply=false only previews. Takes about 5 seconds
       security: [{ staffSession: [] }]

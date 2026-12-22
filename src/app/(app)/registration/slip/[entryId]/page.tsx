@@ -1,36 +1,21 @@
+"use client";
+
+import { Suspense, use } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { notFound, useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { requireUser } from "@/lib/auth/session";
-import { can } from "@/lib/auth/permissions";
-import { db } from "@/lib/db";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { localized } from "@/lib/i18n/localized";
+import type { SlipEntry } from "@/lib/api/registration-types";
 import { PrintButton } from "./print-button";
 
-export default async function SlipPage({ params, searchParams }: { params: Promise<{ entryId: string }>; searchParams: Promise<{ ids?: string }> }) {
-  const user = await requireUser();
-  if (!can(user, "registration.write")) notFound();
-  const { entryId } = await params;
-  const { ids } = await searchParams;
-  const wanted = Array.from(new Set([entryId, ...(ids ?? "").split(",").filter(Boolean)])).slice(0, 200);
-  const t = await getTranslations("register");
-  const locale = await getLocale();
-  const found = await db.entry.findMany({
-    where: { id: { in: wanted }, edition: { entries: { some: { id: entryId } } } },
-    include: {
-      person: true,
-      edition: true,
-      ageCategory: true,
-      participations: { include: { competition: true }, orderBy: { competition: { sortOrder: "asc" } } },
-    },
-  });
-  const entries = wanted.map((id) => found.find((e) => e.id === id)).filter((e): e is (typeof found)[number] => !!e);
-  const entry = entries[0];
-  if (!entry) notFound();
-
+function Slips({ entries }: { entries: SlipEntry[] }) {
+  const t = useTranslations("register");
+  const locale = useLocale();
+  const entry = entries[0]!;
   return (
     <>
       <div className="no-print">
@@ -50,7 +35,7 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
       {entries.map((entry) => {
         const p = entry.person;
         const name = locale === "ta" && p.firstNameTa ? `${p.firstNameTa} ${p.lastNameTa ?? ""}`.trim() : `${p.firstName} ${p.lastName}`;
-        const competitions = entry.participations.filter((x) => !x.withdrawn);
+        const competitions = entry.participations;
         return (
       <article key={entry.id} className="mb-6 break-after-page mx-auto max-w-xl rounded-[16px] border border-border bg-card p-6 text-center shadow-sm print:max-w-none print:rounded-none print:border-0 print:shadow-none sm:p-10">
         <p className="text-sm text-muted">{localized(locale, entry.edition.name, entry.edition.nameTa)}</p>
@@ -62,7 +47,7 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
         <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-border pt-6 text-left text-sm">
           <div>
             <dt className="text-muted">{t("slip.category")}</dt>
-            <dd className="font-medium">{localized(locale, entry.ageCategory.name, entry.ageCategory.nameTa)}</dd>
+            <dd className="font-medium">{localized(locale, entry.category.name, entry.category.nameTa)}</dd>
           </div>
           <div>
             <dt className="text-muted">{t("slip.grade")}</dt>
@@ -77,7 +62,7 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
             <dd>
               <ul className="space-y-1">
                 {competitions.map((x) => (
-                  <li key={x.id} className="font-medium">{localized(locale, x.competition.name, x.competition.nameTa)}</li>
+                  <li key={x.competition.id} className="font-medium">{localized(locale, x.competition.name, x.competition.nameTa)}</li>
                 ))}
               </ul>
             </dd>
@@ -89,4 +74,22 @@ export default async function SlipPage({ params, searchParams }: { params: Promi
       })}
     </>
   );
+}
+
+function Load({ entryId }: { entryId: string }) {
+  const ids = [entryId, ...(useSearchParams().get("ids") ?? "").split(",").filter(Boolean)].join(",");
+  const query = useApi<{ items: SlipEntry[] }>(`/api/entries/slips?ids=${encodeURIComponent(ids)}`);
+  return (
+    <Loaded query={query}>
+      {(data) => {
+        if (!data?.items.length) notFound();
+        return <Slips entries={data.items} />;
+      }}
+    </Loaded>
+  );
+}
+
+export default function SlipPage({ params }: { params: Promise<{ entryId: string }> }) {
+  const { entryId } = use(params);
+  return <StaffPage need="registration.write">{() => <Suspense><Load entryId={decodeURIComponent(entryId)} /></Suspense>}</StaffPage>;
 }

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { GitMerge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { mergePeople } from "@/server/actions/people";
+import { mergePeople } from "@/lib/api/registration";
 
 export function MergeConfirm({ keepId, removeId, keepName, removeName }: { keepId: string; removeId: string; keepName: string; removeName: string }) {
   const t = useTranslations("entries");

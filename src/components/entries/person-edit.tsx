@@ -8,7 +8,7 @@ import { Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
-import { updatePerson } from "@/server/actions/people";
+import { updatePerson } from "@/lib/api/registration";
 
 export type PersonFormValues = {
   id: string; firstName: string; lastName: string; firstNameTa: string | null; lastNameTa: string | null; dateOfBirth: string;

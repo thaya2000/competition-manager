@@ -1,15 +1,17 @@
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
 import { Award, ScrollText } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { MedalBadge, Pill } from "@/components/status-badge";
 import { localized } from "@/lib/i18n/localized";
-import type { PersonProfile } from "@/server/queries/people";
+import type { PersonProfile } from "@/lib/api/registration-types";
 
 /** Entries by year: category, competitions, results, awards, certificates. */
-export async function PersonTimeline({ entries }: { entries: PersonProfile["entries"] }) {
-  const t = await getTranslations("entries.profile");
-  const ts = await getTranslations("common.status");
-  const locale = await getLocale();
+export function PersonTimeline({ entries }: { entries: PersonProfile["entries"] }) {
+  const t = useTranslations("entries.profile");
+  const ts = useTranslations("common.status");
+  const locale = useLocale();
 
   return (
     <ol className="space-y-4">

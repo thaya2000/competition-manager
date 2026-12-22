@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPost } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Download, FileSpreadsheet, Loader2, UploadCloud } from "lucide-react";
@@ -26,13 +27,12 @@ export function UploadStep({ onParsed }: { onParsed: (p: ParsedUpload) => void }
     try {
       const fd = new FormData();
       fd.set("file", file);
-      const res = await fetch("/api/import/parse", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.ok) {
-        setError(data?.error ?? "unreadable");
+      const data = await apiPost<{ ok: true } & ParsedUpload>("/api/import/parse", fd);
+      if (!data.ok) {
+        setError(data.error ?? "unreadable");
         return;
       }
-      onParsed(data as ParsedUpload);
+      onParsed(data);
     } catch {
       setError("network");
     } finally {

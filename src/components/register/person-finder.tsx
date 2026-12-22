@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { localized } from "@/lib/i18n/localized";
-import { searchPeopleAction } from "@/server/actions/registration";
-import type { PersonMatch } from "@/server/queries/people-search";
+import { searchPeopleAction } from "@/lib/api/registration";
+import type { PersonMatch } from "@/lib/api/registration-types";
 
 type Props = {
   inputRef: React.RefObject<HTMLInputElement | null>;

@@ -51,7 +51,7 @@ and asks Rust who is signed in. Run both; set `RUST_API_URL` if Rust is not on 1
 Uploaded logos and backgrounds are saved by Rust in `api/public/uploads`. For local work, link it once from the
 project root so Next can show them: `ln -s ../api/public/uploads public/uploads`.
 13. [ ] Phase 7: switch over
-    - [ ] Compare old and new results on the 2026 demo data
+    - [x] Rehearsal on a copy: old and new results match (2026-12-22); steps in docs/SWITCH_OVER.md
     - [ ] Back up the database
     - [ ] Apply the new migration `prisma/migrations/20261222000000_room_blocks` (test database only so far)
     - [ ] Serve `/uploads` from `api/public/uploads` (copy old uploads there first)

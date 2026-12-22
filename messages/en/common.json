@@ -76,6 +76,7 @@
     "skip": "Skip to content"
   },
   "login": {
+    "capsLock": "Caps Lock is on",
     "greeting": "Vanakkam",
     "title": "Welcome back",
     "subtitle": "Sign in to manage the competition.",

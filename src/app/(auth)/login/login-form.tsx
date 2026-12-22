@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { AlertCircle, ArrowBigUpDash, ArrowRight, Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ export function LoginForm() {
   const router = useRouter();
   const [problem, setProblem] = useState<Problem | null>(null);
   const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
   const [pending, start] = useTransition();
 
   return (
@@ -53,13 +54,14 @@ export function LoginForm() {
         <label htmlFor="email">{t("email")}</label>
       </div>
       <div className="float-field">
-        <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required placeholder=" " className="pr-14 text-base" aria-invalid={problem === "invalid" || undefined} />
+        <Input id="password" name="password" onKeyDown={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)} onKeyUp={(e) => setCaps(e.getModifierState?.("CapsLock") ?? false)} onBlur={() => setCaps(false)} type={show ? "text" : "password"} autoComplete="current-password" required placeholder=" " className="pr-14 text-base" aria-invalid={problem === "invalid" || undefined} />
         <Lock className="signin-icon" aria-hidden />
         <label htmlFor="password">{t("password")}</label>
         <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0.5 top-0.5 flex size-[3.5rem] items-center justify-center rounded-full text-muted">
           {show ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
         </button>
       </div>
+      {caps && <p role="status" className="flex items-center gap-1.5 px-1 text-sm text-muted"><ArrowBigUpDash className="size-4 text-warning" aria-hidden />{t("capsLock")}</p>}
       <Button type="submit" size="lg" className="w-full" loading={pending}>{t("signIn")}{!pending && <ArrowRight aria-hidden />}</Button>
     </form>
   );

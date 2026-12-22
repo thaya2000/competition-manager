@@ -32,9 +32,19 @@ export default function LoginPage() {
           <div className="animate-in grid w-full max-w-[420px] items-center gap-8 lg:max-w-[920px] lg:grid-cols-2 lg:gap-16">
             <MemorialCrest lang={lang} />
             <div className="signin w-full">
-              <div className="signin-card px-5 pb-6 sm:px-10 sm:pb-9">
+              {/* Slow bands of colour, so the glass has something to bend. */}
+              <div className="signin-ribbons" aria-hidden><i /><i /><i /></div>
+              <div
+                className="signin-card px-5 pb-6 sm:px-9 sm:pb-9"
+                onPointerMove={(e) => {
+                  // The glass catches light where the mouse is.
+                  const box = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - box.left}px`);
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
+                }}
+              >
+                <div className="signin-orb"><Lamp /></div>
                 <div className="mb-6 flex flex-col items-center text-center">
-                  <Lamp />
                   <p className="signin-greeting">{t("login.greeting")}</p>
                   <h1 className="text-2xl font-semibold sm:text-[1.75rem]">{t("login.title")}</h1>
                   <p className="mt-1 text-sm text-muted">{t("login.subtitle")}</p>

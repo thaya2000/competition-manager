@@ -2,29 +2,44 @@
 @keyframes rise-in { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 .signin { position: relative; isolation: isolate; }
-/* Rings of light breathe slowly behind the card. */
-.signin::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 46%; width: 62rem; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; border-radius: 999px; background: repeating-radial-gradient(closest-side, transparent 0 4.4rem, color-mix(in oklab, var(--gold) 20%, transparent) 4.4rem calc(4.4rem + 1px)); -webkit-mask: radial-gradient(closest-side, #000 35%, transparent); mask: radial-gradient(closest-side, #000 35%, transparent); animation: breathe 9s ease-in-out infinite alternate; }
-@keyframes breathe { to { scale: 1.07; opacity: 0.6; } }
+.signin { position: relative; isolation: isolate; }
+.signin-ribbons { position: absolute; z-index: -1; inset: -5rem -3.5rem; pointer-events: none; -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); mask: radial-gradient(closest-side, #000 55%, transparent); }
+.signin-ribbons i { position: absolute; left: -5%; width: 110%; height: 26%; border-radius: 999px; filter: blur(30px); will-change: transform; }
+.signin-ribbons i:nth-child(1) { top: 16%; background: linear-gradient(90deg, transparent, #f0a93c, #f6cf7a, transparent); opacity: 0.8; animation: ribbon 9s ease-in-out infinite alternate; }
+.signin-ribbons i:nth-child(2) { top: 42%; background: linear-gradient(90deg, transparent, #b02f45, #e0685a, transparent); opacity: 0.55; animation: ribbon 12s ease-in-out -4s infinite alternate-reverse; }
+.signin-ribbons i:nth-child(3) { top: 66%; background: linear-gradient(90deg, transparent, #e8875a, #c8912e, #8a2436, transparent); opacity: 0.6; animation: ribbon 15s ease-in-out -7s infinite alternate; }
+@keyframes ribbon { from { transform: translate3d(-14%, -30%, 0) rotate(-22deg); } to { transform: translate3d(14%, 34%, 0) rotate(14deg) scaleY(1.35); } }
 
-/* The card is a temple doorway: an arch at the top with the lamp standing inside it. */
-.signin-card { position: relative; padding-top: 2.25rem; border-radius: 50% 50% 32px 32px / 132px 132px 32px 32px; background: linear-gradient(180deg, var(--card), color-mix(in oklab, var(--card) 70%, transparent)); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); box-shadow: 0 40px 70px -40px rgb(94 20 31 / 0.45), 0 8px 24px -16px rgb(94 20 31 / 0.25); }
-.signin-card::before, .signin-card::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; }
-.signin-card::before { inset: 0; padding: 1.5px; background: linear-gradient(180deg, var(--gold), color-mix(in oklab, var(--gold) 30%, transparent) 45%, color-mix(in oklab, var(--primary) 22%, transparent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.signin-card::after { inset: 9px; border: 1px solid color-mix(in oklab, var(--gold) 28%, transparent); border-radius: 50% 50% 24px 24px / 124px 124px 24px 24px; -webkit-mask: linear-gradient(#000 45%, transparent 75%); mask: linear-gradient(#000 45%, transparent 75%); }
-.signin-card form { position: relative; z-index: 1; }
+/* Liquid glass: thin tint, deep blur, bright edges, and a light that travels round the rim. */
+@property --rim { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.signin-card { --mx: 50%; --my: 0px; position: relative; margin-top: 3rem; padding-top: 4rem; border-radius: 40px; background: linear-gradient(160deg, rgb(255 252 246 / 0.62), rgb(255 248 236 / 0.34) 55%, rgb(255 250 242 / 0.5)); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 0 -10px 24px -16px rgb(255 255 255 / 0.9), inset 0 0 34px rgb(255 255 255 / 0.35), 0 40px 70px -36px rgb(94 20 31 / 0.5), 0 10px 30px -18px rgb(94 20 31 / 0.35); }
+.signin-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--rim), rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 18%, rgb(200 145 46 / 0.75) 34%, rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0.95) 64%, rgb(122 31 43 / 0.35) 82%, rgb(255 255 255 / 0.95)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: rim 10s linear infinite; }
+@keyframes rim { to { --rim: 360deg; } }
+.signin-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(16rem 16rem at var(--mx) var(--my), rgb(255 255 255 / 0.55), transparent 70%); opacity: 0; transition: opacity 300ms; }
+@media (hover: hover) { .signin-card:hover::after { opacity: 1; } }
+.signin-card > * { position: relative; z-index: 1; }
 
-.lamp { width: 4.25rem; height: 5.3rem; overflow: visible; animation: rise-in 700ms var(--ease-out) 300ms both; }
+/* The lamp stands in a glass drop resting on the top edge. */
+.signin-card > .signin-orb { position: absolute; z-index: 2; left: 50%; top: -3rem; translate: -50% 0; display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; border-radius: 999px; background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / 0.95), rgb(255 244 222 / 0.6) 55%, rgb(255 232 190 / 0.75)); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: inset 0 -8px 16px -8px rgb(200 145 46 / 0.6), 0 16px 30px -14px rgb(94 20 31 / 0.55); }
+
+.lamp { width: 3.1rem; height: 3.9rem; overflow: visible; animation: rise-in 700ms var(--ease-out) 300ms both; }
 .lamp-brass { fill: var(--gold); }
 .lamp-glow { fill: #ffb845; filter: blur(9px); opacity: 0.45; animation: glow 3.2s ease-in-out infinite alternate; }
 .lamp-flame { fill: #f08c1e; transform-origin: 32px 28px; animation: flicker 2.6s ease-in-out infinite alternate; }
 .lamp-core { fill: #ffe7a3; transform-origin: 32px 26px; animation: flicker 1.9s ease-in-out infinite alternate-reverse; }
 @keyframes flicker { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(0.95, 1.07) skewX(-3deg); } 100% { transform: scale(1.03, 0.95) skewX(3deg); } }
 @keyframes glow { to { opacity: 0.7; } }
-.signin-greeting { margin: 0.6rem 0 0.15rem; font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+/* The lamp burns brighter as each field is filled. */
+.lamp-fire { transform-origin: 32px 30px; scale: 0.8; transition: scale 500ms var(--ease-out); }
+.lamp-glow { transform-origin: 32px 17px; transition: scale 500ms var(--ease-out); }
+.signin-card:has(#email:not(:placeholder-shown)) .lamp-fire { scale: 1; }
+.signin-card:has(#email:not(:placeholder-shown)):has(#password:not(:placeholder-shown)) .lamp-fire { scale: 1.22; }
+.signin-card:has(#email:not(:placeholder-shown)):has(#password:not(:placeholder-shown)) .lamp-glow { scale: 1.45; }
+.signin-greeting { margin: 0 0 0.15rem; font-size: 0.95rem; font-weight: 600; color: var(--accent); }
 
 /* Fields: tall and soft, the label floating inside. */
 .float-field { position: relative; }
-.float-field input { height: 3.625rem; padding: 1.25rem 1rem 0 3rem; border-radius: 18px; border-color: var(--border); background: color-mix(in oklab, var(--primary) 4%, var(--card)); box-shadow: none; transition: border-color 200ms, box-shadow 200ms, background-color 200ms; }
+.float-field input { height: 3.625rem; padding: 1.25rem 1rem 0 3rem; border-radius: 20px; border-color: rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.48); box-shadow: inset 0 1px 3px rgb(94 20 31 / 0.1), 0 1px 0 rgb(255 255 255 / 0.7); transition: border-color 200ms, box-shadow 200ms, background-color 200ms; }
 .float-field input:focus-visible { outline: 2px solid transparent; border-color: color-mix(in oklab, var(--primary) 60%, transparent); background: var(--card); box-shadow: 0 0 0 4px color-mix(in oklab, var(--primary) 10%, transparent); }
 .float-field input[aria-invalid="true"] { border-color: var(--danger); }
 .float-field input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px var(--card) inset; -webkit-text-fill-color: var(--foreground); }
@@ -41,7 +56,7 @@
 @keyframes sweep { to { transform: translateX(110%); } }
 @keyframes sweep-again { to { transform: translateX(110%); } }
 
-.signin-judge { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; text-wrap: balance; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--primary); transition: background-color 200ms; }
+.signin-judge { background: rgb(255 252 246 / 0.55); border: 1px solid rgb(255 255 255 / 0.85); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); box-shadow: 0 10px 22px -14px rgb(94 20 31 / 0.45); display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; text-wrap: balance; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--primary); transition: background-color 200ms; }
 @media (hover: hover) {
   .signin-card button[type="submit"]:hover { filter: brightness(1.08); }
   .signin-card button[type="submit"]:hover::after { animation: sweep-again 1100ms var(--ease-out); }
@@ -53,15 +68,15 @@
   .signin *, .signin *::before { animation-delay: 0ms !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .signin::before { display: none; }
-  .signin-card { background: var(--card); }
+  .signin-ribbons { display: none; }
+  .signin-card, .signin-card > .signin-orb, .signin-judge { background: var(--card); }
 }
 
-@media (max-width: 1023px) { .signin-card { padding-top: 1.5rem; } .signin-card .lamp { width: 3rem; height: 3.75rem; } }
+@media (max-width: 1023px) { .signin-ribbons { inset: -3rem -1rem; } }
 
 /* Short laptop screens: keep the whole form in view. */
 @media (min-width: 1024px) and (max-height: 720px) {
-  .signin-card { padding-top: 1.25rem; }
+  .signin-card { margin-top: 2rem; padding-top: 2.75rem; }
+  .signin-card > .signin-orb { top: -2rem; width: 4.25rem; height: 4.25rem; }
   .signin-card .lamp { width: 2.5rem; height: 3.1rem; }
-  .signin-greeting { margin-top: 0.25rem; }
 }

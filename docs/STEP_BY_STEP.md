@@ -14,12 +14,12 @@
 ## Where the code is
 - One GitHub repo: `thaya2000/competition-manager`. No separate Rust repo.
 - Rust API: folder `api/`, branch `rust-migration` (worktree `~/competition-manager-rust`).
-- `upgrade-latest` is pushed; `rust-migration` is not pushed yet.
+- `upgrade-latest` and `rust-migration` are pushed.
 - `~/competition-manager-rs` is a backup only. Do not edit it.
 
 ## Your steps (only you can do these)
 1. [ ] Sign in to https://competition.161-153-51-208.sslip.io and click through a few screens. Logins are in `.env`.
-2. [ ] Say "push" when you want `rust-migration` on GitHub.
+2. [x] Push `rust-migration` to GitHub (2026-12-22).
 
 ## Claude's steps, in order
 6. [x] Finish group 2 (people, registration, import): tested against `competition_test` and committed (2026-12-22)

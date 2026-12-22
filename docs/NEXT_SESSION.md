@@ -26,7 +26,7 @@ RAM is tight: always `cargo ... -j2`, one build at a time.
 
 ## 4. GitHub
 - One repo: `thaya2000/competition-manager`. The deploy key is already set up, so plain `git push` works.
-- `upgrade-latest` is pushed. `main` on GitHub is unchanged. `rust-migration` is not pushed yet (first time: `git push -u origin rust-migration`).
+- `upgrade-latest` is pushed. `main` on GitHub is unchanged. `rust-migration` is pushed.
 - Ask the owner before each push. Never push `.env`, `.env.test`, `.pid`. Commits: brief messages, no co-author trailers.
 
 ## 5. Open decisions / guesses

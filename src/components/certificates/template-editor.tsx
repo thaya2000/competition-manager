@@ -6,7 +6,7 @@ import { ImagePlus, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { saveTemplate, uploadTemplateBackground } from "@/server/actions/certificates";
+import { saveTemplate, uploadTemplateBackground } from "@/lib/api/setup";
 import { CertificatePreview } from "./certificate-preview";
 import { CERTIFICATE_PLACEHOLDERS, certificateDocument, renderCertificateBody, sampleContext } from "./document";
 

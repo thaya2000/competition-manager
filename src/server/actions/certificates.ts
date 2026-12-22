@@ -6,8 +6,6 @@ import { db } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import { requireCan } from "@/lib/auth/session";
 import { currentEdition } from "@/lib/edition";
-import { getStorage } from "@/lib/storage";
-import { imageMatches } from "@/lib/storage/sniff";
 import { certificateDocument } from "@/components/certificates/document";
 import { findCandidates, type Candidate } from "@/server/queries/certificates";
 import { newVerifyCode, renderPreview } from "@/server/services/certificateRender";
@@ -153,95 +151,3 @@ export async function markBatchPrinted(batchId: string) {
 }
 
 // ───────────── Templates ─────────────
-
-const templateSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1).max(120),
-  html: z.string().min(1).max(100_000),
-  css: z.string().max(100_000),
-  backgroundUrl: z.string().max(2000).nullable(),
-});
-
-export async function saveTemplate(input: z.infer<typeof templateSchema>) {
-  const user = await requireCan("certificates.manage");
-  const parsed = templateSchema.safeParse(input);
-  if (!parsed.success) return fail("invalid");
-  const d = parsed.data;
-  const edition = await currentEdition();
-  if (!edition) return fail("noEdition");
-  const before = await db.certificateTemplate.findFirst({ where: { id: d.id, editionId: edition.id } });
-  if (!before) return fail("notFound");
-  await db.$transaction(async (tx) => {
-    await tx.certificateTemplate.update({ where: { id: d.id }, data: { name: d.name, html: d.html, css: d.css, backgroundUrl: d.backgroundUrl } });
-    await writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.update", entityType: "CertificateTemplate", entityId: d.id, editionId: edition.id, before: { name: before.name, htmlLength: before.html.length }, after: { name: d.name, htmlLength: d.html.length } });
-  });
-  revalidatePath("/setup/templates");
-  revalidatePath("/certificates");
-  return { ok: true as const };
-}
-
-const BG_TYPES = ["image/png", "image/jpeg", "image/webp"];
-
-export async function uploadTemplateBackground(formData: FormData) {
-  const user = await requireCan("certificates.manage");
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return fail("invalid");
-  if (!BG_TYPES.includes(file.type)) return fail("badType");
-  if (file.size > 8 * 1024 * 1024) return fail("tooLarge");
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (!imageMatches(bytes, file.type)) return fail("badType");
-  const stored = await getStorage().put("certificate-backgrounds", file.name, bytes, file.type);
-  await db.$transaction((tx) => writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.background", entityType: "CertificateTemplate", entityId: String(formData.get("id") ?? "-"), after: { url: stored.url } }));
-  return { ok: true as const, url: stored.url };
-}
-
-const kindLocale = z.object({ kind: z.enum(["WINNER", "PARTICIPATION"]), locale: z.enum(["en", "ta"]) });
-
-export async function duplicateTemplate(id: string) {
-  const user = await requireCan("certificates.manage");
-  const edition = await currentEdition();
-  if (!edition) return fail("noEdition");
-  const src = await db.certificateTemplate.findFirst({ where: { id, editionId: edition.id } });
-  if (!src) return fail("notFound");
-  const copy = await db.$transaction(async (tx) => {
-    const c = await tx.certificateTemplate.create({ data: { editionId: edition.id, kind: src.kind, locale: src.locale, name: `${src.name} (copy)`, pageSize: src.pageSize, orientation: src.orientation, backgroundUrl: src.backgroundUrl, html: src.html, css: src.css, isDefault: false } });
-    await writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.create", entityType: "CertificateTemplate", entityId: c.id, editionId: edition.id, after: { from: src.id } });
-    return c;
-  });
-  revalidatePath("/setup/templates");
-  return { ok: true as const, id: copy.id };
-}
-
-export async function setDefaultTemplate(id: string) {
-  const user = await requireCan("certificates.manage");
-  const edition = await currentEdition();
-  if (!edition) return fail("noEdition");
-  const t = await db.certificateTemplate.findFirst({ where: { id, editionId: edition.id } });
-  if (!t) return fail("notFound");
-  const k = kindLocale.safeParse({ kind: t.kind, locale: t.locale });
-  if (!k.success) return fail("invalid");
-  await db.$transaction(async (tx) => {
-    await tx.certificateTemplate.updateMany({ where: { editionId: edition.id, kind: t.kind, locale: t.locale }, data: { isDefault: false } });
-    await tx.certificateTemplate.update({ where: { id }, data: { isDefault: true } });
-    await writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.setDefault", entityType: "CertificateTemplate", entityId: id, editionId: edition.id });
-  });
-  revalidatePath("/setup/templates");
-  revalidatePath("/certificates");
-  return { ok: true as const };
-}
-
-export async function deleteTemplate(id: string) {
-  const user = await requireCan("certificates.manage");
-  const edition = await currentEdition();
-  if (!edition) return fail("noEdition");
-  const t = await db.certificateTemplate.findFirst({ where: { id, editionId: edition.id }, include: { _count: { select: { certificates: true } } } });
-  if (!t) return fail("notFound");
-  if (t.isDefault) return fail("isDefault");
-  if (t._count.certificates > 0) return fail("inUse");
-  await db.$transaction(async (tx) => {
-    await tx.certificateTemplate.delete({ where: { id } });
-    await writeAudit(tx, { actor: { type: "user", id: user.id, name: user.name }, action: "certificateTemplate.delete", entityType: "CertificateTemplate", entityId: id, editionId: edition.id, before: { name: t.name } });
-  });
-  revalidatePath("/setup/templates");
-  return { ok: true as const };
-}

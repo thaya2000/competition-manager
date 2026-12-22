@@ -2,10 +2,19 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CHANGED_EVENT } from "@/lib/api/client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: false } } }));
+  const router = useRouter();
+  useEffect(() => {
+    // After a write: refetch API data, and re-render the pages that still read on the server.
+    const reload = () => { void client.invalidateQueries(); router.refresh(); };
+    window.addEventListener(CHANGED_EVENT, reload);
+    return () => window.removeEventListener(CHANGED_EVENT, reload);
+  }, [client, router]);
   return (
     <QueryClientProvider client={client}>
       {children}

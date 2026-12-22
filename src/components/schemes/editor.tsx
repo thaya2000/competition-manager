@@ -14,7 +14,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { Pill } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
-import { saveScheme, type SaveResult } from "@/server/actions/schemes";
+import { saveScheme, type SaveResult } from "@/lib/api/setup";
 import { PaperPreview, PhonePreview } from "./preview";
 import { criterionSchema, fieldErrors, isLocked, schemeTotal, type SchemeUsage } from "@/domain";
 
@@ -93,7 +93,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         if (res.id !== schemeId) router.replace(`/setup/schemes/${res.id}`);
         else router.refresh();
       } else if (res.error === "needsCopy") setCopyAsk(res);
-      else if (res.error === "invalid") { setErrors(res.fields); toast.error(t("errors.invalid")); }
+      else if (res.error === "invalid") { setErrors(res.fieldErrors); toast.error(t("errors.invalid")); }
       else toast.error(t(`errors.${res.error}`));
     });
   }

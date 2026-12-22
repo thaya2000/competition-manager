@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { createEdition, updateEdition } from "@/server/actions/edition";
+import { createEdition, updateEdition } from "@/lib/api/setup";
 import { useRun } from "./use-run";
 
 export type BasicsDefaults = {

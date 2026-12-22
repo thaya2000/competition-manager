@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Check, PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { CloneSource } from "@/server/queries/setup";
+import type { CloneSource } from "@/lib/api/setup-types";
 import { BasicsForm } from "./basics-form";
 import { CloneStep } from "./clone-step";
 import { SettingsForm, type SettingsValues } from "./settings-form";

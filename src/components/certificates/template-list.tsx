@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/states";
 import { Pill } from "@/components/status-badge";
-import { deleteTemplate, duplicateTemplate, setDefaultTemplate } from "@/server/actions/certificates";
+import { deleteTemplate, duplicateTemplate, setDefaultTemplate } from "@/lib/api/setup";
 
 export type TemplateRow = { id: string; name: string; kind: "WINNER" | "PARTICIPATION"; locale: string; isDefault: boolean; used: number };
 

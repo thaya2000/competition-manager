@@ -7027,6 +7027,7 @@ paths:
               schema:
                 type: object
                 properties:
+                  currentId: { type: string, nullable: true, description: Edition selected by the cm_edition cookie }
                   items:
                     type: array
                     items:

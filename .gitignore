@@ -47,3 +47,6 @@ skills-lock.json
 .env
 !.env.example
 test-results/
+
+# local link to the Rust uploads folder
+public/uploads

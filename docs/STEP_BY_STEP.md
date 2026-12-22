@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 6 started (login and dashboard done). Next: Setup screens.** Phases are numbered 0 to 7.
+**You are here: Phase 6 started (login and dashboard done). Next: Registration screens.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -37,7 +37,7 @@
 11. [x] New timetable feature, backend: room blocked times, warnings, waiting score, draft generator (2026-12-22). Its drag-and-drop screen is part of Phase 6.
 12. [ ] Phase 6: connect the React screens to the Rust API
     - [x] Foundation: login, sessions, app frame, dashboard (2026-12-22)
-    - [ ] Setup screens
+    - [x] Setup screens: edition, categories, marking schemes, rooms, certificate templates (2026-12-22)
     - [ ] Registration screens
     - [ ] Rounds, planning, seating, print
     - [ ] Judge app, marks, results, certificates
@@ -47,6 +47,9 @@
 
 How it works for now: Next runs on the same database, forwards moved endpoints to Rust (`next.config.ts`),
 and asks Rust who is signed in. Run both; set `RUST_API_URL` if Rust is not on 127.0.0.1:3020.
+
+Uploaded logos and backgrounds are saved by Rust in `api/public/uploads`. For local work, link it once from the
+project root so Next can show them: `ln -s ../api/public/uploads public/uploads`.
 13. [ ] Phase 7: switch over
     - [ ] Compare old and new results on the 2026 demo data
     - [ ] Back up the database

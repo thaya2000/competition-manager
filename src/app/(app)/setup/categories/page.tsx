@@ -1,19 +1,36 @@
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { CategoriesBoard } from "@/components/setup/categories-board";
 import { NoEdition } from "@/components/setup/no-edition";
-import { currentEdition } from "@/lib/edition";
-import { getCategoryTree, listSchemeOptions, requireSetupUser } from "@/server/queries/setup";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import type { CategoryNode, EditionRow, SchemeOption } from "@/lib/api/setup-types";
 
-export default async function CategoriesPage() {
-  await requireSetupUser();
-  const [t, locale, edition] = await Promise.all([getTranslations("setup.categories"), getLocale(), currentEdition()]);
-  if (!edition) return (<div><PageHeader title={t("pageTitle")} /><NoEdition /></div>);
-  const [categories, schemes] = await Promise.all([getCategoryTree(edition.id), listSchemeOptions(edition.id)]);
+function Board({ edition }: { edition: EditionRow }) {
+  const t = useTranslations("setup.categories");
+  const locale = useLocale();
+  const tree = useApi<{ items: CategoryNode[] }>(`/api/setup/get-category-tree?editionId=${edition.id}`);
+  const schemes = useApi<{ items: SchemeOption[] }>(`/api/setup/list-scheme-options?editionId=${edition.id}`);
   return (
     <div>
       <PageHeader title={t("pageTitle")} description={t("pageDescription", { year: edition.year })} crumbs={[{ label: String(edition.year), href: "/setup/edition" }, { label: t("pageTitle") }]} />
-      <CategoriesBoard editionId={edition.id} categories={categories} schemes={schemes} locale={locale} threshold={edition.formatThreshold} />
+      <Loaded query={tree}>
+        {(c) => (
+          <Loaded query={schemes}>
+            {(s) => <CategoriesBoard key={edition.id} editionId={edition.id} categories={c?.items ?? []} schemes={s?.items ?? []} locale={locale} threshold={edition.formatThreshold} />}
+          </Loaded>
+        )}
+      </Loaded>
     </div>
+  );
+}
+
+export default function CategoriesPage() {
+  const t = useTranslations("setup.categories");
+  return (
+    <StaffPage need="setup.manage">
+      {({ edition }) => (edition ? <Board edition={edition} /> : <div><PageHeader title={t("pageTitle")} /><NoEdition /></div>)}
+    </StaffPage>
   );
 }

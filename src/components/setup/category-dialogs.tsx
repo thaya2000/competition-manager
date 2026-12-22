@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
-import { createCategory, updateCategory } from "@/server/actions/categories";
-import { createCompetition, updateCompetition } from "@/server/actions/competitions";
+import { createCategory, updateCategory } from "@/lib/api/setup";
+import { createCompetition, updateCompetition } from "@/lib/api/setup";
 import type { ActionResult } from "./schemas";
 import { useRun } from "./use-run";
 

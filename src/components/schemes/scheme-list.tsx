@@ -11,8 +11,8 @@ import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Pill } from "@/components/status-badge";
 import { localized } from "@/lib/i18n/localized";
-import { deleteScheme, duplicateScheme } from "@/server/actions/schemes";
-import type { SchemeListItem } from "@/server/queries/schemes";
+import { deleteScheme, duplicateScheme } from "@/lib/api/setup";
+import type { SchemeListItem } from "@/lib/api/setup-types";
 
 export function SchemeList({ items }: { items: SchemeListItem[] }) {
   const t = useTranslations("schemes");

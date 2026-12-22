@@ -23,7 +23,9 @@ const csp = [
 
 // Endpoint groups already moved to the Rust API. The rest is still served by Next.
 const rustApi = process.env.RUST_API_URL ?? "http://127.0.0.1:3020";
-const onRust = ["/api/auth/:path*", "/api/shell/:path*", "/api/dashboard", "/api/board"];
+const onRust = ["/api/auth/:path*", "/api/shell/:path*", "/api/dashboard", "/api/board",
+  "/api/setup/:path*", "/api/edition/:path*", "/api/categories/:path*", "/api/competitions/:path*",
+  "/api/rooms/:path*", "/api/schemes/:path*", "/api/certificates/:path*"];
 
 const nextConfig: NextConfig = {
   rewrites: async () => ({

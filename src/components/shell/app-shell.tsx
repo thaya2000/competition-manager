@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
@@ -27,15 +26,11 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const [drawer, setDrawer] = useState(false);
   const [dark, setDark] = useState(false);
   const [, start] = useTransition();
-  const router = useRouter();
-  const queries = useQueryClient();
 
-  /** Changes a cookie on the server, then reloads what depends on it. */
+  /** Changes a cookie on the server; the write event reloads what depends on it. */
   const change = (path: string, body?: unknown) =>
     start(async () => {
       await apiPost(path, body);
-      await queries.invalidateQueries();
-      router.refresh();
     });
   const logout = async () => {
     await apiPost("/api/shell/logout");

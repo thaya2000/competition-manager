@@ -1,24 +1,32 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { ScrollText } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { TemplateList } from "@/components/certificates/template-list";
-import { assertCan } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
-import { listTemplates } from "@/server/queries/certificates";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import type { Template } from "@/lib/api/setup-types";
 
-export default async function TemplatesPage() {
-  const user = await requireUser();
-  assertCan(user, "certificates.manage");
-  const [t, edition] = await Promise.all([getTranslations("certificates"), currentEdition()]);
-  const header = <PageHeader title={t("templates.title")} description={t("templates.subtitle")} />;
-  if (!edition) return <>{header}<EmptyState icon={<ScrollText />} title={t("noEdition")} description={t("noEditionDesc")} /></>;
-  const templates = await listTemplates(edition.id);
+function Templates({ editionId }: { editionId: string }) {
+  const query = useApi<Template[]>(`/api/certificates/list-templates?editionId=${editionId}`);
   return (
-    <>
-      {header}
-      <TemplateList templates={templates.map((x) => ({ id: x.id, name: x.name, kind: x.kind, locale: x.locale, isDefault: x.isDefault, used: x._count.certificates }))} />
-    </>
+    <Loaded query={query}>
+      {(list) => <TemplateList templates={(list ?? []).map((x) => ({ id: x.id, name: x.name, kind: x.kind, locale: x.locale, isDefault: x.isDefault, used: x._count?.certificates ?? 0 }))} />}
+    </Loaded>
+  );
+}
+
+export default function TemplatesPage() {
+  const t = useTranslations("certificates");
+  return (
+    <StaffPage need="certificates.manage">
+      {({ edition }) => (
+        <>
+          <PageHeader title={t("templates.title")} description={t("templates.subtitle")} />
+          {edition ? <Templates editionId={edition.id} /> : <EmptyState icon={<ScrollText />} title={t("noEdition")} description={t("noEditionDesc")} />}
+        </>
+      )}
+    </StaffPage>
   );
 }

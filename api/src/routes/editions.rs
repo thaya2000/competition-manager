@@ -1,4 +1,5 @@
 use axum::{Json, extract::State};
+use axum_extra::extract::cookie::CookieJar;
 use serde::Serialize;
 use sqlx::FromRow;
 
@@ -7,7 +8,7 @@ use crate::auth::session::AuthUser;
 use crate::error::ApiError;
 
 /// `EditionListItem` in docs/openapi.yaml: the full Edition plus `_count`.
-/// Any signed-in staff user may list editions (same as the old app).
+/// Any signed-in staff user may list editions (same as the old app). `currentId` follows the `cm_edition` cookie.
 #[derive(Serialize, FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct EditionListItem {
@@ -28,7 +29,7 @@ pub struct EditionCounts {
     pub marking_schemes: i64,
 }
 
-pub async fn list_editions(_user: AuthUser, State(s): State<AppState>) -> Result<Json<serde_json::Value>, ApiError> {
+pub async fn list_editions(_user: AuthUser, State(s): State<AppState>, jar: CookieJar) -> Result<Json<serde_json::Value>, ApiError> {
     let sql = format!(
         r#"SELECT {cols},
                   (SELECT COUNT(*) FROM "AgeCategory" x WHERE x."editionId" = "Edition".id) AS age_categories,
@@ -39,5 +40,6 @@ pub async fn list_editions(_user: AuthUser, State(s): State<AppState>) -> Result
         cols = super::edition_settings::EDITION_COLS
     );
     let items: Vec<EditionListItem> = sqlx::query_as(sqlx::AssertSqlSafe(sql)).fetch_all(&s.db).await?;
-    Ok(Json(serde_json::json!({ "items": items })))
+    let current = super::seating::current_edition(&mut *s.db.acquire().await?, &jar).await?;
+    Ok(Json(serde_json::json!({ "items": items, "currentId": current })))
 }

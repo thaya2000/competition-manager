@@ -1,35 +1,38 @@
+"use client";
+
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { ListChecks, Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { SchemeList } from "@/components/schemes/scheme-list";
-import { requireUser } from "@/lib/auth/session";
-import { assertCan } from "@/lib/auth/permissions";
-import { currentEdition } from "@/lib/edition";
-import { listSchemes } from "@/server/queries/schemes";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
+import type { SchemeListItem } from "@/lib/api/setup-types";
 
-export default async function SchemesPage() {
-  const user = await requireUser();
-  assertCan(user, "setup.manage");
-  const t = await getTranslations("schemes");
-  const edition = await currentEdition();
-  const items = edition ? await listSchemes(edition.id) : [];
+function Schemes({ editionId }: { editionId: string | null }) {
+  const t = useTranslations("schemes");
+  const list = useApi<{ items: SchemeListItem[] }>(`/api/schemes/list-schemes?editionId=${editionId ?? ""}`);
   const create = (
     <Button asChild size="lg"><Link href="/setup/schemes/new"><Plus aria-hidden />{t("new")}</Link></Button>
   );
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} crumbs={[{ label: t("crumbSetup") }, { label: t("title") }]} actions={edition ? create : undefined} />
-      {!edition ? (
+      <PageHeader title={t("title")} description={t("description")} crumbs={[{ label: t("crumbSetup") }, { label: t("title") }]} actions={editionId ? create : undefined} />
+      {!editionId ? (
         <EmptyState icon={<ListChecks />} title={t("noEdition.title")} description={t("noEdition.description")} />
-      ) : items.length === 0 ? (
-        <EmptyState icon={<ListChecks />} title={t("empty.title")} description={t("empty.description")} actions={create} />
       ) : (
-        <SchemeList items={items} />
+        <Loaded query={list}>
+          {(data) =>
+            data?.items.length ? <SchemeList items={data.items} /> : <EmptyState icon={<ListChecks />} title={t("empty.title")} description={t("empty.description")} actions={create} />
+          }
+        </Loaded>
       )}
     </>
   );
+}
+
+export default function SchemesPage() {
+  return <StaffPage need="setup.manage">{({ edition }) => <Schemes editionId={edition?.id ?? null} />}</StaffPage>;
 }

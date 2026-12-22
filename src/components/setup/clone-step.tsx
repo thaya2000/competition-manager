@@ -7,8 +7,8 @@ import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/states";
-import { cloneIntoEdition } from "@/server/actions/edition";
-import type { CloneSource } from "@/server/queries/setup";
+import { cloneIntoEdition } from "@/lib/api/setup";
+import type { CloneSource } from "@/lib/api/setup-types";
 import type { CloneOptions } from "./schemas";
 import { useRun } from "./use-run";
 

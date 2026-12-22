@@ -1,0 +1,88 @@
+/** Shapes returned by the Rust setup, scheme and template endpoints (docs/openapi.yaml). */
+import type { SchemeUsage } from "@/domain";
+
+export type EditionRow = {
+  id: string;
+  year: number;
+  name: string;
+  nameTa: string | null;
+  status: "DRAFT" | "REGISTRATION" | "PLANNING" | "COMPETING" | "RESULTS" | "ARCHIVED";
+  startDate: string | null;
+  endDate: string | null;
+  venue: string | null;
+  indexPattern: string;
+  sequenceScope: "EDITION" | "CATEGORY";
+  rankingMode: "STANDARD" | "DENSE";
+  formatThreshold: number;
+  participationCertsForAbsent: boolean;
+  publicResultsEnabled: boolean;
+  logoUrl: string | null;
+  _count: { ageCategories: number; entries: number; rooms: number; markingSchemes: number };
+};
+
+export type CompetitionNode = {
+  id: string;
+  code: string;
+  name: string;
+  nameTa: string | null;
+  description: string | null;
+  format: "SINGLE_ROUND" | "HEATS_FINAL" | null;
+  winnerPlaces: number;
+  defaultJudges: number;
+  markingScheme: { id: string; name: string; nameTa: string | null };
+  participants: number;
+};
+
+export type CategoryNode = {
+  id: string;
+  code: string;
+  name: string;
+  nameTa: string | null;
+  description: string | null;
+  entryCount: number;
+  competitions: CompetitionNode[];
+};
+
+export type SchemeOption = { id: string; name: string; nameTa: string | null };
+export type RoomRow = { id: string; name: string; building: string | null; capacity: number; notes: string | null; roundCount: number };
+export type CloneSource = {
+  id: string;
+  year: number;
+  name: string;
+  nameTa: string | null;
+  counts: { categories: number; competitions: number; schemes: number; rooms: number; templates: number };
+};
+
+export type SchemeListItem = {
+  id: string;
+  name: string;
+  nameTa: string | null;
+  criteriaCount: number;
+  total: number;
+  competitions: number;
+  rounds: number;
+  locked: boolean;
+};
+
+export type SchemeDetail = {
+  id: string;
+  editionId: string;
+  name: string;
+  nameTa: string;
+  criteria: { id: string; name: string; nameTa: string; description: string; maxMarks: number; step: number }[];
+  usage: SchemeUsage;
+};
+
+export type Template = {
+  id: string;
+  name: string;
+  kind: "WINNER" | "PARTICIPATION";
+  locale: string;
+  isDefault: boolean;
+  html: string;
+  css: string | null;
+  backgroundUrl: string | null;
+  pageSize: string;
+  orientation: string;
+  _count?: { certificates: number };
+};

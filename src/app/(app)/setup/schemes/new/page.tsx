@@ -1,20 +1,23 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { SchemeEditor } from "@/components/schemes/editor";
-import { requireUser } from "@/lib/auth/session";
-import { assertCan } from "@/lib/auth/permissions";
+import { StaffPage } from "@/components/setup/staff-page";
 
-export default async function NewSchemePage() {
-  const user = await requireUser();
-  assertCan(user, "setup.manage");
-  const t = await getTranslations("schemes");
+export default function NewSchemePage() {
+  const t = useTranslations("schemes");
   return (
-    <>
-      <PageHeader title={t("newTitle")} crumbs={[{ label: t("crumbSetup") }, { label: t("title"), href: "/setup/schemes" }, { label: t("new") }]} />
-      <SchemeEditor
-        initial={{ name: "", nameTa: "", criteria: [{ name: "", nameTa: "", description: "", maxMarks: 10, step: 0.5 }] }}
-        usage={{ competitions: 0, lockedCompetitions: 0, lockedRounds: 0 }}
-      />
-    </>
+    <StaffPage need="setup.manage">
+      {() => (
+        <>
+          <PageHeader title={t("newTitle")} crumbs={[{ label: t("crumbSetup") }, { label: t("title"), href: "/setup/schemes" }, { label: t("new") }]} />
+          <SchemeEditor
+            initial={{ name: "", nameTa: "", criteria: [{ name: "", nameTa: "", description: "", maxMarks: 10, step: 0.5 }] }}
+            usage={{ competitions: 0, lockedCompetitions: 0, lockedRounds: 0 }}
+          />
+        </>
+      )}
+    </StaffPage>
   );
 }

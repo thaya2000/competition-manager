@@ -10,8 +10,8 @@ import { Card } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/states";
-import { createRoom, deleteRoom, updateRoom } from "@/server/actions/rooms";
-import type { RoomRow } from "@/server/queries/setup";
+import { createRoom, deleteRoom, updateRoom } from "@/lib/api/setup";
+import type { RoomRow } from "@/lib/api/setup-types";
 import { ConfirmDelete } from "./confirm-delete";
 import { useRun } from "./use-run";
 

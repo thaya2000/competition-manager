@@ -14,8 +14,8 @@ import { detectConflicts, peakLoad, type Conflict, type SchedRound } from "@/dom
 import { localized } from "@/lib/i18n/localized";
 import { utcToZonedInput } from "@/lib/judge/window";
 import { cn } from "@/lib/utils";
-import { generateSeating, markSeated, setRoundSchedule, type SeatingResult } from "@/server/actions/seating";
-import type { SeatingRound, SeatingRoom } from "@/server/queries/seating";
+import { generateSeating, markSeated, setRoundSchedule, type SeatingResult } from "@/lib/api/planning";
+import type { SeatingRound, SeatingRoom } from "@/lib/api/planning-types";
 
 type Filter = "all" | "unscheduled" | "conflicts" | "draft";
 const MIN = 60_000;

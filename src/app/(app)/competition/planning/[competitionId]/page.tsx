@@ -1,31 +1,28 @@
+"use client";
+
+import { use } from "react";
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { AdvancementPanel } from "@/components/planning/advancement-panel";
 import { NextHint } from "@/components/planning/next-hint";
 import { RoundPlanner } from "@/components/planning/round-planner";
 import { PageHeader } from "@/components/page-header";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { db } from "@/lib/db";
-import { getPlannerData, loadHeatBlocks, planLockState, suggestFormat } from "@/server/queries/planning";
+import { planLockState, suggestFormat } from "@/domain/planning";
+import { can, type Role } from "@/lib/auth/permissions";
+import type { HeatBlock, PlannerData } from "@/lib/api/planning-types";
 
-export default async function RoundPlannerPage({ params }: { params: Promise<{ competitionId: string }> }) {
-  const { competitionId } = await params;
-  const [user, locale, t] = await Promise.all([requireUser(), getLocale(), getTranslations("planning")]);
-  if (!can(user, "planning.manage")) return <EmptyState icon={<Users />} title={t("noAccess")} />;
-  const data = await getPlannerData(competitionId, locale);
-  if (!data) notFound();
-
+function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[]; role: Role }) {
+  const t = useTranslations("planning");
   const { competition: c, rounds, participants, threshold } = data;
   const format = c.format ?? suggestFormat(participants.length, threshold);
   const lock = planLockState(rounds);
   const planned = rounds.filter((r) => r.stage !== "FINAL").sort((a, b) => a.sequence - b.sequence);
   const final = rounds.find((r) => r.stage === "FINAL") ?? null;
-  const heats = c.format === "HEATS_FINAL" ? await loadHeatBlocks(db, c.id, locale) : [];
   const advance = c.advancePerHeat ?? 2;
 
   return (
@@ -71,10 +68,28 @@ export default async function RoundPlannerPage({ params }: { params: Promise<{ c
           heats={heats}
           defaultAdvance={advance}
           finalStatus={final?.status ?? null}
-          canConfirm={can(user, "advancement.confirm")}
+          canConfirm={can({ role }, "advancement.confirm")}
         />
       )}
       {rounds.length > 0 && <NextHint href="/competition/seating" label={t("planner.next")} />}
     </>
   );
+}
+
+function Load({ id, role }: { id: string; role: Role }) {
+  const data = useApi<PlannerData>(`/api/planning/get-planner-data?competitionId=${encodeURIComponent(id)}`);
+  const heats = useApi<HeatBlock[]>(`/api/planning/get-heat-blocks?competitionId=${encodeURIComponent(id)}`);
+  return (
+    <Loaded query={data}>
+      {(d) => {
+        if (!d) notFound();
+        return <Loaded query={heats}>{(h) => <Planner data={d} heats={h ?? []} role={role} />}</Loaded>;
+      }}
+    </Loaded>
+  );
+}
+
+export default function RoundPlannerPage({ params }: { params: Promise<{ competitionId: string }> }) {
+  const { competitionId } = use(params);
+  return <StaffPage need="planning.manage">{({ role }) => <Load id={competitionId} role={role} />}</StaffPage>;
 }

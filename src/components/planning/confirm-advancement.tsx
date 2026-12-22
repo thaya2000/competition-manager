@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { confirmAdvancement } from "@/server/actions/advancement";
+import { confirmAdvancement } from "@/lib/api/planning";
 
 const KEYS = ["invalid", "notFound", "notHeats", "heatsNotLocked", "finalSeated", "nobodyAdvances"];
 

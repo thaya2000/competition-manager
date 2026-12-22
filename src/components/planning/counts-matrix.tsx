@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import type { CountsMatrix } from "@/server/queries/planning";
+import type { CountsMatrix } from "@/lib/api/planning-types";
 
 /** Heat-intensity capped at 40% so foreground text stays readable in light and dark themes. */
 function tint(count: number, max: number) {

@@ -19,9 +19,9 @@ import { toast } from "sonner";
 import { distributeHeats } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { clearPlan } from "@/server/actions/rounds";
-import { savePlan } from "@/server/actions/planning";
-import type { Format, PlanLock, PlannerParticipant } from "@/server/queries/planning";
+import { clearPlan, savePlan } from "@/lib/api/planning";
+import type { Format, PlanLock } from "@/domain/planning";
+import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 import { ChipView, HeatColumn } from "./heat-board";
 

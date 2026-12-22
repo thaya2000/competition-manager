@@ -67,6 +67,11 @@ async fn load_round(c: &mut PgConnection, round_id: &str, edition_id: &str) -> R
     Ok(row.map(|r| RoundNow { id: r.get("id"), status: r.get("status"), room_id: r.get("roomId"), scheduled_at: r.get("scheduledAt"), duration: r.get("durationMinutes") }))
 }
 
+/// The time zone the event runs in (TZ_EVENT).
+fn event_zone() -> chrono_tz::Tz {
+    std::env::var("TZ_EVENT").ok().and_then(|t| t.parse().ok()).unwrap_or(chrono_tz::Asia::Colombo)
+}
+
 /// Wall clock "YYYY-MM-DDTHH:mm" in the event time zone (TZ_EVENT) to UTC.
 pub(super) fn zoned_to_utc(v: &str) -> Option<NaiveDateTime> {
     let shape = v.len() == 16 && v.bytes().enumerate().all(|(i, b)| match i {
@@ -79,7 +84,7 @@ pub(super) fn zoned_to_utc(v: &str) -> Option<NaiveDateTime> {
         return None;
     }
     let local = NaiveDateTime::parse_from_str(v, "%Y-%m-%dT%H:%M").ok()?;
-    let tz: chrono_tz::Tz = std::env::var("TZ_EVENT").ok().and_then(|t| t.parse().ok()).unwrap_or(chrono_tz::Asia::Colombo);
+    let tz = event_zone();
     tz.from_local_datetime(&local).earliest().map(|d| d.naive_utc())
 }
 
@@ -264,7 +269,8 @@ async fn mark_seated(State(s): State<AppState>, user: AuthUser, jar: CookieJar, 
     Ok(Json(json!({ "ok": true, "seated": seated, "skipped": skipped })).into_response())
 }
 
-async fn seating_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn seating_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let rounds: Vec<Value> = sqlx::query(
@@ -297,7 +303,7 @@ async fn seating_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar
     .into_iter()
     .map(|(id, name, building, capacity)| json!({ "id": id, "name": name, "building": building, "capacity": capacity }))
     .collect();
-    Ok(Json(json!({ "rounds": rounds, "rooms": rooms })).into_response())
+    Ok(Json(json!({ "rounds": rounds, "rooms": rooms, "timeZone": event_zone().name() })).into_response())
 }
 
 #[cfg(test)]

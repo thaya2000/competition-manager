@@ -4,7 +4,7 @@ export type Failure = { ok: false; error: string; fieldErrors?: Record<string, s
 /** Fired after every successful write, so screens reload what they show (see Providers). */
 export const CHANGED_EVENT = "cm:changed";
 
-async function csrfToken() {
+export async function csrfToken() {
   const saved = document.cookie.match(/(?:^|; )cm_csrf=([^;]+)/)?.[1];
   if (saved) return saved;
   const res = await fetch("/api/auth/csrf", { cache: "no-store" });

@@ -5412,6 +5412,15 @@ components:
           schema:
             $ref: '#/components/schemas/ActionError'
 paths:
+  /api/planning/get-heat-blocks:
+    get:
+      summary: Heat rounds with each seat's average and attendance
+      security: [{ staffSession: [] }]
+      x-permission: planning.manage
+      parameters:
+        - { name: competitionId, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { type: object } } } } }
   /api/entries/slips:
     get:
       summary: Index-number slips for the given entries

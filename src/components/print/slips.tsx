@@ -1,10 +1,12 @@
+import { useTimeZone } from "next-intl";
 import { formatDateTime, type DocT } from "@/lib/pdf/i18n";
-import type { PrintContext, PrintSlip } from "@/server/queries/print";
+import type { PrintContext, PrintSlip } from "@/lib/api/planning-types";
 
 const PER_PAGE = 8; // 2 columns x 4 rows
 
 /** Cut-out slips, 8 per A4 page. */
 export function Slips({ ctx, slips, t, locale }: { ctx: PrintContext; slips: PrintSlip[]; t: DocT; locale: "en" | "ta" }) {
+  const timeZone = useTimeZone();
   const pages: PrintSlip[][] = [];
   for (let i = 0; i < slips.length; i += PER_PAGE) pages.push(slips.slice(i, i + PER_PAGE));
   return (
@@ -30,7 +32,7 @@ export function Slips({ ctx, slips, t, locale }: { ctx: PrintContext; slips: Pri
                       <span>
                         {[
                           it.room ?? t("toBeAnnounced"),
-                          formatDateTime(it.scheduledAt, locale),
+                          formatDateTime(it.scheduledAt, locale, timeZone),
                           it.seat != null ? `${t("seat")} ${it.seat}` : null,
                         ].filter(Boolean).join(" · ")}
                       </span>

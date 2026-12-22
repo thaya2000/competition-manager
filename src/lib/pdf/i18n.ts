@@ -13,12 +13,12 @@ export function docTranslator(locale: "en" | "ta"): DocT {
   return (key, values) => (t as unknown as DocT)(key, values);
 }
 
-export function formatDateTime(d: Date | null, locale: "en" | "ta"): string | null {
+export function formatDateTime(d: string | null, locale: "en" | "ta", timeZone?: string): string | null {
   if (!d) return null;
-  return d.toLocaleString(locale === "ta" ? "ta-LK" : "en-GB", {
+  return new Date(d).toLocaleString(locale === "ta" ? "ta-LK" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: process.env.TZ_EVENT ?? "Asia/Colombo",
+    timeZone,
   });
 }
 

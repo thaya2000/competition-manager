@@ -1,22 +1,19 @@
+"use client";
+
 import { ChevronRight, Swords } from "lucide-react";
 import Link from "next/link";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import { NextHint } from "@/components/planning/next-hint";
 import { PageHeader } from "@/components/page-header";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { Pill, StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
-import { getRoundRows } from "@/server/queries/planning";
+import type { RoundRow } from "@/lib/api/planning-types";
 
-export default async function RoundsPage() {
-  const [user, locale, t, fmt, edition] = await Promise.all([requireUser(), getLocale(), getTranslations("planning"), getFormatter(), currentEdition()]);
-  if (!can(user, "planning.manage")) return <EmptyState icon={<Swords />} title={t("noAccess")} />;
-  if (!edition) return <EmptyState icon={<Swords />} title={t("noEdition")} description={t("noEditionDesc")} />;
-  const rows = await getRoundRows(edition.id, locale);
-
+function Rounds({ rows }: { rows: RoundRow[] }) {
+  const t = useTranslations("planning");
+  const fmt = useFormatter();
   return (
     <>
       <PageHeader title={t("rounds.title")} description={t("rounds.description")} actions={<Button asChild variant="secondary"><Link href="/competition/planning">{t("rounds.toCounts")}</Link></Button>} />
@@ -42,7 +39,7 @@ export default async function RoundsPage() {
                   <span className="block break-words text-sm text-muted">
                     {r.categoryName} · <span className="nums">{t("rounds.seats", { count: r.seatCount })}</span>
                     {r.roomName ? ` · ${r.roomName}` : ""}
-                    {r.scheduledAt ? ` · ${fmt.dateTime(r.scheduledAt, { dateStyle: "medium", timeStyle: "short" })}` : ""}
+                    {r.scheduledAt ? ` · ${fmt.dateTime(new Date(r.scheduledAt), { dateStyle: "medium", timeStyle: "short" })}` : ""}
                   </span>
                 </span>
                 {r.needsReview && <Pill tone="warning">{t("rounds.needsReview")}</Pill>}
@@ -55,5 +52,18 @@ export default async function RoundsPage() {
       )}
       <NextHint href="/competition/seating" label={t("rounds.next")} />
     </>
+  );
+}
+
+function Load({ editionId }: { editionId: string }) {
+  return <Loaded query={useApi<{ items: RoundRow[] }>(`/api/planning/get-round-rows?editionId=${editionId}`)}>{(d) => <Rounds rows={d!.items} />}</Loaded>;
+}
+
+export default function RoundsPage() {
+  const t = useTranslations("planning");
+  return (
+    <StaffPage need="planning.manage">
+      {({ edition }) => (edition ? <Load editionId={edition.id} /> : <EmptyState icon={<Swords />} title={t("noEdition")} description={t("noEditionDesc")} />)}
+    </StaffPage>
   );
 }

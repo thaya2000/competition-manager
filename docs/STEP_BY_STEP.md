@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 6 started (login and dashboard done). Next: Rounds, planning, seating, print.** Phases are numbered 0 to 7.
+**You are here: Phase 6 started (login and dashboard done). Next: Judge app, marks, results, certificates.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -39,7 +39,7 @@
     - [x] Foundation: login, sessions, app frame, dashboard (2026-12-22)
     - [x] Setup screens: edition, categories, marking schemes, rooms, certificate templates (2026-12-22)
     - [x] Registration screens: register, slip, entries, people, merge, import (2026-12-22)
-    - [ ] Rounds, planning, seating, print
+    - [x] Rounds, planning, seating, print (2026-12-22)
     - [ ] Judge app, marks, results, certificates
     - [ ] Admin, public pages, live board
     - [ ] Timetable screen (drag and drop)

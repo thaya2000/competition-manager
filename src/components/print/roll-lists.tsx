@@ -1,5 +1,5 @@
 import type { DocT } from "@/lib/pdf/i18n";
-import type { PrintContext, PrintRound } from "@/server/queries/print";
+import type { PrintContext, PrintRound } from "@/lib/api/planning-types";
 import { DocHeader } from "./doc-header";
 import { RoundMeta } from "./round-meta";
 

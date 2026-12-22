@@ -1,14 +1,17 @@
+"use client";
+
 import { Info, Lock } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { computeAdvancement, heatLabel } from "@/domain";
 import { Pill } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { heatsAllLocked, type HeatBlock } from "@/server/queries/planning";
+import { heatsAllLocked } from "@/domain/planning";
+import type { HeatBlock } from "@/lib/api/planning-types";
 import { ConfirmAdvancement } from "./confirm-advancement";
 
 /** Shown once a competition has heats. Proposal is only actionable after every heat is locked. */
-export async function AdvancementPanel({
+export function AdvancementPanel({
   competitionId,
   heats,
   defaultAdvance,
@@ -21,7 +24,7 @@ export async function AdvancementPanel({
   finalStatus: string | null;
   canConfirm: boolean;
 }) {
-  const t = await getTranslations("planning.advancement");
+  const t = useTranslations("planning.advancement");
   const locked = heatsAllLocked(heats);
   const finalSeated = finalStatus !== null && finalStatus !== "DRAFT";
   const result = computeAdvancement(

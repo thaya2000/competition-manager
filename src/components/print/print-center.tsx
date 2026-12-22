@@ -1,5 +1,6 @@
 "use client";
 
+import { csrfToken } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ClipboardCheck, DoorOpen, Download, FileText, Loader2, Printer, Ticket } from "lucide-react";
@@ -53,7 +54,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
     try {
       const res = await fetch("/api/pdf", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": await csrfToken() },
         body: JSON.stringify({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }),
       });
       if (!res.ok) {

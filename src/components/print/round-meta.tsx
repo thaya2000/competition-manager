@@ -1,11 +1,12 @@
+import { useTimeZone } from "next-intl";
 import type { DocT } from "@/lib/pdf/i18n";
 import { formatDateTime } from "@/lib/pdf/i18n";
-import type { PrintRound } from "@/server/queries/print";
+import type { PrintRound } from "@/lib/api/planning-types";
 import { MetaItem } from "./doc-header";
 
 /** Category / competition / round / room / time block used by mark sheets, attendance and door lists. */
 export function RoundMeta({ round, t, locale, extra }: { round: PrintRound; t: DocT; locale: "en" | "ta"; extra?: React.ReactNode }) {
-  const when = formatDateTime(round.scheduledAt, locale);
+  const when = formatDateTime(round.scheduledAt, locale, useTimeZone());
   return (
     <dl className="pr-meta">
       <MetaItem label={t("category")}>{round.category}</MetaItem>

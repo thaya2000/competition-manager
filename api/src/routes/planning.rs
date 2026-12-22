@@ -35,7 +35,8 @@ pub fn routes() -> Router<AppState> {
             .route("/api/advancement/confirm-advancement", post(confirm_advancement))
             .route("/api/planning/get-counts-matrix", get(counts_matrix))
             .route("/api/planning/get-planner-data", get(planner_data))
-            .route("/api/planning/get-round-rows", get(round_rows)),
+            .route("/api/planning/get-round-rows", get(round_rows))
+            .route("/api/planning/get-heat-blocks", get(heat_blocks)),
     )
 }
 
@@ -504,7 +505,8 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
 
 // ───────────────────────── reads (any signed-in user, like the pages) ─────────────────────────
 
-async fn counts_matrix(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn counts_matrix(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     Ok(match counts_of(&s.db, edition_id, locale_of(&q, &jar)).await? {
         Some(v) => Json(v).into_response(),
@@ -567,7 +569,8 @@ pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str)
     Ok(Some(json!({ "threshold": threshold, "columns": columns, "rows": out, "colTotals": col_totals, "grandTotal": grand, "max": max })))
 }
 
-async fn planner_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+async fn planner_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
     let Some(id) = q.get("competitionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let Some(c) = sqlx::query(
@@ -635,7 +638,47 @@ async fn planner_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar
     .into_response())
 }
 
-async fn round_rows(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+/// Heat rounds with each seat's average and attendance: the input of the advancement proposal.
+async fn heat_blocks(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Some(id) = q.get("competitionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
+    let locale = locale_of(&q, &jar);
+    let rows = sqlx::query(
+        r#"SELECT r.id AS round_id, r.sequence, r.status::text AS status, r."advanceCount", s.id AS seat_id, s."participationId",
+                  e."indexNumber", e."indexSeq", e.school, pe."firstName", pe."lastName", pe."firstNameTa", pe."lastNameTa",
+                  rr.average::float8 AS score, s.attendance::text <> 'ABSENT' AS present
+           FROM "Round" r LEFT JOIN "RoundSeat" s ON s."roundId" = r.id
+           LEFT JOIN "Participation" p ON p.id = s."participationId" LEFT JOIN "Entry" e ON e.id = p."entryId"
+           LEFT JOIN "Person" pe ON pe.id = e."personId" LEFT JOIN "RoundResult" rr ON rr."seatId" = s.id
+           WHERE r."competitionId" = $1 AND r.stage::text = 'HEAT' ORDER BY r.sequence, s."seatNumber""#,
+    )
+    .bind(id)
+    .fetch_all(&s.db)
+    .await?;
+    let mut out: Vec<Value> = Vec::new();
+    for r in rows {
+        let round: String = r.get("round_id");
+        if out.last().is_none_or(|v| v["roundId"] != round.as_str()) {
+            let sequence: i32 = r.get("sequence");
+            out.push(json!({
+                "roundId": round, "label": round_label(locale, "HEAT", sequence), "sequence": sequence,
+                "status": r.get::<String, _>("status"), "advanceCount": r.get::<Option<i32>, _>("advanceCount"), "entries": [],
+            }));
+        }
+        let Some(seat) = r.get::<Option<String>, _>("seat_id") else { continue };
+        let Some(entries) = out.last_mut().and_then(|v| v["entries"].as_array_mut()) else { continue };
+        let name = format!("{} {}", localized(locale, r.get("firstName"), r.get("firstNameTa")), localized(locale, r.get("lastName"), r.get("lastNameTa")));
+        entries.push(json!({
+            "seatId": seat, "participationId": r.get::<String, _>("participationId"), "indexNumber": r.get::<String, _>("indexNumber"),
+            "indexSeq": r.get::<i32, _>("indexSeq"), "school": r.get::<String, _>("school"), "name": name.trim(),
+            "score": r.get::<Option<f64>, _>("score"), "present": r.get::<bool, _>("present"),
+        }));
+    }
+    Ok(Json(out).into_response())
+}
+
+async fn round_rows(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let items: Vec<Value> = sqlx::query(

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { heatLabel } from "@/domain";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import type { PlannerParticipant } from "@/server/queries/planning";
+import type { PlannerParticipant } from "@/lib/api/planning-types";
 
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 

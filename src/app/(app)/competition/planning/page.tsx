@@ -1,23 +1,19 @@
+"use client";
+
 import { Download, Layers, Users } from "lucide-react";
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { CountsMatrixView } from "@/components/planning/counts-matrix";
 import { NextHint } from "@/components/planning/next-hint";
 import { PageHeader } from "@/components/page-header";
+import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { StatCard } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
-import { can } from "@/lib/auth/permissions";
-import { requireUser } from "@/lib/auth/session";
-import { currentEdition } from "@/lib/edition";
-import { getCountsMatrix } from "@/server/queries/planning";
+import type { CountsMatrix } from "@/lib/api/planning-types";
 
-export default async function CountsPage() {
-  const [user, locale, t, edition] = await Promise.all([requireUser(), getLocale(), getTranslations("planning"), currentEdition()]);
-  if (!can(user, "planning.manage")) return <EmptyState icon={<Layers />} title={t("noAccess")} />;
-  if (!edition) return <EmptyState icon={<Layers />} title={t("noEdition")} description={t("noEditionDesc")} />;
-  const m = await getCountsMatrix(edition, locale);
-
+function Counts({ m }: { m: CountsMatrix }) {
+  const t = useTranslations("planning");
   return (
     <>
       <PageHeader
@@ -53,5 +49,18 @@ export default async function CountsPage() {
       )}
       <NextHint href="/competition/rounds" label={t("counts.next")} />
     </>
+  );
+}
+
+function Load({ editionId }: { editionId: string }) {
+  return <Loaded query={useApi<CountsMatrix>(`/api/planning/get-counts-matrix?editionId=${editionId}`)}>{(m) => <Counts m={m!} />}</Loaded>;
+}
+
+export default function CountsPage() {
+  const t = useTranslations("planning");
+  return (
+    <StaffPage need="planning.manage">
+      {({ edition }) => (edition ? <Load editionId={edition.id} /> : <EmptyState icon={<Layers />} title={t("noEdition")} description={t("noEditionDesc")} />)}
+    </StaffPage>
   );
 }

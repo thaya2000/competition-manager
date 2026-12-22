@@ -1,4 +1,4 @@
-import type { PrintContext } from "@/server/queries/print";
+import type { PrintContext } from "@/lib/api/planning-types";
 
 /** Letterhead shared by all printed documents: edition on the left, document kind on the right. */
 export function DocHeader({ ctx, kind }: { ctx: PrintContext; kind: string }) {

@@ -131,7 +131,7 @@ async fn export_counts(user: AuthUser, State(s): State<AppState>, jar: CookieJar
 }
 
 /// Sheet name, and the rows of that table belonging to the edition in `$1`.
-const TABLES: [(&str, &str, &str); 23] = [
+const TABLES: [(&str, &str, &str); 24] = [
     ("Edition", "Edition", "id = $1"),
     ("AgeCategories", "AgeCategory", r#""editionId" = $1"#),
     ("Competitions", "Competition", r#""ageCategoryId" IN (SELECT id FROM "AgeCategory" WHERE "editionId" = $1)"#),
@@ -142,6 +142,7 @@ const TABLES: [(&str, &str, &str); 23] = [
     ("Participations", "Participation", r#""entryId" IN (SELECT id FROM "Entry" WHERE "editionId" = $1)"#),
     ("ImportBatches", "ImportBatch", r#""editionId" = $1"#),
     ("Rooms", "Room", r#""editionId" = $1"#),
+    ("RoomBlocks", "RoomBlock", r#""roomId" IN (SELECT id FROM "Room" WHERE "editionId" = $1)"#),
     ("Rounds", "Round", r#"id IN (SELECT id FROM rounds)"#),
     ("RoundSeats", "RoundSeat", r#""roundId" IN (SELECT id FROM rounds)"#),
     ("Judges", "Judge", r#""editionId" = $1"#),

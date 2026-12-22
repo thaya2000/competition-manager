@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 5 of 7 is done. Next: the timetable feature, then Phase 6.** Phases are numbered 0 to 7.
+**You are here: Phase 5 of 7 and the timetable backend are done. Next: Phase 6.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -34,11 +34,12 @@
 8. [x] Group 4: marks, judges, judge phone app
 9. [x] Group 5: results, winner approval, certificates and PDF (check Tamil text early)
 10. [x] Group 6: dashboard, print, public pages
-11. [ ] New timetable feature (rules in `OWNER_RULES.md`)
+11. [x] New timetable feature, backend: room blocked times, warnings, waiting score, draft generator (2026-12-22). Its drag-and-drop screen is part of Phase 6.
 12. [ ] Phase 6: connect the React screens to the Rust API
 13. [ ] Phase 7: switch over
     - [ ] Compare old and new results on the 2026 demo data
     - [ ] Back up the database
+    - [ ] Apply the new migration `prisma/migrations/20261222000000_room_blocks` (test database only so far)
     - [ ] Serve `/uploads` from `api/public/uploads` (copy old uploads there first)
     - [ ] Point the website at Rust and stop the old server
     - [ ] Test the judge app on a real phone

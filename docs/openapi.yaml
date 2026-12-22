@@ -5412,6 +5412,39 @@ components:
           schema:
             $ref: '#/components/schemas/ActionError'
 paths:
+  /timetable/get:
+    get:
+      summary: Rooms with blocked times, rounds, warnings and waiting minutes
+      security: [{ staffSession: [] }]
+      x-permission: authenticated
+      parameters:
+        - { name: editionId, in: query, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+  /timetable/add-room-block:
+    post:
+      summary: Block a room for a time (local YYYY-MM-DDTHH:mm)
+      security: [{ staffSession: [] }]
+      x-permission: planning.manage
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [roomId, startsAt, endsAt], properties: { roomId: { type: string }, startsAt: { type: string }, endsAt: { type: string }, note: { type: string, maxLength: 120 } } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+  /timetable/delete-room-block:
+    post:
+      summary: Remove a blocked time
+      security: [{ staffSession: [] }]
+      x-permission: planning.manage
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+  /timetable/generate:
+    post:
+      summary: Draft a timetable; apply=false only previews. Takes about 5 seconds
+      security: [{ staffSession: [] }]
+      x-permission: planning.manage
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [days], properties: { days: { type: array, maxItems: 14, items: { type: object, properties: { date: { type: string }, start: { type: string }, end: { type: string } } } }, priorityCategoryIds: { type: array, items: { type: string } }, gapMinutes: { type: integer, minimum: 0, maximum: 240 }, apply: { type: boolean } } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object } } } }
   /api/edition/create-edition:
     post:
       operationId: createEdition

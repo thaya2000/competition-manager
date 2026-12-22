@@ -23,6 +23,7 @@ mod results;
 mod rooms_users;
 mod seating;
 mod shell;
+mod timetable;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -53,5 +54,6 @@ pub fn router(state: AppState) -> Router {
         .merge(dashboard::routes())
         .merge(print::routes())
         .merge(shell::routes())
+        .merge(timetable::routes())
         .with_state(state)
 }

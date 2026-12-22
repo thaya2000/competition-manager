@@ -18,3 +18,4 @@ pub mod round_label;
 pub mod schemes;
 pub mod scoring;
 pub mod seating;
+pub mod timetable;

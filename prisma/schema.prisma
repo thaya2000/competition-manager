@@ -295,6 +295,19 @@ model Room {
   capacity  Int
   notes     String?
   rounds    Round[]
+  blocks    RoomBlock[]
+}
+
+/// Times when a room cannot be used (lunch, maintenance).
+model RoomBlock {
+  id       String   @id @default(cuid())
+  roomId   String
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  note     String?
+
+  @@index([roomId])
 }
 
 model Round {

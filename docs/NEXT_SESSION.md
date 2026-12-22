@@ -1,9 +1,9 @@
 # Next session: how to resume (written 2026-12-20, end of session 1; usage limit reached)
 
 ## 1. Start a new Claude Code session
-Open Claude Code in `~/competition-manager-upgrade` (git worktree, branch `upgrade-latest`) and paste:
+Open Claude Code in `~/competition-manager-rust` (git worktree, branch `rust-migration`) and paste:
 
-> Read docs/NEXT_SESSION.md, docs/HANDOFF.md and docs/RUST_MIGRATION_PLAN.md in ~/competition-manager-upgrade, and ~/competition-manager-rs/README.md. Check both repos (git status/log), finish the half-done work in "Where we stopped", then continue Phase 5. Use 2-3 sub-agents in parallel, test only against `competition_test`, commit small.
+> Read docs/STEP_BY_STEP.md, docs/NEXT_SESSION.md, docs/HANDOFF.md, docs/RUST_MIGRATION_PLAN.md and api/README.md. Check git status, then continue Phase 5. Test only against `competition_test`, commit small.
 
 Owner style: short, step by step, plain words (ADHD). Sub-agents welcome (2-3 at a time).
 
@@ -11,38 +11,23 @@ Owner style: short, step by step, plain words (ADHD). Sub-agents welcome (2-3 at
 - Phases 0-4 done. Phase 5 groups 1 (Setup) and 2 (people, registration, import) are done and committed in the Rust repo (2026-12-22).
 - Next: group 3, rooms/rounds/planning/seating (check what group 1 already covers for rooms).
 - Then: Marks/Judges, Results/Certificates (+PDF), Shell/print/public pages; the new timetable feature, Phase 6 (static frontend), Phase 7 (cutover).
-- The Rust server on 3020 was last started with `.env.test` (test database).
-- This folder: `docs/NEXT_SESSION.md` is not committed yet if `git status` shows it; commit it first.
-- Live site https://competition.161-153-51-208.sslip.io runs the Next dev server from this folder on port 3010. Nobody has clicked through the upgraded site: sign in and check a few screens (logins are in `.env`, never in docs).
+- Rust code lives in `api/` on branch `rust-migration`. Edit it only there. `~/competition-manager-rs` is a backup.
+- `api/.env` and `api/.env.test` are local copies (git-ignored).
+- The live site still runs from `~/competition-manager-upgrade` (branch `upgrade-latest`). Ask the owner before switching that folder's branch.
 
 ## 3. Services, ports, memory
 | What | Where |
 |---|---|
 | Live Next.js dev server | port 3010; nginx site `competition` |
-| Rust API (dev) | 127.0.0.1:3020, not public (`cd ~/competition-manager-rs && ./target/debug/competition-manager-rs &`) |
-| Test database | `competition_test`, env `~/competition-manager-rs/.env.test` (not committed) |
+| Rust API (dev) | 127.0.0.1:3020, not public (`cd ~/competition-manager-rust/api && ./target/debug/competition-manager-rs &`) |
+| Test database | `competition_test`, env `~/competition-manager-rust/api/.env.test` (not committed) |
 | ERP apps | ports 3000, 3007: do not touch |
 RAM is tight: always `cargo ... -j2`, one build at a time.
 
-## 4. Pushing to GitHub (NOT done yet)
-Nothing has been pushed. Two deploy keypairs were generated (private keys stay in `~/.ssh`, never share them):
-- `~/.ssh/competition_manager_deploy(.pub)` for the Next.js repo `thaya2000/competition-manager`
-- `~/.ssh/competition_manager_rs_deploy(.pub)` for a new Rust repo `thaya2000/competition-manager-rs`
-Owner steps (GitHub web): repo Settings > Deploy keys > Add deploy key, paste the output of `cat ~/.ssh/competition_manager_deploy.pub`, tick **Allow write access**. Create an empty private repo `competition-manager-rs` and add the `_rs_deploy.pub` key the same way.
-Then (first session task) add to `~/.ssh/config`:
-```
-Host github-competition
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/competition_manager_deploy
-  IdentitiesOnly yes
-Host github-competition-rs
-  HostName github.com
-  User git
-  IdentityFile ~/.ssh/competition_manager_rs_deploy
-  IdentitiesOnly yes
-```
-and run `cd ~/competition-manager-upgrade && git remote set-url origin git@github-competition:thaya2000/competition-manager.git && git push -u origin upgrade-latest`; for Rust: `cd ~/competition-manager-rs && git remote add origin git@github-competition-rs:thaya2000/competition-manager-rs.git && git push -u origin HEAD`. Ask the owner before each push. Never push `.env`, `.env.test`, `.dev.pid`, `.pid`. Commits: brief messages, no co-author trailers.
+## 4. GitHub
+- One repo: `thaya2000/competition-manager`. The deploy key is already set up, so plain `git push` works.
+- `upgrade-latest` is pushed. `main` on GitHub is unchanged. `rust-migration` is not pushed yet (first time: `git push -u origin rust-migration`).
+- Ask the owner before each push. Never push `.env`, `.env.test`, `.pid`. Commits: brief messages, no co-author trailers.
 
 ## 5. Open decisions / guesses
 - `docs/openapi/README.md` lists guessed items (auth paths, cookie names, pagination, error statuses).

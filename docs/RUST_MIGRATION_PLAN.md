@@ -82,4 +82,5 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - Judge phone app must keep working during the switch (test on a real phone).
 
 ## Progress log
+- 2026-12-22: Rust code moved into this repo as `api/` (branch `rust-migration`, history kept with git subtree). One repo only.
 - 2026-12-20: app cloned, seeded, hosted publicly; plan written; nothing migrated yet.

@@ -11,12 +11,15 @@
 - [x] Phase 5, group 1: Setup (34 of the 143 operations)
 - [x] Phase 5, group 2: people, registration, import (32 operations; 66 of 143 done, 2026-12-22)
 
+## Where the code is
+- One GitHub repo: `thaya2000/competition-manager`. No separate Rust repo.
+- Rust API: folder `api/`, branch `rust-migration` (worktree `~/competition-manager-rust`).
+- `upgrade-latest` is pushed; `rust-migration` is not pushed yet.
+- `~/competition-manager-rs` is a backup only. Do not edit it.
+
 ## Your steps (only you can do these)
 1. [ ] Sign in to https://competition.161-153-51-208.sslip.io and click through a few screens. Logins are in `.env`.
-2. [ ] GitHub, repo `competition-manager`: Settings > Deploy keys > Add. Paste the output of `cat ~/.ssh/competition_manager_deploy.pub`. Tick **Allow write access**.
-3. [ ] Tell Claude "push".
-
-No second repo or second key: the Rust code goes into the same repo (decided 2026-12-22; this replaces the two-repo steps in `NEXT_SESSION.md` section 4).
+2. [ ] Say "push" when you want `rust-migration` on GitHub.
 
 ## Claude's steps, in order
 6. [x] Finish group 2 (people, registration, import): tested against `competition_test` and committed (2026-12-22)
@@ -39,11 +42,11 @@ No second repo or second key: the Rust code goes into the same repo (decided 202
 - [ ] Decide who manages database changes after the switch
 - [ ] Confirm the guesses in `openapi/README.md`
 - [ ] Later, on purpose: the major version upgrades (ESLint, TypeScript and others)
-- [ ] Merge `upgrade-latest` into `main`
+- [ ] Merge `upgrade-latest` (then `rust-migration`) into `main`
 
 ## To start a work session
 Paste this into Claude Code:
 
-> Read docs/STEP_BY_STEP.md and docs/NEXT_SESSION.md in ~/competition-manager-upgrade, and continue from the first unticked Claude step.
+> Read docs/STEP_BY_STEP.md and docs/NEXT_SESSION.md in ~/competition-manager-rust, and continue from the first unticked Claude step.
 
 Details: `NEXT_SESSION.md`, `HANDOFF.md`, `RUST_MIGRATION_PLAN.md`.

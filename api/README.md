@@ -1,10 +1,11 @@
 # competition-manager-rs
 
-Rust API for Competition Manager (migration Option C; see `~/competition-manager-upgrade/docs/RUST_MIGRATION_PLAN.md`).
+Rust API for Competition Manager (migration Option C; see `../docs/RUST_MIGRATION_PLAN.md`).
 Axum + SQLx on the **same Postgres** database as the Next.js app. Prisma still owns the schema; do not run migrations from here yet.
-The API contract is `~/competition-manager-upgrade/docs/openapi.yaml` (paths already start with `/api`).
+The API contract is `../docs/openapi.yaml` (paths already start with `/api`).
 
 ## Run
+From this `api/` folder:
 ```bash
 export PATH=$HOME/.cargo/bin:$PATH
 cp .env.example .env   # fill DATABASE_URL (same database as the Next app; `?schema=public` is stripped automatically)

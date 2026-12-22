@@ -27,3 +27,7 @@
 
 .ov-tip[data-state="delayed-open"], .ov-tip[data-state="instant-open"] { animation: ov-tip-in 150ms var(--ease-out); }
 .ov-menu[data-state="open"] { animation: ov-tip-in 150ms var(--ease-out); }
+
+/* Floating panels (bulb hints, calendar): the same glass as the dropdowns. */
+.ov-glass { border: 1px solid color-mix(in oklab, var(--muted-foreground) 18%, transparent); border-radius: 16px; background: var(--card); box-shadow: var(--shadow-lg); }
+@media (prefers-reduced-transparency: reduce) { .ov-glass { background: var(--card); backdrop-filter: none; } }

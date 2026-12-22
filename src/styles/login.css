@@ -12,7 +12,7 @@
 
 /* Liquid glass: thin tint, deep blur, bright edges, and a light that travels round the rim. */
 @property --rim { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.signin-card { --mx: 50%; --my: 0px; position: relative; margin-top: 3rem; padding-top: 4rem; border-radius: 40px; background: linear-gradient(160deg, rgb(255 252 246 / 0.62), rgb(255 248 236 / 0.34) 55%, rgb(255 250 242 / 0.5)); backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 0 -10px 24px -16px rgb(255 255 255 / 0.9), inset 0 0 34px rgb(255 255 255 / 0.35), 0 40px 70px -36px rgb(94 20 31 / 0.5), 0 10px 30px -18px rgb(94 20 31 / 0.35); }
+.signin-card { --mx: 50%; --my: 0px; position: relative; margin-top: 3rem; padding-top: 4rem; border-radius: 40px; background: linear-gradient(160deg, rgb(255 252 246 / 0.62), rgb(255 248 236 / 0.34) 55%, rgb(255 250 242 / 0.5)); backdrop-filter: blur(24px) saturate(190%); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 0 -10px 24px -16px rgb(255 255 255 / 0.9), inset 0 0 34px rgb(255 255 255 / 0.35), 0 40px 70px -36px rgb(94 20 31 / 0.5), 0 10px 30px -18px rgb(94 20 31 / 0.35); }
 .signin-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--rim), rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 18%, rgb(200 145 46 / 0.75) 34%, rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0.95) 64%, rgb(122 31 43 / 0.35) 82%, rgb(255 255 255 / 0.95)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: rim 10s linear infinite; }
 @keyframes rim { to { --rim: 360deg; } }
 .signin-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(16rem 16rem at var(--mx) var(--my), rgb(255 255 255 / 0.55), transparent 70%); opacity: 0; transition: opacity 300ms; }
@@ -20,7 +20,7 @@
 .signin-card > * { position: relative; z-index: 1; }
 
 /* The lamp stands in a glass drop resting on the top edge. */
-.signin-card > .signin-orb { position: absolute; z-index: 2; left: 50%; top: -3rem; translate: -50% 0; display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; border-radius: 999px; background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / 0.95), rgb(255 244 222 / 0.6) 55%, rgb(255 232 190 / 0.75)); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: inset 0 -8px 16px -8px rgb(200 145 46 / 0.6), 0 16px 30px -14px rgb(94 20 31 / 0.55); }
+.signin-card > .signin-orb { position: absolute; z-index: 2; left: 50%; top: -3rem; translate: -50% 0; display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; border-radius: 999px; background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / 0.95), rgb(255 244 222 / 0.6) 55%, rgb(255 232 190 / 0.75)); backdrop-filter: blur(18px) saturate(180%); border: 1px solid rgb(255 255 255 / 0.9); box-shadow: inset 0 -8px 16px -8px rgb(200 145 46 / 0.6), 0 16px 30px -14px rgb(94 20 31 / 0.55); }
 
 .lamp { width: 3.1rem; height: 3.9rem; overflow: visible; animation: rise-in 700ms var(--ease-out) 300ms both; }
 .lamp-brass { fill: var(--gold); }
@@ -56,7 +56,7 @@
 @keyframes sweep { to { transform: translateX(110%); } }
 @keyframes sweep-again { to { transform: translateX(110%); } }
 
-.signin-judge { background: rgb(255 252 246 / 0.55); border: 1px solid rgb(255 255 255 / 0.85); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); box-shadow: 0 10px 22px -14px rgb(94 20 31 / 0.45); display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; text-wrap: balance; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--primary); transition: background-color 200ms; }
+.signin-judge { background: rgb(255 252 246 / 0.55); border: 1px solid rgb(255 255 255 / 0.85); backdrop-filter: blur(18px) saturate(180%); box-shadow: 0 10px 22px -14px rgb(94 20 31 / 0.45); display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; text-align: center; text-wrap: balance; border-radius: 999px; font-size: 0.875rem; font-weight: 500; color: var(--primary); transition: background-color 200ms; }
 @media (hover: hover) {
   .signin-card button[type="submit"]:hover { filter: brightness(1.08); }
   .signin-card button[type="submit"]:hover::after { animation: sweep-again 1100ms var(--ease-out); }

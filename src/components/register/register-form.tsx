@@ -1,5 +1,7 @@
 "use client";
 
+import { DateField } from "@/components/ui/date-field";
+import { todayIso } from "@/domain/import/dates";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,7 +53,6 @@ function fromPerson(p: PersonMatch, locale: string): Form {
   };
 }
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
@@ -269,7 +270,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
             <Input id="f-lastNameTa" lang="ta" className="text-base" value={form.lastNameTa} onChange={(e) => set("lastNameTa", e.target.value)} />
           </Field>
           <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" error={errors.dateOfBirth}>
-            <Input id="f-dateOfBirth" type="date" max={todayIso()} className="nums text-base" aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} />
+            <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
           </Field>
           <Field label={t("fields.phone")} htmlFor="f-phone" hint={t("fields.optional")}>
             <Input id="f-phone" type="tel" inputMode="tel" className="nums text-base" value={form.phone} onChange={(e) => set("phone", e.target.value)} />

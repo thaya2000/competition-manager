@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
+import { InfoHint } from "@/components/ui/info-hint";
+import { DateField } from "@/components/ui/date-field";
 import { createEdition, updateEdition } from "@/lib/api/setup";
 import { useRun } from "./use-run";
 
@@ -41,7 +43,7 @@ export function BasicsForm({
 
   return (
     <form
-      className="mac-form space-y-4"
+      className="mac-form space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -63,46 +65,46 @@ export function BasicsForm({
       {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
       <fieldset className="mac-section">
       <legend>{t("section.name")}</legend>
-      <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+      <div className="grid gap-3 sm:grid-cols-[6rem_1fr_1fr]">
         <Field label={t("year")} htmlFor="year" error={fe("year")}>
-          <Input id="year" name="year" type="number" inputMode="numeric" className="nums h-11" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
+          <Input id="year" name="year" type="number" inputMode="numeric" className="nums" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
         </Field>
         <Field label={t("name")} htmlFor="name" error={fe("name")}>
-          <Input id="name" name="name" className="h-11" defaultValue={defaults.name} required maxLength={120} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+          <Input id="name" name="name" className="h-10 pointer-coarse:h-11" defaultValue={defaults.name} required maxLength={120} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
         </Field>
-      </div>
       <Field label={t("nameTa")} htmlFor="nameTa" hint={t("nameTaHint")} error={fe("nameTa")}>
-        <Input id="nameTa" name="nameTa" lang="ta" className="h-11" defaultValue={defaults.nameTa ?? ""} maxLength={120} />
+        <Input id="nameTa" name="nameTa" lang="ta" className="h-10 pointer-coarse:h-11" defaultValue={defaults.nameTa ?? ""} maxLength={120} />
       </Field>
+      </div>
       </fieldset>
       <fieldset className="mac-section">
       <legend>{t("section.when")}</legend>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-[10.5rem_10.5rem_1fr]">
         <Field label={t("startDate")} htmlFor="startDate" error={fe("startDate")}>
-          <Input id="startDate" name="startDate" type="date" className="h-11" defaultValue={defaults.startDate} />
+          <DateField id="startDate" name="startDate" defaultValue={defaults.startDate} aria-invalid={!!errors.startDate} />
         </Field>
         <Field label={t("endDate")} htmlFor="endDate" error={fe("endDate")}>
-          <Input id="endDate" name="endDate" type="date" className="h-11" defaultValue={defaults.endDate} aria-invalid={!!errors.endDate} aria-describedby={errors.endDate ? "endDate-error" : undefined} />
+          <DateField id="endDate" name="endDate" defaultValue={defaults.endDate} aria-invalid={!!errors.endDate} aria-describedby={errors.endDate ? "endDate-error" : undefined} />
         </Field>
-      </div>
       <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
-        <Input id="venue" name="venue" className="h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
+        <Input id="venue" name="venue" className="h-10 pointer-coarse:h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
       </Field>
+      </div>
       </fieldset>
       <fieldset className="mac-section">
       <legend>{t("section.memorial")}</legend>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("memorialText")} htmlFor="memorialText" hint={t("memorialTextHint")} error={fe("memorialText")}>
-          <Textarea id="memorialText" name="memorialText" defaultValue={defaults.memorialText ?? ""} maxLength={300} />
+          <Textarea className="min-h-16" id="memorialText" name="memorialText" defaultValue={defaults.memorialText ?? ""} maxLength={300} />
         </Field>
         <Field label={t("memorialTextTa")} htmlFor="memorialTextTa" error={fe("memorialTextTa")}>
-          <Textarea id="memorialTextTa" name="memorialTextTa" lang="ta" defaultValue={defaults.memorialTextTa ?? ""} maxLength={300} />
+          <Textarea className="min-h-16" id="memorialTextTa" name="memorialTextTa" lang="ta" defaultValue={defaults.memorialTextTa ?? ""} maxLength={300} />
         </Field>
       </div>
       <div>
-        <p className="mb-1.5 text-sm font-medium">{t("logo")}</p>
+        <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{t("logo")} <InfoHint>{t("logoHint")}</InfoHint></p>
         <div className="flex items-center gap-4">
-          <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-border bg-primary-soft text-muted">
+          <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-border bg-primary-soft text-muted">
             {preview && !removeLogo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt={t("logoAlt")} className="size-full object-contain" />
@@ -141,7 +143,7 @@ export function BasicsForm({
                 </Button>
               )}
             </div>
-            <p className={errors.logo ? "text-xs text-danger" : "text-xs text-muted"} role={errors.logo ? "alert" : undefined}>{errors.logo ? fe("logo") : t("logoHint")}</p>
+            {errors.logo && <p className="text-xs text-danger" role="alert">{fe("logo")}</p>}
           </div>
         </div>
       </div>

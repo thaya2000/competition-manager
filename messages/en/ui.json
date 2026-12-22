@@ -1,7 +1,11 @@
 {
   "close": "Close",
   "cancel": "Cancel",
-  "confirm": "Confirm",
+  "confirm": {
+    "typePrompt": "Type {phrase} to confirm",
+    "typeLabel": "Confirmation text",
+    "mismatch": "The text does not match."
+  },
   "submit": "Submit",
   "dragHandle": "Drag down to close",
   "table": {
@@ -28,11 +32,6 @@
     "sortDesc": "Sorted descending. Click to clear sorting.",
     "sortNone": "Click to sort ascending.",
     "filters": "Filters"
-  },
-  "confirm": {
-    "typePrompt": "Type {phrase} to confirm",
-    "typeLabel": "Confirmation text",
-    "mismatch": "The text does not match."
   },
   "reason": {
     "label": "Reason",
@@ -82,5 +81,19 @@
   },
   "undo": {
     "undo": "Undo"
+  },
+  "date": {
+    "open": "Open calendar",
+    "month": "Month",
+    "year": "Year",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear",
+    "placeholder": "dd/mm/yyyy",
+    "invalid": "Enter a date as dd/mm/yyyy, within the allowed range."
+  },
+  "hint": {
+    "label": "More about this"
   }
 }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { InfoHint } from "./info-hint";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -27,9 +28,12 @@ export function Label({ className, ...p }: React.LabelHTMLAttributes<HTMLLabelEl
 export function Field({ label, error, hint, htmlFor, children }: { label: string; error?: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <div className="mb-1.5 flex min-h-6 items-center gap-1.5">
+        <Label htmlFor={htmlFor} className="mb-0">{label}</Label>
+        {/* A word or two ("Optional") stays visible; an explanation waits behind the bulb. */}
+        {hint && (hint.length <= 24 ? <span className="text-xs text-muted">({hint})</span> : <InfoHint>{hint}</InfoHint>)}
+      </div>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {error && <p id={htmlFor ? `${htmlFor}-error` : undefined} role="alert" className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );

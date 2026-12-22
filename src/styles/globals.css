@@ -125,10 +125,29 @@ h1, h2, h3, .display { letter-spacing: -0.02em; line-height: 1.2; }
 .glass {
   background: var(--glass);
   backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass { background: var(--card); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass { background: var(--card); backdrop-filter: none; }
+}
+
+/* Dropdowns: every native <select> gets the same glass menu. Browsers without this keep their own. */
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+  select { position: relative; display: inline-block; align-content: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; padding-right: 2rem !important; cursor: pointer; }
+  select::picker-icon { content: ""; position: absolute; right: 0.6rem; top: calc(50% - 0.25rem); width: 0.45rem; height: 0.45rem; border: solid var(--muted-foreground); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -0.1rem; transition: rotate 200ms var(--ease-out), translate 200ms var(--ease-out); }
+  select:open::picker-icon { rotate: 225deg; translate: 0 0.1rem; }
+  select::picker(select) { margin-block: 0.375rem; max-height: min(20rem, 60vh); min-width: anchor-size(width); padding: 0.375rem; overflow-y: auto; scrollbar-width: thin; border: 1px solid color-mix(in oklab, var(--muted-foreground) 18%, transparent); border-radius: 16px; background: color-mix(in oklab, var(--card) 96%, transparent); backdrop-filter: blur(28px) saturate(180%); box-shadow: var(--shadow-lg); color: var(--foreground); opacity: 0; transform: translateY(-4px) scale(0.98); transition: opacity 150ms, transform 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  select:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { select:open::picker(select) { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+  select option { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; padding: 0.375rem 0.75rem; border-radius: 10px; font-size: 0.875rem; font-weight: 500; cursor: pointer; outline: none; }
+  select > button { all: unset; display: block; width: 100%; min-width: 0; overflow: hidden; }
+  select selectedcontent { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  select selectedcontent::before, select selectedcontent *::before { content: none; }
+  select option::checkmark { order: 1; margin-left: auto; color: var(--primary); content: "✓"; }
+  select option:hover, select option:focus-visible { background: var(--primary-soft); }
+  select option:checked { font-weight: 600; }
+  @media (pointer: coarse) { select option { min-height: 2.75rem; } }
 }
 
 /* Press feedback: instant on pointer down */

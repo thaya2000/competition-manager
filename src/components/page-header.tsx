@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { InfoHint } from "./ui/info-hint";
 
 export type Crumb = { label: string; href?: string };
 
@@ -18,8 +19,10 @@ export function PageHeader({ title, description, crumbs, actions }: { title: str
             ))}
           </nav>
         )}
-        <h1 className="text-[1.75rem] font-semibold sm:text-[2.25rem]">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-sm text-muted sm:text-base">{description}</p>}
+        <div className="flex items-center gap-2">
+          <h1 className="min-w-0 text-[1.75rem] font-semibold sm:text-[2rem]">{title}</h1>
+          {description && <InfoHint>{description}</InfoHint>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>

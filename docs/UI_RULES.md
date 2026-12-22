@@ -1,0 +1,16 @@
+# UI rules
+
+Every screen follows these. Build from the shared pieces, so a fix lands everywhere at once.
+
+1. **Brief.** Show only what is needed to do the task. No paragraphs under titles or fields.
+2. **Explanations go behind the bulb.** Use `InfoHint`. `PageHeader description` and a long `Field hint` already do. A hint of a word or two, such as "Optional", stays beside the label. Errors and warnings are never hidden.
+3. **No plain browser controls.**
+   - Dropdown: `Select` (or `<select>`), styled once in `globals.css`. Search inside a long list: `Combobox`.
+   - Date: `DateField` (type dd/mm/yyyy or pick). Never `<input type="date">`.
+4. **Mac-style glass.** Panes use `.mac-pane`; floating panels use `.ov-glass`; a page opts its cards in with `.mac-page`. Rounded corners, soft shadow, one accent colour.
+5. **Compact and grouped.** Related fields share a row from `sm` up; a long form is split into a few `.mac-section` groups; the main button stays in reach (`.mac-actions`).
+6. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
+
+## Not moved over yet
+
+`datetime-local` and `time` inputs (timetable, seating, judge codes) are still the browser's own.

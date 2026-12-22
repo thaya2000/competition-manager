@@ -52,7 +52,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
       <p className="mb-3 text-sm font-medium text-muted md:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
 
       <Card>
-        <CardContent className="sm:p-8">
+        <CardContent className="p-3 sm:p-4">
           {step === "basics" && (
             <BasicsForm
               editionId={editionId ?? undefined}

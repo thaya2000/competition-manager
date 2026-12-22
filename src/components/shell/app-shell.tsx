@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { createElement, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
 import { NAV } from "@/lib/nav";
@@ -170,6 +170,8 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
             className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[24rem] sm:flex-none"
           >
+            {/* Lets a long name end in "…" where the styled dropdown is supported; ignored elsewhere. */}
+            <button type="button" tabIndex={-1}>{createElement("selectedcontent")}</button>
             {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
             {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
@@ -193,7 +195,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             {signOutBtn}
           </div>
         </header>
-        <main id="main" className="mac-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">
+        <main id="main" className="mac-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">
           <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-safe sm:px-6 sm:py-5">{children}</div>
         </main>
       </div>

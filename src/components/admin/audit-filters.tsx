@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/ui/date-field";
 import Link from "next/link";
 import { Filter, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -17,8 +18,8 @@ export function AuditFiltersForm({ values, editions }: { values: AuditFilters; e
         <Field label={t("actor")} htmlFor="f-actor"><Input id="f-actor" name="actor" defaultValue={values.actor} placeholder={t("actorPh")} className="h-11" /></Field>
         <Field label={t("action")} htmlFor="f-action"><Input id="f-action" name="action" defaultValue={values.action} placeholder={t("actionPh")} autoCapitalize="none" className="h-11" /></Field>
         <Field label={t("entity")} htmlFor="f-entity"><Input id="f-entity" name="entity" defaultValue={values.entity} placeholder={t("entityPh")} className="h-11" /></Field>
-        <Field label={t("from")} htmlFor="f-from"><Input id="f-from" name="from" type="date" defaultValue={values.from} className="h-11" /></Field>
-        <Field label={t("to")} htmlFor="f-to"><Input id="f-to" name="to" type="date" defaultValue={values.to} className="h-11" /></Field>
+        <Field label={t("from")} htmlFor="f-from"><DateField id="f-from" name="from" defaultValue={values.from} /></Field>
+        <Field label={t("to")} htmlFor="f-to"><DateField id="f-to" name="to" defaultValue={values.to} /></Field>
         <Field label={t("edition")} htmlFor="f-edition">
           <Select id="f-edition" name="edition" defaultValue={values.edition ?? ""} className="h-11">
             <option value="">{t("allEditions")}</option>

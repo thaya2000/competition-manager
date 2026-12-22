@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 5 of 7, group 4.** Phases are numbered 0 to 7.
+**You are here: Phase 5 of 7, group 5.** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -11,6 +11,7 @@
 - [x] Phase 5, group 1: Setup (34 of the 143 operations)
 - [x] Phase 5, group 2: people, registration, import (32 operations; 66 of 143 done, 2026-12-22)
 - [x] Phase 5, group 3: rounds, planning, seating (10 operations; 76 of 143 done, 2026-12-22)
+- [x] Phase 5, group 4: marks, judges, judge app (26 operations; 102 of 143 done, 2026-12-22)
 
 ## Where the code is
 - One GitHub repo: `thaya2000/competition-manager`. No separate Rust repo.
@@ -28,7 +29,7 @@
    - [ ] Check no `.env` files or `target/` are committed. Do not switch the branch of the folder serving the live site without asking.
    - [ ] From then on, edit Rust only in `api/`. Keep `~/competition-manager-rs` as a backup until the push works.
 7. [x] Group 3: rooms, rounds, planning, seating (check what group 1 already covers for rooms)
-8. [ ] Group 4: marks, judges, judge phone app
+8. [x] Group 4: marks, judges, judge phone app
 9. [ ] Group 5: results, winner approval, certificates and PDF (check Tamil text early)
 10. [ ] Group 6: dashboard, print, public pages
 11. [ ] New timetable feature (rules in `OWNER_RULES.md`)

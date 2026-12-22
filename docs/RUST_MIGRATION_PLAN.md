@@ -55,7 +55,7 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - [x] Setup (editions, categories, competitions, schemes/criteria) (2026-12-20)
 - [x] People, entries, registration, CSV/Excel import (2026-12-22)
 - [x] Rooms, rounds, planning (heats, advancement), seating (2026-12-22)
-- [ ] Marking, judges, access codes, judge phone app endpoints
+- [x] Marking, judges, access codes, judge phone app endpoints (2026-12-22)
 - [ ] Results, awards, winner approval
 - [ ] Certificates + PDF (keep Chromium first; native PDF later only if RAM demands)
 - [ ] Users, settings, shell/dashboard data, public/verify/board pages

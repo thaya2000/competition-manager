@@ -181,7 +181,8 @@ fn fail_response(f: Fail) -> Response {
 
 #[derive(Deserialize)]
 struct CodeBody {
-    #[serde(default)]
+    /// The spec calls this field `raw`.
+    #[serde(default, alias = "raw")]
     code: String,
 }
 

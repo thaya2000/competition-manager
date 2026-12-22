@@ -257,7 +257,7 @@ fn valid_password(p: Option<&Value>) -> Option<String> {
 }
 
 /// Close to zod's `.email()`: one `@`, no whitespace, dotted domain without empty labels.
-fn valid_email(e: &str) -> bool {
+pub(super) fn valid_email(e: &str) -> bool {
     if e.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return false;
     }

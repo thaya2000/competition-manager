@@ -38,7 +38,7 @@ pub fn routes() -> Router<AppState> {
 }
 
 /// Current edition: `cm_edition` cookie, else newest non-archived, else newest (src/lib/edition.ts).
-async fn current_edition(c: &mut PgConnection, jar: &CookieJar) -> Result<Option<String>, sqlx::Error> {
+pub(super) async fn current_edition(c: &mut PgConnection, jar: &CookieJar) -> Result<Option<String>, sqlx::Error> {
     let cookie = jar.get("cm_edition").map(|c| c.value().to_string()).unwrap_or_default();
     sqlx::query_scalar(r#"SELECT id FROM "Edition" ORDER BY (id = $1) DESC, (status::text <> 'ARCHIVED') DESC, year DESC LIMIT 1"#)
         .bind(cookie)
@@ -68,7 +68,7 @@ async fn load_round(c: &mut PgConnection, round_id: &str, edition_id: &str) -> R
 }
 
 /// Wall clock "YYYY-MM-DDTHH:mm" in the event time zone (TZ_EVENT) to UTC.
-fn zoned_to_utc(v: &str) -> Option<NaiveDateTime> {
+pub(super) fn zoned_to_utc(v: &str) -> Option<NaiveDateTime> {
     let shape = v.len() == 16 && v.bytes().enumerate().all(|(i, b)| match i {
         4 | 7 => b == b'-',
         10 => b == b'T',

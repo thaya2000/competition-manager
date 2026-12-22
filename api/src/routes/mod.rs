@@ -8,7 +8,11 @@ mod editions;
 mod guard;
 mod health;
 mod import_routes;
+mod judge_app;
 mod judge_auth;
+mod judges;
+mod marking;
+mod marks;
 mod people;
 mod planning;
 mod registration;
@@ -36,5 +40,8 @@ pub fn router(state: AppState) -> Router {
         .merge(import_routes::routes())
         .merge(planning::routes())
         .merge(seating::routes())
+        .merge(judges::routes())
+        .merge(marks::routes())
+        .merge(judge_app::routes())
         .with_state(state)
 }

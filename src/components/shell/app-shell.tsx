@@ -168,7 +168,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             id="edition-switch"
             value={currentEditionId ?? ""}
             onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
-            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[30rem] sm:flex-none"
+            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[30rem] sm:flex-initial"
           >
             {/* Lets a long name end in "…" where the styled dropdown is supported; ignored elsewhere. */}
             <button type="button" tabIndex={-1}>{createElement("selectedcontent")}</button>
@@ -176,14 +176,14 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
           <button
-            className="mac-control press hidden h-10 min-w-[240px] items-center gap-2 px-4 text-sm text-muted lg:flex"
+            className="mac-control press hidden h-10 min-w-0 items-center overflow-hidden whitespace-nowrap xl:min-w-[240px] gap-2 px-4 text-sm text-muted lg:flex"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           >
-            <Search className="size-4" aria-hidden /><span className="flex-1 text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
+            <Search className="size-4" aria-hidden /><span className="min-w-0 flex-1 truncate text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
           </button>
           <div className="hidden flex-1 sm:block" />
           <button className={cn(iconBtn, "lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
-          <div className="hidden items-center gap-2 sm:flex sm:gap-3">
+          <div className="hidden shrink-0 items-center gap-2 sm:flex sm:gap-3">
             {langBtn}
             {themeBtn}
             {/* Who is signed in and the way out, as one capsule. */}

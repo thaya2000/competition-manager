@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Field, Input, Textarea } from "@/components/ui/input";
 import { createEdition, updateEdition } from "@/lib/api/setup";
 import { useRun } from "./use-run";
 
@@ -16,6 +16,8 @@ export type BasicsDefaults = {
   endDate: string;
   venue: string | null;
   logoUrl: string | null;
+  memorialText: string | null;
+  memorialTextTa: string | null;
 };
 
 /** Create (no editionId) or edit the basic facts of an edition, including the logo upload. */
@@ -81,6 +83,14 @@ export function BasicsForm({
       <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
         <Input id="venue" name="venue" className="h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
       </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label={t("memorialText")} htmlFor="memorialText" hint={t("memorialTextHint")} error={fe("memorialText")}>
+          <Textarea id="memorialText" name="memorialText" defaultValue={defaults.memorialText ?? ""} maxLength={300} />
+        </Field>
+        <Field label={t("memorialTextTa")} htmlFor="memorialTextTa" error={fe("memorialTextTa")}>
+          <Textarea id="memorialTextTa" name="memorialTextTa" lang="ta" defaultValue={defaults.memorialTextTa ?? ""} maxLength={300} />
+        </Field>
+      </div>
       <div>
         <p className="mb-1.5 text-sm font-medium">{t("logo")}</p>
         <div className="flex items-center gap-4">

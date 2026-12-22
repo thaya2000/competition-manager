@@ -120,7 +120,7 @@ export function CurrentEditionCard({ edition, locale }: { edition: EditionView; 
         <div className="pb-3">
           <BasicsForm
             editionId={edition.id}
-            defaults={{ year: edition.year, name: edition.name, nameTa: edition.nameTa, startDate: edition.startDate ?? "", endDate: edition.endDate ?? "", venue: edition.venue, logoUrl: edition.logoUrl }}
+            defaults={{ year: edition.year, name: edition.name, nameTa: edition.nameTa, startDate: edition.startDate ?? "", endDate: edition.endDate ?? "", venue: edition.venue, logoUrl: edition.logoUrl, memorialText: edition.memorialText, memorialTextTa: edition.memorialTextTa }}
             submitLabel={t("save")}
             onSaved={() => {
               setEditing(false);

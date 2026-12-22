@@ -16,6 +16,8 @@ export const editionBasicsSchema = z
     startDate: optDate,
     endDate: optDate,
     venue: optText(200),
+    memorialText: optText(300),
+    memorialTextTa: optText(300),
   })
   .refine((v) => !v.startDate || !v.endDate || v.endDate >= v.startDate, { path: ["endDate"], message: "dateOrder" });
 

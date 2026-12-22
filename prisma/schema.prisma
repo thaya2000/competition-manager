@@ -98,6 +98,9 @@ model Edition {
   participationCertsForAbsent Boolean               @default(false)
   publicResultsEnabled        Boolean               @default(false)
   logoUrl                     String?
+  /// Under the name on public pages: line 1 title and years, line 2 comma-separated highlights.
+  memorialText                String?
+  memorialTextTa              String?
   ageCategories               AgeCategory[]
   entries                     Entry[]
   rooms                       Room[]

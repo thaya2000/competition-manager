@@ -52,6 +52,7 @@ pub const EDITION_COLS: &str = r#""Edition".id, "Edition".year, "Edition".name, 
   "Edition"."rankingMode"::text AS ranking_mode, "Edition"."formatThreshold" AS format_threshold,
   "Edition"."participationCertsForAbsent" AS participation_certs_for_absent,
   "Edition"."publicResultsEnabled" AS public_results_enabled, "Edition"."logoUrl" AS logo_url,
+  "Edition"."memorialText" AS memorial_text, "Edition"."memorialTextTa" AS memorial_text_ta,
   to_char("Edition"."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
   to_char("Edition"."updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at"#;
 
@@ -73,6 +74,8 @@ pub struct EditionRow {
     pub participation_certs_for_absent: bool,
     pub public_results_enabled: bool,
     pub logo_url: Option<String>,
+    pub memorial_text: Option<String>,
+    pub memorial_text_ta: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -133,6 +136,8 @@ struct Basics {
     start_date: Option<NaiveDate>,
     end_date: Option<NaiveDate>,
     venue: Option<String>,
+    memorial_text: Option<String>,
+    memorial_text_ta: Option<String>,
 }
 
 /// `editionBasicsSchema`; errors are keyed by field with the same message keys as `fieldErrors()`.
@@ -150,6 +155,8 @@ fn parse_basics(f: &Fields) -> Result<Basics, ApiError> {
     let start_date = opt_date(f, "startDate", &mut errs);
     let end_date = opt_date(f, "endDate", &mut errs);
     let venue = opt_text(f, "venue", 200, &mut errs);
+    let memorial_text = opt_text(f, "memorialText", 300, &mut errs);
+    let memorial_text_ta = opt_text(f, "memorialTextTa", 300, &mut errs);
     // The refinement only runs when every field parsed.
     if errs.is_empty() && matches!((start_date, end_date), (Some(s), Some(e)) if e < s) {
         errs.insert("endDate".into(), "dateOrder".into());
@@ -157,7 +164,7 @@ fn parse_basics(f: &Fields) -> Result<Basics, ApiError> {
     if !errs.is_empty() {
         return Err(ApiError::Invalid(errs));
     }
-    Ok(Basics { year: year.unwrap() as i32, name, name_ta, start_date, end_date, venue })
+    Ok(Basics { year: year.unwrap() as i32, name, name_ta, start_date, end_date, venue, memorial_text, memorial_text_ta })
 }
 
 // ---------------------------------------------------------------- multipart
@@ -356,8 +363,8 @@ pub async fn create_edition(
     let id = new_id();
     let mut tx = s.db.begin().await?;
     let ins = format!(
-        r#"INSERT INTO "Edition" (id, year, name, "nameTa", "startDate", "endDate", venue, "logoUrl", "updatedAt")
-           VALUES ($1, $2, $3, $4, $5::text::date, $6::text::date, $7, $8, {NOW_UTC})"#
+        r#"INSERT INTO "Edition" (id, year, name, "nameTa", "startDate", "endDate", venue, "logoUrl", "updatedAt", "memorialText", "memorialTextTa")
+           VALUES ($1, $2, $3, $4, $5::text::date, $6::text::date, $7, $8, {NOW_UTC}, $9, $10)"#
     );
     let res = sqlx::query(sqlx::AssertSqlSafe(ins))
         .bind(&id)
@@ -368,6 +375,8 @@ pub async fn create_edition(
         .bind(b.end_date.map(|d| d.to_string()))
         .bind(&b.venue)
         .bind(&logo)
+        .bind(&b.memorial_text)
+        .bind(&b.memorial_text_ta)
         .execute(&mut *tx)
         .await;
     if let Err(sqlx::Error::Database(e)) = &res {
@@ -421,7 +430,7 @@ pub async fn update_edition(
         r#"UPDATE "Edition" SET year = $2, name = $3, "nameTa" = $4, "startDate" = $5::text::date, "endDate" = $6::text::date,
              venue = $7,
              "logoUrl" = CASE WHEN $8::text IS NOT NULL THEN $8::text WHEN $9 THEN NULL ELSE "logoUrl" END,
-             "updatedAt" = {NOW_UTC}
+             "updatedAt" = {NOW_UTC}, "memorialText" = $10, "memorialTextTa" = $11
            WHERE id = $1"#
     );
     let res = sqlx::query(sqlx::AssertSqlSafe(upd))
@@ -434,6 +443,8 @@ pub async fn update_edition(
         .bind(&b.venue)
         .bind(&logo)
         .bind(remove_logo)
+        .bind(&b.memorial_text)
+        .bind(&b.memorial_text_ta)
         .execute(&mut *tx)
         .await;
     if let Err(sqlx::Error::Database(e)) = &res {

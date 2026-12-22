@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const MSG = { en: en.memorial, ta: ta.memorial };
 
-type Edition = { year: number; name: string; nameTa: string | null; logoUrl: string | null };
+type Edition = { year: number; name: string; nameTa: string | null; logoUrl: string | null; memorialText: string | null; memorialTextTa: string | null };
 
 /** Whose memory the competition is held in comes from the current edition: its name and picture. */
 export function useMemorialEdition() {
@@ -31,6 +31,8 @@ export function MemorialPage({ lang, className, children }: { lang?: "en" | "ta"
 export function MemorialCrest({ lang, size = "lg" }: { lang: "en" | "ta"; size?: "lg" | "sm" }) {
   const { data: edition, isPending } = useMemorialEdition();
   const box = size === "lg" ? "size-28 sm:size-44" : "size-20";
+  // Line 1: title and years. Line 2: highlights, separated by commas.
+  const [title, highlights] = ((edition && localized(lang, edition.memorialText ?? "", edition.memorialTextTa)) || "").split(/\r?\n/);
   return (
     <div className="flex flex-col items-center text-center">
       <span className={cn("memorial-portrait inline-flex", box)}>
@@ -47,6 +49,14 @@ export function MemorialCrest({ lang, size = "lg" }: { lang: "en" | "ta"; size?:
       <p className={cn("mt-2 min-h-[2.4em] text-balance font-serif font-bold leading-tight", size === "lg" ? "text-2xl sm:text-[2.5rem]" : "text-xl sm:text-2xl")}>
         {edition && localized(lang, edition.name, edition.nameTa)}
       </p>
+      {title && <p className="mt-2 text-balance font-medium text-accent">{title}</p>}
+      {highlights && (
+        <ul className="mt-3 flex flex-wrap justify-center gap-2">
+          {highlights.split(",").map((h) => h.trim()).filter(Boolean).map((h) => (
+            <li key={h} className="memorial-glass !rounded-full px-3 py-1 text-sm">{h}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

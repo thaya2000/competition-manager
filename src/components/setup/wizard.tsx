@@ -56,7 +56,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
           {step === "basics" && (
             <BasicsForm
               editionId={editionId ?? undefined}
-              defaults={{ year: defaultYear, name: "", nameTa: null, startDate: "", endDate: "", venue: null, logoUrl: null }}
+              defaults={{ year: defaultYear, name: "", nameTa: null, startDate: "", endDate: "", venue: null, logoUrl: null, memorialText: null, memorialTextTa: null }}
               submitLabel={t("continue")}
               onSaved={(id) => {
                 setEditionId(id);

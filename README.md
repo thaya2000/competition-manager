@@ -29,5 +29,7 @@ Staff: `GET /api/auth/csrf`, `POST /api/auth/login` (needs `X-CSRF-Token`), `POS
 ## Endpoints (Phase 5)
 Group 1 Setup done 2026-12-20 (34 operations): editions, settings, setup queries (`routes/edition_settings.rs`, `editions.rs`), age categories, competitions, marking schemes (`catalog.rs`), rooms, users, audit (`rooms_users.rs`). Tested on a COPY of the database: `competition_test` (env in `.env.test`, not committed; recreate with `pg_dump competition | psql competition_test`). Run a test server: `set -a; . ./.env.test; set +a; PORT=3050 cargo run -j2`. Pattern for new endpoints: `AuthUser` + `user.require(Action::X)?`, validate -> `ApiError::Invalid`, one transaction, `audit::write` inside it, `routes()` wrapped by `csrf_guarded`.
 
+Group 2 People, registration, import done 2026-12-22 (32 operations): `registration.rs`, `registration_entries.rs`, `people.rs`, `import_routes.rs`, `import_files.rs`. Every endpoint tested against `competition_test`.
+
 ## Next (Phase 5, remaining groups)
-Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), starting with Setup. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.
+Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), next is Rooms/Rounds/Planning/Seating. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.

@@ -1,13 +1,12 @@
 "use client";
 
-import { Suspense, use } from "react";
-import Link from "next/link";
+import { Suspense, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, SearchX } from "lucide-react";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import { ordinal } from "@/domain/certificates";
-import en from "../../../../messages/en/certificates.json";
-import ta from "../../../../messages/ta/certificates.json";
+import en from "../../../messages/en/certificates.json";
+import ta from "../../../messages/ta/certificates.json";
 
 const MSG = { en: en.verify, ta: ta.verify };
 
@@ -47,9 +46,9 @@ function Certificate({ cert }: { cert: Verification | null }) {
     <main lang={lang} className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10 pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="mb-4 flex justify-end gap-1 text-sm" aria-label={m.language}>
         {(["en", "ta"] as const).map((l) => (
-          <Link key={l} href={`?lang=${l}`} replace className={`press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 ${l === lang ? "bg-primary-soft font-medium text-primary" : "text-muted"}`}>
+          <a key={l} href={`?lang=${l}`} className={`press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 ${l === lang ? "bg-primary-soft font-medium text-primary" : "text-muted"}`}>
             {l === "en" ? "English" : "தமிழ்"}
-          </Link>
+          </a>
         ))}
       </div>
       <div className="rounded-[16px] border border-border bg-card p-6 shadow-md sm:p-8">
@@ -91,8 +90,12 @@ function Lookup({ code }: { code: string }) {
   return <Loaded query={query}>{(cert) => <Certificate cert={cert} />}</Loaded>;
 }
 
-export default function VerifyPage({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = use(params);
+const noSubscribe = () => () => {};
+
+/** Printed certificates link to /verify/<code>; the server answers every such address with this page. */
+export default function VerifyPage() {
+  const code = useSyncExternalStore(noSubscribe, () => window.location.pathname.split("/")[2] ?? "", () => null);
+  if (code === null) return null;
   return (
     <Suspense>
       <Lookup code={code} />

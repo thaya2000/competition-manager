@@ -1,9 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"],
-  "buildCommand": "pnpm vercel-build",
-  "functions": {
-    "src/app/api/pdf/route.ts": { "memory": 1769, "maxDuration": 60 },
-    "src/app/print/certificates/[batchId]/pdf/route.ts": { "memory": 1769, "maxDuration": 60 }
-  }
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "pnpm vercel-build"
 }

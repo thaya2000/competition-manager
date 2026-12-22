@@ -56,7 +56,7 @@ export function TemplateList({ templates }: { templates: TemplateRow[] }) {
                 <p className="mt-0.5 text-sm text-muted">{t("usedBy", { count: x.used })}</p>
               </div>
               <div className="mt-auto flex flex-wrap gap-2">
-                <Button asChild className="min-h-11"><Link href={`/setup/templates/${x.id}`}><Pencil aria-hidden />{t("edit")}</Link></Button>
+                <Button asChild className="min-h-11"><Link href={`/setup/templates/edit?id=${x.id}`}><Pencil aria-hidden />{t("edit")}</Link></Button>
                 {!x.isDefault && (
                   <Button variant="secondary" className="min-h-11" disabled={pending} onClick={() => run(() => setDefaultTemplate(x.id), () => router.refresh())}>
                     <Star aria-hidden />{t("setDefault")}

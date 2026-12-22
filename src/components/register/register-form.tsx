@@ -198,7 +198,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-muted">{t("toast.saved", { name: res.personName })}</p>
               <p className="nums text-3xl font-semibold tracking-tight">{res.indexNumber}</p>
-              <Link href={`/registration/slip/${res.entryId}`} onClick={() => toast.dismiss(id)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary">
+              <Link href={`/registration/slip?id=${res.entryId}`} onClick={() => toast.dismiss(id)} className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary">
                 <Printer className="size-4" aria-hidden /> {t("toast.printSlip")}
               </Link>
             </div>
@@ -247,7 +247,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           <div role="alert" className="mt-4 rounded-[12px] border border-info/40 bg-info-soft p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-info"><Info className="size-4" aria-hidden /> {t("find.alreadyTitle")}</p>
             <p className="mt-1 text-muted">{t("find.alreadyBody", { index: person.registered.indexNumber })}</p>
-            <Link href={`/registration/slip/${person.registered.entryId}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary">
+            <Link href={`/registration/slip?id=${person.registered.entryId}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary">
               <Printer className="size-4" aria-hidden /> {t("toast.printSlip")}
             </Link>
           </div>

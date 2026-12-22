@@ -24,5 +24,5 @@ export default defineConfig({
   // Skipped when E2E_BASE_URL points at a deployed preview.
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "pnpm start", url: baseURL, reuseExistingServer: !process.env.CI, timeout: 120_000 },
+    : { command: "pnpm start", url: baseURL, reuseExistingServer: !process.env.CI, timeout: 600_000 },
 });

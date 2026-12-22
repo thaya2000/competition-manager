@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import { AttendanceLists, DoorLists } from "@/components/print/roll-lists";
 import { MarkSheets } from "@/components/print/mark-sheets";
@@ -50,18 +50,18 @@ function Sheets({ p, bare }: { p: PrintParams; bare: boolean }) {
   );
 }
 
-function FromUrl({ kind }: { kind: string }) {
+function FromUrl() {
   const sp = useSearchParams();
+  const kind = sp.get("kind");
   const parsed = printParamsSchema.safeParse({ kind, scope: sp.get("scope") ?? undefined, id: sp.get("id") ?? undefined, edition: sp.get("edition") ?? undefined, locale: sp.get("locale") ?? "en" });
   if (!parsed.success) notFound();
   return <Sheets p={parsed.data} bare={sp.get("bare") === "1"} />;
 }
 
-export default function PrintPage({ params }: { params: Promise<{ kind: string }> }) {
-  const { kind } = use(params);
+export default function PrintPage() {
   return (
     <Suspense>
-      <FromUrl kind={kind} />
+      <FromUrl />
     </Suspense>
   );
 }

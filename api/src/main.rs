@@ -8,6 +8,7 @@ mod judge;
 mod pdf;
 mod rate_limit;
 mod routes;
+mod web;
 
 use anyhow::Result;
 use sqlx::postgres::PgPoolOptions;
@@ -25,7 +26,9 @@ async fn main() -> Result<()> {
     let db = PgPoolOptions::new().max_connections(5).connect(&cfg.database_url).await?;
     tracing::info!("connected to database");
 
-    let app = routes::router(routes::AppState { db, cfg: std::sync::Arc::new(cfg.clone()) })
+    let api = routes::router(routes::AppState { db, cfg: std::sync::Arc::new(cfg.clone()) });
+    let web_dir = std::env::var("WEB_DIR").unwrap_or_else(|_| "../out".into());
+    let app = web::attach(api, web_dir.into(), "public/uploads".into())
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http());
 

@@ -39,7 +39,7 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
                 return (
                   <td key={c.code} className="p-1">
                     <Link
-                      href={`/competition/planning/${cell.competitionId}`}
+                      href={`/competition/planning/competition?id=${cell.competitionId}`}
                       style={tint(cell.count, m.max)}
                       aria-label={t("counts.open", { count: cell.count, category: r.name, competition: c.name })}
                       className="press flex min-h-14 flex-col items-center justify-center rounded-[8px] px-2 py-1.5 [@media(hover:hover)]:hover:ring-2 [@media(hover:hover)]:hover:ring-primary"

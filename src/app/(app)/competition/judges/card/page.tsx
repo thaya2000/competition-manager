@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import { Gavel } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { JudgeCardView } from "@/components/judges/judge-card-view";
@@ -10,6 +9,7 @@ import { EmptyState } from "@/components/states";
 import type { JudgeCard } from "@/lib/api/judges";
 import type { EditionRow } from "@/lib/api/setup-types";
 import { localized } from "@/lib/i18n/localized";
+import { withQueryId } from "@/components/with-query-id";
 
 function Card({ edition, judgeId }: { edition: EditionRow; judgeId: string }) {
   const t = useTranslations("judges");
@@ -33,8 +33,7 @@ function Card({ edition, judgeId }: { edition: EditionRow; judgeId: string }) {
   );
 }
 
-export default function JudgeCardPage({ params }: { params: Promise<{ judgeId: string }> }) {
-  const { judgeId } = use(params);
+function JudgeCardPage({ id: judgeId }: { id: string }) {
   const t = useTranslations("judges");
   return (
     <StaffPage need="judges.manage">
@@ -42,3 +41,5 @@ export default function JudgeCardPage({ params }: { params: Promise<{ judgeId: s
     </StaffPage>
   );
 }
+
+export default withQueryId(JudgeCardPage);

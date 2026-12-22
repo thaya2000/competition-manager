@@ -51,7 +51,7 @@ function Results({ data, q, page }: { data: Page; q: string; page: number }) {
                   return (
                     <tr key={p.id} className="relative border-b border-border last:border-0 [@media(hover:hover)]:hover:bg-primary-soft">
                       <td className="px-3 py-3">
-                        <Link href={`/registration/people/${p.id}`} className="font-medium after:absolute after:inset-0 after:content-['']">{n.main}</Link>
+                        <Link href={`/registration/people/view?id=${p.id}`} className="font-medium after:absolute after:inset-0 after:content-['']">{n.main}</Link>
                         {n.alt && <div lang="ta" className="text-xs text-muted">{n.alt}</div>}
                       </td>
                       <td className="nums whitespace-nowrap px-3 py-3">{p.personCode}</td>
@@ -70,7 +70,7 @@ function Results({ data, q, page }: { data: Page; q: string; page: number }) {
               const n = nameOf(p);
               return (
                 <li key={p.id}>
-                  <Link href={`/registration/people/${p.id}`} className="press block min-h-11 rounded-[12px] border border-border bg-card p-3 shadow-sm">
+                  <Link href={`/registration/people/view?id=${p.id}`} className="press block min-h-11 rounded-[12px] border border-border bg-card p-3 shadow-sm">
                     <div className="break-words font-medium">{n.main}</div>
                     {n.alt && <div lang="ta" className="text-xs text-muted">{n.alt}</div>}
                     <div className="nums mt-1 text-sm text-primary">{p.personCode}</div>

@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -14,6 +13,7 @@ import { PersonTimeline } from "@/components/entries/person-timeline";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { can, type Role } from "@/lib/auth/permissions";
 import type { PersonProfile } from "@/lib/api/registration-types";
+import { withQueryId } from "@/components/with-query-id";
 
 function Profile({ p, role }: { p: PersonProfile; role: Role }) {
   const t = useTranslations("entries.profile");
@@ -86,7 +86,8 @@ function Person({ id, role }: { id: string; role: Role }) {
   );
 }
 
-export default function PersonPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+function PersonPage({ id }: { id: string }) {
   return <StaffPage need="registration.write">{({ role }) => <Person id={decodeURIComponent(id)} role={role} />}</StaffPage>;
 }
+
+export default withQueryId(PersonPage);

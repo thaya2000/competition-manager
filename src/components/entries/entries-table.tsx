@@ -38,7 +38,7 @@ export function EntriesTable({ rows, canOrganize }: { rows: EntryListRow[]; canO
   const ids = selRows.map((r) => r.id);
   const anyActive = selRows.some((r) => r.status === "REGISTERED");
   const anyWithdrawn = selRows.some((r) => r.status === "WITHDRAWN");
-  const slipsHref = ids.length ? `/registration/slip/${ids[0]}?ids=${ids.join(",")}` : "#";
+  const slipsHref = ids.length ? `/registration/slip?id=${ids[0]}&ids=${ids.join(",")}` : "#";
 
   const check = (r: EntryListRow) => (
     <label className="-m-2 flex size-11 cursor-pointer items-center justify-center" onClick={(e) => e.stopPropagation()}>

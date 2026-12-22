@@ -22,5 +22,6 @@ export type PrintParams = z.infer<typeof printParamsSchema>;
 export function buildPrintPath(p: PrintParams): string {
   const q = new URLSearchParams({ edition: p.edition, locale: p.locale, scope: p.scope });
   if (p.id) q.set("id", p.id);
-  return `/print/${p.kind}?${q.toString()}`;
+  q.set("kind", p.kind);
+  return `/print/view?${q.toString()}`;
 }

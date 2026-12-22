@@ -22,7 +22,7 @@ export function MergeConfirm({ keepId, removeId, keepName, removeName }: { keepI
       const r = await mergePeople({ keepId, removeId });
       if (!r.ok) return setError(r.error);
       toast.success(t("toast.merged", { count: r.moved }));
-      router.push(`/registration/people/${keepId}`);
+      router.push(`/registration/people/view?id=${keepId}`);
     });
 
   return (

@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import { notFound } from "next/navigation";
 import { Download, Hourglass } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import { can, type Role } from "@/lib/auth/permissions";
 import type { CompetitionResults } from "@/lib/api/results";
+import { withQueryId } from "@/components/with-query-id";
 
 function Competition({ comp, role }: { comp: CompetitionResults; role: Role }) {
   const t = useTranslations("results");
@@ -52,8 +52,7 @@ function Competition({ comp, role }: { comp: CompetitionResults; role: Role }) {
   );
 }
 
-export default function CompetitionResultsPage({ params }: { params: Promise<{ competitionId: string }> }) {
-  const { competitionId } = use(params);
+function CompetitionResultsPage({ id: competitionId }: { id: string }) {
   const session = useApi<{ user: { role: Role } | null }>("/api/auth/session");
   const results = useApi<CompetitionResults>(`/api/results/get-competition-results?competitionId=${encodeURIComponent(competitionId)}`);
   return (
@@ -69,3 +68,5 @@ export default function CompetitionResultsPage({ params }: { params: Promise<{ c
     </Loaded>
   );
 }
+
+export default withQueryId(CompetitionResultsPage);

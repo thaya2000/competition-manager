@@ -1,12 +1,12 @@
 "use client";
 
-import { use } from "react";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { TemplateEditor } from "@/components/certificates/template-editor";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import type { Template } from "@/lib/api/setup-types";
+import { withQueryId } from "@/components/with-query-id";
 
 function Edit({ id }: { id: string }) {
   const t = useTranslations("certificates.templates");
@@ -29,7 +29,8 @@ function Edit({ id }: { id: string }) {
   );
 }
 
-export default function TemplateEditPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+function TemplateEditPage({ id }: { id: string }) {
   return <StaffPage need="certificates.manage">{() => <Edit id={decodeURIComponent(id)} />}</StaffPage>;
 }
+
+export default withQueryId(TemplateEditPage);

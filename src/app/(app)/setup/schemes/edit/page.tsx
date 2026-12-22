@@ -1,12 +1,12 @@
 "use client";
 
-import { use } from "react";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { SchemeEditor } from "@/components/schemes/editor";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import type { SchemeDetail } from "@/lib/api/setup-types";
+import { withQueryId } from "@/components/with-query-id";
 
 function Scheme({ id }: { id: string }) {
   const t = useTranslations("schemes");
@@ -27,7 +27,8 @@ function Scheme({ id }: { id: string }) {
   );
 }
 
-export default function SchemePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+function SchemePage({ id }: { id: string }) {
   return <StaffPage need="setup.manage">{() => <Scheme id={decodeURIComponent(id)} />}</StaffPage>;
 }
+
+export default withQueryId(SchemePage);

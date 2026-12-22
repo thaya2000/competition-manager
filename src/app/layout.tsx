@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Tamil, Cormorant_Garamond, Noto_Serif_Tamil } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
 import { Providers } from "@/components/providers";
+import { I18nProvider } from "@/i18n/provider";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -28,15 +27,13 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const messages = await getMessages();
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${tamil.variable} ${cormorant.variable} ${tamilSerif.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${tamil.variable} ${cormorant.variable} ${tamilSerif.variable}`}>
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <I18nProvider>
           <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        </I18nProvider>
       </body>
     </html>
   );

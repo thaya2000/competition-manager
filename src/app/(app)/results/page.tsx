@@ -43,7 +43,7 @@ function Results({ comps }: { comps: ResultCompetition[] }) {
                 const last = decisive[decisive.length - 1] ?? c.rounds[c.rounds.length - 1];
                 return (
                   <li key={c.id}>
-                    <Link href={`/results/${c.id}`} className="press block rounded-[12px]">
+                    <Link href={`/results/competition?id=${c.id}`} className="press block rounded-[12px]">
                       <Card className="h-full p-4 [@media(hover:hover)]:hover:border-primary">
                         <div className="flex items-start justify-between gap-2">
                           <p className="min-w-0 font-semibold leading-tight">{c.name}</p>

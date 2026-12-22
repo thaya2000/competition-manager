@@ -29,7 +29,7 @@ function Rounds({ rows }: { rows: RoundRow[] }) {
           {rows.map((r) => (
             <li key={r.id}>
               <Link
-                href={`/competition/planning/${r.competitionId}`}
+                href={`/competition/planning/competition?id=${r.competitionId}`}
                 className="press flex min-h-16 items-center gap-3 px-4 py-3 [@media(hover:hover)]:hover:bg-primary-soft sm:px-5"
               >
                 <span className="min-w-0 flex-1">

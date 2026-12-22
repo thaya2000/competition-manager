@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,6 +11,7 @@ import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { localized } from "@/lib/i18n/localized";
 import type { SlipEntry } from "@/lib/api/registration-types";
 import { PrintButton } from "./print-button";
+import { withQueryId } from "@/components/with-query-id";
 
 function Slips({ entries }: { entries: SlipEntry[] }) {
   const t = useTranslations("register");
@@ -89,7 +90,8 @@ function Load({ entryId }: { entryId: string }) {
   );
 }
 
-export default function SlipPage({ params }: { params: Promise<{ entryId: string }> }) {
-  const { entryId } = use(params);
+function SlipPage({ id: entryId }: { id: string }) {
   return <StaffPage need="registration.write">{() => <Suspense><Load entryId={decodeURIComponent(entryId)} /></Suspense>}</StaffPage>;
 }
+
+export default withQueryId(SlipPage);

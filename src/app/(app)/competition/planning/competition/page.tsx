@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import { Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { planLockState, suggestFormat } from "@/domain/planning";
 import { can, type Role } from "@/lib/auth/permissions";
 import type { HeatBlock, PlannerData } from "@/lib/api/planning-types";
+import { withQueryId } from "@/components/with-query-id";
 
 function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[]; role: Role }) {
   const t = useTranslations("planning");
@@ -89,7 +89,8 @@ function Load({ id, role }: { id: string; role: Role }) {
   );
 }
 
-export default function RoundPlannerPage({ params }: { params: Promise<{ competitionId: string }> }) {
-  const { competitionId } = use(params);
+function RoundPlannerPage({ id: competitionId }: { id: string }) {
   return <StaffPage need="planning.manage">{({ role }) => <Load id={competitionId} role={role} />}</StaffPage>;
 }
+
+export default withQueryId(RoundPlannerPage);

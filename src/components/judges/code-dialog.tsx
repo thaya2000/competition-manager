@@ -53,7 +53,7 @@ export function CodeDialog({
   const printCard = () => {
     if (!judge || !issued) return;
     storeCard(judge.id, issued);
-    router.push(`/competition/judges/card/${judge.id}`);
+    router.push(`/competition/judges/card?id=${judge.id}`);
   };
 
   const copy = async () => {

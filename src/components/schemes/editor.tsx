@@ -90,7 +90,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         setCopyAsk(null);
         setDirty(false);
         toast.success(res.copied ? t("editor.savedCopy", { competitions: res.repointedCompetitions }) : t("editor.saved"));
-        if (res.id !== schemeId) router.replace(`/setup/schemes/${res.id}`);
+        if (res.id !== schemeId) router.replace(`/setup/schemes/edit?id=${res.id}`);
         else router.refresh();
       } else if (res.error === "needsCopy") setCopyAsk(res);
       else if (res.error === "invalid") { setErrors(res.fieldErrors); toast.error(t("errors.invalid")); }

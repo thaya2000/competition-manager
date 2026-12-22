@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 6 — every screen uses the Rust API, including the new timetable. Next: turn the app into a static site (no Next server).** Phases are numbered 0 to 7.
+**You are here: Phase 6 done. Next: Phase 7, switch over (needs your OK: it touches the live site).** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -43,7 +43,7 @@
     - [x] Judge app, marks, results, certificates (2026-12-22)
     - [x] Admin, public pages, live board (2026-12-22)
     - [x] Timetable screen (drag and drop) (2026-12-22)
-    - [ ] Turn into a static site (no Next server)
+    - [x] Turn into a static site (no Next server) (2026-12-22)
 
 How it works for now: Next runs on the same database, forwards moved endpoints to Rust (`next.config.ts`),
 and asks Rust who is signed in. Run both; set `RUST_API_URL` if Rust is not on 127.0.0.1:3020.
@@ -55,7 +55,8 @@ project root so Next can show them: `ln -s ../api/public/uploads public/uploads`
     - [ ] Back up the database
     - [ ] Apply the new migration `prisma/migrations/20261222000000_room_blocks` (test database only so far)
     - [ ] Serve `/uploads` from `api/public/uploads` (copy old uploads there first)
-    - [ ] Point the website at Rust and stop the old server
+    - [ ] Run `pnpm build` (static site in `out/`), point the website at Rust and stop the old Next server
+    - [ ] Vercel deploy no longer applies (the API is a Rust server): remove `vercel.json` and `vercel-build` if unused
     - [ ] Test the judge app on a real phone
 
 ## Before switching over (leftovers)

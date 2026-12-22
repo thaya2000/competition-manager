@@ -22,7 +22,7 @@ export function JudgeRoundCardView({ card }: { card: JudgeRoundCard }) {
 
   return (
     <Link
-      href={`/judge/rounds/${card.roundId}`}
+      href={`/judge/rounds/marking?id=${card.roundId}`}
       className="press block rounded-2xl border border-border bg-card p-4 shadow-sm [@media(hover:hover)]:hover:border-primary/40"
     >
       <div className="flex items-start justify-between gap-3">

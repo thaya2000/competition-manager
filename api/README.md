@@ -13,6 +13,12 @@ cargo run -j2          # listens on 127.0.0.1:3020 (loopback only; nginx is the 
 ```
 Low-RAM VM: always pass `-j2` to cargo. Stop by PID (`.pid` file), never `pkill -f`.
 
+## The website
+`pnpm build` (repo root) writes a static site to `out/`; this server serves it, plus uploads from `api/public/uploads`
+(`WEB_DIR` changes the folder, default `../out`). One process, one port. `pnpm start` builds and runs the server.
+For front-end work, `pnpm dev` still works: Next passes `/api` and `/uploads` on to this server (`RUST_API_URL`).
+`TZ_EVENT` must be the same for `pnpm build` and for the server.
+
 ## Endpoints so far
 - `GET /api/health` — liveness + database ping.
 - `GET /api/setup/list-editions` — first real read endpoint (no auth yet; loopback only; auth is Phase 3).

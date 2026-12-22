@@ -201,10 +201,10 @@ function EntryForm({ detail, locale, canOrganize, statusLabel, onSaved }: { deta
 
       <div className="grid gap-2 border-t border-border pt-4 sm:grid-cols-2">
         <Button variant="secondary" asChild className="min-h-11">
-          <Link href={`/registration/people/${detail.person.id}`}><User aria-hidden />{t("sheet.viewProfile")}</Link>
+          <Link href={`/registration/people/view?id=${detail.person.id}`}><User aria-hidden />{t("sheet.viewProfile")}</Link>
         </Button>
         <Button variant="secondary" asChild className="min-h-11">
-          <Link href={`/registration/slip/${detail.id}`} target="_blank"><Printer aria-hidden />{t("sheet.printSlip")}</Link>
+          <Link href={`/registration/slip?id=${detail.id}`} target="_blank"><Printer aria-hidden />{t("sheet.printSlip")}</Link>
         </Button>
         {canOrganize && (
           <Button variant="secondary" className="min-h-11" onClick={() => setReissueOpen(true)}><Hash aria-hidden />{t("sheet.reissue")}</Button>

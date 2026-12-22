@@ -1,6 +1,5 @@
 "use client";
 
-import { use } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Ban } from "lucide-react";
@@ -9,9 +8,9 @@ import type { JudgeMarkingData } from "@/components/judge/types";
 import { Loaded, useApi } from "@/components/setup/staff-page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
+import { withQueryId } from "@/components/with-query-id";
 
-export default function JudgeMarkingPage({ params }: { params: Promise<{ roundId: string }> }) {
-  const { roundId } = use(params);
+function JudgeMarkingPage({ id: roundId }: { id: string }) {
   const locale = useLocale();
   const t = useTranslations("judge.error");
   const tr = useTranslations("judge.marking");
@@ -40,3 +39,5 @@ export default function JudgeMarkingPage({ params }: { params: Promise<{ roundId
     </Loaded>
   );
 }
+
+export default withQueryId(JudgeMarkingPage);

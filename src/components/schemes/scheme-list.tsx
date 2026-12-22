@@ -27,7 +27,7 @@ export function SchemeList({ items }: { items: SchemeListItem[] }) {
     start(async () => {
       const r = await duplicateScheme(id);
       setBusy(null);
-      if (r.ok) { toast.success(t("toast.duplicated")); router.push(`/setup/schemes/${r.id}`); }
+      if (r.ok) { toast.success(t("toast.duplicated")); router.push(`/setup/schemes/edit?id=${r.id}`); }
       else toast.error(t(`errors.${r.error}`));
     });
   };
@@ -53,7 +53,7 @@ export function SchemeList({ items }: { items: SchemeListItem[] }) {
                 <div className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><ListChecks className="size-5" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <Link href={`/setup/schemes/${s.id}`} className="block break-words text-base font-semibold [@media(hover:hover)]:hover:text-primary">
+                    <Link href={`/setup/schemes/edit?id=${s.id}`} className="block break-words text-base font-semibold [@media(hover:hover)]:hover:text-primary">
                       {localized(locale, s.name, s.nameTa)}
                     </Link>
                     <p className="nums mt-0.5 text-sm text-muted">{t("list.criteria", { count: s.criteriaCount })} · {t("list.total", { total: s.total })}</p>
@@ -66,7 +66,7 @@ export function SchemeList({ items }: { items: SchemeListItem[] }) {
                   {s.locked && <Pill tone="warning">{t("list.marked")}</Pill>}
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
-                  <Button asChild variant="secondary" className="min-h-11"><Link href={`/setup/schemes/${s.id}`}><Pencil aria-hidden />{t("list.open")}</Link></Button>
+                  <Button asChild variant="secondary" className="min-h-11"><Link href={`/setup/schemes/edit?id=${s.id}`}><Pencil aria-hidden />{t("list.open")}</Link></Button>
                   <Button variant="ghost" className="min-h-11" loading={pending && busy === s.id} onClick={() => duplicate(s.id)}><Copy aria-hidden />{t("list.duplicate")}</Button>
                   {!inUse && <Button variant="ghost" className="min-h-11 text-danger" onClick={() => setToDelete(s)}><Trash2 aria-hidden />{t("list.delete")}</Button>}
                 </div>

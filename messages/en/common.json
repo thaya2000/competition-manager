@@ -61,7 +61,8 @@
     "audit": "Audit log",
     "export": "Export data",
     "settings": "Settings",
-    "more": "More"
+    "more": "More",
+    "timetable": "Timetable"
   },
   "shell": {
     "search": "Search or jump to…",

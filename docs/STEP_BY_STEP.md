@@ -1,6 +1,6 @@
 # Competition Manager: step-by-step guide (2026-12-22)
 
-**You are here: Phase 6 started (login and dashboard done). Next: Timetable screen.** Phases are numbered 0 to 7.
+**You are here: Phase 6 — every screen uses the Rust API, including the new timetable. Next: turn the app into a static site (no Next server).** Phases are numbered 0 to 7.
 
 ## Already done
 - [x] Phase 0: upgrade to newer Next.js and React (a few leftovers, see "Before switching over")
@@ -42,7 +42,7 @@
     - [x] Rounds, planning, seating, print (2026-12-22)
     - [x] Judge app, marks, results, certificates (2026-12-22)
     - [x] Admin, public pages, live board (2026-12-22)
-    - [ ] Timetable screen (drag and drop)
+    - [x] Timetable screen (drag and drop) (2026-12-22)
     - [ ] Turn into a static site (no Next server)
 
 How it works for now: Next runs on the same database, forwards moved endpoints to Rust (`next.config.ts`),

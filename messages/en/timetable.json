@@ -1,0 +1,86 @@
+{
+  "title": "Timetable",
+  "description": "Place every round in a room and time. Drag a card, or tap it to move it.",
+  "noEdition": "No edition selected",
+  "days": "Event days",
+  "capacity": "Holds {count}",
+  "dragHint": "Drag to move. On a phone, press and hold first, or tap a card to pick the room and time.",
+  "card": {
+    "people": "{count, plural, one {# child} other {# children}}"
+  },
+  "empty": {
+    "title": "No rounds yet",
+    "description": "Plan the rounds first, then place them here.",
+    "action": "Open planning"
+  },
+  "noRooms": {
+    "title": "No rooms yet",
+    "description": "Add this year's rooms to build a timetable.",
+    "action": "Add rooms"
+  },
+  "tray": {
+    "title": "Not scheduled ({count})",
+    "empty": "Every round has a room and time."
+  },
+  "place": {
+    "description": "Choose the room and start time.",
+    "locked": "Marking has started, so this round stays where it is.",
+    "size": "{count, plural, one {# child} other {# children}}, {minutes} minutes",
+    "room": "Room",
+    "choose": "Choose a room",
+    "start": "Start time",
+    "unschedule": "Remove from timetable"
+  },
+  "block": {
+    "add": "Block time",
+    "title": "Block a room",
+    "description": "Nothing is scheduled in a blocked time, for example lunch.",
+    "room": "Room",
+    "from": "From",
+    "until": "Until",
+    "note": "Reason",
+    "noteHint": "Optional, for example Lunch.",
+    "save": "Block",
+    "failed": "Check the times and try again.",
+    "blocked": "Blocked",
+    "remove": "Remove the blocked time {time} in {room}",
+    "removeTitle": "Remove this blocked time?",
+    "removeConfirm": "Remove"
+  },
+  "generate": {
+    "open": "Generate draft",
+    "title": "Generate a timetable",
+    "description": "Finds the arrangement with the least waiting. It replaces the times of rounds that have not started.",
+    "days": "Opening hours",
+    "date": "Date",
+    "opens": "Opens",
+    "closes": "Closes",
+    "addDay": "Add a day",
+    "removeDay": "Remove this day",
+    "gap": "Gap between rounds (minutes)",
+    "priority": "Less waiting for these age groups",
+    "priorityHint": "Tap in order of importance. Leave empty to treat all the same.",
+    "run": "Generate",
+    "working": "Searching…",
+    "done": "Timetable generated.",
+    "unplaced": "{count, plural, one {# round did not fit.} other {# rounds did not fit.}} Add time or rooms.",
+    "failed": "Could not generate. Check the days and hours."
+  },
+  "warnings": {
+    "title": "Warnings",
+    "none": "No clashes.",
+    "count": "{count, plural, one {# warning} other {# warnings}}",
+    "capacity": "{name}: more children than the room holds.",
+    "blocked": "{name}: in a blocked time.",
+    "outsideHours": "{name}: outside opening hours.",
+    "roomClash": "{name} and {other}: same room at the same time.",
+    "childClash": "{name} and {other}: {count, plural, one {# child is} other {# children are}} in both at once.",
+    "judgeClash": "{name} and {other}: a judge is in both at once.",
+    "beforeHeats": "{name} starts before {other} ends."
+  },
+  "waiting": {
+    "title": "Waiting between a child's events",
+    "summary": "{minutes} minutes in total, {count, plural, one {# child waits} other {# children wait}}.",
+    "group": "average {average} min · longest {longest} min"
+  }
+}

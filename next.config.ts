@@ -27,7 +27,7 @@ const onRust = ["/api/auth/:path*", "/api/shell/:path*", "/api/dashboard", "/api
   "/api/users/:path*", "/api/audit/:path*", "/api/settings/:path*", "/api/export/:path*",
   "/api/setup/:path*", "/api/edition/:path*", "/api/categories/:path*", "/api/competitions/:path*",
   "/api/rooms/:path*", "/api/schemes/:path*", "/api/certificates/:path*", "/api/marks/:path*", "/api/judges/:path*", "/api/judge/:path*",
-  "/api/registration/:path*", "/api/people/:path*", "/api/people-search/:path*", "/api/entries/:path*", "/api/import/:path*", "/api/planning/:path*", "/api/rounds/:path*", "/api/advancement/:path*", "/api/seating/:path*", "/api/print/:path*", "/api/pdf", "/api/results/:path*"];
+  "/api/registration/:path*", "/api/people/:path*", "/api/people-search/:path*", "/api/entries/:path*", "/api/import/:path*", "/api/planning/:path*", "/api/rounds/:path*", "/api/advancement/:path*", "/api/seating/:path*", "/api/print/:path*", "/api/pdf", "/api/results/:path*", "/api/timetable/:path*"];
 
 const nextConfig: NextConfig = {
   rewrites: async () => ({

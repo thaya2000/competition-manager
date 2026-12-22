@@ -37,4 +37,4 @@ Group 3 Rounds, planning, advancement, seating done 2026-12-22 (10 operations; r
 Group 4 Marks, judges, access codes, judge app done 2026-12-22 (26 operations): `marks.rs`, `judges.rs`, `judge_app.rs`, shared `marking.rs`. Tested against `competition_test`. Judge app writes need no CSRF header (SameSite cookie, JSON only).
 
 ## Next (Phase 5, remaining groups)
-Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), next is Results/Certificates (+PDF). Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.
+Endpoint groups one at a time (see docs/API_MAP.md in the Next repo), next is dashboard/print/public pages. Certificate PDFs need headless Chromium (`CHROMIUM_EXECUTABLE_PATH` in `.env`), one job at a time. Each endpoint: AuthUser + permission, CSRF on writes, transaction, audit row.

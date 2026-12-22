@@ -5,6 +5,7 @@ mod domain;
 mod error;
 mod http;
 mod judge;
+mod pdf;
 mod rate_limit;
 mod routes;
 

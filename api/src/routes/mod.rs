@@ -3,6 +3,7 @@ use sqlx::PgPool;
 
 mod auth;
 mod catalog;
+mod certificates;
 mod edition_settings;
 mod editions;
 mod guard;
@@ -16,6 +17,7 @@ mod marks;
 mod people;
 mod planning;
 mod registration;
+mod results;
 mod rooms_users;
 mod seating;
 
@@ -43,5 +45,7 @@ pub fn router(state: AppState) -> Router {
         .merge(judges::routes())
         .merge(marks::routes())
         .merge(judge_app::routes())
+        .merge(results::routes())
+        .merge(certificates::routes())
         .with_state(state)
 }

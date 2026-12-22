@@ -207,6 +207,18 @@ pub fn ordinal(n: i64, locale: Locale) -> String {
 }
 
 /// e.g. format_serial("CERT", 2026, 7, None) => "CERT-2026-00007" (TS default width = 5)
+/// "5 January 2026" / "5 ஜனவரி, 2026": the long date of the en-GB and ta-LK locales.
+pub fn long_date(date: chrono::NaiveDate, locale: Locale) -> String {
+    use chrono::Datelike;
+    const EN: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const TA: [&str; 12] = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+    let (d, m, y) = (date.day(), date.month0() as usize, date.year());
+    match locale {
+        Locale::En => format!("{d} {} {y}", EN[m]),
+        Locale::Ta => format!("{d} {}, {y}", TA[m]),
+    }
+}
+
 pub fn format_serial(prefix: &str, year: i64, seq: i64, width: Option<usize>) -> String {
     let width = width.unwrap_or(5);
     let s = seq.to_string();
@@ -293,6 +305,13 @@ pub fn file_stem(input: Option<&str>, fallback: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn long_date_per_locale() {
+        let d = chrono::NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        assert_eq!(super::long_date(d, super::Locale::En), "5 January 2026");
+        assert_eq!(super::long_date(d, super::Locale::Ta), "5 ஜனவரி, 2026");
+    }
+
     use super::*;
     use serde_json::json;
 

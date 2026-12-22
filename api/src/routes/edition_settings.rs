@@ -305,7 +305,7 @@ fn svg_is_inert(svg: &str) -> bool {
     true
 }
 
-fn image_matches(b: &[u8], declared: &str) -> bool {
+pub(super) fn image_matches(b: &[u8], declared: &str) -> bool {
     match sniff_image(b) {
         Some(kind) if kind == declared => kind != "image/svg+xml" || svg_is_inert(&String::from_utf8_lossy(b)),
         _ => false,

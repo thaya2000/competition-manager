@@ -17,6 +17,7 @@ cuid2 = "0.1.6"
 dotenvy = "0.15.7"
 hex = "0.4.3"
 jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 rand = "0.10.5"
 rust_xlsxwriter = "0.106.0"
 serde = { version = "1.0.230", features = ["derive"] }
@@ -28,3 +29,4 @@ tokio = { version = "1.54.2", features = ["full"] }
 tower-http = { version = "0.7.1", features = ["trace", "compression-gzip"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+zip = { version = "9", default-features = false }

@@ -1,0 +1,41 @@
+mod audit;
+mod auth;
+mod config;
+mod domain;
+mod error;
+mod http;
+mod judge;
+mod rate_limit;
+mod routes;
+
+use anyhow::Result;
+use sqlx::postgres::PgPoolOptions;
+use tower_http::{compression::CompressionLayer, trace::TraceLayer};
+use tracing_subscriber::EnvFilter;
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let _ = dotenvy::dotenv();
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,tower_http=info".into()))
+        .init();
+
+    let cfg = config::Config::from_env()?;
+    let db = PgPoolOptions::new().max_connections(5).connect(&cfg.database_url).await?;
+    tracing::info!("connected to database");
+
+    let app = routes::router(routes::AppState { db, cfg: std::sync::Arc::new(cfg.clone()) })
+        .layer(CompressionLayer::new())
+        .layer(TraceLayer::new_for_http());
+
+    let addr = format!("{}:{}", cfg.bind, cfg.port);
+    let listener = tokio::net::TcpListener::bind(&addr).await?;
+    tracing::info!("listening on http://{addr}");
+    axum::serve(listener, app).with_graceful_shutdown(shutdown()).await?;
+    Ok(())
+}
+
+async fn shutdown() {
+    let _ = tokio::signal::ctrl_c().await;
+    tracing::info!("shutting down");
+}

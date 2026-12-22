@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { apiPost } from "@/lib/api/client";
 
 type Problem = "invalid" | "limited" | "unavailable";
@@ -20,7 +20,7 @@ export function LoginForm() {
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-3.5"
       noValidate={false}
       onSubmit={(e) => {
         e.preventDefault();
@@ -46,21 +46,20 @@ export function LoginForm() {
           </div>
         </div>
       )}
-      <Field label={t("email")} htmlFor="email">
-        <div className="relative">
-        <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoFocus className="h-12 text-base" aria-invalid={problem === "invalid" || undefined} />
-          <Mail className="signin-icon pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" aria-hidden />
-        </div>
-      </Field>
-      <Field label={t("password")} htmlFor="password">
-        <div className="relative">
-          <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required className="h-12 pr-12 text-base" aria-invalid={problem === "invalid" || undefined} />
-          <Lock className="signin-icon pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" aria-hidden />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0 top-0 flex size-[3.25rem] items-center justify-center text-muted">
-            {show ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
-          </button>
-        </div>
-      </Field>
+      {/* The label rests inside the field and lifts once there is something in it. */}
+      <div className="float-field">
+        <Input id="email" name="email" type="email" inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoFocus placeholder=" " className="text-base" aria-invalid={problem === "invalid" || undefined} />
+        <Mail className="signin-icon" aria-hidden />
+        <label htmlFor="email">{t("email")}</label>
+      </div>
+      <div className="float-field">
+        <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required placeholder=" " className="pr-14 text-base" aria-invalid={problem === "invalid" || undefined} />
+        <Lock className="signin-icon" aria-hidden />
+        <label htmlFor="password">{t("password")}</label>
+        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? ta("hidePassword") : ta("showPassword")} aria-pressed={show} className="press absolute right-0.5 top-0.5 flex size-[3.5rem] items-center justify-center rounded-full text-muted">
+          {show ? <EyeOff className="size-[18px]" aria-hidden /> : <Eye className="size-[18px]" aria-hidden />}
+        </button>
+      </div>
       <Button type="submit" size="lg" className="w-full" loading={pending}>{t("signIn")}{!pending && <ArrowRight aria-hidden />}</Button>
     </form>
   );

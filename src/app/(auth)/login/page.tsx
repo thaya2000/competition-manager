@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Flame } from "lucide-react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { MemorialCrest, MemorialPage } from "@/components/memorial";
 import { HeroArt } from "./hero-art";
+import { Lamp } from "./lamp";
 import { LanguageToggle } from "./language-toggle";
 import { LoginForm } from "./login-form";
 
@@ -39,17 +40,18 @@ export default function LoginPage() {
         <section className="login-side">
           <div className="flex flex-1 items-center justify-center py-6">
             <div className="signin rise w-full max-w-[420px]" style={{ animationDelay: "200ms" }}>
-              <div className="memorial-glass signin-card p-5 sm:p-9">
-                <div className="mb-5 flex flex-col items-center text-center sm:mb-7">
-                  <span className="signin-emblem mb-4 hidden size-14 items-center justify-center rounded-2xl sm:flex"><Flame className="size-7" aria-hidden /></span>
-                  <h1 className="text-2xl font-semibold sm:text-3xl">{t("login.title")}</h1>
-                  <p className="mt-1.5 text-muted">{t("login.subtitle")}</p>
+              <div className="signin-card px-5 pb-6 sm:px-10 sm:pb-9">
+                <div className="mb-6 flex flex-col items-center text-center">
+                  <Lamp />
+                  <p className="signin-greeting">{t("login.greeting")}</p>
+                  <h1 className="text-2xl font-semibold sm:text-[1.75rem]">{t("login.title")}</h1>
+                  <p className="mt-1 text-sm text-muted">{t("login.subtitle")}</p>
                 </div>
                 <LoginForm />
               </div>
-              <p className="mt-6 text-center">
-                <Link href="/judge" className="memorial-glass press inline-flex min-h-11 items-center gap-1.5 !rounded-full px-5 py-2 text-sm font-medium text-primary">
-                  {t("login.judges")}<ArrowRight className="size-4" aria-hidden />
+              <p className="mt-5 text-center">
+                <Link href="/judge" className="signin-judge press">
+                  <KeyRound className="hidden size-4 sm:block" aria-hidden />{t("login.judges")}<ArrowRight className="signin-judge-arrow size-4" aria-hidden />
                 </Link>
               </p>
             </div>

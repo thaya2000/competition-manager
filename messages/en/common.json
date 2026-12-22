@@ -76,6 +76,7 @@
     "skip": "Skip to content"
   },
   "login": {
+    "greeting": "Vanakkam",
     "title": "Welcome back",
     "subtitle": "Sign in to manage the competition.",
     "email": "Email",

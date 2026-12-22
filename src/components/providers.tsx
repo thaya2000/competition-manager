@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CHANGED_EVENT } from "@/lib/api/client";
+import { EditionIcon } from "./edition-icon";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: false } } }));
@@ -19,6 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       {children}
+      <EditionIcon />
       <Toaster position="bottom-right" richColors closeButton />
     </QueryClientProvider>
   );

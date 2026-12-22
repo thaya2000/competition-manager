@@ -1,7 +1,8 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import * as React from "react";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -250,7 +251,7 @@ function GridCell<R>({
         />
       </Tooltip>
       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" aria-live="polite">
-        {status === "saving" && <><Loader2 className="size-4 animate-spin text-muted" aria-hidden /><span className="sr-only">{t("grid.saving")}</span></>}
+        {status === "saving" && <><Dots className="text-muted" /><span className="sr-only">{t("grid.saving")}</span></>}
         {status === "saved" && <><Check className="size-4 text-success" aria-hidden /><span className="sr-only">{t("grid.saved")}</span></>}
         {showError && <><AlertCircle className="size-4 text-danger" aria-hidden /><span className="sr-only">{tip}</span></>}
       </span>

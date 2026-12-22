@@ -1,9 +1,10 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import { apiPost } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download, FileSpreadsheet, Loader2, UploadCloud } from "lucide-react";
+import { Download, FileSpreadsheet, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/states";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,7 @@ export function UploadStep({ onParsed }: { onParsed: (p: ParsedUpload) => void }
         )}
       >
         <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary">
-          {busy ? <Loader2 className="size-6 animate-spin" aria-hidden /> : <UploadCloud className="size-6" aria-hidden />}
+          {busy ? <Dots /> : <UploadCloud className="size-6" aria-hidden />}
         </div>
         <h2 className="text-lg font-semibold">{busy ? t("reading") : t("dropTitle")}</h2>
         <p className="mt-1 max-w-md text-sm text-muted">{t("dropHint")}</p>

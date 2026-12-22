@@ -1,8 +1,9 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Loader2, Search, UserPlus } from "lucide-react";
+import { Check, Search, UserPlus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -101,7 +102,7 @@ export function PersonFinder({ inputRef, onSelect, onNew }: Props) {
           onKeyDown={onKeyDown}
         />
         {state.status === "loading" && (
-          <Loader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted" aria-hidden />
+          <Dots className="absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
         )}
       </div>
 

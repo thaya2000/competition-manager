@@ -1,8 +1,9 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import * as React from "react";
 import * as P from "@radix-ui/react-popover";
-import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
+import { Check, ChevronsUpDown, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import "./overlay.css";
@@ -138,7 +139,7 @@ export function Combobox({
           </div>
           <ul ref={listRef} id={listId} role="listbox" className="max-h-64 overflow-y-auto overscroll-contain p-1">
             {loading && (
-              <li className="flex items-center gap-2 px-3 py-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" aria-hidden />{t("combobox.loading")}</li>
+              <li className="flex items-center gap-2 px-3 py-2 text-sm text-muted"><Dots />{t("combobox.loading")}</li>
             )}
             {!loading && items.length === 0 && <li className="px-3 py-3 text-sm text-muted">{emptyText ?? t("combobox.empty")}</li>}
             {items.map((o, i) => {

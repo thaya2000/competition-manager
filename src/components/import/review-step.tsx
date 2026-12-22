@@ -1,8 +1,9 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Check, Loader2, Search } from "lucide-react";
+import { ArrowRight, Check, Search } from "lucide-react";
 import type { Candidate, ImportField, ImportRowResult, RowDecision, RowStatus } from "@/domain/import";
 import { Pill, type Tone } from "@/components/status-badge";
 import { EmptyState } from "@/components/states";
@@ -255,7 +256,7 @@ function ErrorFix({ row, lookups, onFix }: { row: ImportRowResult; lookups: Impo
         })}
       </div>
       <Button type="submit" variant="secondary" className="min-h-11" disabled={busy || Object.keys(draft).length === 0}>
-        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />}{t("review.recheck")}
+        {busy ? <Dots /> : <Check aria-hidden />}{t("review.recheck")}
       </Button>
     </form>
   );

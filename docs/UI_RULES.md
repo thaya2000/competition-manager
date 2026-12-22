@@ -9,7 +9,8 @@ Every screen follows these. Build from the shared pieces, so a fix lands everywh
    - Date: `DateField` (type dd/mm/yyyy or pick). Never `<input type="date">`.
 4. **Mac-style glass.** Panes use `.mac-pane`; floating panels use `.ov-glass`; a page opts its cards in with `.mac-page`. Rounded corners, soft shadow, one accent colour.
 5. **Compact and grouped.** Related fields share a row from `sm` up; a long form is split into a few `.mac-section` groups; the main button stays in reach (`.mac-actions`).
-6. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
+6. **Waiting.** A button that is working shows three dots in a wave (`Button loading`). Anywhere else use `Dots`. No spinning icons.
+7. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
 
 ## Not moved over yet
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { Dots } from "@/components/ui/dots";
 import { csrfToken } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ClipboardCheck, DoorOpen, Download, FileText, Loader2, Printer, Ticket } from "lucide-react";
+import { ClipboardCheck, DoorOpen, Download, FileText, Printer, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, Field } from "@/components/ui/input";
@@ -181,7 +182,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
             <>
               {frameLoading && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-card text-sm text-muted" role="status">
-                  <Loader2 className="size-4 animate-spin" aria-hidden /> {t("previewLoading")}
+                  <Dots /> {t("previewLoading")}
                 </div>
               )}
               <iframe key={src} ref={frame} src={src} title={t("previewTitle")} onLoad={() => setFrameLoading(false)} className="size-full border-0" />

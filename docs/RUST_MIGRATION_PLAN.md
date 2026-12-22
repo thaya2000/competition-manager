@@ -52,8 +52,8 @@ Expected runtime RAM: Rust process well under 100 MB (PDF jobs excluded). Build 
 - Phase 4 done 2026-12-20: 16 domain files ported, 136 Rust tests (TS: 127), all TS tests ported 1:1. Differences to remember: no NFKC normalisation in name matching; seat sort approximates `Intl.Collator`; Unicode combining marks via a range table (Tamil exact); zod messages in scheme validation approximate. Compare real data outputs (ranking, heats) between the apps in Phase 7.
 
 ## Phase 5 — Endpoint groups (one group at a time; commit each)
-- [ ] Setup (editions, categories, competitions, schemes/criteria)
-- [ ] People, entries, registration, CSV/Excel import
+- [x] Setup (editions, categories, competitions, schemes/criteria) (2026-12-20)
+- [x] People, entries, registration, CSV/Excel import (2026-12-22)
 - [ ] Rooms, rounds, planning (heats, advancement), seating
 - [ ] Marking, judges, access codes, judge phone app endpoints
 - [ ] Results, awards, winner approval

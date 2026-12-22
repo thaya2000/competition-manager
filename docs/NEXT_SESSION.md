@@ -8,9 +8,10 @@ Open Claude Code in `~/competition-manager-upgrade` (git worktree, branch `upgra
 Owner style: short, step by step, plain words (ADHD). Sub-agents welcome (2-3 at a time).
 
 ## 2. Where we stopped
-- Phases 0-4 done (upgrade, OpenAPI spec, auth, domain port). Phase 5 group 1 (Setup, 34 operations) done and committed in the Rust repo.
-- **Phase 5 group 2 (registration/entries, people/merge, spreadsheet import) was IN PROGRESS with 3 sub-agents** when the usage limit hit. They edit `~/competition-manager-rs/src/routes/registration.rs`, `people.rs`, `import_routes.rs`, `import_files.rs` and Cargo.toml/lock. Their work may be partly written and is **uncommitted**. First: `cd ~/competition-manager-rs && git status && export PATH=$HOME/.cargo/bin:$PATH && cargo test -j2`. If it compiles, test every endpoint against `competition_test` (see that README), delete test rows, commit. If a file is half-done, redo that part only. Check for leftover test servers on ports 3040-3042 (`ss -ltnp`; stop by PID, never `pkill -f`).
-- Remaining after group 2: Rounds/Planning/Seating, Marks/Judges, Results/Certificates (+PDF), Shell/print/public pages; then the new timetable feature, Phase 6 (static frontend), Phase 7 (cutover).
+- Phases 0-4 done. Phase 5 groups 1 (Setup) and 2 (people, registration, import) are done and committed in the Rust repo (2026-12-22).
+- Next: group 3, rooms/rounds/planning/seating (check what group 1 already covers for rooms).
+- Then: Marks/Judges, Results/Certificates (+PDF), Shell/print/public pages; the new timetable feature, Phase 6 (static frontend), Phase 7 (cutover).
+- The Rust server on 3020 was last started with `.env.test` (test database).
 - This folder: `docs/NEXT_SESSION.md` is not committed yet if `git status` shows it; commit it first.
 - Live site https://competition.161-153-51-208.sslip.io runs the Next dev server from this folder on port 3010. Nobody has clicked through the upgraded site: sign in and check a few screens (logins are in `.env`, never in docs).
 

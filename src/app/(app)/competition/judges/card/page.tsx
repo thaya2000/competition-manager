@@ -1,5 +1,6 @@
 "use client";
 
+import { editionLabel } from "@/domain/editionLabel";
 import { Gavel } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { JudgeCardView } from "@/components/judges/judge-card-view";
@@ -23,7 +24,7 @@ function Card({ edition, judgeId }: { edition: EditionRow; judgeId: string }) {
             <div className="print:hidden">
               <PageHeader title={t("card.title")} crumbs={[{ label: t("title"), href: "/competition/judges" }, { label: judge.name }]} />
             </div>
-            <JudgeCardView judge={judge} edition={`${edition.year} · ${localized(locale, edition.name, edition.nameTa)}`} />
+            <JudgeCardView judge={judge} edition={editionLabel(edition.year, localized(locale, edition.name, edition.nameTa))} />
           </>
         ) : (
           <EmptyState icon={<Gavel />} title={t("card.notFound")} />

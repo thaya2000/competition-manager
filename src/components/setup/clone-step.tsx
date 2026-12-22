@@ -1,5 +1,6 @@
 "use client";
 
+import { editionLabel } from "@/domain/editionLabel";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -62,7 +63,7 @@ export function CloneStep({
       <Field label={t("source")} htmlFor="cloneSource">
         <Select id="cloneSource" className="h-11" value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
           {sources.map((s) => (
-            <option key={s.id} value={s.id}>{s.year} · {locale === "ta" && s.nameTa ? s.nameTa : s.name}</option>
+            <option key={s.id} value={s.id}>{editionLabel(s.year, locale === "ta" && s.nameTa ? s.nameTa : s.name)}</option>
           ))}
         </Select>
       </Field>

@@ -1,5 +1,6 @@
 "use client";
 
+import { editionLabel } from "@/domain/editionLabel";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -28,7 +29,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
             <AppShell
               user={{ name: who!.user!.name, role: who!.user!.role }}
               locale={locale}
-              editions={(data?.items ?? []).map((e) => ({ id: e.id, label: `${e.year} · ${localized(locale, e.name, e.nameTa)}` }))}
+              editions={(data?.items ?? []).map((e) => ({ id: e.id, label: editionLabel(e.year, localized(locale, e.name, e.nameTa)) }))}
               currentEditionId={data?.currentId ?? null}
             >
               {children}

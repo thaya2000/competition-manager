@@ -1,5 +1,6 @@
 "use client";
 
+import { editionLabel } from "@/domain/editionLabel";
 import { DateField } from "@/components/ui/date-field";
 import Link from "next/link";
 import { Filter, X } from "lucide-react";
@@ -23,7 +24,7 @@ export function AuditFiltersForm({ values, editions }: { values: AuditFilters; e
         <Field label={t("edition")} htmlFor="f-edition">
           <Select id="f-edition" name="edition" defaultValue={values.edition ?? ""} className="h-11">
             <option value="">{t("allEditions")}</option>
-            {editions.map((e) => <option key={e.id} value={e.id}>{e.year} · {e.name}</option>)}
+            {editions.map((e) => <option key={e.id} value={e.id}>{editionLabel(e.year, e.name)}</option>)}
           </Select>
         </Field>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6">

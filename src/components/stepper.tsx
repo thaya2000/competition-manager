@@ -56,7 +56,7 @@ export function Stepper({
             </>
           );
           return (
-            <li key={s.key} className="flex min-w-0 flex-1 items-start last:flex-none" aria-current={active ? "step" : undefined}>
+            <li key={s.key} className="flex min-w-0 flex-auto items-start last:flex-none" aria-current={active ? "step" : undefined}>
               {clickable ? (
                 <button type="button" onClick={() => onStepClick(i)} className="press flex min-h-11 items-start gap-2 rounded-[8px] text-left">{inner}</button>
               ) : (

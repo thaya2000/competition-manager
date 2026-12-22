@@ -1,5 +1,6 @@
 "use client";
 
+import { editionLabel } from "@/domain/editionLabel";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -73,7 +74,7 @@ export function DashboardView() {
     <div className="space-y-6">
       <PageHeader
         title={t("title")}
-        description={t("subtitle", { name: `${data.edition.year} · ${l(data.edition.name)}` })}
+        description={t("subtitle", { name: editionLabel(data.edition.year, l(data.edition.name)) })}
         actions={
           <p role="status" className="nums inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted shadow-sm">
             <span className={cn("size-2 rounded-full", isError ? "bg-warning" : "bg-success motion-safe:animate-pulse")} aria-hidden />

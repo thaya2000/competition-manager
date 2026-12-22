@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createElement, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X } from "lucide-react";
+import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X, UserRound } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
@@ -116,12 +116,12 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
     </button>
   );
   const themeBtn = (
-    <button className={iconBtn} onClick={toggleTheme} aria-label={t("shell.theme")}>
+    <button className={cn(iconBtn, "mac-control text-foreground")} onClick={toggleTheme} aria-label={t("shell.theme")}>
       {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
     </button>
   );
   const signOutBtn = (
-    <button className={iconBtn} onClick={() => start(logout)} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
+    <button className={cn(iconBtn, "relative after:absolute after:-inset-1 sm:size-8")} onClick={() => start(logout)} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
       <LogOut className="size-[18px]" />
     </button>
   );
@@ -168,7 +168,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             id="edition-switch"
             value={currentEditionId ?? ""}
             onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
-            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[24rem] sm:flex-none"
+            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[30rem] sm:flex-none"
           >
             {/* Lets a long name end in "…" where the styled dropdown is supported; ignored elsewhere. */}
             <button type="button" tabIndex={-1}>{createElement("selectedcontent")}</button>
@@ -186,13 +186,15 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           <div className="hidden items-center gap-2 sm:flex sm:gap-3">
             {langBtn}
             {themeBtn}
-            <div className="hidden items-center gap-3 border-l border-border pl-3 xl:flex">
-              <div className="text-right leading-tight">
-                <p className="whitespace-nowrap text-sm font-medium">{user.name}</p>
-                <p className="whitespace-nowrap text-xs text-muted">{t(`roles.${user.role}`)}</p>
+            {/* Who is signed in and the way out, as one capsule. */}
+            <div className="mac-control flex h-11 items-center gap-2.5 p-1 sm:h-10 xl:pl-1">
+              <span className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary xl:flex"><UserRound className="size-4" aria-hidden /></span>
+              <div className="hidden leading-none xl:block">
+                <p className="whitespace-nowrap text-[0.8125rem] font-semibold">{user.name}</p>
+                <p className="mt-1 whitespace-nowrap text-[0.6875rem] text-muted">{t(`roles.${user.role}`)}</p>
               </div>
+              {signOutBtn}
             </div>
-            {signOutBtn}
           </div>
         </header>
         <main id="main" className="mac-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">

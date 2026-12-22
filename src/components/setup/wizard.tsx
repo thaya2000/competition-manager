@@ -36,7 +36,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
     <div>
       <ol className="mac-pane mac-steps mb-5 flex items-center gap-2" aria-label={t("progress")}>
         {STEPS.map((s, i) => (
-          <li key={s} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={i === idx ? "step" : undefined}>
+          <li key={s} className="flex flex-auto items-center gap-2 last:flex-none" aria-current={i === idx ? "step" : undefined}>
             <span
               className={`nums flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                 i < idx ? "bg-primary text-primary-fg" : i === idx ? "bg-primary-soft text-primary ring-2 ring-primary" : "bg-border/60 text-muted"
@@ -45,7 +45,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
               {i < idx ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
             <span className={`hidden whitespace-nowrap text-sm md:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
-            {i < STEPS.length - 1 && <span className="h-px flex-1 bg-border" aria-hidden />}
+            {i < STEPS.length - 1 && <span className={`h-0.5 min-w-4 flex-1 rounded-full ${i < idx ? "bg-primary" : "bg-border"}`} aria-hidden />}
           </li>
         ))}
       </ol>

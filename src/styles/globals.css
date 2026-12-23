@@ -181,7 +181,12 @@ h1, h2, h3, .display { letter-spacing: -0.02em; line-height: 1.2; }
   .no-print { display: none !important; }
 }
 
-/* Language switch: the page cross-fades, and the highlight slides across to the other language. */
+/* Language switch: the old words leave before the new ones arrive, so two scripts never sit on top of
+   each other, and the highlight slides across to the other language. Taps are not held up meanwhile. */
 .mac-lang [aria-pressed="true"] { view-transition-name: language-pill; }
-::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--ease-out); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: var(--ease-out); }
+::view-transition-old(root) { animation: words-out 100ms ease-in both; }
+::view-transition-new(root) { animation: words-in 220ms var(--ease-out) 90ms both; }
+@keyframes words-out { to { opacity: 0; } }
+@keyframes words-in { from { opacity: 0; } }

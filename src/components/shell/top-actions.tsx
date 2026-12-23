@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import * as P from "@radix-ui/react-popover";
 import { useTranslations } from "next-intl";
-import { CalendarPlus, Check, FileUp, LogOut, Maximize, Minimize, Monitor, Moon, Plus, Sun, UserPlus, WifiOff } from "lucide-react";
+import { CalendarPlus, Check, FileUp, LogOut, Monitor, Moon, Plus, Sun, UserPlus, WifiOff } from "lucide-react";
 import { can, type Action, type Role } from "@/lib/auth/permissions";
 import { initials } from "@/domain/initials";
 import { cn } from "@/lib/utils";
@@ -91,18 +91,8 @@ export function ThemeButton({ theme, onChange }: { theme: Theme; onChange: (t: T
   );
 }
 
-const never = () => () => {};
-
 export function AccountMenu({ user, onSignOut }: { user: { name: string; email: string; role: Role }; onSignOut: () => void }) {
   const t = useTranslations("common");
-  const [full, setFull] = useState(false);
-  const canFull = useSyncExternalStore(never, () => document.fullscreenEnabled, () => false);
-  useEffect(() => {
-    const sync = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-  const toggleFull = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   return (
     <P.Root>
       <P.Trigger asChild>
@@ -112,23 +102,17 @@ export function AccountMenu({ user, onSignOut }: { user: { name: string; email: 
       </P.Trigger>
       <P.Portal>
         <P.Content align="end" sideOffset={8} collisionPadding={8} className={cn(panel, "w-72")}>
-          {/* Who, then what can be done, then the way out. */}
+          {/* Who is signed in, then the way out. */}
           <div className="flex items-center gap-3 px-2 py-2.5">
             <span className="mac-badge size-10 text-sm" aria-hidden>{initials(user.name)}</span>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="mt-0.5 truncate text-xs text-muted" title={user.email}>{user.email}</p>
-              <p className="mt-1.5 inline-block rounded-full bg-primary-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">{t(`roles.${user.role}`)}</p>
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">{t(`roles.${user.role}`)}</span>
+              </div>
+              <p className="mt-1 truncate text-xs text-muted" title={user.email}>{user.email}</p>
             </div>
           </div>
-          {canFull && (
-            <div className="border-t border-border py-1.5">
-              <button onClick={toggleFull} className={row}>
-                <span className={slot}>{full ? <Minimize className="size-[18px] text-primary" aria-hidden /> : <Maximize className="size-[18px] text-primary" aria-hidden />}</span>
-                {full ? t("shell.exitFullScreen") : t("shell.fullScreen")}
-              </button>
-            </div>
-          )}
           <div className="border-t border-border pt-1.5">
             <button onClick={onSignOut} className={cn(row, "text-danger")}><span className={slot}><LogOut className="size-[18px]" aria-hidden /></span>{t("shell.signOut")}</button>
           </div>

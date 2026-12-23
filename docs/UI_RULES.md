@@ -13,7 +13,8 @@ Every screen follows these. Build from the shared pieces, so a fix lands everywh
 7. **Loading.** Every part has its own placeholder, shaped like what will arrive: title, buttons, fields, rows, cards. A new screen adds its line to `SCREENS` in `src/components/skeletons.tsx`. Never a single block or a spinner for a page.
 8. **Lined up.** Controls in one bar are capsules (`.mac-control`) of one height; things that belong together share one capsule. Lines between steps are equal (`flex-auto`, not `flex-1`).
 9. **Say it once.** No repeated words or numbers. Name an edition with `editionLabel`, which adds the year only if the name lacks it.
-10. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
+10. **Changes are smooth.** A change of the whole screen, such as the language, cross-fades (the View Transitions API, as in `src/i18n/provider.tsx`) and is instant under reduced motion.
+11. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
 
 ## Not moved over yet
 

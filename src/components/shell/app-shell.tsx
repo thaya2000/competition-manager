@@ -114,7 +114,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const iconBtn = "press flex size-11 items-center justify-center rounded-full text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
   /** Both languages side by side, the current one lifted. */
   const tools = (
-    <div className="mac-control flex h-12 items-center gap-1 p-1">
+    <div className="mac-control mac-lang flex h-12 items-center gap-1 p-1">
       {(["en", "ta"] as const).map((l) => (
         <button
           key={l}

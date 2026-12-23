@@ -79,16 +79,23 @@
 .mac-actions { position: sticky; bottom: 0.5rem; z-index: 5; padding: 0.625rem 0.75rem; border-radius: 20px; background: linear-gradient(115deg, color-mix(in oklab, var(--primary) 12%, var(--card)), var(--card) 48%, color-mix(in oklab, #e0b257 16%, var(--card))); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 16%, transparent), 0 14px 30px -16px rgb(0 0 0 / 0.5); }
 .mac-page .press.inline-flex, .mac-form button { border-radius: 999px; }
 
-/* Steps of a wizard: equal columns on one track, the current one lifted in colour. */
-.mac-stepper { border-radius: 24px; padding: 1rem 0.5rem 0.875rem; }
-.mac-dot { position: relative; z-index: 1; display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 24%, transparent), 0 6px 14px -10px rgb(0 0 0 / 0.5); transition: background-color 200ms, color 200ms, box-shadow 200ms, scale 200ms var(--ease-out); }
-.mac-dot[data-state="done"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--card)); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--primary) 45%, transparent); }
-.mac-dot[data-state="active"] { color: #fff; scale: 1.08; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 5px color-mix(in oklab, var(--primary) 18%, transparent), 0 14px 22px -10px rgb(67 56 202 / 0.85); }
-.mac-track { position: absolute; top: calc(1.375rem - 2px); right: calc(50% + 1.875rem); width: calc(100% - 3.75rem); height: 4px; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 18%, transparent); }
-.mac-track[data-filled="true"] { background: linear-gradient(90deg, #8b92f8, #4338ca); }
-@media (prefers-reduced-motion: reduce) { .mac-dot { transition: none; } }
+/* A wizard's header: where you are, what to do, how far along. */
+.mac-stepper { border-radius: 24px; padding: 0.875rem 1rem; }
+.mac-dot { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 20px -10px rgb(67 56 202 / 0.85); animation: mac-turn 350ms var(--ease-out); }
+.mac-bit { display: block; width: 100%; height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--muted-foreground) 18%, transparent); transition: background-color 250ms; }
+.mac-bit[data-state="done"] { background: #4338ca; }
+.mac-bit[data-state="active"] { background: linear-gradient(90deg, #4338ca, #8b92f8 60%, #e0b257); }
+@media (prefers-reduced-motion: reduce) { .mac-dot { animation: none; } }
+
+/* Optional fields, closed until wanted. */
+.mac-compact .mac-section { background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.mac-more > summary { display: flex; min-height: 2.75rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; font-weight: 600; }
+.mac-more > summary::-webkit-details-marker { display: none; }
+.mac-more[open] > summary svg { rotate: 180deg; }
+.mac-more .mac-section { margin-top: 0.75rem; border: 0; padding: 0.25rem 0 0; box-shadow: none; }
 
 @media (prefers-reduced-transparency: reduce) {
   .mac-shell::before { display: none; }
   .mac-pane, .mac-page .ui-card, .mac-actions, .mac-shell .mac-bar .mac-control { background: var(--card); backdrop-filter: none; }
 }
+.mac-compact .mac-section.mac-more { padding-block: 0.5rem; }

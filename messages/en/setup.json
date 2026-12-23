@@ -91,7 +91,8 @@
     "zoom": "Zoom",
     "done": "Done",
     "adjustCircleHint": "Drag the picture to place it. The circle shows how it looks in the top bar and on the sign-in page.",
-    "adjustSquareHint": "Drag the picture to place it. The square is what gets saved."
+    "adjustSquareHint": "Drag the picture to place it. The square is what gets saved.",
+    "optional": "Memorial and pictures (optional)"
   },
   "indexPattern": {
     "label": "Index number pattern",
@@ -171,7 +172,14 @@
     "doneTitle": "Edition created",
     "doneDesc": "Your edition is a draft. Add or review age categories and competitions next.",
     "nextCategories": "Next: categories and competitions",
-    "backToEditions": "Back to editions"
+    "backToEditions": "Back to editions",
+    "hint": {
+      "basics": "Name it and pick the dates.",
+      "clone": "Start from last year, or from nothing.",
+      "index": "Choose how entry numbers look.",
+      "ranking": "Choose how winners are ranked.",
+      "done": "Your edition is ready."
+    }
   },
   "categories": {
     "title": "Age categories",

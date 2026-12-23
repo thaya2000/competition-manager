@@ -36,12 +36,11 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
 
   return (
     <div>
-      <Stepper className="mb-5" current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
+      <Stepper className="mb-5" current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key], hint: t(`hint.${key}`) }))} />
 
-      <Card>
-        <CardContent className="p-3 sm:p-4">
-          {step === "basics" && (
+      {step === "basics" ? (
             <BasicsForm
+              compact
               editionId={editionId ?? undefined}
               defaults={{ year: defaultYear, name: "", nameTa: null, startDate: "", endDate: "", venue: null, logoUrl: null, avatarUrl: null, memorialText: null, memorialTextTa: null }}
               submitLabel={t("continue")}
@@ -51,49 +50,52 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
               }}
               secondary={<Button type="button" variant="ghost" size="lg" onClick={() => router.push("/setup/edition")}>{t("cancel")}</Button>}
             />
-          )}
-          {step === "clone" && editionId && (
-            <CloneStep targetId={editionId} sources={sources} locale={locale} onDone={() => setStep("index")} onSkip={() => setStep("index")} />
-          )}
-          {step === "index" && editionId && (
-            <SettingsForm
-              editionId={editionId}
-              year={defaultYear}
-              initial={settings}
-              sections={["index"]}
-              submitLabel={t("continue")}
-              onSaved={(v) => {
-                setSettings(v);
-                setStep("ranking");
-              }}
-            />
-          )}
-          {step === "ranking" && editionId && (
-            <SettingsForm
-              editionId={editionId}
-              year={defaultYear}
-              initial={settings}
-              sections={["ranking"]}
-              submitLabel={t("finish")}
-              onSaved={(v) => {
-                setSettings(v);
-                setStep("done");
-              }}
-            />
-          )}
-          {step === "done" && editionId && (
-            <div className="flex flex-col items-center py-6 text-center">
-              <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-success-soft text-success"><PartyPopper className="size-7" aria-hidden /></div>
-              <h2 className="text-xl font-semibold">{t("doneTitle")}</h2>
-              <p className="mt-1 max-w-md text-sm text-muted">{t("doneDesc")}</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-2">
-                <Button asChild size="lg"><Link href="/setup/categories">{t("nextCategories")}</Link></Button>
-                <Button asChild variant="secondary" size="lg"><Link href="/setup/edition">{t("backToEditions")}</Link></Button>
+      ) : (
+        <Card>
+          <CardContent className="p-3 sm:p-4">
+            {step === "clone" && editionId && (
+              <CloneStep targetId={editionId} sources={sources} locale={locale} onDone={() => setStep("index")} onSkip={() => setStep("index")} />
+            )}
+            {step === "index" && editionId && (
+              <SettingsForm
+                editionId={editionId}
+                year={defaultYear}
+                initial={settings}
+                sections={["index"]}
+                submitLabel={t("continue")}
+                onSaved={(v) => {
+                  setSettings(v);
+                  setStep("ranking");
+                }}
+              />
+            )}
+            {step === "ranking" && editionId && (
+              <SettingsForm
+                editionId={editionId}
+                year={defaultYear}
+                initial={settings}
+                sections={["ranking"]}
+                submitLabel={t("finish")}
+                onSaved={(v) => {
+                  setSettings(v);
+                  setStep("done");
+                }}
+              />
+            )}
+            {step === "done" && editionId && (
+              <div className="flex flex-col items-center py-6 text-center">
+                <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-success-soft text-success"><PartyPopper className="size-7" aria-hidden /></div>
+                <h2 className="text-xl font-semibold">{t("doneTitle")}</h2>
+                <p className="mt-1 max-w-md text-sm text-muted">{t("doneDesc")}</p>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  <Button asChild size="lg"><Link href="/setup/categories">{t("nextCategories")}</Link></Button>
+                  <Button asChild variant="secondary" size="lg"><Link href="/setup/edition">{t("backToEditions")}</Link></Button>
+                </div>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

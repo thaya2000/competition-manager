@@ -44,7 +44,8 @@
     "stepOf": "Step {current} of {total}",
     "done": "Completed",
     "current": "Current step",
-    "upcoming": "Upcoming"
+    "upcoming": "Upcoming",
+    "next": "Next: {name}"
   },
   "palette": {
     "title": "Command palette",

@@ -44,12 +44,12 @@ export function Dialog({
         <DialogOverlay />
         <D.Content
           className={cn(
-            "ov-dialog fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[16px] border border-border bg-card shadow-[var(--shadow-lg)]",
+            "ov-dialog fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[24px] border border-border bg-card shadow-[var(--shadow-lg)]",
             widths[size],
             className,
           )}
         >
-          <div className="flex items-start gap-3 px-5 pb-2 pt-5">
+          <div className="ov-head flex items-center gap-3 px-5 py-3">
             <div className="min-w-0 flex-1">
               <D.Title className="text-lg font-semibold">{title}</D.Title>
               {description ? (
@@ -61,15 +61,15 @@ export function Dialog({
             {!hideClose && (
               <D.Close
                 aria-label={t("close")}
-                className="press -mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted [@media(hover:hover)]:hover:bg-primary-soft"
+                className="press -mr-2 flex size-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--muted-foreground)_10%,transparent)] text-muted [@media(hover:hover)]:hover:bg-primary-soft"
               >
                 <X className="size-5" aria-hidden />
               </D.Close>
             )}
           </div>
-          {children && <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">{children}</div>}
+          {children && <div className="ov-body min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>}
           {footer && (
-            <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end [&>*]:min-h-11">
+            <div className="ov-foot flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end [&>*]:min-h-11">
               {footer}
             </div>
           )}

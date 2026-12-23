@@ -31,3 +31,12 @@
 /* Floating panels (bulb hints, calendar): the same glass as the dropdowns. */
 .ov-glass { border: 1px solid color-mix(in oklab, var(--muted-foreground) 18%, transparent); border-radius: 16px; background: var(--card); box-shadow: var(--shadow-lg); }
 @media (prefers-reduced-transparency: reduce) { .ov-glass { background: var(--card); backdrop-filter: none; } }
+
+/* Every pop-up: a title bar, a softly tinted body holding white groups, a button bar that never covers the content. */
+.ov-head { border-bottom: 1px solid color-mix(in oklab, var(--muted-foreground) 16%, transparent); }
+.ov-body { background: var(--background); scrollbar-width: thin; }
+.ov-body .mac-section { padding: 1rem; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.ov-body .mac-actions { bottom: -1rem; width: auto; max-width: none; margin: 1rem -1.25rem -1rem; padding: 0.75rem 1.25rem; border-radius: 0; border-top: 1px solid color-mix(in oklab, var(--muted-foreground) 16%, transparent); background: var(--card); box-shadow: none; }
+/* One shape for every pop-up: capsule buttons, soft fields. */
+.ov-foot .press, .ov-body .mac-actions .press { border-radius: 999px; }
+.ov-body input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), .ov-body textarea, .ov-body select { border-radius: 12px; }

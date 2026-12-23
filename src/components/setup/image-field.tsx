@@ -29,19 +29,19 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
     setEditing(true);
   };
   return (
-    <div>
-      <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{label} <InfoHint>{hint}</InfoHint></p>
+    <div className="flex flex-col rounded-[16px] border border-border bg-[color-mix(in_oklab,var(--muted-foreground)_5%,transparent)] p-3">
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">{label} <InfoHint>{hint}</InfoHint></p>
       {removed && <input type="hidden" name={removeName} value="1" />}
-      <div className="flex items-center gap-4">
-        <div className={cn("flex size-16 shrink-0 items-center justify-center overflow-hidden border border-dashed border-border bg-primary-soft text-muted", round ? "rounded-full" : "rounded-[12px]")}>
+      <div className="flex flex-1 flex-col items-center gap-3">
+        <div className={cn("flex size-24 shrink-0 items-center justify-center overflow-hidden border bg-card text-muted shadow-[var(--shadow-lg)]", preview && !removed ? "border-border" : "border-dashed border-border", round || circle ? "rounded-full" : "rounded-[20px]")}>
           {preview && !removed ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt={alt} className="size-full object-contain" />
+            <img src={preview} alt={alt} className={cn("size-full", circle ? "object-cover object-top" : "object-contain")} />
           ) : (
             <ImagePlus className="size-6" aria-hidden />
           )}
         </div>
-        <div className="min-w-0 space-y-2">
+        <div className="mt-auto w-full space-y-2">
           <input
             ref={fileRef}
             id={name}
@@ -63,7 +63,7 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
               }
             }}
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-center gap-1">
             <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button>
             {preview && !removed && !editing && !isSvg && (
               <Button type="button" variant="ghost" onClick={() => {
@@ -79,7 +79,7 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
               </Button>
             )}
           </div>
-          {error && <p className="text-xs text-danger" role="alert">{error}</p>}
+          {error && <p className="text-center text-xs text-danger" role="alert">{error}</p>}
         </div>
       </div>
       {editing && source && (

@@ -117,7 +117,7 @@ export function CurrentEditionCard({ edition, locale }: { edition: EditionView; 
       />
 
       <Dialog open={editing} onOpenChange={setEditing} size="lg" title={t("editTitle")}>
-        <div className="pb-3">
+        <div>
           <BasicsForm
             editionId={edition.id}
             defaults={{ year: edition.year, name: edition.name, nameTa: edition.nameTa, startDate: edition.startDate ?? "", endDate: edition.endDate ?? "", venue: edition.venue, logoUrl: edition.logoUrl, avatarUrl: edition.avatarUrl, memorialText: edition.memorialText, memorialTextTa: edition.memorialTextTa }}

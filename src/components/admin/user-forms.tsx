@@ -84,7 +84,7 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
           </div>
           {d.kind === "create" && <PasswordField id="u-pw" label={t("tempPassword")} value={pw} onChange={setPw} />}
           {err && <p role="alert" className="text-sm text-danger">{err}</p>}
-          <div className="flex justify-end gap-2 pt-1">
+          <div className="mac-actions flex justify-end gap-2">
             <Button type="button" variant="ghost" className="h-11" onClick={close}>{t("cancel")}</Button>
             <Button type="submit" className="h-11" loading={pending} disabled={d.kind === "create" && pw.length < 10}>{d.kind === "create" ? t("create") : t("saveChanges")}</Button>
           </div>
@@ -94,7 +94,7 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(() => resetUserPassword({ id: d.user.id, password: pw })); }}>
           <PasswordField id="r-pw" label={t("newPassword")} value={pw} onChange={setPw} />
           {err && <p role="alert" className="text-sm text-danger">{err}</p>}
-          <div className="flex justify-end gap-2 pt-1">
+          <div className="mac-actions flex justify-end gap-2">
             <Button type="button" variant="ghost" className="h-11" onClick={close}>{t("cancel")}</Button>
             <Button type="submit" className="h-11" loading={pending} disabled={pw.length < 10}>{t("resetPassword")}</Button>
           </div>
@@ -103,7 +103,7 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
       {d && d.kind === "active" && (
         <div className="space-y-4">
           {err && <p role="alert" className="text-sm text-danger">{err}</p>}
-          <div className="flex justify-end gap-2">
+          <div className="mac-actions flex justify-end gap-2">
             <Button type="button" variant="ghost" className="h-11" onClick={close}>{t("cancel")}</Button>
             <Button type="button" className="h-11" variant={d.active ? "primary" : "danger"} loading={pending} onClick={() => run(() => setUserActive({ id: d.user.id, active: d.active }))}>{d.active ? t("reactivate") : t("deactivate")}</Button>
           </div>

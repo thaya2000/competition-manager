@@ -118,7 +118,7 @@ export function Sheet({
                 <span className="h-1.5 w-10 rounded-full bg-border" />
               </div>
             )}
-            <div className="flex items-start gap-3 px-5 pb-2 pt-3">
+            <div className="ov-head flex items-start gap-3 px-5 pb-3 pt-3">
               <div className="min-w-0 flex-1">
                 <D.Title className="text-lg font-semibold">{title}</D.Title>
                 {description ? (
@@ -135,9 +135,9 @@ export function Sheet({
               </D.Close>
             </div>
           </div>
-          {children && <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3">{children}</div>}
+          {children && <div className="ov-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>}
           {footer && (
-            <div className="pb-safe flex flex-col-reverse gap-2 border-t border-border px-5 pt-4 sm:flex-row sm:justify-end [&>*]:min-h-11">
+            <div className="ov-foot pb-safe flex flex-col-reverse gap-2 border-t border-border px-5 pt-4 sm:flex-row sm:justify-end [&>*]:min-h-11">
               {footer}
             </div>
           )}

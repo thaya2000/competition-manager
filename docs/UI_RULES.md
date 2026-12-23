@@ -15,6 +15,17 @@ Every screen follows these. Build from the shared pieces, so a fix lands everywh
 9. **Say it once.** No repeated words or numbers. Name an edition with `editionLabel`, which adds the year only if the name lacks it.
 10. **Changes are smooth.** A change of the whole screen, such as the language, cross-fades (the View Transitions API, as in `src/i18n/provider.tsx`) and is instant under reduced motion.
 11. **Usable.** 44px touch targets, keyboard works, hover effects only under `(hover: hover)`, both languages, dark and light, reduced motion and transparency respected.
+12. **Good first impression.** Calm and even: equal tiles side by side, aligned edges, generous and regular spacing, one main button per view. Nothing overlaps, is cut off or is left ragged. Look at every changed screen on a phone and a desktop before release.
+
+## Pop-ups
+
+Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its own.
+
+- **Three layers:** title bar, a softly tinted body, a button bar. The buttons never cover content.
+- **Buttons** go in the `footer` prop. A form that owns its submit button puts it in a `.mac-actions` row.
+- **Groups** are `.mac-section` white cards with a short title. One subject each.
+- **Long text** fields are full width in their column, never a box so small it needs its own scrollbar.
+- **Pictures** use `ImageField`: a tile with a large preview in the shape it will be shown, buttons under it.
 
 ## Not moved over yet
 

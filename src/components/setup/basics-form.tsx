@@ -61,16 +61,18 @@ export function BasicsForm({
       {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
       <fieldset className="mac-section">
       <legend>{t("section.name")}</legend>
-      <div className="grid gap-3 sm:grid-cols-[6rem_1fr_1fr]">
+      <div className="grid gap-3 sm:grid-cols-[6rem_1fr]">
         <Field label={t("year")} htmlFor="year" error={fe("year")}>
           <Input id="year" name="year" type="number" inputMode="numeric" className="nums" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
         </Field>
         <Field label={t("name")} htmlFor="name" error={fe("name")}>
           <Input id="name" name="name" className="h-10 pointer-coarse:h-11" defaultValue={defaults.name} required maxLength={120} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
         </Field>
+      <div className="sm:col-start-2">
       <Field label={t("nameTa")} htmlFor="nameTa" hint={t("nameTaHint")} error={fe("nameTa")}>
         <Input id="nameTa" name="nameTa" lang="ta" className="h-10 pointer-coarse:h-11" defaultValue={defaults.nameTa ?? ""} maxLength={120} />
       </Field>
+      </div>
       </div>
       </fieldset>
       <fieldset className="mac-section">
@@ -97,6 +99,9 @@ export function BasicsForm({
           <Textarea className="min-h-16" id="memorialTextTa" name="memorialTextTa" lang="ta" defaultValue={defaults.memorialTextTa ?? ""} maxLength={300} />
         </Field>
       </div>
+      </fieldset>
+      <fieldset className="mac-section">
+      <legend>{t("section.pictures")}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} error={fe("logo")} circle />
         <ImageField name="avatar" removeName="removeAvatar" label={t("avatar")} hint={t("avatarHint")} alt={t("avatarAlt")} current={defaults.avatarUrl} error={fe("avatar")} round />

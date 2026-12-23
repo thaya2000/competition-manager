@@ -73,7 +73,16 @@
     "noEdition": "No edition",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "new": "New",
+    "newEdition": "New edition",
+    "account": "Your account",
+    "fullScreen": "Full screen",
+    "exitFullScreen": "Exit full screen",
+    "offline": "No internet",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeAuto": "Auto"
   },
   "login": {
     "capsLock": "Caps Lock is on",

@@ -53,6 +53,7 @@
 /* A dropdown sitting inside a capsule, which already draws the edge. */
 .mac-shell select.mac-bare { border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
 .mac-crest { color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1.5px color-mix(in oklab, #e0b257 70%, transparent); }
+.mac-add { color: #fff; background: linear-gradient(135deg, #5b63f0, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(67 56 202 / 0.9); }
 .mac-seg { border-radius: 999px; color: var(--muted-foreground); transition: background-color 150ms, color 150ms; }
 .mac-seg[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #5b63f0, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 12px -8px rgb(67 56 202 / 0.9); }
 

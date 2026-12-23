@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createElement, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Menu, X, UserRound, CalendarDays } from "lucide-react";
+import { Search, Trophy, LogOut, PanelLeftClose, PanelLeftOpen, Menu, X, CalendarDays } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command-palette";
+import { AccountMenu, Offline, QuickAdd, ThemeSwitch, type Theme } from "@/components/shell/top-actions";
 import { apiPost } from "@/lib/api/client";
 
 type Props = {
@@ -24,7 +25,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<Theme | null>(null);
   const [, start] = useTransition();
   const edition = editions.find((e) => e.id === currentEditionId);
 
@@ -41,22 +42,27 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   useEffect(() => {
     try {
       const saved = localStorage.getItem("cm_theme");
-      const d = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      setDark(d);
+      setTheme(saved === "light" || saved === "dark" ? saved : "auto");
       const pref = localStorage.getItem("cm_sidebar");
       setCollapsed(pref ? pref === "1" : matchMedia("(max-width: 1023px)").matches);
     } catch {}
   }, []);
   useEffect(() => { setDrawer(false); }, [pathname]);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-  }, [dark]);
+    if (!theme) return;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => { document.documentElement.dataset.theme = theme === "auto" ? (system.matches ? "dark" : "light") : theme; };
+    apply();
+    system.addEventListener("change", apply);
+    return () => system.removeEventListener("change", apply);
+  }, [theme]);
 
-  const toggleTheme = () => {
-    setDark((d) => {
-      try { localStorage.setItem("cm_theme", d ? "light" : "dark"); } catch {}
-      return !d;
-    });
+  const chooseTheme = (next: Theme) => {
+    setTheme(next);
+    try {
+      if (next === "auto") localStorage.removeItem("cm_theme");
+      else localStorage.setItem("cm_theme", next);
+    } catch {}
   };
   const toggleSidebar = () =>
     setCollapsed((c) => {
@@ -106,7 +112,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   );
 
   const iconBtn = "press flex size-11 items-center justify-center rounded-full text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
-  /** Both languages side by side, the current one lifted, then light or dark. */
+  /** Both languages side by side, the current one lifted. */
   const tools = (
     <div className="mac-control flex h-12 items-center gap-1 p-1">
       {(["en", "ta"] as const).map((l) => (
@@ -120,10 +126,6 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           {l === "en" ? "EN" : "தமிழ்"}
         </button>
       ))}
-      <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
-      <button className={cn(iconBtn, "relative after:absolute after:-inset-0.5 sm:size-10")} onClick={toggleTheme} aria-label={t("shell.theme")} title={t("shell.theme")}>
-        {dark ? <Sun className="size-[18px] text-[#f0b44c]" /> : <Moon className="size-[18px] text-primary" />}
-      </button>
     </div>
   );
   const signOutBtn = (
@@ -155,6 +157,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             {nav(false)}
             <div className="border-t border-border p-3 pb-safe">
               <p className="px-1 pb-2 text-sm"><span className="font-medium">{user.name}</span> <span className="text-muted">· {t(`roles.${user.role}`)}</span></p>
+              <div className="pb-2"><ThemeSwitch theme={theme ?? "auto"} onChange={chooseTheme} /></div>
               <div className="flex items-center gap-2">
                 {tools}
                 <div className="flex-1" />
@@ -197,17 +200,11 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           </button>
           <div className="hidden flex-1 lg:block" />
           <button className={cn(iconBtn, "mac-control shrink-0 lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
+          <Offline />
           <div className="hidden shrink-0 items-center gap-2 sm:flex sm:gap-3">
+            <QuickAdd role={user.role} />
             {tools}
-            {/* Who is signed in and the way out, as one capsule. */}
-            <div className="mac-control flex h-12 items-center gap-2.5 p-1 xl:pl-1.5">
-              <span className="mac-crest hidden size-9 shrink-0 items-center justify-center rounded-full xl:flex"><UserRound className="size-[18px]" aria-hidden /></span>
-              <div className="hidden leading-none xl:block">
-                <p className="whitespace-nowrap text-[0.8125rem] font-semibold">{user.name}</p>
-                <p className="mt-1 whitespace-nowrap text-[0.6875rem] text-muted">{t(`roles.${user.role}`)}</p>
-              </div>
-              {signOutBtn}
-            </div>
+            <AccountMenu user={user} theme={theme ?? "auto"} onTheme={chooseTheme} onSignOut={() => start(logout)} />
           </div>
         </header>
         <main id="main" className="mac-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">

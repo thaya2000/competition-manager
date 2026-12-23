@@ -188,7 +188,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           </div>
           <div className="hidden flex-1 sm:block" />
           <button
-            className="mac-control press hidden h-12 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap pl-1.5 pr-3 text-sm text-muted lg:flex xl:min-w-[320px]"
+            className="mac-control press hidden h-12 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap pl-1.5 pr-3 text-sm text-muted lg:flex xl:min-w-[220px]"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           >
             <span className="mac-crest flex size-9 shrink-0 items-center justify-center rounded-full" aria-hidden><Search className="size-4" /></span>

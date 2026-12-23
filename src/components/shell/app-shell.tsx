@@ -13,7 +13,7 @@ import { AccountMenu, Offline, QuickAdd, ThemeButton, ThemeSwitch, type Theme } 
 import { apiPost } from "@/lib/api/client";
 
 type Props = {
-  user: { name: string; role: Role };
+  user: { name: string; email: string; role: Role };
   locale: string;
   editions: { id: string; label: string; logo: string | null; portrait: boolean }[];
   currentEditionId: string | null;

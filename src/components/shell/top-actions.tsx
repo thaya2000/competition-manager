@@ -93,7 +93,7 @@ export function ThemeButton({ theme, onChange }: { theme: Theme; onChange: (t: T
 
 const never = () => () => {};
 
-export function AccountMenu({ user, onSignOut }: { user: { name: string; role: Role }; onSignOut: () => void }) {
+export function AccountMenu({ user, onSignOut }: { user: { name: string; email: string; role: Role }; onSignOut: () => void }) {
   const t = useTranslations("common");
   const [full, setFull] = useState(false);
   const canFull = useSyncExternalStore(never, () => document.fullscreenEnabled, () => false);
@@ -111,21 +111,25 @@ export function AccountMenu({ user, onSignOut }: { user: { name: string; role: R
         </button>
       </P.Trigger>
       <P.Portal>
-        <P.Content align="end" sideOffset={8} collisionPadding={8} className={panel}>
-          <div className="flex items-center gap-3 rounded-[12px] bg-primary-soft px-2 py-2.5">
+        <P.Content align="end" sideOffset={8} collisionPadding={8} className={cn(panel, "w-72")}>
+          {/* Who, then what can be done, then the way out. */}
+          <div className="flex items-center gap-3 px-2 py-2.5">
             <span className="mac-badge size-10 text-sm" aria-hidden>{initials(user.name)}</span>
-            <div className="min-w-0 leading-tight">
+            <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="mt-0.5 text-xs text-muted">{t(`roles.${user.role}`)}</p>
+              <p className="mt-0.5 truncate text-xs text-muted" title={user.email}>{user.email}</p>
+              <p className="mt-1.5 inline-block rounded-full bg-primary-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-primary">{t(`roles.${user.role}`)}</p>
             </div>
           </div>
-          <div className="mt-1.5">
-            {canFull && (
+          {canFull && (
+            <div className="border-t border-border py-1.5">
               <button onClick={toggleFull} className={row}>
                 <span className={slot}>{full ? <Minimize className="size-[18px] text-primary" aria-hidden /> : <Maximize className="size-[18px] text-primary" aria-hidden />}</span>
                 {full ? t("shell.exitFullScreen") : t("shell.fullScreen")}
               </button>
-            )}
+            </div>
+          )}
+          <div className="border-t border-border pt-1.5">
             <button onClick={onSignOut} className={cn(row, "text-danger")}><span className={slot}><LogOut className="size-[18px]" aria-hidden /></span>{t("shell.signOut")}</button>
           </div>
         </P.Content>

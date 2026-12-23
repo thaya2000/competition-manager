@@ -87,6 +87,11 @@
 .mac-stop[data-state="active"] { scale: 1.16; color: #fff; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 8px color-mix(in oklab, var(--primary) 18%, transparent), 0 16px 24px -10px rgb(67 56 202 / 0.8); }
 @media (prefers-reduced-motion: reduce) { .mac-stop { transition: none; } }
 
+/* The journey's later steps match the first: the heading names them, the way on sits bottom right. */
+.mac-journey h2[id^="sec-"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mac-journey .mac-form-end { justify-content: flex-end; }
+.mac-journey .press.bg-primary { border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(67 56 202 / 0.9); }
+
 /* Optional fields, closed until wanted. */
 .mac-compact { padding: 1rem; border-radius: 28px; background: color-mix(in oklab, var(--card) 82%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 12%, transparent), 0 30px 50px -34px rgb(40 30 120 / 0.55); }
 .mac-compact .mac-section { border: 0; background: transparent; box-shadow: none; padding: 0.25rem 0.25rem 0.5rem; }

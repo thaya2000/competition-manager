@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -34,8 +34,14 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
   const [settings, setSettings] = useState<SettingsValues>(DEFAULT_SETTINGS);
   const idx = STEPS.indexOf(step);
 
+  // A new step starts from its path and heading, wherever the last button was.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (step !== "basics") top.current?.scrollIntoView({ block: "start" });
+  }, [step]);
+
   return (
-    <div>
+    <div ref={top} className="scroll-mt-24">
       <Stepper current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
       <h1 className="mb-4 mt-4 text-center text-[1.6rem] font-semibold tracking-tight sm:text-[1.9rem]">{t(`heading.${step}`)}</h1>
 
@@ -52,7 +58,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
               secondary={<Button type="button" variant="ghost" size="lg" onClick={() => router.push("/setup/edition")}>{t("cancel")}</Button>}
             />
       ) : (
-        <Card>
+        <Card className="mac-journey">
           <CardContent className="p-3 sm:p-4">
             {step === "clone" && editionId && (
               <CloneStep targetId={editionId} sources={sources} locale={locale} onDone={() => setStep("index")} onSkip={() => setStep("index")} />

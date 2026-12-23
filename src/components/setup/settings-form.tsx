@@ -88,7 +88,7 @@ export function SettingsForm({
           </div>
         </section>
       )}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mac-form-end flex flex-wrap items-center gap-2">
         {secondary}
         <Button type="submit" size="lg" loading={pending} disabled={!dirty && !submitLabel}>
           {!submitLabel && !dirty ? <Check /> : null}

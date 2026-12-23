@@ -195,11 +195,13 @@ export function ShellSkeleton() {
         <div className="flex h-16 shrink-0 items-center gap-3 px-4 md:px-0">
           <Skeleton className="h-12 w-72 max-w-[50vw] rounded-full" />
           <div className="hidden flex-1 sm:block" />
-          <Skeleton className="hidden h-12 w-72 rounded-full lg:block" />
+          <Skeleton className="hidden h-12 w-64 rounded-full min-[1400px]:block" />
           <div className="flex-1" />
+          <Skeleton className="size-12 shrink-0 rounded-full min-[1400px]:hidden" />
           <Skeleton className="hidden size-12 shrink-0 rounded-full sm:block 2xl:w-24" />
           <Skeleton className="hidden h-12 w-32 shrink-0 rounded-full sm:block" />
-          <Skeleton className="hidden h-12 w-[4.5rem] shrink-0 rounded-full sm:block" />
+          <Skeleton className="hidden size-12 shrink-0 rounded-full sm:block" />
+          <Skeleton className="hidden size-12 shrink-0 rounded-full sm:block" />
         </div>
         <div className="min-h-0 flex-1 overflow-hidden"><div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-5"><PageSkeleton whole /></div></div>
       </div>

@@ -9,7 +9,7 @@ import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command-palette";
-import { AccountMenu, Offline, QuickAdd, ThemeSwitch, type Theme } from "@/components/shell/top-actions";
+import { AccountMenu, Offline, QuickAdd, ThemeButton, ThemeSwitch, type Theme } from "@/components/shell/top-actions";
 import { apiPost } from "@/lib/api/client";
 
 type Props = {
@@ -191,20 +191,21 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           </div>
           <div className="hidden flex-1 sm:block" />
           <button
-            className="mac-control press hidden h-12 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap pl-1.5 pr-3 text-sm text-muted lg:flex lg:shrink-[8] xl:min-w-[11rem]"
+            className="mac-control press hidden h-12 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap pl-1.5 pr-3 text-sm text-muted min-[1400px]:flex min-[1400px]:min-w-[12rem] min-[1400px]:shrink-[8]"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           >
             <span className="mac-crest flex size-9 shrink-0 items-center justify-center rounded-full" aria-hidden><Search className="size-4" /></span>
             <span className="min-w-0 flex-1 truncate text-left">{t("shell.search")}</span>
             <kbd className="rounded-[7px] border border-border bg-card/70 px-2 py-0.5 text-xs shadow-sm">Ctrl K</kbd>
           </button>
-          <div className="hidden flex-1 lg:block" />
-          <button className={cn(iconBtn, "mac-control shrink-0 lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
+          <div className="hidden flex-1 min-[1400px]:block" />
+          <button className={cn(iconBtn, "mac-control shrink-0 sm:size-12 min-[1400px]:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
           <Offline />
           <div className="hidden shrink-0 items-center gap-2 sm:flex sm:gap-3">
             <QuickAdd role={user.role} />
             {tools}
-            <AccountMenu user={user} theme={theme ?? "auto"} onTheme={chooseTheme} onSignOut={() => start(logout)} />
+            <ThemeButton theme={theme ?? "auto"} onChange={chooseTheme} />
+            <AccountMenu user={user} onSignOut={() => start(logout)} />
           </div>
         </header>
         <main id="main" className="mac-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">

@@ -158,7 +158,6 @@
   "wizard": {
     "title": "New edition",
     "description": "A few steps and the edition is ready for categories and registration.",
-    "progress": "Setup progress",
     "step": {
       "basics": "Basics",
       "clone": "Clone",
@@ -166,7 +165,6 @@
       "ranking": "Ranking",
       "done": "Done"
     },
-    "stepOf": "Step {n} of {total}: {name}",
     "continue": "Continue",
     "cancel": "Cancel",
     "finish": "Finish setup",

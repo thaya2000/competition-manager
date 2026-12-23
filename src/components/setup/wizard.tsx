@@ -4,16 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, PartyPopper } from "lucide-react";
+import { PartyPopper, Copy, Flag, Hash, PencilLine, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CloneSource } from "@/lib/api/setup-types";
 import { BasicsForm } from "./basics-form";
+import { Stepper } from "@/components/stepper";
 import { CloneStep } from "./clone-step";
 import { SettingsForm, type SettingsValues } from "./settings-form";
 
 const STEPS = ["basics", "clone", "index", "ranking", "done"] as const;
 type Step = (typeof STEPS)[number];
+const ICONS = { basics: PencilLine, clone: Copy, index: Hash, ranking: Trophy, done: Flag };
 
 const DEFAULT_SETTINGS: SettingsValues = {
   indexPattern: "{YY}-{CAT}-{SEQ:4}",
@@ -34,22 +36,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
 
   return (
     <div>
-      <ol className="mac-pane mac-steps mb-5 flex items-center gap-2" aria-label={t("progress")}>
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex flex-auto items-center gap-2 last:flex-none" aria-current={i === idx ? "step" : undefined}>
-            <span
-              className={`nums flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                i < idx ? "bg-primary text-primary-fg" : i === idx ? "bg-primary-soft text-primary ring-2 ring-primary" : "bg-border/60 text-muted"
-              }`}
-            >
-              {i < idx ? <Check className="size-4" aria-hidden /> : i + 1}
-            </span>
-            <span className={`hidden whitespace-nowrap text-sm lg:block ${i === idx ? "font-semibold" : "text-muted"}`}>{t(`step.${s}`)}</span>
-            {i < STEPS.length - 1 && <span className={`h-0.5 min-w-4 flex-1 rounded-full ${i < idx ? "bg-primary" : "bg-border"}`} aria-hidden />}
-          </li>
-        ))}
-      </ol>
-      <p className="mb-3 text-sm font-medium text-muted lg:hidden">{t("stepOf", { n: idx + 1, total: STEPS.length, name: t(`step.${step}`) })}</p>
+      <Stepper className="mb-5" current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
 
       <Card>
         <CardContent className="p-3 sm:p-4">

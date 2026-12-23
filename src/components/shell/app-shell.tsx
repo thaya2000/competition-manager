@@ -175,7 +175,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           <div className="mac-control flex h-12 min-w-0 flex-1 items-center gap-1 pl-1.5 sm:max-w-[32rem] sm:flex-initial">
             <span className="mac-crest flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full" aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, already small */}
-              {edition?.logo ? <img src={edition.logo} alt="" className={cn("size-full object-cover", edition.portrait && "origin-top scale-150")} /> : <CalendarDays className="size-[18px]" />}
+              {edition?.logo ? <img src={edition.logo} alt="" className={cn("size-full object-cover", edition.portrait && "origin-top scale-125 object-top")} /> : <CalendarDays className="size-[18px]" />}
             </span>
             <label className="sr-only" htmlFor="edition-switch">{t("shell.edition")}</label>
             <select

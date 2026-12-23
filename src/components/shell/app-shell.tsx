@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createElement, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Languages, Menu, X, UserRound } from "lucide-react";
+import { Search, Trophy, Moon, Sun, LogOut, PanelLeftClose, PanelLeftOpen, Menu, X, UserRound, CalendarDays } from "lucide-react";
 import { NAV } from "@/lib/nav";
 import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ import { apiPost } from "@/lib/api/client";
 type Props = {
   user: { name: string; role: Role };
   locale: string;
-  editions: { id: string; label: string }[];
+  editions: { id: string; label: string; logo: string | null; portrait: boolean }[];
   currentEditionId: string | null;
   children: React.ReactNode;
 };
@@ -26,6 +26,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   const [drawer, setDrawer] = useState(false);
   const [dark, setDark] = useState(false);
   const [, start] = useTransition();
+  const edition = editions.find((e) => e.id === currentEditionId);
 
   /** Changes a cookie on the server; the write event reloads what depends on it. */
   const change = (path: string, body?: unknown) =>
@@ -105,23 +106,28 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
   );
 
   const iconBtn = "press flex size-11 items-center justify-center rounded-full text-muted [@media(hover:hover)]:hover:bg-primary-soft sm:size-10";
-  const langBtn = (
-    <button
-      className="mac-control press flex h-11 items-center gap-2 px-4 text-sm font-medium sm:h-10"
-      onClick={() => change("/api/shell/set-locale", { locale: locale === "ta" ? "en" : "ta" })}
-    >
-      <Languages className="size-4" aria-hidden />
-      <span lang={locale === "ta" ? "en" : "ta"}>{locale === "ta" ? "EN" : "தமிழ்"}</span>
-      <span className="sr-only">{t("shell.language")}</span>
-    </button>
-  );
-  const themeBtn = (
-    <button className={cn(iconBtn, "mac-control text-foreground")} onClick={toggleTheme} aria-label={t("shell.theme")}>
-      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
-    </button>
+  /** Both languages side by side, the current one lifted, then light or dark. */
+  const tools = (
+    <div className="mac-control flex h-12 items-center gap-1 p-1">
+      {(["en", "ta"] as const).map((l) => (
+        <button
+          key={l}
+          lang={l}
+          aria-pressed={locale === l}
+          onClick={() => locale !== l && change("/api/shell/set-locale", { locale: l })}
+          className="mac-seg press relative h-10 min-w-11 px-3 text-[0.8125rem] font-semibold after:absolute after:-inset-y-0.5 after:inset-x-0"
+        >
+          {l === "en" ? "EN" : "தமிழ்"}
+        </button>
+      ))}
+      <span className="mx-0.5 h-5 w-px bg-border" aria-hidden />
+      <button className={cn(iconBtn, "relative after:absolute after:-inset-0.5 sm:size-10")} onClick={toggleTheme} aria-label={t("shell.theme")} title={t("shell.theme")}>
+        {dark ? <Sun className="size-[18px] text-[#f0b44c]" /> : <Moon className="size-[18px] text-primary" />}
+      </button>
+    </div>
   );
   const signOutBtn = (
-    <button className={cn(iconBtn, "relative after:absolute after:-inset-1 sm:size-8")} onClick={() => start(logout)} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
+    <button className={cn(iconBtn, "relative after:absolute after:-inset-0.5 sm:size-10")} onClick={() => start(logout)} aria-label={t("shell.signOut")} title={t("shell.signOut")}>
       <LogOut className="size-[18px]" />
     </button>
   );
@@ -150,8 +156,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             <div className="border-t border-border p-3 pb-safe">
               <p className="px-1 pb-2 text-sm"><span className="font-medium">{user.name}</span> <span className="text-muted">· {t(`roles.${user.role}`)}</span></p>
               <div className="flex items-center gap-2">
-                {langBtn}
-                {themeBtn}
+                {tools}
                 <div className="flex-1" />
                 {signOutBtn}
               </div>
@@ -161,34 +166,42 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
       )}
 
       <div className="flex min-w-0 flex-1 flex-col md:gap-3">
-        <header className="mac-pane no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 px-3 pt-safe sm:gap-3 sm:px-4 md:rounded-[24px]">
+        <header className="mac-pane mac-bar no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 px-3 pt-safe sm:gap-3 sm:px-4 md:rounded-[24px] md:px-0">
           <button className={cn(iconBtn, "-ml-2 md:hidden")} aria-label={t("nav.more")} onClick={() => setDrawer(true)}><Menu className="size-5" /></button>
-          <label className="sr-only" htmlFor="edition-switch">{t("shell.edition")}</label>
-          <select
-            id="edition-switch"
-            value={currentEditionId ?? ""}
-            onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
-            className="mac-control h-11 min-w-0 max-w-[60vw] flex-1 truncate px-4 text-sm font-semibold sm:h-10 sm:max-w-[30rem] sm:flex-initial"
-          >
-            {/* Lets a long name end in "…" where the styled dropdown is supported; ignored elsewhere. */}
-            <button type="button" tabIndex={-1}>{createElement("selectedcontent")}</button>
-            {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
-            {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
-          </select>
+          <div className="mac-control flex h-12 min-w-0 flex-1 items-center gap-1 pl-1.5 sm:max-w-[32rem] sm:flex-initial">
+            <span className="mac-crest flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full" aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, already small */}
+              {edition?.logo ? <img src={edition.logo} alt="" className={cn("size-full object-cover", edition.portrait && "origin-top scale-150")} /> : <CalendarDays className="size-[18px]" />}
+            </span>
+            <label className="sr-only" htmlFor="edition-switch">{t("shell.edition")}</label>
+            <select
+              id="edition-switch"
+              value={currentEditionId ?? ""}
+              onChange={(e) => change(`/api/shell/editions/${e.target.value}/set-edition`)}
+              className="mac-bare h-11 min-w-0 flex-1 truncate pl-2 text-sm font-semibold"
+            >
+              {/* Lets a long name end in "…" where the styled dropdown is supported; ignored elsewhere. */}
+              <button type="button" tabIndex={-1}>{createElement("selectedcontent")}</button>
+              {editions.length === 0 && <option value="">{t("shell.noEdition")}</option>}
+              {editions.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+            </select>
+          </div>
+          <div className="hidden flex-1 sm:block" />
           <button
-            className="mac-control press hidden h-10 min-w-0 items-center overflow-hidden whitespace-nowrap xl:min-w-[240px] gap-2 px-4 text-sm text-muted lg:flex"
+            className="mac-control press hidden h-12 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap pl-1.5 pr-3 text-sm text-muted lg:flex xl:min-w-[320px]"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
           >
-            <Search className="size-4" aria-hidden /><span className="min-w-0 flex-1 truncate text-left">{t("shell.search")}</span><kbd className="rounded border border-border px-1.5 text-xs">Ctrl K</kbd>
+            <span className="mac-crest flex size-9 shrink-0 items-center justify-center rounded-full" aria-hidden><Search className="size-4" /></span>
+            <span className="min-w-0 flex-1 truncate text-left">{t("shell.search")}</span>
+            <kbd className="rounded-[7px] border border-border bg-card/70 px-2 py-0.5 text-xs shadow-sm">Ctrl K</kbd>
           </button>
-          <div className="hidden flex-1 sm:block" />
-          <button className={cn(iconBtn, "lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
+          <div className="hidden flex-1 lg:block" />
+          <button className={cn(iconBtn, "mac-control shrink-0 lg:hidden")} aria-label={t("search")} onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}><Search className="size-[18px]" /></button>
           <div className="hidden shrink-0 items-center gap-2 sm:flex sm:gap-3">
-            {langBtn}
-            {themeBtn}
+            {tools}
             {/* Who is signed in and the way out, as one capsule. */}
-            <div className="mac-control flex h-11 items-center gap-2.5 p-1 sm:h-10 xl:pl-1">
-              <span className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary xl:flex"><UserRound className="size-4" aria-hidden /></span>
+            <div className="mac-control flex h-12 items-center gap-2.5 p-1 xl:pl-1.5">
+              <span className="mac-crest hidden size-9 shrink-0 items-center justify-center rounded-full xl:flex"><UserRound className="size-[18px]" aria-hidden /></span>
               <div className="hidden leading-none xl:block">
                 <p className="whitespace-nowrap text-[0.8125rem] font-semibold">{user.name}</p>
                 <p className="mt-1 whitespace-nowrap text-[0.6875rem] text-muted">{t(`roles.${user.role}`)}</p>

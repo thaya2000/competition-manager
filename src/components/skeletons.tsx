@@ -192,10 +192,13 @@ export function ShellSkeleton() {
         {many(10).map((i) => <div key={i} className="flex items-center gap-3 py-1"><Skeleton className="size-7 rounded-[8px]" /><Line w={i % 3 ? "w-28" : "w-36"} h="h-3.5" /></div>)}
       </div>
       <div className="flex min-w-0 flex-1 flex-col md:gap-3">
-        <div className="mac-pane flex h-16 shrink-0 items-center gap-3 px-4 md:rounded-[24px]">
-          <Btn w="w-64" /><div className="hidden lg:block"><Btn w="w-60" /></div>
+        <div className="flex h-16 shrink-0 items-center gap-3 px-4 md:px-0">
+          <Skeleton className="h-12 w-72 max-w-[50vw] rounded-full" />
+          <div className="hidden flex-1 sm:block" />
+          <Skeleton className="hidden h-12 w-72 rounded-full lg:block" />
           <div className="flex-1" />
-          <Skeleton className="size-10 shrink-0 rounded-full" /><Skeleton className="size-10 shrink-0 rounded-full" />
+          <Skeleton className="hidden h-12 w-40 shrink-0 rounded-full sm:block" />
+          <Skeleton className="size-12 shrink-0 rounded-full xl:w-40" />
         </div>
         <div className="min-h-0 flex-1 overflow-hidden"><div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-5"><PageSkeleton whole /></div></div>
       </div>

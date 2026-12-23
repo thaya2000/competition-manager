@@ -10,6 +10,7 @@ import { can, type Role } from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
 import { CommandPalette, OPEN_PALETTE_EVENT } from "@/components/command-palette";
 import { AccountMenu, Offline, QuickAdd, ThemeButton, ThemeSwitch, type Theme } from "@/components/shell/top-actions";
+import { switchLocale } from "@/i18n/switch";
 import { apiPost } from "@/lib/api/client";
 
 type Props = {
@@ -120,7 +121,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           key={l}
           lang={l}
           aria-pressed={locale === l}
-          onClick={() => locale !== l && change("/api/shell/set-locale", { locale: l })}
+          onClick={() => locale !== l && void switchLocale(l)}
           className="mac-seg press relative h-10 min-w-11 px-3 text-[0.8125rem] font-semibold after:absolute after:-inset-y-0.5 after:inset-x-0"
         >
           {l === "en" ? "EN" : "தமிழ்"}

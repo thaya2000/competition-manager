@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import * as P from "@radix-ui/react-popover";
 import { useTranslations } from "next-intl";
 import { CalendarPlus, Check, FileUp, LogOut, Monitor, Moon, Plus, Sun, UserPlus, WifiOff } from "lucide-react";

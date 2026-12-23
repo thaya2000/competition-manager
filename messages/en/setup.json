@@ -84,7 +84,7 @@
     "removeLogo": "Remove",
     "logoHint": "PNG, JPG, WebP or SVG, up to 2 MB.",
     "avatar": "Website icon",
-    "avatarHint": "The small picture on the browser tab. Without one, the logo is used.",
+    "avatarHint": "The small picture on the browser tab. Without one, the medal is used.",
     "avatarAlt": "Website icon preview"
   },
   "indexPattern": {

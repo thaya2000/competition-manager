@@ -83,9 +83,9 @@
     "chooseLogo": "Choose image",
     "removeLogo": "Remove",
     "logoHint": "PNG, JPG, WebP or SVG, up to 2 MB.",
-    "avatar": "Header avatar",
-    "avatarHint": "A small round picture for the top bar. Without one, the logo is shown.",
-    "avatarAlt": "Avatar preview"
+    "avatar": "Website icon",
+    "avatarHint": "The small picture on the browser tab. Without one, the logo is used.",
+    "avatarAlt": "Website icon preview"
   },
   "indexPattern": {
     "label": "Index number pattern",

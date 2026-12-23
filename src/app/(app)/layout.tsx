@@ -29,7 +29,7 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
             <AppShell
               user={{ name: who!.user!.name, email: who!.user!.email, role: who!.user!.role }}
               locale={locale}
-              editions={(data?.items ?? []).map((e) => ({ id: e.id, label: editionLabel(e.year, localized(locale, e.name, e.nameTa)), logo: e.avatarUrl ?? e.logoUrl, portrait: !e.avatarUrl && !!e.memorialText }))}
+              editions={(data?.items ?? []).map((e) => ({ id: e.id, label: editionLabel(e.year, localized(locale, e.name, e.nameTa)), logo: e.logoUrl, portrait: !!e.memorialText }))}
               currentEditionId={data?.currentId ?? null}
             >
               {children}

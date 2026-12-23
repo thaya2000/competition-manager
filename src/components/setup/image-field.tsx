@@ -2,19 +2,32 @@
 
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, Move, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { cn } from "@/lib/utils";
+import { PictureEditor, type Source } from "./picture-editor";
 
-/** One picture of an edition: preview, choose, remove. A removed picture is sent as `removeName`. */
-export function ImageField({ name, removeName, label, hint, alt, current, error, round }: {
-  name: string; removeName: string; label: string; hint: string; alt: string; current: string | null; error?: string; round?: boolean;
+/** One picture of an edition: preview, choose, move and zoom, remove. A removed picture is sent as `removeName`. */
+export function ImageField({ name, removeName, label, hint, alt, current, error, round, circle }: {
+  name: string; removeName: string; label: string; hint: string; alt: string; current: string | null; error?: string; round?: boolean; circle?: boolean;
 }) {
   const t = useTranslations("setup.basics");
   const [preview, setPreview] = useState<string | null>(current);
   const [removed, setRemoved] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<Source | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [isSvg, setSvg] = useState(!!current?.endsWith(".svg"));
+
+  /** Opens the editor; the file is only replaced once the picture is moved or zoomed. */
+  const edit = async (blob: Blob) => {
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    await img.decode();
+    setSource({ img, type: blob.type, name });
+    setEditing(true);
+  };
   return (
     <div>
       <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{label} <InfoHint>{hint}</InfoHint></p>
@@ -43,13 +56,25 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
               if (f) {
                 setPreview(URL.createObjectURL(f));
                 setRemoved(false);
+                setSvg(f.type === "image/svg+xml");
+                setEditing(false);
+                setSource(null);
+                if (f.type !== "image/svg+xml") void edit(f);
               }
             }}
           />
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button>
+            {preview && !removed && !editing && !isSvg && (
+              <Button type="button" variant="ghost" onClick={() => {
+                if (source) setEditing(true);
+                else void fetch(preview).then((r) => r.blob()).then(edit);
+              }}>
+                <Move /> {t("adjust")}
+              </Button>
+            )}
             {preview && !removed && (
-              <Button type="button" variant="ghost" onClick={() => { setRemoved(true); if (fileRef.current) fileRef.current.value = ""; }}>
+              <Button type="button" variant="ghost" onClick={() => { setRemoved(true); setEditing(false); setSource(null); if (fileRef.current) fileRef.current.value = ""; }}>
                 <X /> {t("removeLogo")}
               </Button>
             )}
@@ -57,6 +82,19 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
           {error && <p className="text-xs text-danger" role="alert">{error}</p>}
         </div>
       </div>
+      {editing && source && (
+        <PictureEditor
+          source={source}
+          circle={circle}
+          onClose={() => setEditing(false)}
+          onChange={(file) => {
+            const list = new DataTransfer();
+            list.items.add(file);
+            if (fileRef.current) fileRef.current.files = list.files;
+            setPreview(URL.createObjectURL(file));
+          }}
+        />
+      )}
     </div>
   );
 }

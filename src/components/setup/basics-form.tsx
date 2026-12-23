@@ -98,7 +98,7 @@ export function BasicsForm({
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} error={fe("logo")} />
+        <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} error={fe("logo")} circle />
         <ImageField name="avatar" removeName="removeAvatar" label={t("avatar")} hint={t("avatarHint")} alt={t("avatarAlt")} current={defaults.avatarUrl} error={fe("avatar")} round />
       </div>
       </fieldset>

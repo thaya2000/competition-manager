@@ -85,7 +85,12 @@
     "logoHint": "PNG, JPG, WebP or SVG, up to 2 MB.",
     "avatar": "Website icon",
     "avatarHint": "The small picture on the browser tab. Without one, the medal is used.",
-    "avatarAlt": "Website icon preview"
+    "avatarAlt": "Website icon preview",
+    "adjust": "Move and zoom",
+    "zoom": "Zoom",
+    "done": "Done",
+    "adjustCircleHint": "Drag the picture to place it. The circle shows how it looks in the top bar and on the sign-in page.",
+    "adjustSquareHint": "Drag the picture to place it. The square is what gets saved."
   },
   "indexPattern": {
     "label": "Index number pattern",

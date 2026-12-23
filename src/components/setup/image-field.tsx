@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ImagePlus, Move, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,10 @@ import { cn } from "@/lib/utils";
 import { PictureEditor, type Source } from "./picture-editor";
 
 /** One picture of an edition: preview, choose, move and zoom, remove. A removed picture is sent as `removeName`. */
-export function ImageField({ name, removeName, label, hint, alt, current, error, round, circle }: {
+export function ImageField({ name, removeName, label, hint, alt, current, error, round, circle, copy }: {
   name: string; removeName: string; label: string; hint: string; alt: string; current: string | null; error?: string; round?: boolean; circle?: boolean;
+  /** A stored picture to start with: it is uploaded again with the form, so the new record owns its own file. */
+  copy?: string | null;
 }) {
   const t = useTranslations("setup.basics");
   const [preview, setPreview] = useState<string | null>(current);
@@ -19,6 +21,21 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
   const [source, setSource] = useState<Source | null>(null);
   const [editing, setEditing] = useState(false);
   const [isSvg, setSvg] = useState(!!current?.endsWith(".svg"));
+
+  useEffect(() => {
+    if (!copy) return;
+    let gone = false;
+    void fetch(copy).then(async (r) => {
+      if (!r.ok || gone || !fileRef.current) return;
+      const blob = await r.blob();
+      const list = new DataTransfer();
+      list.items.add(new File([blob], `${name}.${copy.split(".").pop()}`, { type: blob.type }));
+      fileRef.current.files = list.files;
+      setPreview(URL.createObjectURL(blob));
+      setSvg(blob.type === "image/svg+xml");
+    });
+    return () => { gone = true; };
+  }, [copy, name]);
 
   /** Opens the editor; the file is only replaced once the picture is moved or zoomed. */
   const edit = async (blob: Blob) => {

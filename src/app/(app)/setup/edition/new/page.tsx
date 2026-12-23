@@ -11,9 +11,10 @@ function Wizard({ editions }: { editions: EditionRow[] }) {
   const sources = useApi<{ items: CloneSource[] }>("/api/setup/list-clone-sources");
   // Fixed on arrival: creating the edition must not change what the open wizard shows.
   const [defaultYear] = useState(() => (editions[0]?.year ?? new Date().getFullYear() - 1) + 1);
+  const [previous] = useState(() => editions[0]);
   return (
     <div className="mac-page mx-auto max-w-3xl">
-      <Loaded query={sources}>{(d) => <EditionWizard sources={d?.items ?? []} locale={locale} defaultYear={defaultYear} />}</Loaded>
+      <Loaded query={sources}>{(d) => <EditionWizard sources={d?.items ?? []} locale={locale} defaultYear={defaultYear} previous={previous} />}</Loaded>
     </div>
   );
 }

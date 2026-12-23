@@ -179,7 +179,9 @@
       "index": "How should entry numbers look?",
       "ranking": "How are winners ranked?",
       "done": "You're ready!"
-    }
+    },
+    "fillFrom": "Fill from {name}",
+    "filled": "Filled in. Just choose the dates."
   },
   "categories": {
     "title": "Age categories",

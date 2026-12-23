@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CloneSource } from "@/lib/api/setup-types";
 import { BasicsForm } from "./basics-form";
+import type { EditionRow } from "@/lib/api/setup-types";
 import { Stepper } from "@/components/stepper";
 import { CloneStep } from "./clone-step";
 import { SettingsForm, type SettingsValues } from "./settings-form";
@@ -26,13 +27,16 @@ const DEFAULT_SETTINGS: SettingsValues = {
   publicResultsEnabled: false,
 };
 
-export function EditionWizard({ sources, locale, defaultYear }: { sources: CloneSource[]; locale: string; defaultYear: number }) {
+export function EditionWizard({ sources, locale, defaultYear, previous }: { sources: CloneSource[]; locale: string; defaultYear: number; previous?: EditionRow }) {
   const t = useTranslations("setup.wizard");
   const router = useRouter();
   const [step, setStep] = useState<Step>("basics");
   const [editionId, setEditionId] = useState<string | null>(null);
   const [settings, setSettings] = useState<SettingsValues>(DEFAULT_SETTINGS);
   const idx = STEPS.indexOf(step);
+  // "Same as last time": everything that repeats yearly; the dates are left for the person.
+  const [last, setLast] = useState<EditionRow | null>(null);
+  const moved = (s: string) => (last ? s.replaceAll(String(last.year), String(defaultYear)) : s);
 
   // A new step starts from its path and heading, wherever the last button was.
   const top = useRef<HTMLDivElement>(null);
@@ -46,10 +50,21 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
       <h1 className="mb-4 mt-4 text-center text-[1.6rem] font-semibold tracking-tight sm:text-[1.9rem]">{t(`heading.${step}`)}</h1>
 
       {step === "basics" ? (
+            <>
+            {previous && !editionId && !last && (
+              <div className="mb-3 flex justify-center">
+                <Button type="button" variant="secondary" size="lg" className="max-w-full rounded-full" onClick={() => setLast(previous)}>
+                  <Copy /> <span className="truncate">{t("fillFrom", { name: locale === "ta" && previous.nameTa ? previous.nameTa : previous.name })}</span>
+                </Button>
+              </div>
+            )}
+            {last && <p role="status" className="mb-3 text-center text-sm text-success">{t("filled")}</p>}
             <BasicsForm
+              key={last?.id ?? "blank"}
               compact
+              copyPictures={last ?? undefined}
               editionId={editionId ?? undefined}
-              defaults={{ year: defaultYear, name: "", nameTa: null, startDate: "", endDate: "", venue: null, logoUrl: null, avatarUrl: null, memorialText: null, memorialTextTa: null }}
+              defaults={{ year: defaultYear, name: moved(last?.name ?? ""), nameTa: last?.nameTa ? moved(last.nameTa) : null, startDate: "", endDate: "", venue: last?.venue ?? null, logoUrl: null, avatarUrl: null, memorialText: last?.memorialText ?? null, memorialTextTa: last?.memorialTextTa ?? null }}
               submitLabel={t("continue")}
               onSaved={(id) => {
                 setEditionId(id);
@@ -57,6 +72,7 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
               }}
               secondary={<Button type="button" variant="ghost" size="lg" onClick={() => router.push("/setup/edition")}>{t("cancel")}</Button>}
             />
+            </>
       ) : (
         <Card className="mac-journey">
           <CardContent className="p-3 sm:p-4">

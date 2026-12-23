@@ -26,7 +26,7 @@ export type BasicsDefaults = {
 
 /** Create (no editionId) or edit the basic facts of an edition, including its pictures. */
 export function BasicsForm({
-  editionId, defaults, submitLabel, onSaved, secondary, compact,
+  editionId, defaults, submitLabel, onSaved, secondary, compact, copyPictures,
 }: {
   editionId?: string;
   defaults: BasicsDefaults;
@@ -35,6 +35,8 @@ export function BasicsForm({
   secondary?: React.ReactNode;
   /** For a first fill: names side by side, memorial and pictures closed. */
   compact?: boolean;
+  /** Pictures of an earlier edition to start a new one with. */
+  copyPictures?: { logoUrl: string | null; avatarUrl: string | null };
 }) {
   const t = useTranslations("setup.basics");
   const errs = useTranslations("setup.errors");
@@ -108,8 +110,8 @@ export function BasicsForm({
       <fieldset className="mac-section">
       <legend>{t("section.pictures")}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
-        <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} error={fe("logo")} circle />
-        <ImageField name="avatar" removeName="removeAvatar" label={t("avatar")} hint={t("avatarHint")} alt={t("avatarAlt")} current={defaults.avatarUrl} error={fe("avatar")} round />
+        <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} copy={copyPictures?.logoUrl} error={fe("logo")} circle />
+        <ImageField name="avatar" removeName="removeAvatar" label={t("avatar")} hint={t("avatarHint")} alt={t("avatarAlt")} current={defaults.avatarUrl} copy={copyPictures?.avatarUrl} error={fe("avatar")} round />
       </div>
       </fieldset>
       </Optional>

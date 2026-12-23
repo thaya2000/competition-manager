@@ -116,7 +116,7 @@ export function Offline() {
   const t = useTranslations("common.shell");
   const online = useSyncExternalStore(watchOnline, () => navigator.onLine, () => true);
   return (
-    <div role="status" className="shrink-0">
+    <div role="status" className="shrink-0 empty:sr-only">
       {!online && (
         <span className="flex h-10 items-center gap-2 rounded-full border border-danger bg-card px-3 text-sm font-semibold text-danger">
           <WifiOff className="size-4" aria-hidden /><span className="sr-only sm:not-sr-only">{t("offline")}</span>

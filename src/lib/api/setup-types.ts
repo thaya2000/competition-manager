@@ -17,6 +17,7 @@ export type EditionRow = {
   participationCertsForAbsent: boolean;
   publicResultsEnabled: boolean;
   logoUrl: string | null;
+  avatarUrl: string | null;
   memorialText: string | null;
   memorialTextTa: string | null;
   _count: { ageCategories: number; entries: number; rooms: number; markingSchemes: number };

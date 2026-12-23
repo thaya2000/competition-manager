@@ -51,7 +51,7 @@ pub const EDITION_COLS: &str = r#""Edition".id, "Edition".year, "Edition".name, 
   "Edition".venue, "Edition"."indexPattern" AS index_pattern, "Edition"."sequenceScope"::text AS sequence_scope,
   "Edition"."rankingMode"::text AS ranking_mode, "Edition"."formatThreshold" AS format_threshold,
   "Edition"."participationCertsForAbsent" AS participation_certs_for_absent,
-  "Edition"."publicResultsEnabled" AS public_results_enabled, "Edition"."logoUrl" AS logo_url,
+  "Edition"."publicResultsEnabled" AS public_results_enabled, "Edition"."logoUrl" AS logo_url, "Edition"."avatarUrl" AS avatar_url,
   "Edition"."memorialText" AS memorial_text, "Edition"."memorialTextTa" AS memorial_text_ta,
   to_char("Edition"."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at,
   to_char("Edition"."updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at"#;
@@ -74,6 +74,7 @@ pub struct EditionRow {
     pub participation_certs_for_absent: bool,
     pub public_results_enabled: bool,
     pub logo_url: Option<String>,
+    pub avatar_url: Option<String>,
     pub memorial_text: Option<String>,
     pub memorial_text_ta: Option<String>,
     pub created_at: String,
@@ -319,9 +320,9 @@ pub(super) fn image_matches(b: &[u8], declared: &str) -> bool {
     }
 }
 
-/// `storeLogo`: Ok(None) when no file was sent; Err(key) is a `fieldErrors.logo` value.
-async fn store_logo(parts: &[Part]) -> Result<Option<String>, &'static str> {
-    let Some(f) = parts.iter().find(|p| p.name == "logo" && p.filename.is_some()) else { return Ok(None) };
+/// Saves an uploaded picture (`logo` or `avatar`): Ok(None) when no file was sent; Err(key) is that field's error.
+async fn store_image(parts: &[Part], field: &str) -> Result<Option<String>, &'static str> {
+    let Some(f) = parts.iter().find(|p| p.name == field && p.filename.is_some()) else { return Ok(None) };
     if f.data.is_empty() {
         return Ok(None);
     }
@@ -334,7 +335,7 @@ async fn store_logo(parts: &[Part]) -> Result<Option<String>, &'static str> {
         return Err("logoType");
     }
     // Same layout as the Next.js local storage: <cwd>/public/uploads/logos/<id>-logo.<ext>, served as /uploads/...
-    let rel = format!("uploads/logos/{}-logo.{ext}", new_id());
+    let rel = format!("uploads/logos/{}-{field}.{ext}", new_id());
     let abs = std::path::Path::new("public").join(&rel);
     if let Some(dir) = abs.parent() {
         tokio::fs::create_dir_all(dir).await.map_err(|_| "logoType")?;
@@ -358,13 +359,14 @@ pub async fn create_edition(
     if taken.is_some() {
         return Err(invalid_with("year", "yearTaken"));
     }
-    let logo = store_logo(&parts).await.map_err(|e| invalid_with("logo", e))?;
+    let logo = store_image(&parts, "logo").await.map_err(|e| invalid_with("logo", e))?;
+    let avatar = store_image(&parts, "avatar").await.map_err(|e| invalid_with("avatar", e))?;
 
     let id = new_id();
     let mut tx = s.db.begin().await?;
     let ins = format!(
-        r#"INSERT INTO "Edition" (id, year, name, "nameTa", "startDate", "endDate", venue, "logoUrl", "updatedAt", "memorialText", "memorialTextTa")
-           VALUES ($1, $2, $3, $4, $5::text::date, $6::text::date, $7, $8, {NOW_UTC}, $9, $10)"#
+        r#"INSERT INTO "Edition" (id, year, name, "nameTa", "startDate", "endDate", venue, "logoUrl", "updatedAt", "memorialText", "memorialTextTa", "avatarUrl")
+           VALUES ($1, $2, $3, $4, $5::text::date, $6::text::date, $7, $8, {NOW_UTC}, $9, $10, $11)"#
     );
     let res = sqlx::query(sqlx::AssertSqlSafe(ins))
         .bind(&id)
@@ -377,6 +379,7 @@ pub async fn create_edition(
         .bind(&logo)
         .bind(&b.memorial_text)
         .bind(&b.memorial_text_ta)
+        .bind(&avatar)
         .execute(&mut *tx)
         .await;
     if let Err(sqlx::Error::Database(e)) = &res {
@@ -421,8 +424,10 @@ pub async fn update_edition(
     if clash.is_some() {
         return Err(invalid_with("year", "yearTaken"));
     }
-    let logo = store_logo(&parts).await.map_err(|e| invalid_with("logo", e))?;
+    let logo = store_image(&parts, "logo").await.map_err(|e| invalid_with("logo", e))?;
+    let avatar = store_image(&parts, "avatar").await.map_err(|e| invalid_with("avatar", e))?;
     let remove_logo = fields.get("removeLogo").is_some_and(|v| v == "1");
+    let remove_avatar = fields.get("removeAvatar").is_some_and(|v| v == "1");
 
     let mut tx = s.db.begin().await?;
     let Some(before) = fetch_edition(&mut tx, &id).await? else { return Err(ApiError::NotFound) };
@@ -430,7 +435,8 @@ pub async fn update_edition(
         r#"UPDATE "Edition" SET year = $2, name = $3, "nameTa" = $4, "startDate" = $5::text::date, "endDate" = $6::text::date,
              venue = $7,
              "logoUrl" = CASE WHEN $8::text IS NOT NULL THEN $8::text WHEN $9 THEN NULL ELSE "logoUrl" END,
-             "updatedAt" = {NOW_UTC}, "memorialText" = $10, "memorialTextTa" = $11
+             "updatedAt" = {NOW_UTC}, "memorialText" = $10, "memorialTextTa" = $11,
+             "avatarUrl" = CASE WHEN $12::text IS NOT NULL THEN $12::text WHEN $13 THEN NULL ELSE "avatarUrl" END
            WHERE id = $1"#
     );
     let res = sqlx::query(sqlx::AssertSqlSafe(upd))
@@ -445,6 +451,8 @@ pub async fn update_edition(
         .bind(remove_logo)
         .bind(&b.memorial_text)
         .bind(&b.memorial_text_ta)
+        .bind(&avatar)
+        .bind(remove_avatar)
         .execute(&mut *tx)
         .await;
     if let Err(sqlx::Error::Database(e)) = &res {

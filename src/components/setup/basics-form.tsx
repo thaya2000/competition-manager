@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
-import { InfoHint } from "@/components/ui/info-hint";
 import { DateField } from "@/components/ui/date-field";
 import { createEdition, updateEdition } from "@/lib/api/setup";
+import { ImageField } from "./image-field";
 import { useRun } from "./use-run";
 
 export type BasicsDefaults = {
@@ -18,11 +17,12 @@ export type BasicsDefaults = {
   endDate: string;
   venue: string | null;
   logoUrl: string | null;
+  avatarUrl: string | null;
   memorialText: string | null;
   memorialTextTa: string | null;
 };
 
-/** Create (no editionId) or edit the basic facts of an edition, including the logo upload. */
+/** Create (no editionId) or edit the basic facts of an edition, including its pictures. */
 export function BasicsForm({
   editionId, defaults, submitLabel, onSaved, secondary,
 }: {
@@ -36,9 +36,6 @@ export function BasicsForm({
   const errs = useTranslations("setup.errors");
   const { run, pending, message } = useRun();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [preview, setPreview] = useState<string | null>(defaults.logoUrl);
-  const [removeLogo, setRemoveLogo] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const fe = (k: string) => (errors[k] ? (errs.has(errors[k]) ? errs(errors[k]) : errs("invalid")) : undefined);
 
   return (
@@ -47,7 +44,6 @@ export function BasicsForm({
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        if (removeLogo) fd.set("removeLogo", "1");
         setErrors({});
         run<{ id?: string }>(
           async () => {
@@ -101,51 +97,9 @@ export function BasicsForm({
           <Textarea className="min-h-16" id="memorialTextTa" name="memorialTextTa" lang="ta" defaultValue={defaults.memorialTextTa ?? ""} maxLength={300} />
         </Field>
       </div>
-      <div>
-        <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">{t("logo")} <InfoHint>{t("logoHint")}</InfoHint></p>
-        <div className="flex items-center gap-4">
-          <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-dashed border-border bg-primary-soft text-muted">
-            {preview && !removeLogo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt={t("logoAlt")} className="size-full object-contain" />
-            ) : (
-              <ImagePlus className="size-6" aria-hidden />
-            )}
-          </div>
-          <div className="min-w-0 space-y-2">
-            <input
-              ref={fileRef}
-              id="logo"
-              name="logo"
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/svg+xml"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) {
-                  setPreview(URL.createObjectURL(f));
-                  setRemoveLogo(false);
-                }
-              }}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button>
-              {preview && !removeLogo && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setRemoveLogo(true);
-                    if (fileRef.current) fileRef.current.value = "";
-                  }}
-                >
-                  <X /> {t("removeLogo")}
-                </Button>
-              )}
-            </div>
-            {errors.logo && <p className="text-xs text-danger" role="alert">{fe("logo")}</p>}
-          </div>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ImageField name="logo" removeName="removeLogo" label={t("logo")} hint={t("logoHint")} alt={t("logoAlt")} current={defaults.logoUrl} error={fe("logo")} />
+        <ImageField name="avatar" removeName="removeAvatar" label={t("avatar")} hint={t("avatarHint")} alt={t("avatarAlt")} current={defaults.avatarUrl} error={fe("avatar")} round />
       </div>
       </fieldset>
       <div className="mac-actions flex flex-wrap items-center justify-end gap-2">

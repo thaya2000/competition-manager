@@ -7,7 +7,7 @@ import { useMemorialEdition } from "./memorial";
 const SIZE = 128;
 
 /** How much of a picture's width to keep, and how far down to start: closer in reads better at tab size. */
-const CUT = { logo: { keep: 1, top: null }, portrait: { keep: 0.62, top: 0.02 }, avatar: { keep: 0.86, top: 0.02 } } as const;
+const CUT = { logo: { keep: 1, top: null }, portrait: { keep: 0.62, top: 0.02 }, avatar: { keep: 1, top: null } } as const;
 
 /** The picture in a gold ring. */
 function draw(img: HTMLImageElement, kind: keyof typeof CUT): string {

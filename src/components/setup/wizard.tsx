@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { PartyPopper, Copy, Flag, Hash, PencilLine, Trophy } from "lucide-react";
+import { PartyPopper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CloneSource } from "@/lib/api/setup-types";
@@ -15,7 +15,6 @@ import { SettingsForm, type SettingsValues } from "./settings-form";
 
 const STEPS = ["basics", "clone", "index", "ranking", "done"] as const;
 type Step = (typeof STEPS)[number];
-const ICONS = { basics: PencilLine, clone: Copy, index: Hash, ranking: Trophy, done: Flag };
 
 const DEFAULT_SETTINGS: SettingsValues = {
   indexPattern: "{YY}-{CAT}-{SEQ:4}",
@@ -26,7 +25,7 @@ const DEFAULT_SETTINGS: SettingsValues = {
   publicResultsEnabled: false,
 };
 
-export function EditionWizard({ sources, locale, defaultYear }: { sources: CloneSource[]; locale: string; defaultYear: number }) {
+export function EditionWizard({ sources, locale, defaultYear, header }: { sources: CloneSource[]; locale: string; defaultYear: number; header: React.ReactNode }) {
   const t = useTranslations("setup.wizard");
   const router = useRouter();
   const [step, setStep] = useState<Step>("basics");
@@ -36,7 +35,8 @@ export function EditionWizard({ sources, locale, defaultYear }: { sources: Clone
 
   return (
     <div>
-      <Stepper className="mb-5" current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key], hint: t(`hint.${key}`) }))} />
+      <Stepper className="mb-4" current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`) }))} />
+      {header}
 
       {step === "basics" ? (
             <BasicsForm

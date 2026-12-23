@@ -172,14 +172,7 @@
     "doneTitle": "Edition created",
     "doneDesc": "Your edition is a draft. Add or review age categories and competitions next.",
     "nextCategories": "Next: categories and competitions",
-    "backToEditions": "Back to editions",
-    "hint": {
-      "basics": "Name it and pick the dates.",
-      "clone": "Start from last year, or from nothing.",
-      "index": "Choose how entry numbers look.",
-      "ranking": "Choose how winners are ranked.",
-      "done": "Your edition is ready."
-    }
+    "backToEditions": "Back to editions"
   },
   "categories": {
     "title": "Age categories",

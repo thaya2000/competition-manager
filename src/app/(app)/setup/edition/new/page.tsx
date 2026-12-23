@@ -9,15 +9,22 @@ import type { CloneSource, EditionRow } from "@/lib/api/setup-types";
 
 function Wizard({ editions }: { editions: EditionRow[] }) {
   const t = useTranslations("setup.wizard");
-  const te = useTranslations("setup.edition");
   const locale = useLocale();
   const sources = useApi<{ items: CloneSource[] }>("/api/setup/list-clone-sources");
   // Fixed on arrival: creating the edition must not change what the open wizard shows.
   const [defaultYear] = useState(() => (editions[0]?.year ?? new Date().getFullYear() - 1) + 1);
+  // The step line replaces the breadcrumb and sits above the title; Cancel leads back.
+  const header = <PageHeader title={t("title")} description={t("description")} />;
   return (
     <div className="mac-page mx-auto max-w-3xl">
-      <PageHeader title={t("title")} description={t("description")} crumbs={[{ label: te("title"), href: "/setup/edition" }, { label: t("title") }]} />
-      <Loaded query={sources}>{(s) => <EditionWizard sources={s?.items ?? []} locale={locale} defaultYear={defaultYear} />}</Loaded>
+      {sources.data ? (
+        <EditionWizard header={header} sources={sources.data.items} locale={locale} defaultYear={defaultYear} />
+      ) : (
+        <>
+          {header}
+          <Loaded query={sources}>{() => null}</Loaded>
+        </>
+      )}
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function Stepper({
                 <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
                   {Icon ? <Icon className="size-5" aria-hidden /> : i + 1}
                 </span>
-                <span className={`mt-2 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-primary" : "text-muted"}`}>{s.label}</span>
+                <span className={`mt-2 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-[var(--gold-ink)]" : "text-muted"}`}>{s.label}</span>
                 <span className="sr-only sm:hidden">{s.label}</span>
                 <span className="sr-only">{done ? t("stepper.done") : active ? t("stepper.current") : t("stepper.upcoming")}</span>
               </li>
@@ -50,7 +50,7 @@ export function Stepper({
       </div>
       <p className="text-center text-sm sm:hidden" aria-hidden>
         <span className="nums text-muted">{t("stepper.stepOf", { current: current + 1, total })} · </span>
-        <span className="font-semibold text-primary">{steps[current]?.label}</span>
+        <span className="font-semibold text-[var(--gold-ink)]">{steps[current]?.label}</span>
       </p>
     </nav>
   );

@@ -31,6 +31,7 @@
   --shadow-md: 0 8px 24px -8px rgb(16 24 40 / 0.14);
   --shadow-lg: 0 24px 48px -12px rgb(16 24 40 / 0.22);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --gold-ink: #8a5a06;
   color-scheme: light;
 }
 
@@ -44,6 +45,7 @@
   --primary-foreground: #0e1020;
   --primary-soft: #23264a;
   --accent: #e3b45c;
+  --gold-ink: #f5c451;
   --accent-soft: #3a2f1a;
   --success: #4ade80;
   --success-soft: #14301f;

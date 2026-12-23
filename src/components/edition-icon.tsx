@@ -7,9 +7,9 @@ import { useMemorialEdition } from "./memorial";
 const SIZE = 128;
 
 /** How much of a picture's width to keep, and how far down to start: closer in reads better at tab size. */
-const CUT = { logo: { keep: 1, top: null }, portrait: { keep: 0.62, top: 0.02 }, avatar: { keep: 1, top: null } } as const;
+const CUT = { logo: { keep: 1, top: null }, portrait: { keep: 0.62, top: 0.02 } } as const;
 
-/** The picture in a gold ring. */
+/** The logo in a gold ring. */
 function draw(img: HTMLImageElement, kind: keyof typeof CUT): string {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SIZE;
@@ -32,24 +32,26 @@ function draw(img: HTMLImageElement, kind: keyof typeof CUT): string {
   return canvas.toDataURL("image/png");
 }
 
-/** Uses the current edition's picture as the website icon. The built-in icon stays when there is none. */
+/** Uses the current edition's website icon, or else its logo. The built-in icon stays when there is none. */
 export function EditionIcon() {
   const { data: edition } = useMemorialEdition();
   const pathname = usePathname(); // page changes can put the built-in links back
   const picture = edition?.avatarUrl ?? edition?.logoUrl;
-  const kind = edition?.avatarUrl ? "avatar" : edition?.memorialText ? "portrait" : "logo";
+  const kind = edition?.memorialText ? "portrait" : "logo";
+  const own = !!edition?.avatarUrl; // a picture made for the tab is used as it is
   useEffect(() => {
     if (!picture) return;
     const img = new Image();
-    img.onload = () => {
-      const url = draw(img, kind);
+    const put = (url: string) => {
       for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]')) {
         link.href = url;
-        link.type = "image/png";
+        link.removeAttribute("type"); // the browser reads the kind from the file
       }
     };
+    if (own) return put(picture);
+    img.onload = () => put(draw(img, kind));
     img.src = picture;
     return () => { img.onload = null; };
-  }, [picture, kind, pathname]);
+  }, [picture, kind, own, pathname]);
   return null;
 }

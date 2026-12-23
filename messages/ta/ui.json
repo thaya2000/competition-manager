@@ -44,8 +44,7 @@
     "stepOf": "படி {current} / {total}",
     "done": "முடிந்தது",
     "current": "தற்போதைய படி",
-    "upcoming": "வரவிருக்கும்",
-    "next": "அடுத்தது: {name}"
+    "upcoming": "வரவிருக்கும்"
   },
   "palette": {
     "title": "கட்டளைப் பலகை",

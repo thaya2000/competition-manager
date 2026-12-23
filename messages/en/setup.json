@@ -161,18 +161,25 @@
     "description": "A few steps and the edition is ready for categories and registration.",
     "step": {
       "basics": "Basics",
-      "clone": "Clone",
-      "index": "Index numbers",
+      "clone": "Copy last year",
+      "index": "Entry numbers",
       "ranking": "Ranking",
-      "done": "Done"
+      "done": "Ready"
     },
-    "continue": "Continue",
+    "continue": "Next stop",
     "cancel": "Cancel",
     "finish": "Finish setup",
     "doneTitle": "Edition created",
     "doneDesc": "Your edition is a draft. Add or review age categories and competitions next.",
     "nextCategories": "Next: categories and competitions",
-    "backToEditions": "Back to editions"
+    "backToEditions": "Back to editions",
+    "heading": {
+      "basics": "Let's start with the basics",
+      "clone": "Bring last year along",
+      "index": "How should entry numbers look?",
+      "ranking": "How are winners ranked?",
+      "done": "You're ready!"
+    }
   },
   "categories": {
     "title": "Age categories",

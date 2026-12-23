@@ -1,28 +1,57 @@
 "use client";
 
+import { Check, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 /**
- * USAGE: <Stepper steps={[{ key: "person", label: t("person") }, ...]} current={1} />
- * `current` is the zero-based active index. One quiet line: where you are, what comes next, how far along.
- * It belongs above the page title.
+ * USAGE: <Stepper steps={[{ key: "person", label: t("person"), icon: User }, ...]} current={1} />
+ * A journey: each step is a stop on a winding path, and the path travelled turns solid.
+ * `current` is the zero-based active index. On phones only the current stop is named, under the path.
  */
-export function Stepper({ steps, current, className }: { steps: { key: string; label: string }[]; current: number; className?: string }) {
+export function Stepper({
+  steps, current, className,
+}: {
+  steps: { key: string; label: string; icon?: LucideIcon }[];
+  current: number;
+  className?: string;
+}) {
   const t = useTranslations("ui");
   const total = steps.length;
-  const next = steps[current + 1];
+  // A 1000 x 112 drawing stretched to the width; stops alternate high and low.
+  const x = (i: number) => ((i + 0.5) / total) * 1000;
+  const y = (i: number) => (i % 2 ? 28 : 52);
+  const leg = (i: number) => {
+    const mid = (x(i) + x(i + 1)) / 2;
+    return `M${x(i)} ${y(i)}C${mid} ${y(i)} ${mid} ${y(i + 1)} ${x(i + 1)} ${y(i + 1)}`;
+  };
   return (
     <nav aria-label={t("stepper.label")} className={className}>
-      <div className="h-[3px] overflow-hidden rounded-full bg-muted/20" aria-hidden>
-        <div className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${((current + 1) / total) * 100}%` }} />
+      <div className="relative h-20 sm:h-28">
+        <svg className="absolute inset-x-0 top-0 h-28 w-full" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden>
+          {steps.slice(1).map((s, i) => <path key={s.key} d={leg(i)} className="mac-trail" data-done={i < current} />)}
+        </svg>
+        <ol>
+          {steps.map((s, i) => {
+            const done = i < current;
+            const active = i === current;
+            const Icon = done ? Check : s.icon;
+            return (
+              <li key={s.key} aria-current={active ? "step" : undefined} className="absolute flex w-28 -translate-x-1/2 flex-col items-center" style={{ left: `${x(i) / 10}%`, top: y(i) - 26 }}>
+                <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
+                  {Icon ? <Icon className="size-5" aria-hidden /> : i + 1}
+                </span>
+                <span className={`mt-2 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-primary" : "text-muted"}`}>{s.label}</span>
+                <span className="sr-only sm:hidden">{s.label}</span>
+                <span className="sr-only">{done ? t("stepper.done") : active ? t("stepper.current") : t("stepper.upcoming")}</span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-      <div className="mt-2 flex items-baseline justify-between gap-3 text-sm text-muted">
-        <p aria-current="step">
-          <span className="nums font-semibold text-primary">{t("stepper.stepOf", { current: current + 1, total })}</span>
-          <span className="text-foreground"> · {steps[current]?.label}</span>
-        </p>
-        {next && <p className="hidden sm:block">{t("stepper.next", { name: next.label })}</p>}
-      </div>
+      <p className="text-center text-sm sm:hidden" aria-hidden>
+        <span className="nums text-muted">{t("stepper.stepOf", { current: current + 1, total })} · </span>
+        <span className="font-semibold text-primary">{steps[current]?.label}</span>
+      </p>
     </nav>
   );
 }

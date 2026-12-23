@@ -79,8 +79,19 @@
 .mac-actions { position: sticky; bottom: 0.5rem; z-index: 5; padding: 0.625rem 0.75rem; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 16%, transparent), 0 8px 20px -16px rgb(0 0 0 / 0.4); }
 .mac-page .press.inline-flex, .mac-form button { border-radius: 999px; }
 
+/* A wizard as a journey: stops joined by a dotted trail that turns solid once travelled. */
+.mac-trail { fill: none; stroke: color-mix(in oklab, var(--primary) 34%, transparent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 13; vector-effect: non-scaling-stroke; }
+.mac-trail[data-done="true"] { stroke: var(--primary); stroke-dasharray: none; stroke-width: 4; }
+.mac-stop { display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 14%, transparent), 0 10px 20px -10px rgb(40 30 120 / 0.5); transition: scale 300ms var(--ease-out), background-color 200ms; }
+.mac-stop[data-state="done"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
+.mac-stop[data-state="active"] { scale: 1.16; color: #fff; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 8px color-mix(in oklab, var(--primary) 18%, transparent), 0 16px 24px -10px rgb(67 56 202 / 0.8); }
+@media (prefers-reduced-motion: reduce) { .mac-stop { transition: none; } }
+
 /* Optional fields, closed until wanted. */
-.mac-compact .mac-section { background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+.mac-compact { padding: 1rem; border-radius: 28px; background: color-mix(in oklab, var(--card) 82%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 12%, transparent), 0 30px 50px -34px rgb(40 30 120 / 0.55); }
+.mac-compact .mac-section { border: 0; background: transparent; box-shadow: none; padding: 0.25rem 0.25rem 0.5rem; }
+.mac-compact .mac-actions { position: static; padding: 0; background: transparent; box-shadow: none; }
+.mac-compact .mac-actions .press.bg-primary { border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #6d75f5, #4338ca); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(67 56 202 / 0.9); }
 .mac-more > summary { display: flex; min-height: 2.75rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; font-weight: 600; }
 .mac-more > summary::-webkit-details-marker { display: none; }
 .mac-more[open] > summary svg { rotate: 180deg; }
@@ -90,4 +101,4 @@
   .mac-shell::before { display: none; }
   .mac-pane, .mac-page .ui-card, .mac-actions, .mac-shell .mac-bar .mac-control { background: var(--card); backdrop-filter: none; }
 }
-.mac-compact .mac-section.mac-more { padding-block: 0.5rem; }
+.mac-compact .mac-section.mac-more { padding-block: 0; }

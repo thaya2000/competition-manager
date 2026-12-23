@@ -41,7 +41,7 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
             <ImagePlus className="size-6" aria-hidden />
           )}
         </div>
-        <div className="mt-auto w-full space-y-2">
+        <div className="w-full space-y-1">
           <input
             ref={fileRef}
             id={name}
@@ -63,10 +63,10 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
               }
             }}
           />
-          <div className="flex flex-wrap justify-center gap-1">
-            <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button>
+          <div className="flex flex-wrap justify-center gap-x-1">
+            <span className="flex w-full justify-center"><Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>{t("chooseLogo")}</Button></span>
             {preview && !removed && !editing && !isSvg && (
-              <Button type="button" variant="ghost" onClick={() => {
+              <Button type="button" variant="ghost" className="px-2" onClick={() => {
                 if (source) setEditing(true);
                 else void fetch(preview).then((r) => r.blob()).then(edit);
               }}>
@@ -74,7 +74,7 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
               </Button>
             )}
             {preview && !removed && (
-              <Button type="button" variant="ghost" onClick={() => { setRemoved(true); setEditing(false); setSource(null); if (fileRef.current) fileRef.current.value = ""; }}>
+              <Button type="button" variant="ghost" className="px-2" onClick={() => { setRemoved(true); setEditing(false); setSource(null); if (fileRef.current) fileRef.current.value = ""; }}>
                 <X /> {t("removeLogo")}
               </Button>
             )}

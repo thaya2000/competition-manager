@@ -28,8 +28,8 @@ export function QuickAdd({ role }: { role: Role }) {
   return (
     <P.Root open={open} onOpenChange={setOpen}>
       <P.Trigger asChild>
-        <button className="mac-add press flex size-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold xl:w-auto xl:px-5" aria-label={t("shell.new")}>
-          <Plus className="size-[18px]" aria-hidden /><span className="hidden xl:inline">{t("shell.new")}</span>
+        <button className="mac-add press flex size-12 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold 2xl:w-auto 2xl:px-5" aria-label={t("shell.new")}>
+          <Plus className="size-[18px]" aria-hidden /><span className="hidden 2xl:inline">{t("shell.new")}</span>
         </button>
       </P.Trigger>
       <P.Portal>

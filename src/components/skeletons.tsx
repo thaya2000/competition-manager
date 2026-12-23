@@ -197,7 +197,7 @@ export function ShellSkeleton() {
           <div className="hidden flex-1 sm:block" />
           <Skeleton className="hidden h-12 w-72 rounded-full lg:block" />
           <div className="flex-1" />
-          <Skeleton className="hidden size-12 shrink-0 rounded-full sm:block xl:w-24" />
+          <Skeleton className="hidden size-12 shrink-0 rounded-full sm:block 2xl:w-24" />
           <Skeleton className="hidden h-12 w-32 shrink-0 rounded-full sm:block" />
           <Skeleton className="hidden h-12 w-[4.5rem] shrink-0 rounded-full sm:block" />
         </div>

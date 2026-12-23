@@ -22,6 +22,7 @@ Every screen follows these. Build from the shared pieces, so a fix lands everywh
 Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its own.
 
 - **Three layers:** title bar, a softly tinted body, a button bar. The buttons never cover content.
+- **Outside:** glass rim, the same soft wash on title and button bars, accent mark by the title, blurred backdrop. All from `overlay.css`.
 - **Buttons** go in the `footer` prop. A form that owns its submit button puts it in a `.mac-actions` row.
 - **Groups** are `.mac-section` white cards with a short title. One subject each.
 - **Long text** fields are full width in their column, never a box so small it needs its own scrollbar.

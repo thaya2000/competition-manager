@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const MSG = { en: en.memorial, ta: ta.memorial };
 
-type Edition = { year: number; name: string; nameTa: string | null; logoUrl: string | null; memorialText: string | null; memorialTextTa: string | null };
+type Edition = { year: number; name: string; nameTa: string | null; logoUrl: string | null; avatarUrl: string | null; memorialText: string | null; memorialTextTa: string | null };
 
 /** Whose memory the competition is held in comes from the current edition: its name and picture. */
 export function useMemorialEdition() {

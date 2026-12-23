@@ -111,10 +111,10 @@ async fn published(c: &mut PgConnection, edition: &str, limit: i64, scores: bool
 async fn public_edition(State(s): State<AppState>, jar: CookieJar) -> Result<Response, ApiError> {
     let mut c = s.db.acquire().await?;
     let Some(edition) = current_edition(&mut c, &jar).await? else { return Ok(no_store(json!({ "edition": null }))) };
-    let e = sqlx::query(r#"SELECT year, name, "nameTa", "logoUrl", "memorialText", "memorialTextTa" FROM "Edition" WHERE id = $1"#).bind(&edition).fetch_one(&mut *c).await?;
+    let e = sqlx::query(r#"SELECT year, name, "nameTa", "logoUrl", "avatarUrl", "memorialText", "memorialTextTa" FROM "Edition" WHERE id = $1"#).bind(&edition).fetch_one(&mut *c).await?;
     Ok(no_store(json!({
         "edition": { "year": e.get::<i32, _>("year"), "name": e.get::<String, _>("name"), "nameTa": e.get::<Option<String>, _>("nameTa"), "logoUrl": e.get::<Option<String>, _>("logoUrl"),
-            "memorialText": e.get::<Option<String>, _>("memorialText"), "memorialTextTa": e.get::<Option<String>, _>("memorialTextTa") },
+            "memorialText": e.get::<Option<String>, _>("memorialText"), "memorialTextTa": e.get::<Option<String>, _>("memorialTextTa"), "avatarUrl": e.get::<Option<String>, _>("avatarUrl") },
     })))
 }
 

@@ -47,10 +47,10 @@ export function MemorialCrest({ lang, size = "lg" }: { lang: "en" | "ta"; size?:
         </span>
       </span>
       <p className="memorial-rule mt-5 text-sm font-semibold">{MSG[lang].tribute}</p>
-      <p className={cn("mt-2 min-h-[2.4em] text-balance font-serif font-bold leading-tight", size === "lg" ? "text-2xl sm:text-[2.5rem]" : "text-xl sm:text-2xl")}>
+      <div className={cn("mt-2 min-h-[2.4em] text-balance font-serif font-bold leading-tight", size === "lg" ? "text-2xl sm:text-[2.5rem]" : "text-xl sm:text-2xl")}>
         {edition && localized(lang, edition.name, edition.nameTa)}
         {isPending && <Skeleton className="mx-auto h-9 w-64 max-w-full" />}
-      </p>
+      </div>
       {title && <p className="mt-2 text-balance font-medium text-accent">{title}</p>}
       {highlights && (
         <ul className="mt-3 flex flex-wrap justify-center gap-2">

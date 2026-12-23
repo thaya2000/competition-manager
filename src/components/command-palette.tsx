@@ -78,12 +78,12 @@ export function CommandPalette({ role }: { role: Role }) {
       <D.Portal>
         <DialogOverlay />
         <D.Content
-          className="ov-dialog glass fixed left-1/2 top-[12dvh] z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-[16px] border border-border shadow-[var(--shadow-lg)]"
+          className="ov-dialog fixed left-1/2 top-[12dvh] z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-[16px] border border-border bg-card shadow-[var(--shadow-lg)]"
         >
           <D.Title className="sr-only">{t("palette.title")}</D.Title>
           <D.Description className="sr-only">{t("palette.hint")}</D.Description>
-          <div className="flex items-center gap-3 border-b border-border px-4">
-            <Search className="size-5 shrink-0 text-muted" aria-hidden />
+          <div className="flex items-center gap-3 border-b border-border px-5 focus-within:border-primary">
+            <Search className="size-5 shrink-0 text-primary" aria-hidden />
             <input
               autoFocus
               role="combobox"
@@ -96,10 +96,10 @@ export function CommandPalette({ role }: { role: Role }) {
               placeholder={t("palette.placeholder")}
               aria-label={t("palette.placeholder")}
               autoComplete="off"
-              className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted/70"
+              className="h-14 min-w-0 flex-1 bg-transparent text-base outline-hidden! placeholder:text-muted/70"
             />
           </div>
-          <ul ref={listRef} id="cmdk-list" role="listbox" className="max-h-[50dvh] overflow-y-auto overscroll-contain p-2">
+          <ul ref={listRef} id="cmdk-list" role="listbox" className="max-h-[50dvh] overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
             {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">{t("palette.empty")}</li>}
             {items.map((i, idx) => {
               const Icon = i.icon;
@@ -122,7 +122,7 @@ export function CommandPalette({ role }: { role: Role }) {
               );
             })}
           </ul>
-          <p className="hidden border-t border-border px-4 py-2 text-xs text-muted sm:block">{t("palette.hint")}</p>
+          <p className="ov-foot hidden border-t border-border px-5 py-2.5 text-xs text-muted sm:block">{t("palette.hint")}</p>
         </D.Content>
       </D.Portal>
     </D.Root>

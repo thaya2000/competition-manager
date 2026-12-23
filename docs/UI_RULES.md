@@ -26,6 +26,7 @@ Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its
 - **Buttons** go in the `footer` prop. A form that owns its submit button puts it in a `.mac-actions` row.
 - **Groups** are `.mac-section` white cards with a short title. One subject each.
 - **Long text** fields are full width in their column, never a box so small it needs its own scrollbar.
+- **Search fields** that fill a whole row show focus with the row's underline, not a box around the text.
 - **Pictures** use `ImageField`: a tile with a large preview in the shape it will be shown, buttons under it.
 
 ## Not moved over yet

@@ -103,7 +103,7 @@ export function TemplateEditor({ template }: { template: EditableTemplate }) {
       <div className="space-y-4">
         <Card>
           <CardContent className="space-y-4">
-            <Field label={t("name")} htmlFor="tpl-name">
+            <Field label={t("name")} htmlFor="tpl-name" required>
               <Input id="tpl-name" className="h-11 text-base" value={name} maxLength={120} onChange={(e) => touch(setName)(e.target.value)} />
             </Field>
             <div>
@@ -137,7 +137,7 @@ export function TemplateEditor({ template }: { template: EditableTemplate }) {
                 </button>
               ))}
             </div>
-            <Field label={t("html")} htmlFor="tpl-html">
+            <Field label={t("html")} htmlFor="tpl-html" required>
               <Textarea id="tpl-html" ref={htmlRef} spellCheck={false} className={mono} value={html} onChange={(e) => touch(setHtml)(e.target.value)} />
             </Field>
             <Field label={t("css")} htmlFor="tpl-css">

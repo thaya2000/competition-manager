@@ -25,15 +25,19 @@ export function Label({ className, ...p }: React.LabelHTMLAttributes<HTMLLabelEl
 }
 
 /** Label + control + inline error. Give the control id={htmlFor} and aria-describedby={`${htmlFor}-error`}. */
-export function Field({ label, error, hint, htmlFor, children }: { label: string; error?: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
+export function Field({ label, error, hint, htmlFor, required, children }: { label: string; error?: string; hint?: string; htmlFor?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
       <div className="mb-1.5 flex min-h-6 items-center gap-1.5">
         <Label htmlFor={htmlFor} className="mb-0">{label}</Label>
+        {/* The star is for the eye; a screen reader hears "required" from the control. */}
+        {required && <span aria-hidden className="-ml-0.5 text-base leading-none text-danger">*</span>}
         {/* A word or two ("Optional") stays visible; an explanation waits behind the bulb. */}
         {hint && (hint.length <= 24 ? <span className="text-xs text-muted">({hint})</span> : <InfoHint>{hint}</InfoHint>)}
       </div>
-      {children}
+      {required
+        ? React.Children.map(children, (c, i) => (i === 0 && React.isValidElement<{ "aria-required"?: boolean }>(c) ? React.cloneElement(c, { "aria-required": true }) : c))
+        : children}
       {error && <p id={htmlFor ? `${htmlFor}-error` : undefined} role="alert" className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );

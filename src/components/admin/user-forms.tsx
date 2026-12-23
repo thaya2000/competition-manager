@@ -22,7 +22,7 @@ function PasswordField({ id, label, value, onChange }: { id: string; label: stri
   const t = useTranslations("admin.users");
   const [show, setShow] = useState(false);
   return (
-    <Field label={label} htmlFor={id} hint={t("passwordHint")}>
+    <Field label={label} htmlFor={id} required hint={t("passwordHint")}>
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Input id={id} type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="new-password" autoCapitalize="none" spellCheck={false} className="h-11 pr-11 font-mono text-base" />
@@ -72,8 +72,8 @@ export function UserDialogs({ dialog, onClose }: { dialog: Dialog | null; onClos
               : updateUser({ ...base, id: d.user.id }));
           }}
         >
-          <Field label={t("name")} htmlFor="u-name"><Input id="u-name" name="name" required defaultValue={d.kind === "edit" ? d.user.name : ""} autoComplete="off" className="h-11" /></Field>
-          {d.kind === "create" && <Field label={t("email")} htmlFor="u-email"><Input id="u-email" name="email" type="email" inputMode="email" required autoCapitalize="none" autoComplete="off" className="h-11" /></Field>}
+          <Field label={t("name")} htmlFor="u-name" required><Input id="u-name" name="name" required defaultValue={d.kind === "edit" ? d.user.name : ""} autoComplete="off" className="h-11" /></Field>
+          {d.kind === "create" && <Field label={t("email")} htmlFor="u-email" required><Input id="u-email" name="email" type="email" inputMode="email" required autoCapitalize="none" autoComplete="off" className="h-11" /></Field>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("role")} htmlFor="u-role">
               <Select id="u-role" name="role" defaultValue={d.kind === "edit" ? d.user.role : "DATA_ENTRY"} className="h-11">{ROLES.map((r) => <option key={r} value={r}>{tr(r)}</option>)}</Select>

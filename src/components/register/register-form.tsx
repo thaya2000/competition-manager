@@ -257,10 +257,10 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
 
       <Section n={2} title={person ? t("sections.details") : t("sections.newDetails")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("fields.firstName")} htmlFor="f-firstName" error={errors.firstName}>
+          <Field label={t("fields.firstName")} htmlFor="f-firstName" required error={errors.firstName}>
             <Input ref={firstNameRef} id="f-firstName" className="text-base" autoComplete="off" aria-describedby="f-firstName-error" aria-invalid={!!errors.firstName} value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
           </Field>
-          <Field label={t("fields.lastName")} htmlFor="f-lastName" error={errors.lastName}>
+          <Field label={t("fields.lastName")} htmlFor="f-lastName" required error={errors.lastName}>
             <Input id="f-lastName" className="text-base" autoComplete="off" aria-describedby="f-lastName-error" aria-invalid={!!errors.lastName} value={form.lastName} onChange={(e) => set("lastName", e.target.value)} />
           </Field>
           <Field label={t("fields.firstNameTa")} htmlFor="f-firstNameTa" hint={t("fields.optional")}>
@@ -269,7 +269,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           <Field label={t("fields.lastNameTa")} htmlFor="f-lastNameTa" hint={t("fields.optional")}>
             <Input id="f-lastNameTa" lang="ta" className="text-base" value={form.lastNameTa} onChange={(e) => set("lastNameTa", e.target.value)} />
           </Field>
-          <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" error={errors.dateOfBirth}>
+          <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" required error={errors.dateOfBirth}>
             <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
           </Field>
           <Field label={t("fields.phone")} htmlFor="f-phone" hint={t("fields.optional")}>
@@ -296,11 +296,11 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
 
       <Section n={3} title={t("sections.thisYear")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("fields.school")} htmlFor="f-school" error={errors.school}>
+          <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
             <Input id="f-school" list="school-options" autoComplete="off" className="text-base" aria-describedby="f-school-error" aria-invalid={!!errors.school} value={form.school} onChange={(e) => set("school", e.target.value)} />
             <datalist id="school-options">{(form.school.trim() ? schools : []).map((s) => <option key={s} value={s} />)}</datalist>
           </Field>
-          <Field label={t("fields.grade")} htmlFor="f-grade" error={errors.grade} hint={suggested && form.grade !== suggested ? t("fields.gradeSuggested", { grade: suggested }) : undefined}>
+          <Field label={t("fields.grade")} htmlFor="f-grade" required error={errors.grade} hint={suggested && form.grade !== suggested ? t("fields.gradeSuggested", { grade: suggested }) : undefined}>
             <Input id="f-grade" className="text-base" autoComplete="off" aria-describedby="f-grade-error" aria-invalid={!!errors.grade} value={form.grade} onChange={(e) => set("grade", e.target.value)} />
           </Field>
         </div>

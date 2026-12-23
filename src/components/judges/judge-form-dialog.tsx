@@ -45,7 +45,7 @@ export function JudgeFormDialog({ open, onOpenChange, value }: { open: boolean; 
       }
     >
       <form id={formId} onSubmit={submit} className="space-y-4">
-        <Field label={t("form.name")} htmlFor={`${uid}-name`} error={error ?? undefined}>
+        <Field label={t("form.name")} htmlFor={`${uid}-name`} required error={error ?? undefined}>
           <Input id={`${uid}-name`} className="h-11 text-base" value={v.name} onChange={set("name")} maxLength={120} required autoFocus aria-invalid={!!error} aria-describedby={error ? `${uid}-name-error` : undefined} />
         </Field>
         <Field label={t("form.title")} htmlFor={`${uid}-title`} hint={t("form.titleHint")}>

@@ -44,13 +44,13 @@ export function PlaceDialog({ round, rooms, time, onClose, onSave }: {
       {!round.movable && <p className="text-sm">{t("locked")}</p>}
       {round.movable && (
         <div className="grid gap-4">
-          <Field label={t("room")} htmlFor="place-room">
+          <Field label={t("room")} htmlFor="place-room" required>
             <Select id="place-room" className="h-11 text-base" value={roomId} onChange={(e) => setRoom(e.target.value)}>
               <option value="">{t("choose")}</option>
               {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
             </Select>
           </Field>
-          <Field label={t("start")} htmlFor="place-at">
+          <Field label={t("start")} htmlFor="place-at" required>
             <Input id="place-at" type="datetime-local" className="h-11 text-base" value={at} onChange={(e) => setAt(e.target.value)} />
           </Field>
         </div>
@@ -88,15 +88,15 @@ export function BlockDialog({ rooms, day, onClose }: { rooms: TimetableRoom[]; d
       }
     >
       <div className="grid gap-4">
-        <Field label={t("room")} htmlFor="block-room">
+        <Field label={t("room")} htmlFor="block-room" required>
           <Select id="block-room" className="h-11 text-base" value={roomId} onChange={(e) => setRoom(e.target.value)}>
             {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Select>
         </Field>
-        <Field label={t("from")} htmlFor="block-from">
+        <Field label={t("from")} htmlFor="block-from" required>
           <Input id="block-from" type="datetime-local" className="h-11 text-base" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
-        <Field label={t("until")} htmlFor="block-until">
+        <Field label={t("until")} htmlFor="block-until" required>
           <Input id="block-until" type="datetime-local" className="h-11 text-base" value={until} onChange={(e) => setUntil(e.target.value)} />
         </Field>
         <Field label={t("note")} htmlFor="block-note" hint={t("noteHint")}>

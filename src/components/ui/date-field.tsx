@@ -17,7 +17,7 @@ import "./overlay.css";
  */
 export function DateField({
   id, name, value, defaultValue = "", onValueChange, min, max, className,
-  "aria-invalid": invalid, "aria-describedby": describedBy,
+  "aria-invalid": invalid, "aria-describedby": describedBy, "aria-required": required,
 }: {
   id?: string;
   name?: string;
@@ -29,6 +29,7 @@ export function DateField({
   className?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
+  "aria-required"?: boolean;
 }) {
   const t = useTranslations("ui.date");
   const locale = useLocale() === "ta" ? "ta-LK" : "en-GB";
@@ -99,6 +100,7 @@ export function DateField({
             onBlur={() => iso && setText(showDate(iso))}
             aria-invalid={invalid}
             aria-describedby={describedBy}
+            aria-required={required}
             className="nums h-10 w-full rounded-[8px] border border-border bg-card pl-3 pr-11 text-base shadow-sm placeholder:text-muted/60 focus-visible:border-primary aria-[invalid=true]:border-danger pointer-coarse:h-11"
           />
           {name && <input type="hidden" name={name} value={iso} />}

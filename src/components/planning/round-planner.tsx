@@ -150,7 +150,7 @@ export function RoundPlanner(props: {
             <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             {t("planner.seatedWarning")}
           </p>
-          <Field label={t("planner.reason")} htmlFor="plan-reason" hint={t("planner.reasonHint")}>
+          <Field label={t("planner.reason")} htmlFor="plan-reason" required={lock === "seated"} hint={t("planner.reasonHint")}>
             <Textarea id="plan-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="min-h-16 bg-card" />
           </Field>
         </div>

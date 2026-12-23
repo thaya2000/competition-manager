@@ -113,7 +113,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
 
         <Card>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Field label={t("editor.name")} htmlFor={`${uid}-name`} error={err("name")}>
+            <Field label={t("editor.name")} htmlFor={`${uid}-name`} required error={err("name")}>
               <Input id={`${uid}-name`} value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-invalid={!!errors.name} aria-describedby={`${uid}-name-error`} className="text-base" />
             </Field>
             <Field label={t("editor.nameTa")} htmlFor={`${uid}-nameTa`} error={err("nameTa")}>
@@ -217,7 +217,7 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove }: {
           <GripVertical className="size-5" aria-hidden />
         </button>
         <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
-          <Field label={t("criterionName")} htmlFor={`${id}-name`} error={err(`${path}.name`)}>
+          <Field label={t("criterionName")} htmlFor={`${id}-name`} required error={err(`${path}.name`)}>
             <Input id={`${id}-name`} value={row.name} onChange={(e) => onChange(row.key, { name: e.target.value })} aria-invalid={!!err(`${path}.name`)} aria-describedby={`${id}-name-error`} className="text-base" />
           </Field>
           <Field label={t("criterionNameTa")} htmlFor={`${id}-nameTa`} error={err(`${path}.nameTa`)}>
@@ -228,10 +228,10 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove }: {
               <Textarea id={`${id}-desc`} rows={2} value={row.description} onChange={(e) => onChange(row.key, { description: e.target.value })} className="min-h-16 text-base" />
             </Field>
           </div>
-          <Field label={t("max")} htmlFor={`${id}-max`} error={err(`${path}.maxMarks`)}>
+          <Field label={t("max")} htmlFor={`${id}-max`} required error={err(`${path}.maxMarks`)}>
             <Input id={`${id}-max`} inputMode="decimal" value={row.max} onChange={(e) => onChange(row.key, { max: e.target.value })} aria-invalid={!!err(`${path}.maxMarks`)} aria-describedby={`${id}-max-error`} className="nums text-base" />
           </Field>
-          <Field label={t("step")} htmlFor={`${id}-step`} error={err(`${path}.step`)}>
+          <Field label={t("step")} htmlFor={`${id}-step`} required error={err(`${path}.step`)}>
             <Input id={`${id}-step`} inputMode="decimal" value={row.step} onChange={(e) => onChange(row.key, { step: e.target.value })} aria-invalid={!!err(`${path}.step`)} aria-describedby={`${id}-step-error`} className="nums text-base" />
           </Field>
         </div>

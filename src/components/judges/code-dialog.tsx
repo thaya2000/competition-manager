@@ -102,10 +102,10 @@ export function CodeDialog({
         </div>
       ) : (
         <form id={formId} onSubmit={generate} className="space-y-4">
-          <Field label={t("code.validFrom")} htmlFor={`${uid}-from`}>
+          <Field label={t("code.validFrom")} htmlFor={`${uid}-from`} required>
             <Input id={`${uid}-from`} type="datetime-local" className="h-11 text-base" value={from} onChange={(e) => setFrom(e.target.value)} required />
           </Field>
-          <Field label={t("code.validUntil")} htmlFor={`${uid}-until`} error={error ?? undefined}>
+          <Field label={t("code.validUntil")} htmlFor={`${uid}-until`} required error={error ?? undefined}>
             <Input id={`${uid}-until`} type="datetime-local" className="h-11 text-base" value={until} onChange={(e) => setUntil(e.target.value)} required aria-invalid={!!error} aria-describedby={error ? `${uid}-until-error` : undefined} />
           </Field>
           <p className="text-xs text-muted">{t("code.replaceNote")}</p>

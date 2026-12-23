@@ -23,7 +23,7 @@ export function IndexPatternField({
   const second = problems.length === 0 ? previewIndexNumber(value, { year, seq: 43, categoryCode: "SR" }) : null;
   return (
     <div className="space-y-3">
-      <Field label={t("label")} htmlFor="indexPattern" error={shown} hint={t("hint")}>
+      <Field label={t("label")} htmlFor="indexPattern" required error={shown} hint={t("hint")}>
         <Input
           id="indexPattern"
           name="indexPattern"

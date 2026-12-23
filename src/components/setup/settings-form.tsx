@@ -79,7 +79,7 @@ export function SettingsForm({
               <option value="DENSE">{t("ranking.DENSE")}</option>
             </Select>
           </Field>
-          <Field label={t("formatThreshold")} htmlFor="formatThreshold" hint={t("formatThresholdHint")} error={errors.formatThreshold ? t("thresholdInvalid") : undefined}>
+          <Field label={t("formatThreshold")} htmlFor="formatThreshold" required hint={t("formatThresholdHint")} error={errors.formatThreshold ? t("thresholdInvalid") : undefined}>
             <Input id="formatThreshold" className="nums h-11 sm:max-w-40" type="number" inputMode="numeric" min={1} value={v.formatThreshold} onChange={(e) => set("formatThreshold", Number(e.target.value))} />
           </Field>
           <div className="divide-y divide-border rounded-[12px] border border-border px-4">

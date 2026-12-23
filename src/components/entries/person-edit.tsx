@@ -41,7 +41,7 @@ export function PersonEdit({ person }: { person: PersonFormValues }) {
     });
 
   const f = (key: keyof PersonFormValues, label: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <Field label={label} htmlFor={`p-${key}`}>
+    <Field label={label} htmlFor={`p-${key}`} required={extra.required}>
       <Input id={`p-${key}`} className="h-11 text-base" value={(v[key] as string | null) ?? ""} onChange={set(key)} {...extra} />
     </Field>
   );

@@ -139,11 +139,11 @@ function EntryForm({ detail, locale, canOrganize, statusLabel, onSaved }: { deta
       </dl>
 
       <section className="space-y-4" aria-label={t("sheet.details")}>
-        <Field label={t("sheet.school")} htmlFor="e-school">
+        <Field label={t("sheet.school")} htmlFor="e-school" required>
           <Input id="e-school" className="h-11 text-base" value={school} onChange={(e) => setSchool(e.target.value)} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t("sheet.grade")} htmlFor="e-grade">
+          <Field label={t("sheet.grade")} htmlFor="e-grade" required>
             <Input id="e-grade" className="h-11 text-base" value={grade} onChange={(e) => setGrade(e.target.value)} />
           </Field>
           <Field label={t("sheet.certLocale")} htmlFor="e-cert">
@@ -181,7 +181,7 @@ function EntryForm({ detail, locale, canOrganize, statusLabel, onSaved }: { deta
           <div className="space-y-2 rounded-[10px] border border-warning/30 bg-warning-soft p-3">
             <p className="text-sm text-warning">{canOrganize ? t("sheet.needsReasonSeated") : t("sheet.seatedNote")}</p>
             {canOrganize && (
-              <Field label={t("sheet.reason")} htmlFor="e-reason" hint={t("sheet.reasonHint")}>
+              <Field label={t("sheet.reason")} htmlFor="e-reason" required={!!needsReason} hint={t("sheet.reasonHint")}>
                 <Input id="e-reason" className="h-11 bg-card text-base" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
               </Field>
             )}
@@ -257,7 +257,7 @@ function ReissueDialog({ open, onOpenChange, entryId, onDone }: { open: boolean;
         <Button loading={pending} disabled={reason.trim().length < 3} onClick={submit}>{t("sheet.reissueConfirm")}</Button>
       </>}
     >
-      <Field label={t("sheet.reissueReason")} htmlFor="reissue-reason">
+      <Field label={t("sheet.reissueReason")} htmlFor="reissue-reason" required>
         <Input id="reissue-reason" className="h-11 text-base" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
       </Field>
       {error && <p role="alert" className="mt-3 text-sm text-danger">{t(`errors.${error}`)}</p>}

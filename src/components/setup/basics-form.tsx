@@ -66,10 +66,10 @@ export function BasicsForm({
       <fieldset className="mac-section">
       <legend>{t("section.name")}</legend>
       <div className={cn("grid gap-3 sm:grid-cols-[6rem_1fr]", compact && "lg:grid-cols-[6rem_1fr_1fr]")}>
-        <Field label={t("year")} htmlFor="year" error={fe("year")}>
+        <Field label={t("year")} htmlFor="year" required error={fe("year")}>
           <Input id="year" name="year" type="number" inputMode="numeric" className="nums" defaultValue={defaults.year} required aria-invalid={!!errors.year} aria-describedby={errors.year ? "year-error" : undefined} />
         </Field>
-        <Field label={t("name")} htmlFor="name" error={fe("name")}>
+        <Field label={t("name")} htmlFor="name" required error={fe("name")}>
           <Input id="name" name="name" className="h-10 pointer-coarse:h-11" defaultValue={defaults.name} required maxLength={120} aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
         </Field>
       <div className={cn("sm:col-start-2", compact && "lg:col-start-auto")}>

@@ -54,14 +54,14 @@ function RoomDialog({ editionId, room, onClose }: { editionId: string; room?: Ro
         }}
       >
         {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
-        <Field label={t("name")} htmlFor="room-name" error={fe("name")}>
+        <Field label={t("name")} htmlFor="room-name" required error={fe("name")}>
           <Input id="room-name" className="h-11" value={v.name} onChange={(e) => setV((p) => ({ ...p, name: e.target.value }))} maxLength={80} required autoFocus />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("building")} htmlFor="room-building">
             <Input id="room-building" className="h-11" value={v.building} onChange={(e) => setV((p) => ({ ...p, building: e.target.value }))} maxLength={80} />
           </Field>
-          <Field label={t("capacity")} htmlFor="room-capacity" error={fe("capacity")} hint={t("capacityHint")}>
+          <Field label={t("capacity")} htmlFor="room-capacity" required error={fe("capacity")} hint={t("capacityHint")}>
             <Input id="room-capacity" type="number" inputMode="numeric" min={1} className="nums h-11" value={v.capacity} onChange={(e) => setV((p) => ({ ...p, capacity: Number(e.target.value) }))} required />
           </Field>
         </div>

@@ -218,9 +218,8 @@
     "add": "Add age category",
     "addTitle": "Add age category",
     "editTitle": "Edit age category",
-    "formHint": "The code is used in index numbers, for example JR.",
+    "formHint": "The code appears in entry numbers, for example JR. Leave it empty to make one from the name.",
     "code": "Code",
-    "codeHint": "Short, unique",
     "name": "Name (English)",
     "nameTa": "Name (Tamil)",
     "description": "Age range or note",
@@ -236,14 +235,14 @@
     "deleteTitle": "Delete {name}?",
     "deleteDesc": "Its events are removed too. This cannot be undone.",
     "deleteBlocked": "This category has registrations and cannot be deleted.",
-    "deleteFailed": "Could not delete the category."
+    "deleteFailed": "Could not delete the category.",
+    "codeAuto": "Auto"
   },
   "competitions": {
     "add": "Add event",
     "addTitle": "Add event",
     "editTitle": "Edit event",
     "code": "Code",
-    "codeHint": "Short, unique",
     "name": "Name (English)",
     "nameTa": "Name (Tamil)",
     "scheme": "Marking scheme",
@@ -274,7 +273,8 @@
     "noCategoryTitle": "Add an age category first",
     "noCategoryDesc": "Events are created inside an age category.",
     "noCategoryAction": "Age categories",
-    "pickCategory": "Age category"
+    "pickCategory": "Age category",
+    "codeAuto": "Auto"
   },
   "rooms": {
     "title": "Rooms",

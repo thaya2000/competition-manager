@@ -77,9 +77,9 @@ export function CategoryDialog({
         }}
       >
         {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
-        <div className="grid gap-4 sm:grid-cols-[7rem_1fr]">
-          <Field label={t("code")} htmlFor="cat-code" required error={fe(errors.code)} hint={t("codeHint")}>
-            <Input id="cat-code" className="h-11 font-mono uppercase" value={v.code} onChange={set("code")} maxLength={12} required autoCapitalize="characters" aria-invalid={!!errors.code} aria-describedby={errors.code ? "cat-code-error" : undefined} />
+        <div className="grid grid-cols-[7rem_1fr] items-start gap-3">
+          <Field label={t("code")} htmlFor="cat-code" error={fe(errors.code)}>
+            <Input id="cat-code" placeholder={t("codeAuto")} className="h-11 font-mono uppercase placeholder:font-sans placeholder:normal-case" value={v.code} onChange={set("code")} maxLength={12} autoCapitalize="characters" aria-invalid={!!errors.code} aria-describedby={errors.code ? "cat-code-error" : undefined} />
           </Field>
           <Field label={t("name")} htmlFor="cat-name" required error={fe(errors.name)}>
             <Input id="cat-name" className="h-11" value={v.name} onChange={set("name")} maxLength={120} required />
@@ -160,9 +160,9 @@ export function CompetitionDialog({
             {t("noSchemes")} <Link href="/setup/schemes" className="font-semibold underline">{t("createScheme")}</Link>
           </p>
         )}
-        <div className="grid gap-4 sm:grid-cols-[7rem_1fr]">
-          <Field label={t("code")} htmlFor="comp-code" required error={fe(errors.code)} hint={t("codeHint")}>
-            <Input id="comp-code" className="h-11 font-mono uppercase" value={v.code} onChange={text("code")} maxLength={12} required autoCapitalize="characters" aria-invalid={!!errors.code} aria-describedby={errors.code ? "comp-code-error" : undefined} />
+        <div className="grid grid-cols-[7rem_1fr] items-start gap-3">
+          <Field label={t("code")} htmlFor="comp-code" error={fe(errors.code)}>
+            <Input id="comp-code" placeholder={t("codeAuto")} className="h-11 font-mono uppercase placeholder:font-sans placeholder:normal-case" value={v.code} onChange={text("code")} maxLength={12} autoCapitalize="characters" aria-invalid={!!errors.code} aria-describedby={errors.code ? "comp-code-error" : undefined} />
           </Field>
           <Field label={t("name")} htmlFor="comp-name" required error={fe(errors.name)}>
             <Input id="comp-name" className="h-11" value={v.name} onChange={text("name")} maxLength={120} required />

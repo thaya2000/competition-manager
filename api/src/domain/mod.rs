@@ -4,6 +4,7 @@
 
 pub mod advancement;
 pub mod certificates;
+pub mod codes;
 pub mod duplicates;
 pub mod edition_status;
 pub mod locks;

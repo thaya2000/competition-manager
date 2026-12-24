@@ -15,6 +15,7 @@ use sqlx::PgConnection;
 
 use super::{AppState, guard::csrf_guarded};
 use crate::{
+    domain::codes::make_code,
     audit::{self, Actor, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
     domain::schemes::{SchemeUsage, parse_scheme_input},
@@ -96,18 +97,19 @@ fn opt_text(v: &Value, key: &str, max: usize, f: &mut Fields) -> Option<String> 
     }
 }
 
-/// code: trim, 1..12, [A-Za-z0-9_-]+, upper-cased. Bad characters -> "code", other problems -> "invalid".
+/// code: optional (empty means "make one"), trim, up to 12 of [A-Za-z0-9_-], upper-cased. Bad characters -> "code".
 fn code_field(v: &Value, f: &mut Fields) -> String {
     match v.get("code") {
         Some(Value::String(s)) => {
             let t = js_trim(s);
-            if t.is_empty() || u16len(t) > 12 {
+            if u16len(t) > 12 {
                 bad(f, "code", "invalid");
             } else if !t.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
                 bad(f, "code", "code");
             }
             t.to_uppercase()
         }
+        None | Some(Value::Null) => String::new(),
         _ => {
             bad(f, "code", "invalid");
             String::new()
@@ -227,10 +229,14 @@ macro_rules! has_marks {
 
 async fn create_category(user: AuthUser, State(s): State<AppState>, Path(edition_id): Path<String>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
     user.require(Action::SetupManage)?;
-    let p = parse_category(&body).map_err(ApiError::Invalid)?;
+    let mut p = parse_category(&body).map_err(ApiError::Invalid)?;
     let mut tx = s.db.begin().await?;
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "Edition" WHERE id=$1"#).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Err(ApiError::NotFound);
+    }
+    if p.code.is_empty() {
+        let taken: Vec<String> = sqlx::query_scalar(r#"SELECT code FROM "AgeCategory" WHERE "editionId"=$1"#).bind(&edition_id).fetch_all(&mut *tx).await?;
+        p.code = make_code(&p.name, &taken);
     }
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "AgeCategory" WHERE "editionId"=$1 AND code=$2"#).bind(&edition_id).bind(&p.code).fetch_optional(&mut *tx).await?.is_some() {
         return Err(code_taken());
@@ -249,10 +255,13 @@ async fn create_category(user: AuthUser, State(s): State<AppState>, Path(edition
 
 async fn update_category(user: AuthUser, State(s): State<AppState>, Path(id): Path<String>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
     user.require(Action::SetupManage)?;
-    let p = parse_category(&body).map_err(ApiError::Invalid)?;
+    let mut p = parse_category(&body).map_err(ApiError::Invalid)?;
     let mut tx = s.db.begin().await?;
     let before: Option<Value> = sqlx::query_scalar(r#"SELECT to_jsonb(c) FROM "AgeCategory" c WHERE id=$1 FOR UPDATE"#).bind(&id).fetch_optional(&mut *tx).await?;
     let before = before.ok_or(ApiError::NotFound)?;
+    if p.code.is_empty() {
+        p.code = before["code"].as_str().unwrap_or_default().to_string();
+    }
     let edition_id = before["editionId"].as_str().unwrap_or_default().to_string();
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "AgeCategory" WHERE "editionId"=$1 AND code=$2 AND id<>$3"#).bind(&edition_id).bind(&p.code).bind(&id).fetch_optional(&mut *tx).await?.is_some() {
         return Err(code_taken());
@@ -315,12 +324,16 @@ async fn reorder_categories(user: AuthUser, State(s): State<AppState>, Path(edit
 
 async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(category_id): Path<String>, Json(body): Json<Value>) -> Result<Response, ApiError> {
     user.require(Action::SetupManage)?;
-    let p = parse_competition(&body).map_err(ApiError::Invalid)?;
+    let mut p = parse_competition(&body).map_err(ApiError::Invalid)?;
     let mut tx = s.db.begin().await?;
     let edition_id: Option<String> = sqlx::query_scalar(r#"SELECT "editionId" FROM "AgeCategory" WHERE id=$1"#).bind(&category_id).fetch_optional(&mut *tx).await?;
     let edition_id = edition_id.ok_or(ApiError::NotFound)?;
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Ok(key_err(StatusCode::NOT_FOUND, "invalidScheme"));
+    }
+    if p.code.is_empty() {
+        let taken: Vec<String> = sqlx::query_scalar(r#"SELECT code FROM "Competition" WHERE "ageCategoryId"=$1"#).bind(&category_id).fetch_all(&mut *tx).await?;
+        p.code = make_code(&p.name, &taken);
     }
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "Competition" WHERE "ageCategoryId"=$1 AND code=$2"#).bind(&category_id).bind(&p.code).fetch_optional(&mut *tx).await?.is_some() {
         return Err(code_taken());
@@ -341,7 +354,7 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
 
 async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id): Path<String>, Json(body): Json<Value>) -> Result<Response, ApiError> {
     user.require(Action::SetupManage)?;
-    let p = parse_competition(&body).map_err(ApiError::Invalid)?;
+    let mut p = parse_competition(&body).map_err(ApiError::Invalid)?;
     let mut tx = s.db.begin().await?;
     let row: Option<(Value, String, String)> = sqlx::query_as(
         r#"SELECT to_jsonb(c), c."ageCategoryId", a."editionId" FROM "Competition" c JOIN "AgeCategory" a ON a.id=c."ageCategoryId" WHERE c.id=$1 FOR UPDATE OF c"#,
@@ -350,6 +363,9 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
     let (before, category_id, edition_id) = row.ok_or(ApiError::NotFound)?;
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Ok(key_err(StatusCode::NOT_FOUND, "invalidScheme"));
+    }
+    if p.code.is_empty() {
+        p.code = before["code"].as_str().unwrap_or_default().to_string();
     }
     // Marks belong to the scheme they were given on, and approved winners to the number of places.
     if before["markingSchemeId"].as_str() != Some(p.scheme_id.as_str()) {
@@ -702,8 +718,8 @@ mod tests {
         let e = parse_category(&json!({ "code": "a b", "name": "" })).unwrap_err();
         assert_eq!(e.get("code").map(String::as_str), Some("code"));
         assert_eq!(e.get("name").map(String::as_str), Some("invalid"));
-        let e = parse_category(&json!({ "code": "", "name": "x" })).unwrap_err();
-        assert_eq!(e.get("code").map(String::as_str), Some("invalid"));
+        // No code is fine: one is made from the name when saving.
+        assert_eq!(parse_category(&json!({ "code": "", "name": "x" })).unwrap().code, "");
         assert!(parse_category(&json!({ "code": "1234567890123", "name": "x" })).is_err());
     }
 

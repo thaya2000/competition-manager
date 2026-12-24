@@ -61,13 +61,7 @@ export function SettingsForm({
       {sections.includes("index") && (
         <section className="space-y-4" aria-labelledby="sec-index">
           <h2 id="sec-index" className="text-base font-semibold">{t("indexTitle")}</h2>
-          <IndexPatternField value={v.indexPattern} onChange={(x) => set("indexPattern", x)} scope={v.sequenceScope} year={year} error={errors.indexPattern ? t("patternInvalid") : undefined} />
-          <Field label={t("sequenceScope")} htmlFor="sequenceScope" hint={t("sequenceScopeHint")}>
-            <Select id="sequenceScope" className="h-11" value={v.sequenceScope} onChange={(e) => set("sequenceScope", e.target.value as SettingsValues["sequenceScope"])}>
-              <option value="CATEGORY">{t("scope.CATEGORY")}</option>
-              <option value="EDITION">{t("scope.EDITION")}</option>
-            </Select>
-          </Field>
+          <IndexPatternField value={v.indexPattern} onChange={(x) => set("indexPattern", x)} scope={v.sequenceScope} onScope={(x) => set("sequenceScope", x)} year={year} error={errors.indexPattern ? t("patternInvalid") : undefined} />
         </section>
       )}
       {sections.includes("ranking") && (

@@ -95,18 +95,34 @@
     "optional": "Memorial and pictures (optional)"
   },
   "indexPattern": {
-    "label": "Index number pattern",
+    "label": "My pattern",
     "hint": "Tokens: '{'YY'}' year, '{'YYYY'}' full year, '{'CAT'}' category code, '{'SEQ:4'}' padded sequence.",
     "tokens": "Insert a token",
-    "preview": "Live preview",
+    "preview": "Each entry gets a number like this",
     "previewInvalid": "Fix the pattern to see a preview.",
-    "scopeCategory": "The sequence restarts for each age category.",
-    "scopeEdition": "One sequence runs across the whole edition.",
     "problem": {
       "empty": "The pattern cannot be empty.",
       "missing-seq": "Include a sequence token such as '{'SEQ:4'}' so numbers stay unique.",
       "unknown-token": "Unknown token. Use YY, YYYY, CAT or SEQ in braces."
-    }
+    },
+    "pick": "Pick a style",
+    "own": "Make my own",
+    "restart": "When does counting start again?",
+    "part": {
+      "year": "Year",
+      "group": "Age group",
+      "number": "Number"
+    },
+    "scope": {
+      "CATEGORY": "For each age group",
+      "EDITION": "One count for everyone"
+    },
+    "example": {
+      "CATEGORY": "JR 1, 2, 3 · SR 1, 2, 3",
+      "EDITION": "JR 1, 2, 3 · SR 4, 5, 6"
+    },
+    "kept": "Numbers already given never change.",
+    "needsGroup": "Without the age group in the number, everyone shares one count."
   },
   "settings": {
     "title": "Settings",

@@ -26,6 +26,25 @@ export function previewIndexNumber(
   return formatIndexNumber(pattern, { year: 2026, categoryCode: "JR", seq: 42, ...parts });
 }
 
+export type IndexSegment = { text: string; kind: "year" | "group" | "number" | null };
+
+/** The formatted number cut into its parts, so each can be named to the person choosing a style. */
+export function indexSegments(pattern: string, parts: IndexParts): IndexSegment[] {
+  return pattern
+    .split(/(\{(?:YYYY|YY|CAT|SEQ(?::\d+)?)\})/)
+    .filter(Boolean)
+    .map((piece) => {
+      const text = formatIndexNumber(piece, parts);
+      const kind = text === piece ? null : piece.startsWith("{Y") ? "year" : piece === "{CAT}" ? "group" : "number";
+      return { text, kind };
+    });
+}
+
+/** Counting can restart per age group only when the number says which group it is. */
+export function scopeFor(pattern: string, scope: SequenceScope): SequenceScope {
+  return pattern.includes("{CAT}") ? scope : "EDITION";
+}
+
 /** Returns a list of problems; empty when the pattern is usable. */
 export function validateIndexPattern(pattern: string): string[] {
   const errors: string[] = [];

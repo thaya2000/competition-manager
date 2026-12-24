@@ -170,7 +170,7 @@
     },
     "notCopied": "People, registrations, entries, marks and results are never copied.",
     "skip": "Skip",
-    "action": "Copy setup",
+    "action": "Next stop",
     "done": "Copied {count} items"
   },
   "wizard": {
@@ -199,8 +199,7 @@
     },
     "fillFrom": "Fill from {name}",
     "filled": "Filled in. Just choose the dates.",
-    "back": "Back",
-    "alreadyCopied": "Already copied into this edition."
+    "back": "Back"
   },
   "categories": {
     "title": "Age categories",

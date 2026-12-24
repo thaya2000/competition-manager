@@ -354,7 +354,18 @@ pub async fn create_edition(
 ) -> Result<Json<Value>, ApiError> {
     user.require(Action::SetupManage)?;
     let parts = form(&headers, &body)?;
-    let b = parse_basics(&text_fields(&parts))?;
+    let fields = text_fields(&parts);
+    let b = parse_basics(&fields)?;
+    // The wizard saves once, at the end: what to copy and the chosen settings arrive with the basics.
+    let extra = |k: &str| fields.get(k).map(|v| serde_json::from_str::<Value>(v).map_err(|_| ApiError::BadRequest("badRequest"))).transpose();
+    let settings = extra("settings")?.map(|v| parse_settings(&v)).transpose()?;
+    let clone = match extra("clone")? {
+        None => None,
+        Some(v) => match (v.get("sourceId").and_then(Value::as_str), parse_clone_options(v.get("options"))) {
+            (Some(source), Some(o)) => Some((source.to_string(), o)),
+            _ => return Err(ApiError::Invalid(HashMap::new())),
+        },
+    };
     let taken: Option<(String,)> = sqlx::query_as(r#"SELECT id FROM "Edition" WHERE year = $1"#).bind(b.year).fetch_optional(&s.db).await?;
     if taken.is_some() {
         return Err(invalid_with("year", "yearTaken"));
@@ -404,6 +415,12 @@ pub async fn create_edition(
         },
     )
     .await?;
+    if let Some((source_id, o)) = &clone {
+        copy_config(&mut tx, &user, &id, source_id, *o).await?;
+    }
+    if let Some(p) = &settings {
+        apply_settings(&mut tx, &user, &id, p).await?;
+    }
     tx.commit().await?;
     Ok(ok_id(&id))
 }
@@ -571,22 +588,29 @@ pub async fn clone_into_edition(
     }
 
     let mut tx = s.db.begin().await?;
-    let target = fetch_edition(&mut tx, target_id).await?;
-    let source = fetch_edition(&mut tx, source_id).await?;
+    let copied = copy_config(&mut tx, &user, target_id, source_id, o).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "ok": true, "copied": copied })))
+}
+
+/// Copies the chosen configuration into an empty edition. The caller commits.
+async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, source_id: &str, o: CloneOptions) -> Result<Value, ApiError> {
+    let target = fetch_edition(&mut *tx, target_id).await?;
+    let source = fetch_edition(&mut *tx, source_id).await?;
     let (Some(_), Some(source)) = (target, source) else { return Err(ApiError::NotFound) };
 
     let mut non_empty = 0;
     if o.categories {
-        non_empty += count(&mut tx, "AgeCategory", target_id).await?;
+        non_empty += count(&mut *tx, "AgeCategory", target_id).await?;
     }
     if o.schemes {
-        non_empty += count(&mut tx, "MarkingScheme", target_id).await?;
+        non_empty += count(&mut *tx, "MarkingScheme", target_id).await?;
     }
     if o.rooms {
-        non_empty += count(&mut tx, "Room", target_id).await?;
+        non_empty += count(&mut *tx, "Room", target_id).await?;
     }
     if o.templates {
-        non_empty += count(&mut tx, "CertificateTemplate", target_id).await?;
+        non_empty += count(&mut *tx, "CertificateTemplate", target_id).await?;
     }
     if non_empty > 0 {
         return Err(ApiError::Conflict("targetNotEmpty"));
@@ -690,9 +714,9 @@ pub async fn clone_into_edition(
 
     let copied = json!({ "categories": n_cat, "schemes": n_scheme, "competitions": n_comp, "rooms": n_room, "templates": n_tpl });
     audit::write(
-        &mut tx,
+        &mut *tx,
         AuditEntry {
-            actor: actor(&user),
+            actor: actor(user),
             action: "edition.clone",
             entity_type: "Edition",
             entity_id: target_id,
@@ -704,8 +728,7 @@ pub async fn clone_into_edition(
         },
     )
     .await?;
-    tx.commit().await?;
-    Ok(Json(json!({ "ok": true, "copied": copied })))
+    Ok(copied)
 }
 
 // ---------------------------------------------------------------- settings
@@ -796,14 +819,21 @@ pub async fn update_settings(
     user.require(Action::SetupManage)?;
     let p = parse_settings(&body)?;
     let mut tx = s.db.begin().await?;
-    let Some(before) = fetch_edition(&mut tx, &edition_id).await? else { return Err(ApiError::NotFound) };
+    apply_settings(&mut tx, &user, &edition_id, &p).await?;
+    tx.commit().await?;
+    Ok(ok())
+}
+
+/// Writes an edition's settings. The caller commits.
+async fn apply_settings(tx: &mut PgConnection, user: &AuthUser, edition_id: &str, p: &Settings) -> Result<(), ApiError> {
+    let Some(before) = fetch_edition(&mut *tx, edition_id).await? else { return Err(ApiError::NotFound) };
     let upd = format!(
         r#"UPDATE "Edition" SET "indexPattern" = $2, "sequenceScope" = $3::text::"SequenceScope", "rankingMode" = $4::text::"RankingMode",
              "formatThreshold" = $5, "participationCertsForAbsent" = $6, "publicResultsEnabled" = $7, "updatedAt" = {NOW_UTC}
            WHERE id = $1"#
     );
     sqlx::query(sqlx::AssertSqlSafe(upd))
-        .bind(&edition_id)
+        .bind(edition_id)
         .bind(&p.index_pattern)
         .bind(&p.sequence_scope)
         .bind(&p.ranking_mode)
@@ -812,15 +842,15 @@ pub async fn update_settings(
         .bind(p.public_results)
         .execute(&mut *tx)
         .await?;
-    let after = fetch_edition(&mut tx, &edition_id).await?;
+    let after = fetch_edition(&mut *tx, edition_id).await?;
     audit::write(
-        &mut tx,
+        &mut *tx,
         AuditEntry {
-            actor: actor(&user),
+            actor: actor(user),
             action: "edition.settings",
             entity_type: "Edition",
-            entity_id: &edition_id,
-            edition_id: Some(&edition_id),
+            entity_id: edition_id,
+            edition_id: Some(edition_id),
             before: Some(pick_settings(&before)),
             after: after.as_ref().map(pick_settings),
             reason: None,
@@ -828,8 +858,7 @@ pub async fn update_settings(
         },
     )
     .await?;
-    tx.commit().await?;
-    Ok(ok())
+    Ok(())
 }
 
 // ---------------------------------------------------------------- queries

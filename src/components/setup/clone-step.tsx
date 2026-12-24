@@ -2,34 +2,32 @@
 
 import { editionLabel } from "@/domain/editionLabel";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/input";
 import { EmptyState } from "@/components/states";
-import { cloneIntoEdition } from "@/lib/api/setup";
 import type { CloneSource } from "@/lib/api/setup-types";
 import type { CloneOptions } from "./schemas";
-import { useRun } from "./use-run";
 
 const KINDS = ["categories", "schemes", "competitions", "rooms", "templates"] as const;
 
-/** Optional step: copy configuration (never people or entries) from an earlier edition. */
+export type CloneChoice = { sourceId: string; options: CloneOptions };
+
+/** Optional step: choose what configuration (never people or entries) to copy from an earlier edition. */
 export function CloneStep({
-  targetId, sources, locale, onDone, onSkip,
+  choice, sources, locale, onDone, onSkip,
 }: {
-  targetId: string;
+  choice: CloneChoice | null;
   sources: CloneSource[];
   locale: string;
-  onDone: () => void;
+  onDone: (choice: CloneChoice) => void;
   onSkip: () => void;
 }) {
   const t = useTranslations("setup.clone");
   const common = useTranslations("common");
-  const { run, pending } = useRun();
-  const [sourceId, setSourceId] = useState(sources[0]?.id ?? "");
-  const [opts, setOpts] = useState<CloneOptions>({ categories: true, schemes: true, competitions: true, rooms: true, templates: true });
+  const [sourceId, setSourceId] = useState(choice?.sourceId ?? sources[0]?.id ?? "");
+  const [opts, setOpts] = useState<CloneOptions>(choice?.options ?? { categories: true, schemes: true, competitions: true, rooms: true, templates: true });
   const source = sources.find((s) => s.id === sourceId);
 
   if (sources.length === 0) {
@@ -89,23 +87,7 @@ export function CloneStep({
       <p className="rounded-[12px] bg-info-soft px-4 py-3 text-sm text-info">{t("notCopied")}</p>
       <div className="flex flex-wrap justify-end gap-2">
         <Button variant="ghost" size="lg" onClick={onSkip}>{t("skip")}</Button>
-        <Button
-          size="lg"
-          loading={pending}
-          disabled={!anything}
-          onClick={() =>
-            run(
-              () => cloneIntoEdition(targetId, sourceId, opts),
-              (r) => {
-                const total = Object.values(r.copied).reduce((a, b) => a + b, 0);
-                toast.success(t("done", { count: total }));
-                onDone();
-              },
-            )
-          }
-        >
-          {t("action")}
-        </Button>
+        <Button size="lg" disabled={!anything} onClick={() => onDone({ sourceId, options: opts })}>{t("action")}</Button>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { validateIndexPattern } from "@/domain";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,22 +26,28 @@ export type SettingsSection = "index" | "ranking" | "heats";
 
 /** Edits edition settings. `sections` lets the wizard split it across steps; saves always send the full value set. */
 export function SettingsForm({
-  editionId, year, initial, sections = ["index", "ranking", "heats"], submitLabel, onSaved, secondary,
+  editionId, year, initial, sections = ["index", "ranking", "heats"], submitLabel, onSaved, secondary, onChange, busy,
 }: {
-  editionId: string;
+  /** Without an edition nothing is sent: the values are handed to `onSaved`. */
+  editionId?: string;
   year: number;
   initial: SettingsValues;
   sections?: SettingsSection[];
   submitLabel?: string;
   onSaved?: (v: SettingsValues) => void;
   secondary?: React.ReactNode;
+  onChange?: (v: SettingsValues) => void;
+  busy?: boolean;
 }) {
   const t = useTranslations("setup.settings");
   const common = useTranslations("common");
   const [v, setV] = useState<SettingsValues>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { run, pending, message } = useRun();
-  const set = <K extends keyof SettingsValues>(k: K, val: SettingsValues[K]) => setV((p) => ({ ...p, [k]: val }));
+  const set = <K extends keyof SettingsValues>(k: K, val: SettingsValues[K]) => {
+    setV((p) => ({ ...p, [k]: val }));
+    onChange?.({ ...v, [k]: val });
+  };
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
 
   return (
@@ -49,6 +56,10 @@ export function SettingsForm({
       onSubmit={(e) => {
         e.preventDefault();
         setErrors({});
+        if (!editionId) {
+          if (validateIndexPattern(v.indexPattern).length === 0) onSaved?.(v);
+          return;
+        }
         run(
           () => updateSettings(editionId, v),
           () => {
@@ -86,7 +97,7 @@ export function SettingsForm({
       )}
       <div className="mac-form-end flex flex-wrap items-center gap-2">
         {secondary}
-        <Button type="submit" size="lg" loading={pending} disabled={!dirty && !submitLabel}>
+        <Button type="submit" size="lg" loading={pending || busy} disabled={!dirty && !submitLabel}>
           {!submitLabel && !dirty ? <Check /> : null}
           {submitLabel ?? common("save")}
         </Button>

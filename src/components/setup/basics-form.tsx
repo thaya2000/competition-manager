@@ -26,9 +26,13 @@ export type BasicsDefaults = {
 
 /** Create (no editionId) or edit the basic facts of an edition, including its pictures. */
 export function BasicsForm({
-  editionId, defaults, submitLabel, onSaved, secondary, compact, copyPictures,
+  editionId, defaults, submitLabel, onSaved, secondary, compact, copyPictures, onDraft, rejected,
 }: {
   editionId?: string;
+  /** Keep the form for later instead of saving it. Returns field errors to show, if any. */
+  onDraft?: (form: FormData) => Record<string, string> | null;
+  /** Errors the server gave when the kept form was finally sent. */
+  rejected?: Record<string, string>;
   defaults: BasicsDefaults;
   submitLabel: string;
   onSaved: (id: string) => void;
@@ -42,7 +46,8 @@ export function BasicsForm({
   const errs = useTranslations("setup.errors");
   const { run, pending, message } = useRun();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const fe = (k: string) => (errors[k] ? (errs.has(errors[k]) ? errs(errors[k]) : errs("invalid")) : undefined);
+  const shown = { ...rejected, ...errors };
+  const fe = (k: string) => (shown[k] ? (errs.has(shown[k]) ? errs(shown[k]) : errs("invalid")) : undefined);
 
   return (
     <form
@@ -51,6 +56,11 @@ export function BasicsForm({
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         setErrors({});
+        if (onDraft) {
+          const problems = onDraft(fd);
+          if (problems) setErrors(problems);
+          return;
+        }
         run<{ id?: string }>(
           async () => {
             if (editionId) {

@@ -4,13 +4,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { validateIndexPattern } from "@/domain";
 import { useTranslations } from "next-intl";
-import { Check } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { updateSettings } from "@/lib/api/setup";
 import { IndexPatternField } from "./index-pattern-field";
 import { SwitchRow } from "./switch";
 import { useRun } from "./use-run";
+import { useApi } from "./staff-page";
 import { RankingChoice } from "./ranking-choice";
 
 export type SettingsValues = {
@@ -48,6 +49,7 @@ export function SettingsForm({
     setV((p) => ({ ...p, [k]: val }));
     onChange?.({ ...v, [k]: val });
   };
+  const locks = useApi<{ numbers: boolean; tie: boolean }>(editionId ? `/api/settings/${editionId}/locks` : null).data;
   const dirty = JSON.stringify(v) !== JSON.stringify(initial);
 
   return (
@@ -73,13 +75,19 @@ export function SettingsForm({
       {sections.includes("index") && (
         <section className="space-y-4" aria-labelledby="sec-index">
           <h2 id="sec-index" className="text-base font-semibold">{t("indexTitle")}</h2>
-          <IndexPatternField value={v.indexPattern} onChange={(x) => set("indexPattern", x)} scope={v.sequenceScope} onScope={(x) => set("sequenceScope", x)} year={year} error={errors.indexPattern ? t("patternInvalid") : undefined} />
+          {locks?.numbers && <Locked text={t("numbersLocked")} />}
+          <fieldset disabled={!!locks?.numbers} className="min-w-0 disabled:opacity-70">
+            <IndexPatternField value={v.indexPattern} onChange={(x) => set("indexPattern", x)} scope={v.sequenceScope} onScope={(x) => set("sequenceScope", x)} year={year} error={errors.indexPattern ? t("patternInvalid") : undefined} />
+          </fieldset>
         </section>
       )}
       {sections.includes("ranking") && (
         <section className="space-y-4" aria-labelledby="sec-ranking">
           <h2 id="sec-ranking" className="text-base font-semibold">{t("rankingTitle")}</h2>
-          <RankingChoice value={v.rankingMode} onChange={(x) => set("rankingMode", x)} />
+          {locks?.tie && <Locked text={t("tieLocked")} />}
+          <fieldset disabled={!!locks?.tie} className="min-w-0 disabled:opacity-70">
+            <RankingChoice value={v.rankingMode} onChange={(x) => set("rankingMode", x)} />
+          </fieldset>
           {sections.includes("heats") && (
             <Field label={t("formatThreshold")} htmlFor="formatThreshold" required hint={t("formatThresholdHint")} error={errors.formatThreshold ? t("thresholdInvalid") : undefined}>
               <Input id="formatThreshold" className="nums h-11 sm:max-w-40" type="number" inputMode="numeric" min={1} value={v.formatThreshold} onChange={(e) => set("formatThreshold", Number(e.target.value))} />
@@ -103,5 +111,14 @@ export function SettingsForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Why a choice below can only be looked at. */
+function Locked({ text }: { text: string }) {
+  return (
+    <p className="flex items-center gap-2 rounded-[12px] bg-info-soft px-4 py-3 text-sm text-info">
+      <Lock className="size-4 shrink-0" aria-hidden /> {text}
+    </p>
   );
 }

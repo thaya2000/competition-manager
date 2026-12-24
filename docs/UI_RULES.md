@@ -38,3 +38,5 @@ Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its
 **No dots.** No dot separators (use a comma or a new line) and no dotted lines.
 
 **Pop-up messages** appear top right, under the top bar (full width on phones): a glass card with a coloured icon badge and a close button (`src/styles/toast.css`).
+
+**Locked choices** are shown, not hidden: greyed, not clickable, with a lock line saying why. The server enforces the same lock (`api/src/domain/locks.rs`).

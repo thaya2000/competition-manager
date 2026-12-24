@@ -18,7 +18,7 @@ use super::{AppState, guard::csrf_guarded};
 use crate::{
     audit::{self, Actor, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
-    domain::{edition_status::can_transition, index_number::validate_index_pattern},
+    domain::{edition_status::can_transition, locks::{SettingsLocks, settings_locks}, index_number::validate_index_pattern},
     error::ApiError,
     http::{new_id, ok, ok_id},
 };
@@ -35,6 +35,7 @@ pub fn routes() -> Router<AppState> {
             .route("/api/edition/{id}/set-edition-status", post(set_edition_status))
             .route("/api/edition/clone-into-edition", post(clone_into_edition))
             .route("/api/settings/{editionId}/update-settings", post(update_settings))
+            .route("/api/settings/{editionId}/locks", get(get_locks))
             .route("/api/setup/get-edition", get(get_edition))
             .route("/api/setup/get-category-tree", get(get_category_tree))
             .route("/api/setup/list-scheme-options", get(list_scheme_options))
@@ -448,6 +449,9 @@ pub async fn update_edition(
 
     let mut tx = s.db.begin().await?;
     let Some(before) = fetch_edition(&mut tx, &id).await? else { return Err(ApiError::NotFound) };
+    if b.year != before.year && has_entries(&mut tx, &id).await? {
+        return Err(invalid_with("year", "yearLocked"));
+    }
     let upd = format!(
         r#"UPDATE "Edition" SET year = $2, name = $3, "nameTa" = $4, "startDate" = $5::text::date, "endDate" = $6::text::date,
              venue = $7,
@@ -824,9 +828,39 @@ pub async fn update_settings(
     Ok(ok())
 }
 
+async fn has_entries(c: &mut PgConnection, edition_id: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(r#"SELECT EXISTS (SELECT 1 FROM "Entry" WHERE "editionId" = $1)"#).bind(edition_id).fetch_one(c).await
+}
+
+async fn locks_of(c: &mut PgConnection, edition_id: &str, status: &str) -> Result<SettingsLocks, sqlx::Error> {
+    let entries = has_entries(&mut *c, edition_id).await?;
+    let awards: bool = sqlx::query_scalar(
+        r#"SELECT EXISTS (SELECT 1 FROM "Award" w JOIN "Participation" p ON p.id = w."participationId" JOIN "Entry" e ON e.id = p."entryId" WHERE e."editionId" = $1)"#,
+    )
+    .bind(edition_id)
+    .fetch_one(c)
+    .await?;
+    Ok(settings_locks(status, entries, awards))
+}
+
+pub async fn get_locks(user: AuthUser, State(s): State<AppState>, Path(edition_id): Path<String>) -> Result<Json<Value>, ApiError> {
+    user.require(Action::SetupManage)?;
+    let mut c = s.db.acquire().await?;
+    let Some(e) = fetch_edition(&mut c, &edition_id).await? else { return Err(ApiError::NotFound) };
+    let l = locks_of(&mut c, &edition_id, &e.status).await?;
+    Ok(Json(json!({ "numbers": l.numbers, "tie": l.tie })))
+}
+
 /// Writes an edition's settings. The caller commits.
 async fn apply_settings(tx: &mut PgConnection, user: &AuthUser, edition_id: &str, p: &Settings) -> Result<(), ApiError> {
     let Some(before) = fetch_edition(&mut *tx, edition_id).await? else { return Err(ApiError::NotFound) };
+    let locks = locks_of(&mut *tx, edition_id, &before.status).await?;
+    if locks.numbers && (p.index_pattern != before.index_pattern || p.sequence_scope != before.sequence_scope) {
+        return Err(ApiError::Conflict("numbersLocked"));
+    }
+    if locks.tie && p.ranking_mode != before.ranking_mode {
+        return Err(ApiError::Conflict("tieLocked"));
+    }
     let upd = format!(
         r#"UPDATE "Edition" SET "indexPattern" = $2, "sequenceScope" = $3::text::"SequenceScope", "rankingMode" = $4::text::"RankingMode",
              "formatThreshold" = $5, "participationCertsForAbsent" = $6, "publicResultsEnabled" = $7, "updatedAt" = {NOW_UTC}

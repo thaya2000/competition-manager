@@ -22,7 +22,13 @@
     "hasEntries": "This has registrations and cannot be deleted.",
     "invalidScheme": "Choose a marking scheme from this edition.",
     "inUse": "This is used by a round and cannot be deleted.",
-    "targetNotEmpty": "The edition already has some of this data. Clone only into an empty edition."
+    "targetNotEmpty": "The edition already has some of this data. Clone only into an empty edition.",
+    "numbersLocked": "Entry numbers are locked once registration opens.",
+    "tieLocked": "The tie rule is locked because winners are approved.",
+    "codeLocked": "This code is in entry numbers already given, so it cannot change.",
+    "schemeLocked": "Marks are already entered, so the marking scheme cannot change.",
+    "placesLocked": "Winners are approved, so the number of prizes cannot change.",
+    "yearLocked": "Entry numbers are already given, so the year cannot change."
   },
   "edition": {
     "title": "Edition",
@@ -153,7 +159,9 @@
       "1": "1st",
       "2": "2nd",
       "3": "3rd"
-    }
+    },
+    "numbersLocked": "View only. Entry numbers lock once registration opens.",
+    "tieLocked": "View only. Winners are approved, so the tie rule is locked."
   },
   "clone": {
     "emptyTitle": "Nothing to clone yet",

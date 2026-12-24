@@ -6,6 +6,7 @@ pub mod advancement;
 pub mod certificates;
 pub mod duplicates;
 pub mod edition_status;
+pub mod locks;
 pub mod entry_rules;
 pub mod grade;
 pub mod heats;

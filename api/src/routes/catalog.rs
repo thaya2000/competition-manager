@@ -218,6 +218,13 @@ fn key_err(status: StatusCode, key: &str) -> Response {
 
 // ───────────── categories ─────────────
 
+macro_rules! has_marks {
+    () => {
+        r#"(EXISTS (SELECT 1 FROM "MarkSheet" ms WHERE ms."roundId"=r.id)
+    OR EXISTS (SELECT 1 FROM "RoundSeat" rs JOIN "Mark" m ON m."seatId"=rs.id WHERE rs."roundId"=r.id))"#
+    };
+}
+
 async fn create_category(user: AuthUser, State(s): State<AppState>, Path(edition_id): Path<String>, Json(body): Json<Value>) -> Result<Json<Value>, ApiError> {
     user.require(Action::SetupManage)?;
     let p = parse_category(&body).map_err(ApiError::Invalid)?;
@@ -249,6 +256,13 @@ async fn update_category(user: AuthUser, State(s): State<AppState>, Path(id): Pa
     let edition_id = before["editionId"].as_str().unwrap_or_default().to_string();
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "AgeCategory" WHERE "editionId"=$1 AND code=$2 AND id<>$3"#).bind(&edition_id).bind(&p.code).bind(&id).fetch_optional(&mut *tx).await?.is_some() {
         return Err(code_taken());
+    }
+    // The code is part of the entry numbers already handed out.
+    if before["code"].as_str() != Some(p.code.as_str()) {
+        let used: bool = sqlx::query_scalar(r#"SELECT EXISTS (SELECT 1 FROM "Entry" WHERE "ageCategoryId"=$1)"#).bind(&id).fetch_one(&mut *tx).await?;
+        if used {
+            return Err(ApiError::Conflict("codeLocked"));
+        }
     }
     let after: Value = sqlx::query_scalar(
         r#"WITH c AS (UPDATE "AgeCategory" SET code=$2,name=$3,"nameTa"=$4,description=$5 WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
@@ -337,6 +351,21 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Ok(key_err(StatusCode::NOT_FOUND, "invalidScheme"));
     }
+    // Marks belong to the scheme they were given on, and approved winners to the number of places.
+    if before["markingSchemeId"].as_str() != Some(p.scheme_id.as_str()) {
+        let marked: bool = sqlx::query_scalar(concat!(r#"SELECT EXISTS (SELECT 1 FROM "Round" r WHERE r."competitionId"=$1 AND r."schemeOverrideId" IS NULL AND "#, has_marks!(), ")"))
+            .bind(&id).fetch_one(&mut *tx).await?;
+        if marked {
+            return Err(ApiError::Conflict("schemeLocked"));
+        }
+    }
+    if before["winnerPlaces"].as_i64() != Some(p.winner_places as i64) {
+        let awarded: bool = sqlx::query_scalar(r#"SELECT EXISTS (SELECT 1 FROM "Award" w JOIN "Participation" p ON p.id=w."participationId" WHERE p."competitionId"=$1)"#)
+            .bind(&id).fetch_one(&mut *tx).await?;
+        if awarded {
+            return Err(ApiError::Conflict("placesLocked"));
+        }
+    }
     if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "Competition" WHERE "ageCategoryId"=$1 AND code=$2 AND id<>$3"#).bind(&category_id).bind(&p.code).bind(&id).fetch_optional(&mut *tx).await?.is_some() {
         return Err(code_taken());
     }
@@ -392,13 +421,6 @@ struct Usage {
     usage: SchemeUsage,
     free_competition_ids: Vec<String>,
     free_round_ids: Vec<String>,
-}
-
-macro_rules! has_marks {
-    () => {
-        r#"(EXISTS (SELECT 1 FROM "MarkSheet" ms WHERE ms."roundId"=r.id)
-    OR EXISTS (SELECT 1 FROM "RoundSeat" rs JOIN "Mark" m ON m."seatId"=rs.id WHERE rs."roundId"=r.id))"#
-    };
 }
 
 /// Which competitions/rounds use a scheme and which of them already have marks or sheets (queries/schemes.ts `schemeUsage`).

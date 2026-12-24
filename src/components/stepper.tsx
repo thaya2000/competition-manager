@@ -26,7 +26,7 @@ export function Stepper({
   };
   return (
     <nav aria-label={t("stepper.label")} className={className}>
-      <div className="relative h-20 sm:h-28">
+      <div className="relative h-24 sm:h-32">
         <svg className="absolute inset-x-0 top-0 h-28 w-full" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden>
           {steps.slice(1).map((s, i) => <path key={s.key} d={leg(i)} className="mac-trail" data-done={i < current} />)}
         </svg>
@@ -40,7 +40,7 @@ export function Stepper({
                 <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
                   {Icon ? <Icon className="size-5" aria-hidden /> : i + 1}
                 </span>
-                <span className={`mt-2 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-[var(--gold-ink)]" : "text-muted"}`}>{s.label}</span>
+                <span className={`mt-4 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-[var(--gold-ink)]" : "text-muted"}`}>{s.label}</span>
                 <span className="sr-only sm:hidden">{s.label}</span>
                 <span className="sr-only">{done ? t("stepper.done") : active ? t("stepper.current") : t("stepper.upcoming")}</span>
               </li>

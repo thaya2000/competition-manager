@@ -99,7 +99,7 @@ export function EditionWizard({ sources, locale, defaultYear, previous, editions
             {step === "index" && editionId && (
               <SettingsForm
                 editionId={editionId}
-                year={defaultYear}
+                year={saved?.year ?? defaultYear}
                 initial={settings}
                 sections={["index"]}
                 submitLabel={t("continue")}
@@ -112,7 +112,7 @@ export function EditionWizard({ sources, locale, defaultYear, previous, editions
             {step === "ranking" && editionId && (
               <SettingsForm
                 editionId={editionId}
-                year={defaultYear}
+                year={saved?.year ?? defaultYear}
                 initial={settings}
                 sections={["ranking"]}
                 submitLabel={t("finish")}

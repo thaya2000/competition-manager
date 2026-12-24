@@ -199,7 +199,9 @@
     },
     "fillFrom": "Fill from {name}",
     "filled": "Filled in. Just choose the dates.",
-    "back": "Back"
+    "back": "Back",
+    "restored": "Your unfinished edition is back.",
+    "startOver": "Start over"
   },
   "categories": {
     "title": "Age categories",

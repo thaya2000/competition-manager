@@ -29,7 +29,7 @@ export function ImageField({ name, removeName, label, hint, alt, current, error,
       if (!r.ok || gone || !fileRef.current) return;
       const blob = await r.blob();
       const list = new DataTransfer();
-      list.items.add(new File([blob], `${name}.${copy.split(".").pop()}`, { type: blob.type }));
+      list.items.add(new File([blob], `${name}.${blob.type.split("/")[1]?.split("+")[0] ?? "img"}`, { type: blob.type }));
       fileRef.current.files = list.files;
       setPreview(URL.createObjectURL(blob));
       setSvg(blob.type === "image/svg+xml");

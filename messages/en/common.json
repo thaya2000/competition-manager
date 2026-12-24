@@ -37,7 +37,7 @@
     "board": "Live board",
     "setup": "Setup",
     "edition": "Edition",
-    "categories": "Categories & competitions",
+    "categories": "Age categories",
     "schemes": "Marking schemes",
     "rooms": "Rooms",
     "templates": "Certificate templates",
@@ -62,7 +62,8 @@
     "export": "Export data",
     "settings": "Settings",
     "more": "More",
-    "timetable": "Timetable"
+    "timetable": "Timetable",
+    "events": "Events"
   },
   "shell": {
     "search": "Search or jump to…",

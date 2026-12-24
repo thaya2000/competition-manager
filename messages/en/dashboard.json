@@ -19,7 +19,7 @@
     "registeredToday": "+{count} today",
     "noneToday": "None yet today",
     "participations": "Participations",
-    "competitions": "Competitions",
+    "competitions": "Events",
     "judges": "Judges marking now"
   },
   "pipeline": {
@@ -43,7 +43,7 @@
     "title": "Live results",
     "desc": "Latest published winners.",
     "emptyTitle": "No results published yet",
-    "emptyDesc": "Winners appear here the moment an admin approves and publishes a competition.",
+    "emptyDesc": "Winners appear here the moment an admin approves and publishes an event.",
     "place": "Place {place}",
     "score": "Score",
     "openBoard": "Open live board"
@@ -52,14 +52,14 @@
     "title": "Locked, awaiting approval",
     "desc": "Review the standings and approve the winners.",
     "emptyTitle": "Nothing waiting",
-    "emptyDesc": "Locked competitions will be listed here.",
+    "emptyDesc": "Locked events will be listed here.",
     "participants": "{count, plural, one {# participant} other {# participants}}",
     "review": "Review"
   },
   "marking": {
     "title": "Marking progress",
     "desc": "Rounds that are seated, being marked or locked.",
-    "competition": "Competition",
+    "competition": "Event",
     "round": "Round",
     "status": "Status",
     "room": "Room",
@@ -119,13 +119,13 @@
     "label": "Live results",
     "forVenue": "{venue}",
     "emptyTitle": "Results will appear here",
-    "emptyDesc": "Winners are shown as soon as each competition is published.",
+    "emptyDesc": "Winners are shown as soon as each event is published.",
     "firstPlace": "Winner",
     "position": "{current} of {total}",
     "pause": "Pause rotation",
     "play": "Resume rotation",
-    "previous": "Previous competition",
-    "next": "Next competition",
+    "previous": "Previous event",
+    "next": "Next event",
     "fullscreen": "Full screen",
     "exit": "Back to dashboard",
     "language": "Language",
@@ -138,7 +138,7 @@
     "disabledTitle": "Results are not public yet",
     "disabledDesc": "Please check back once the organisers publish the results.",
     "emptyTitle": "No results published yet",
-    "emptyDesc": "Winners will appear here as each competition is announced.",
+    "emptyDesc": "Winners will appear here as each event is announced.",
     "noEditionTitle": "No competition is running",
     "noEditionDesc": "There is nothing to show right now."
   }

@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Tv, Layers, ListChecks, DoorOpen, Award, UserPlus, Users, ClipboardList, FileUp,
-  Download, Grid3x3, Swords, Armchair, Gavel, Printer, Keyboard, Trophy, ScrollText, ShieldCheck, History, SlidersHorizontal, CalendarRange, CalendarClock,
+  Medal, Download, Grid3x3, Swords, Armchair, Gavel, Printer, Keyboard, Trophy, ScrollText, ShieldCheck, History, SlidersHorizontal, CalendarRange, CalendarClock,
   type LucideIcon,
 } from "lucide-react";
 import type { Action } from "@/lib/auth/permissions";
@@ -17,6 +17,7 @@ export const NAV: NavGroup[] = [
   { key: "setup", items: [
     { key: "edition", href: "/setup/edition", icon: CalendarRange, needs: "setup.manage" },
     { key: "categories", href: "/setup/categories", icon: Layers, needs: "setup.manage" },
+    { key: "events", href: "/setup/events", icon: Medal, needs: "setup.manage" },
     { key: "schemes", href: "/setup/schemes", icon: ListChecks, needs: "setup.manage" },
     { key: "rooms", href: "/setup/rooms", icon: DoorOpen, needs: "setup.manage" },
     { key: "templates", href: "/setup/templates", icon: Award, needs: "certificates.manage" },

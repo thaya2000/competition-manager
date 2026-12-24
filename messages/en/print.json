@@ -25,13 +25,13 @@
   },
   "scopes": {
     "round": "One round",
-    "competition": "One competition",
+    "competition": "One event",
     "category": "One category",
     "all": "Everything"
   },
   "pick": {
     "round": "Round",
-    "competition": "Competition",
+    "competition": "Event",
     "category": "Category",
     "choose": "Choose…",
     "seats": "{count, plural, one {# participant} other {# participants}}",
@@ -58,7 +58,7 @@
   },
   "empty": {
     "title": "Nothing to print yet",
-    "desc": "Create categories, competitions and rounds, and seat participants, then come back here.",
+    "desc": "Create categories, events and rounds, and seat participants, then come back here.",
     "action": "Go to the round planner"
   },
   "noEdition": {
@@ -71,7 +71,7 @@
     "doorList": "Door list",
     "slip": "Participant slip",
     "category": "Category",
-    "competition": "Competition",
+    "competition": "Event",
     "round": "Round",
     "room": "Room",
     "time": "Time",

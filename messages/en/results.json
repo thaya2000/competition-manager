@@ -1,13 +1,13 @@
 {
   "title": "Results & approval",
-  "subtitle": "Ranked results per competition, winner approval and publishing.",
+  "subtitle": "Ranked results per event, winner approval and publishing.",
   "crumb": "Results",
   "exportAll": "Export all (XLSX)",
   "exportXlsx": "Export XLSX",
   "noRounds": "No rounds",
   "empty": {
-    "title": "No competitions yet",
-    "body": "Results appear here once competitions are set up and marks are entered."
+    "title": "No events yet",
+    "body": "Results appear here once events are set up and marks are entered."
   },
   "status": {
     "DRAFT": "Draft",
@@ -18,7 +18,7 @@
   },
   "detail": {
     "noRounds": "No rounds yet",
-    "noRoundsBody": "Plan the rounds for this competition first. Results appear after marks are submitted."
+    "noRoundsBody": "Plan the rounds for this event first. Results appear after marks are submitted."
   },
   "round": {
     "needsReview": "Needs review",

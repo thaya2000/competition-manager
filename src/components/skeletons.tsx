@@ -123,6 +123,7 @@ const SCREENS: Record<string, Screen> = {
   "/setup/edition": { parts: ["edition", "list"], action: true, narrow: "mac-page mx-auto max-w-5xl" },
   "/setup/edition/new": { parts: ["steps", "form"], crumbs: true, narrow: "mac-page mx-auto max-w-3xl" },
   "/setup/categories": { parts: ["cards"], crumbs: true },
+  "/setup/events": { parts: ["cards"], crumbs: true },
   "/setup/schemes": { parts: ["cards"], crumbs: true, action: true },
   "/setup/schemes/new": { parts: ["form", "table"], crumbs: true },
   "/setup/schemes/edit": { parts: ["form", "table"], crumbs: true, own: true },

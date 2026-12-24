@@ -40,9 +40,9 @@
     "gradeSuggested": "Suggested: {grade} (last grade + 1)",
     "suggested": "suggested",
     "category": "Age category",
-    "competitions": "Competitions",
-    "pickCategoryFirst": "Choose an age category to see its competitions.",
-    "noCompetitions": "This category has no competitions yet. Add some under Categories & competitions.",
+    "competitions": "Events",
+    "pickCategoryFirst": "Choose an age category to see its events.",
+    "noCompetitions": "This category has no events yet. Add some under Events.",
     "certLanguage": "Certificate language"
   },
   "grade": {
@@ -73,7 +73,7 @@
   "errors": {
     "required": "This field is required.",
     "dob": "Enter a valid date of birth.",
-    "pickCompetition": "Choose at least one competition.",
+    "pickCompetition": "Choose at least one event.",
     "pickCategory": "Choose an age category.",
     "failed": "Could not save. Check your connection and try again.",
     "server": {
@@ -81,7 +81,7 @@
       "noEdition": "No edition is selected.",
       "edition": "This edition is not open for registration.",
       "category": "That age category does not belong to this edition.",
-      "competitions": "Those competitions do not belong to the chosen category.",
+      "competitions": "Those events do not belong to the chosen category.",
       "personNotFound": "That person no longer exists. Search again.",
       "alreadyRegistered": "This person is already registered for this edition.",
       "failed": "Could not save. Please try again."
@@ -102,7 +102,7 @@
   },
   "noCategories": {
     "title": "No age categories",
-    "body": "Add age categories and competitions before registering participants.",
+    "body": "Add age categories and events before registering participants.",
     "action": "Set up categories"
   },
   "slip": {
@@ -113,7 +113,7 @@
     "category": "Age category",
     "grade": "Grade",
     "school": "School",
-    "competitions": "Competitions",
+    "competitions": "Events",
     "bring": "Please keep this slip and bring it on competition day."
   }
 }

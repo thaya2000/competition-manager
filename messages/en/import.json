@@ -9,7 +9,7 @@
   "forbidden": "You do not have access",
   "forbiddenDesc": "Importing needs registration access. Ask an organizer.",
   "noCategories": "No age categories yet",
-  "noCategoriesDesc": "Set up categories and competitions first, so the file can be matched to them.",
+  "noCategoriesDesc": "Set up categories and events first, so the file can be matched to them.",
   "back": "Back",
   "retry": "Try again",
   "validateFailed": "Could not check the file",
@@ -23,7 +23,7 @@
     "school": "School",
     "grade": "Grade",
     "category": "Age category",
-    "competitions": "Competitions",
+    "competitions": "Events",
     "phone": "Phone",
     "guardianName": "Guardian name",
     "guardianPhone": "Guardian phone",
@@ -36,7 +36,7 @@
     "invalidDate": "Not a valid date: {value}. Use dd/mm/yyyy or yyyy-mm-dd.",
     "futureDate": "Date of birth is in the future: {value}.",
     "unknownCategory": "Unknown category: {value}.",
-    "unknownCompetition": "Unknown competition for this category: {value}.",
+    "unknownCompetition": "Unknown event for this category: {value}.",
     "invalidPhone": "Not a valid phone number: {value}.",
     "invalidEmail": "Not a valid email: {value}."
   },
@@ -47,7 +47,7 @@
     "choose": "Choose file",
     "limits": "Up to 10 MB and 5000 rows.",
     "templateTitle": "Need a starting point?",
-    "templateHint": "The template has English and Tamil headers and lists your categories and competition codes.",
+    "templateHint": "The template has English and Tamil headers and lists your categories and event codes.",
     "templateDownload": "Download template",
     "errors": {
       "title": "We could not use that file",
@@ -141,7 +141,7 @@
       "alreadyRegistered": "Already registered this year",
       "edition": "Edition is archived",
       "category": "Category not found",
-      "competitions": "Competition not found in category",
+      "competitions": "Event not found in category",
       "personNotFound": "Person not found",
       "failed": "Could not be saved",
       "invalid": "Row did not pass validation",
@@ -162,13 +162,13 @@
   },
   "template": {
     "sheetParticipants": "Participants",
-    "sheetReference": "Categories and competitions",
+    "sheetReference": "Categories and events",
     "sheetNotes": "How to fill",
     "notes": [
       "Fill one row per participant. Columns marked * are required.",
       "Date of birth: dd/mm/yyyy or yyyy-mm-dd. Do not use two-digit years.",
-      "Category: the code or name from the Categories and competitions sheet.",
-      "Competitions: codes or names separated by semicolons, for example SPEECH; ESSAY. They must belong to the chosen category.",
+      "Category: the code or name from the Categories and events sheet.",
+      "Events: codes or names separated by semicolons, for example SPEECH; ESSAY. They must belong to the chosen category.",
       "Keep the header row. Delete nothing else on this sheet except your own rows."
     ]
   }

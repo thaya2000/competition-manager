@@ -1,14 +1,14 @@
 {
   "title": "Marking schemes",
-  "description": "Criteria judges score against. Each competition uses one scheme.",
+  "description": "Criteria judges score against. Each event uses one scheme.",
   "new": "New scheme",
   "newTitle": "New marking scheme",
   "crumbSetup": "Setup",
-  "empty": { "title": "No marking schemes yet", "description": "Create a scheme with criteria such as Content and Delivery. Competitions will use it for paper sheets and the judge screen." },
+  "empty": { "title": "No marking schemes yet", "description": "Create a scheme with criteria such as Content and Delivery. Events will use it for paper sheets and the judge screen." },
   "noEdition": { "title": "No edition selected", "description": "Create or choose an edition first." },
   "list": {
     "criteria": "{count, plural, one {# criterion} other {# criteria}}",
-    "competitions": "{count, plural, one {# competition} other {# competitions}}",
+    "competitions": "{count, plural, one {# event} other {# events}}",
     "rounds": "{count, plural, one {# round override} other {# round overrides}}",
     "unused": "Not used yet",
     "marked": "Has marks",
@@ -37,18 +37,18 @@
     "save": "Save scheme",
     "saveCopy": "Save as new version",
     "saved": "Scheme saved.",
-    "savedCopy": "New version created. {competitions, plural, one {# competition was} other {# competitions were}} moved to it.",
+    "savedCopy": "New version created. {competitions, plural, one {# event was} other {# events were}} moved to it.",
     "unsaved": "Unsaved changes",
-    "usedBy": "Used by {competitions, plural, one {# competition} other {# competitions}}.",
+    "usedBy": "Used by {competitions, plural, one {# event} other {# events}}.",
     "lockedNotice": "Some rounds using this scheme already have marks. Saving creates a new version and leaves those rounds untouched.",
-    "next": "Next: assign this scheme to competitions in Categories & competitions."
+    "next": "Next: assign this scheme to events in Events."
   },
   "preview": {
     "title": "Preview",
     "paper": "Paper sheet",
     "phone": "Judge screen",
     "sheetTitle": "Mark sheet",
-    "competition": "Competition",
+    "competition": "Event",
     "round": "Round",
     "judge": "Judge",
     "seat": "Seat",
@@ -64,8 +64,8 @@
   },
   "copyDialog": {
     "title": "Save as a new version?",
-    "body": "{marked, plural, one {# competition or round already has} other {# competitions or rounds already have}} marks or mark sheets under this scheme. Those results stay exactly as they are on the current scheme.",
-    "repoint": "{competitions, plural, =0 {No competitions} one {# competition} other {# competitions}} and {rounds, plural, =0 {no round overrides} one {# round override} other {# round overrides}} without marks will be switched to the new version.",
+    "body": "{marked, plural, one {# event or round already has} other {# events or rounds already have}} marks or mark sheets under this scheme. Those results stay exactly as they are on the current scheme.",
+    "repoint": "{competitions, plural, =0 {No events} one {# event} other {# events}} and {rounds, plural, =0 {no round overrides} one {# round override} other {# round overrides}} without marks will be switched to the new version.",
     "confirm": "Create new version",
     "cancel": "Keep editing"
   },
@@ -92,7 +92,7 @@
     "tooMany": "Too many criteria.",
     "notFound": "This scheme no longer exists.",
     "noEdition": "Choose an edition first.",
-    "inUse": "This scheme is used by competitions or rounds and cannot be deleted.",
+    "inUse": "This scheme is used by events or rounds and cannot be deleted.",
     "failed": "Something went wrong. Nothing was saved.",
     "invalid": "Please fix the highlighted fields."
   }

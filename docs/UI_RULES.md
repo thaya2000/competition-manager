@@ -36,3 +36,5 @@ Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its
 **Required fields** carry a red star after the label: pass `required` to `Field`. Optional fields carry nothing extra.
 
 **No dots.** No dot separators (use a comma or a new line) and no dotted lines.
+
+**Pop-up messages** appear top right, under the top bar (full width on phones): a glass card with a coloured icon badge and a close button (`src/styles/toast.css`).

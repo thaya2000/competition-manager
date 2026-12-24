@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CHANGED_EVENT } from "@/lib/api/client";
@@ -21,7 +22,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       {children}
       <EditionIcon />
-      <Toaster position="bottom-right" richColors closeButton />
+      <Toaster
+        position="top-right"
+        offset={{ top: 84, right: 16 }}
+        mobileOffset={{ top: 72, left: 12, right: 12 }}
+        closeButton
+        icons={{ success: <CircleCheck className="size-5" />, error: <CircleAlert className="size-5" />, warning: <TriangleAlert className="size-5" />, info: <Info className="size-5" /> }}
+      />
     </QueryClientProvider>
   );
 }

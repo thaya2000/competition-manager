@@ -6,8 +6,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
+import { ageBackwards, formatAge, parseAge, type AgeRange } from "@/domain/age-range";
 import { createCategory, updateCategory } from "@/lib/api/setup";
 import { createCompetition, updateCompetition } from "@/lib/api/setup";
+import { AgeField } from "./age-field";
 import type { ActionResult } from "./schemas";
 import { useRun } from "./use-run";
 
@@ -33,6 +35,8 @@ export function CategoryDialog({
   const { run, pending, message } = useRun();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [v, setV] = useState({ code: category?.code ?? "", name: category?.name ?? "", nameTa: category?.nameTa ?? "", description: category?.description ?? "" });
+  const [age, setAge] = useState<AgeRange>(() => parseAge(category?.description) ?? { from: null, to: null });
+  const [ageEdited, setAgeEdited] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
   return (
@@ -60,13 +64,16 @@ export function CategoryDialog({
         onSubmit={(e) => {
           e.preventDefault();
           setErrors({});
+          if (ageBackwards(age)) return;
+          // An older written note stays as it is until the ages are changed.
+          const body = ageEdited ? { ...v, description: formatAge(age) } : v;
           run<{ id?: string }>(
             async (): Promise<ActionResult<{ id?: string }>> => {
               if (category) {
-                const r = await updateCategory(category.id, v);
+                const r = await updateCategory(category.id, body);
                 return r.ok ? { ok: true, id: category.id } : r;
               }
-              return createCategory(editionId, v);
+              return createCategory(editionId, body);
             },
             (r) => {
               onSaved(r.id ?? category?.id ?? "");
@@ -88,9 +95,7 @@ export function CategoryDialog({
         <Field label={t("nameTa")} htmlFor="cat-nameTa">
           <Input id="cat-nameTa" lang="ta" className="h-11" value={v.nameTa} onChange={set("nameTa")} maxLength={120} />
         </Field>
-        <Field label={t("description")} htmlFor="cat-desc" hint={t("descriptionHint")}>
-          <Input id="cat-desc" className="h-11" value={v.description} onChange={set("description")} maxLength={300} />
-        </Field>
+        <AgeField value={age} note={parseAge(v.description) ? "" : v.description} onChange={(next) => { setAge(next); setAgeEdited(true); }} />
       </form>
     </Dialog>
   );

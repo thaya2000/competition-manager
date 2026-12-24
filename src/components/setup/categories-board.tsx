@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { deleteCategory, reorderCategories } from "@/lib/api/setup";
 import type { CategoryNode } from "@/lib/api/setup-types";
+import { parseAge } from "@/domain/age-range";
+import { useAgeLabel } from "./age-field";
 import { CategoryDialog } from "./category-dialogs";
 import { ConfirmDelete } from "./confirm-delete";
 import { useRun } from "./use-run";
@@ -22,6 +24,8 @@ const name = (locale: string, en: string, ta: string | null) => (locale === "ta"
 function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode; locale: string; onEdit: () => void; onDelete: () => void }) {
   const t = useTranslations("setup.categories");
   const common = useTranslations("common");
+  const ageLabel = useAgeLabel();
+  const age = parseAge(cat.description);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id });
   return (
     <li
@@ -44,6 +48,7 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
         <span className="min-w-0 flex-1">
           <span className="block break-words font-medium">{name(locale, cat.name, cat.nameTa)}</span>
           <span className="block text-xs text-muted">{t("competitionCount", { count: cat.competitions.length })}</span>
+          {age && <span className="nums mt-1 inline-block rounded-full bg-primary-soft px-3 py-0.5 text-xs font-semibold text-primary">{ageLabel(age)}</span>}
         </span>
         <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
       </Link>

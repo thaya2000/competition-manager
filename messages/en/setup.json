@@ -222,8 +222,6 @@
     "code": "Code",
     "name": "Name (English)",
     "nameTa": "Name (Tamil)",
-    "description": "Age range or note",
-    "descriptionHint": "For example: Grades 6 to 8. Optional.",
     "edit": "Edit",
     "delete": "Delete",
     "drag": "Drag to reorder {name}",
@@ -236,7 +234,18 @@
     "deleteDesc": "Its events are removed too. This cannot be undone.",
     "deleteBlocked": "This category has registrations and cannot be deleted.",
     "deleteFailed": "Could not delete the category.",
-    "codeAuto": "Auto"
+    "codeAuto": "Auto",
+    "age": "Age",
+    "ageFrom": "From",
+    "ageTo": "To (optional)",
+    "ageLess": "One year less",
+    "ageMore": "One year more",
+    "ageRange": "Ages {from} to {to}",
+    "ageOne": "Age {age}",
+    "ageUpTo": "Age {age} and under",
+    "ageOrder": "“To” must be the same as or above “From”.",
+    "ageHint": "Fill only “From” for a single age.",
+    "ageNote": "Current note: {note}"
   },
   "competitions": {
     "add": "Add event",

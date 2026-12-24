@@ -38,7 +38,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
   const frame = useRef<HTMLIFrameElement>(null);
 
   const comps = options.flatMap((c) => c.competitions.map((comp) => ({ ...comp, category: c.name })));
-  const rounds = comps.flatMap((c) => c.rounds.map((r) => ({ ...r, label: `${c.category} · ${c.name} · ${r.label}` })));
+  const rounds = comps.flatMap((c) => c.rounds.map((r) => ({ ...r, label: `${c.category}, ${c.name}, ${r.label}` })));
   const ready = scope === "all" || !!target;
   const src = ready ? buildPrintPath({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }) + "&bare=1" : null;
 
@@ -78,7 +78,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
 
   const targetOptions =
     scope === "category" ? options.map((c) => ({ id: c.id, label: c.name }))
-    : scope === "competition" ? comps.map((c) => ({ id: c.id, label: `${c.category} · ${c.name}` }))
+    : scope === "competition" ? comps.map((c) => ({ id: c.id, label: `${c.category}, ${c.name}` }))
     : scope === "round" ? rounds.map((r) => ({ id: r.id, label: `${r.label} (${r.seats ? t("pick.seats", { count: r.seats }) : t("pick.noSeats")})` }))
     : [];
 

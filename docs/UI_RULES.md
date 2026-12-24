@@ -34,3 +34,5 @@ Use `Dialog` or `Sheet`; they give the look, so do not restyle one screen on its
 `datetime-local` and `time` inputs (timetable, seating, judge codes) are still the browser's own.
 
 **Required fields** carry a red star after the label: pass `required` to `Field`. Optional fields carry nothing extra.
+
+**No dots.** No dot separators (use a comma or a new line) and no dotted lines.

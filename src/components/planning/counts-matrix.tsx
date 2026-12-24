@@ -34,7 +34,7 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
               </th>
               {m.columns.map((c) => {
                 const cell = r.cells[c.code];
-                if (!cell) return <td key={c.code} className="px-1 py-1 text-center text-muted" aria-label={t("counts.notOffered")}>·</td>;
+                if (!cell) return <td key={c.code} className="px-1 py-1 text-center text-muted" aria-label={t("counts.notOffered")}>–</td>;
                 if (cell.count === 0) return <td key={c.code} className="px-1 py-1 text-center text-muted"><span className="nums">0</span></td>;
                 return (
                   <td key={c.code} className="p-1">

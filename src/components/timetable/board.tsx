@@ -56,9 +56,9 @@ function RoundCard({ round, time, warned, onOpen, style }: {
       <span className="flex w-full items-center gap-1 font-semibold">
         {warned && <AlertTriangle className="size-3.5 shrink-0 text-danger" aria-label={t("warnings.title")} />}
         {!round.movable && <Lock className="size-3 shrink-0" aria-label={t("place.locked")} />}
-        <span className="truncate">{round.competition} · {round.label}</span>
+        <span className="truncate">{round.competition}, {round.label}</span>
       </span>
-      <span className="w-full truncate text-muted">{round.category} · {t("card.people", { count: round.participants })}</span>
+      <span className="w-full truncate text-muted">{round.category}, {t("card.people", { count: round.participants })}</span>
       {time && <span className="nums w-full truncate text-muted">{time}</span>}
     </button>
   );
@@ -86,7 +86,7 @@ function RoomColumn({ room, range, day, blocks, items, warned, onOpen, onBlock }
     <div className="w-52 shrink-0">
       <div className="mb-2 h-11">
         <p className="truncate text-sm font-semibold">{room.name}</p>
-        <p className="truncate text-xs text-muted">{t("capacity", { count: room.capacity })}{room.building ? ` · ${room.building}` : ""}</p>
+        <p className="truncate text-xs text-muted">{t("capacity", { count: room.capacity })}{room.building ? `, ${room.building}` : ""}</p>
       </div>
       <div
         ref={setNodeRef}
@@ -223,7 +223,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
   const warned = new Set(data.warnings.flatMap((w) => [w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])]));
   const name = (id?: string) => {
     const r = data.rounds.find((x) => x.id === id);
-    return r ? `${r.competition} (${r.category}) · ${r.label}` : "";
+    return r ? `${r.competition} (${r.category}), ${r.label}` : "";
   };
 
   /** Shows the move at once; the server's answer (with fresh warnings) follows. */

@@ -39,7 +39,7 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
 
-  const allCompetitions = useMemo(() => options.categories.flatMap((c) => c.competitions.map((x) => ({ id: x.id, label: `${c.label} · ${x.label}` }))), [options.categories]);
+  const allCompetitions = useMemo(() => options.categories.flatMap((c) => c.competitions.map((x) => ({ id: x.id, label: `${c.label}, ${x.label}` }))), [options.categories]);
   const effectiveCompetition = competitionId || allCompetitions[0]?.id || "";
 
   const scope = useMemo(
@@ -173,7 +173,7 @@ export function GeneratePanel({ options }: { options: ScopeOptions }) {
                   <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round((run.done / run.total) * 100)}%` }} />
                 </div>
                 <p className="nums mt-1.5 text-xs text-muted">
-                  {t("running", { part: run.part, parts: run.parts })} · {t("progress", { done: run.done, total: run.total })}
+                  {t("running", { part: run.part, parts: run.parts })}, {t("progress", { done: run.done, total: run.total })}
                 </p>
               </div>
             )}

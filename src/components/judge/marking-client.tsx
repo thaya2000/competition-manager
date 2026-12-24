@@ -148,11 +148,11 @@ export function MarkingClient({ data }: { data: JudgeMarkingData }) {
       <div className="pb-2">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">
           {data.category}
-          {data.room ? ` · ${data.room}` : ""}
-          {data.scheduledAt ? ` · ${f.dateTime(new Date(data.scheduledAt), { hour: "numeric", minute: "2-digit" })}` : ""}
+          {data.room ? `, ${data.room}` : ""}
+          {data.scheduledAt ? `, ${f.dateTime(new Date(data.scheduledAt), { hour: "numeric", minute: "2-digit" })}` : ""}
         </p>
         <h1 className="text-xl font-semibold leading-tight">
-          {data.competition} <span className="font-normal text-muted">· {data.roundLabel}</span>
+          {data.competition}<span className="font-normal text-muted">, {data.roundLabel}</span>
         </h1>
       </div>
       <div role="tablist" className="mb-2 flex gap-1 rounded-2xl border border-border bg-card p-1">

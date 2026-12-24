@@ -34,12 +34,12 @@ function Rounds({ rows }: { rows: RoundRow[] }) {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-medium">
-                    {r.competitionName} <span className="text-muted">· {r.label}</span>
+                    {r.competitionName}<span className="text-muted">, {r.label}</span>
                   </span>
                   <span className="block break-words text-sm text-muted">
-                    {r.categoryName} · <span className="nums">{t("rounds.seats", { count: r.seatCount })}</span>
-                    {r.roomName ? ` · ${r.roomName}` : ""}
-                    {r.scheduledAt ? ` · ${fmt.dateTime(new Date(r.scheduledAt), { dateStyle: "medium", timeStyle: "short" })}` : ""}
+                    {r.categoryName}, <span className="nums">{t("rounds.seats", { count: r.seatCount })}</span>
+                    {r.roomName ? `, ${r.roomName}` : ""}
+                    {r.scheduledAt ? `, ${fmt.dateTime(new Date(r.scheduledAt), { dateStyle: "medium", timeStyle: "short" })}` : ""}
                   </span>
                 </span>
                 {r.needsReview && <Pill tone="warning">{t("rounds.needsReview")}</Pill>}

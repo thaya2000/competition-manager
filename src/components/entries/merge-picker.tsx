@@ -52,7 +52,7 @@ export function MergePicker({ param, label, person, excludeId }: { param: "keep"
           <div className="min-w-0">
             <div className="break-words text-base font-semibold">{person.firstName} {person.lastName}</div>
             {(person.firstNameTa || person.lastNameTa) && <div lang="ta" className="text-sm text-muted">{[person.firstNameTa, person.lastNameTa].filter(Boolean).join(" ")}</div>}
-            <div className="nums mt-1 text-sm text-muted">{person.personCode} · {person.dateOfBirth}</div>
+            <div className="nums mt-1 text-sm text-muted">{person.personCode}, {person.dateOfBirth}</div>
             <div className="mt-1 text-sm">{t("entriesCount", { count: person.entryCount })}</div>
           </div>
           <Button variant="ghost" className="min-h-11" onClick={() => setEditing(true)}>{t("change")}</Button>
@@ -75,7 +75,7 @@ export function MergePicker({ param, label, person, excludeId }: { param: "keep"
                     <button type="button" onClick={() => choose(h.id)} className="press flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left [@media(hover:hover)]:hover:bg-primary-soft">
                       <span className="min-w-0">
                         <span className="block break-words text-sm font-medium">{h.firstName} {h.lastName}</span>
-                        <span className="nums block text-xs text-muted">{h.personCode} · {h.dateOfBirth} · {t("entriesCount", { count: h.entryCount })}</span>
+                        <span className="nums block text-xs text-muted">{h.personCode}, {h.dateOfBirth}, {t("entriesCount", { count: h.entryCount })}</span>
                       </span>
                       <span className="text-sm font-medium text-primary">{t("choose")}</span>
                     </button>

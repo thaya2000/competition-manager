@@ -78,7 +78,7 @@ export function ReviewPanel({
       {!readOnly && (
         <div className="glass border-t border-border px-4 pb-safe pt-3">
           <p className="nums mb-2 text-center text-xs text-muted">
-            {t("grandTotal", { count: marked })} · {t("next")}
+            {t("grandTotal", { count: marked })}, {t("next")}
           </p>
           <Button size="lg" className="h-14 w-full rounded-2xl text-lg" disabled={blocked > 0 || seats.length === 0} onClick={onSubmit}>
             {t("submit")}

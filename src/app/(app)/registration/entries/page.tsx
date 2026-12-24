@@ -49,7 +49,7 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
           indexNumber: e.indexNumber,
           name: `${e.person.firstName} ${e.person.lastName}`,
           nameAlt: e.person.firstNameTa || e.person.lastNameTa ? `${e.person.firstNameTa ?? ""} ${e.person.lastNameTa ?? ""}`.trim() : null,
-          category: `${e.ageCategory.code} · ${localized(locale, e.ageCategory.name, e.ageCategory.nameTa)}`,
+          category: `${e.ageCategory.code}, ${localized(locale, e.ageCategory.name, e.ageCategory.nameTa)}`,
           school: e.school,
           grade: e.grade,
           competitions: [...e.participations].sort((a, b) => a.competition.sortOrder - b.competition.sortOrder).map((p) => localized(locale, p.competition.name, p.competition.nameTa)),
@@ -57,7 +57,7 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
         }));
         return (
           <>
-            <PageHeader title={t("title")} description={`${edition.year} · ${t("count", { count: total })}`} actions={actions} />
+            <PageHeader title={t("title")} description={`${edition.year}, ${t("count", { count: total })}`} actions={actions} />
             {options.data && <EntriesFilters options={options.data} />}
             {rows.length === 0 ? (
               filtered ? (

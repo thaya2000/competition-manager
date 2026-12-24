@@ -83,7 +83,7 @@
     "anyway": "எப்படியும் திரும்பப்பெறு"
   },
   "export": {
-    "title": "{category} · {competition} · {round}",
+    "title": "{category}, {competition}, {round}",
     "empty": "முடிவுகள் இல்லை"
   },
   "errors": {

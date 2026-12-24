@@ -413,7 +413,7 @@ fn round_meta(t: &Doc, r: &PrintRound, extra: &str) -> String {
         r#"<dl class="pr-meta">{}{}{}{}{}{extra}</dl>"#,
         meta_item(t.t("category"), escape_html(&r.category), false),
         meta_item(t.t("competition"), escape_html(&r.competition), true),
-        meta_item(t.t("round"), format!("{} · {}", escape_html(&r.label), t.t(&format!("stage.{}", r.stage))), false),
+        meta_item(t.t("round"), format!("{}, {}", escape_html(&r.label), t.t(&format!("stage.{}", r.stage))), false),
         meta_item(t.t("room"), r.room.as_deref().map(escape_html).unwrap_or_else(|| tba.clone()), false),
         meta_item(t.t("time"), t.when(r.scheduled).unwrap_or(tba), false),
     )
@@ -452,7 +452,7 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
             .collect();
         for (slot, name) in &r.judges {
             let name = name.as_deref().map(escape_html).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
-            let judge = meta_item(t.t("judge"), format!("{} · {name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
+            let judge = meta_item(t.t("judge"), format!("{}, {name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
             out.push_str(&sheet(format!(
                 r#"{}{}<table class="pr-table pr-marks"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>{}"#,
                 head(ctx, &t.t("marksheet")),
@@ -523,10 +523,10 @@ fn slip_pages(t: &Doc, ctx: &Context, slips: &[Slip]) -> String {
                                 t.when(i.scheduled),
                                 i.seat.map(|n| format!("{} {n}", t.t("seat"))),
                             ];
-                            format!("<li><b>{}</b><span>{}</span></li>", escape_html(&i.competition), parts.into_iter().flatten().collect::<Vec<_>>().join(" · "))
+                            format!("<li><b>{}</b><span>{}</span></li>", escape_html(&i.competition), parts.into_iter().flatten().collect::<Vec<_>>().join(", "))
                         })
                         .collect();
-                    let sub = [&s.school, &s.grade].into_iter().filter(|v| !v.is_empty()).map(|v| escape_html(v)).collect::<Vec<_>>().join(" · ");
+                    let sub = [&s.school, &s.grade].into_iter().filter(|v| !v.is_empty()).map(|v| escape_html(v)).collect::<Vec<_>>().join(", ");
                     format!(
                         r#"<article class="pr-slip"><div class="pr-slip-top"><span class="pr-slip-ed">{}</span><span class="pr-slip-cat">{}</span></div><div class="pr-slip-idx">{}</div><div><div class="pr-slip-name">{}</div><div class="pr-slip-sub">{sub}</div></div><ul>{items}</ul></article>"#,
                         escape_html(&ctx.edition),

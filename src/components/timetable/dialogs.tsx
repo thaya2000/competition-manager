@@ -26,7 +26,7 @@ export function PlaceDialog({ round, rooms, time, onClose, onSave }: {
     <Dialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={`${round.competition} · ${round.label}`}
+      title={`${round.competition}, ${round.label}`}
       description={round.movable ? t("description") : t("locked")}
       footer={
         <>
@@ -40,7 +40,7 @@ export function PlaceDialog({ round, rooms, time, onClose, onSave }: {
         </>
       }
     >
-      <p className="mb-4 text-sm text-muted">{round.category} · {t("size", { count: round.participants, minutes: round.durationMinutes })}</p>
+      <p className="mb-4 text-sm text-muted">{round.category}, {t("size", { count: round.participants, minutes: round.durationMinutes })}</p>
       {!round.movable && <p className="text-sm">{t("locked")}</p>}
       {round.movable && (
         <div className="grid gap-4">

@@ -79,7 +79,6 @@ export function DashboardView() {
           <p role="status" className="nums inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted shadow-sm">
             <span className={cn("size-2 rounded-full", isError ? "bg-warning" : "bg-success motion-safe:animate-pulse")} aria-hidden />
             <span className={cn("font-medium", isError ? "text-warning" : "text-foreground")}>{isError ? t("reconnecting") : t("live")}</span>
-            <span aria-hidden>·</span>
             {t("updatedAt", { time: formatClock(dataUpdatedAt || data.generatedAt, locale, data.tz, true) })}
           </p>
         }

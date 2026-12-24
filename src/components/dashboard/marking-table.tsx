@@ -64,7 +64,7 @@ export function MarkingTable({ rows, tz }: { rows: MarkingRow[]; tz: string }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium leading-snug">{l(r.competition)}</p>
-                      <p className="text-xs text-muted">{l(r.category)} · {r.label}</p>
+                      <p className="text-xs text-muted">{l(r.category)}, {r.label}</p>
                     </div>
                     <StatusBadge status={r.status} />
                   </div>

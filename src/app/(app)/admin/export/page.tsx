@@ -19,7 +19,7 @@ function Export({ edition }: { edition: EditionRow | null }) {
       ) : (
         <Card className="max-w-2xl">
           <CardContent className="space-y-5">
-            <p className="text-sm"><span className="text-muted">{t("edition")}: </span><span className="font-medium">{edition.year} · {edition.name}</span></p>
+            <p className="text-sm"><span className="text-muted">{t("edition")}: </span><span className="font-medium">{edition.year}, {edition.name}</span></p>
             <div className="flex gap-3 rounded-[8px] bg-warning-soft p-3 text-sm"><ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /><div><p>{t("sensitive")}</p><p className="mt-1 text-muted">{t("excluded")}</p></div></div>
             <ExportButton editionId={edition.id} />
             <p className="text-sm text-muted">{t("next")}</p>

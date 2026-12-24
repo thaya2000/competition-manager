@@ -78,7 +78,7 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
                     {b.printed ? <Pill tone="success">{b.printRuns > 1 ? t("printedTimes", { count: b.printRuns }) : t("printed")}</Pill> : <Pill tone="neutral">{t("notPrinted")}</Pill>}
                   </div>
                   <p className="nums mt-1 text-sm text-muted">
-                    {t("count", { count: b.count })} · {t("created", { date: f.dateTime(new Date(b.createdAt), { dateStyle: "medium", timeStyle: "short" }) })}
+                    {t("count", { count: b.count })}, {t("created", { date: f.dateTime(new Date(b.createdAt), { dateStyle: "medium", timeStyle: "short" }) })}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export function BatchesList({ batches, onGenerateHref }: { batches: BatchRow[]; 
                   <ul className="mt-1 space-y-1 text-sm text-muted">
                     {b.log.map((l, i) => (
                       <li key={i} className="nums">
-                        {f.dateTime(new Date(l.at), { dateStyle: "medium", timeStyle: "short" })} · {l.action === "certificate.batch.print" ? t("logPrint", { actor: l.actor }) : t("logCreate", { actor: l.actor })}
+                        {f.dateTime(new Date(l.at), { dateStyle: "medium", timeStyle: "short" })}, {l.action === "certificate.batch.print" ? t("logPrint", { actor: l.actor }) : t("logCreate", { actor: l.actor })}
                       </li>
                     ))}
                   </ul>

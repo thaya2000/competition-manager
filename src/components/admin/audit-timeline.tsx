@@ -31,7 +31,7 @@ export function AuditTimeline({ rows }: { rows: AuditRowData[] }) {
                       <span className="break-words text-sm font-medium">{r.entityType}</span>
                       <span className="break-all font-mono text-xs text-muted">{r.entityId}</span>
                     </span>
-                    <span className="mt-0.5 block text-sm text-muted"><span className="break-words">{actor}</span> · <time dateTime={r.at} className="nums">{f.dateTime(new Date(r.at), { dateStyle: "medium", timeStyle: "medium" })}</time></span>
+                    <span className="mt-0.5 block text-sm text-muted"><span className="break-words">{actor}</span>, <time dateTime={r.at} className="nums">{f.dateTime(new Date(r.at), { dateStyle: "medium", timeStyle: "medium" })}</time></span>
                     {r.reason && <span className="mt-1 block break-words text-sm"><span className="text-muted">{t("reason")}: </span>{r.reason}</span>}
                   </span>
                   <ChevronDown aria-hidden className="mt-2 size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />

@@ -118,7 +118,7 @@ export function EntriesTable({ rows, canOrganize }: { rows: EntryListRow[]; canO
                   <div className="min-w-0"><div className="break-words font-medium">{r.name}</div>{r.nameAlt && <div lang="ta" className="text-xs text-muted">{r.nameAlt}</div>}</div>
                   {status(r)}
                 </div>
-                <div className="nums text-sm font-medium text-primary">{r.indexNumber} <span className="font-normal text-muted">· {r.category} · {r.grade}</span></div>
+                <div className="nums text-sm font-medium text-primary">{r.indexNumber}<span className="font-normal text-muted">, {r.category}, {r.grade}</span></div>
                 <div className="text-sm text-muted">{r.school}</div>
                 {r.competitions.length > 0 && <div className="text-xs text-muted">{r.competitions.join(", ")}</div>}
               </div>

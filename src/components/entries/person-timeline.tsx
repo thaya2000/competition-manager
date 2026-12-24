@@ -27,7 +27,7 @@ export function PersonTimeline({ entries }: { entries: PersonProfile["entries"] 
               <div><dt className="text-xs text-muted">{t("index")}</dt><dd className="nums font-medium">{e.indexNumber}</dd></div>
               <div><dt className="text-xs text-muted">{t("school")}</dt><dd className="break-words font-medium">{e.school}</dd></div>
               <div><dt className="text-xs text-muted">{t("grade")}</dt><dd className="nums font-medium">{e.grade}</dd></div>
-              <div><dt className="text-xs text-muted">{t("category")}</dt><dd className="font-medium">{e.category.code} · {localized(locale, e.category.name, e.category.nameTa)}</dd></div>
+              <div><dt className="text-xs text-muted">{t("category")}</dt><dd className="font-medium">{e.category.code}, {localized(locale, e.category.name, e.category.nameTa)}</dd></div>
             </dl>
             <ul className="mt-4 divide-y divide-border rounded-[10px] border border-border">
               {e.competitions.map((c) => {

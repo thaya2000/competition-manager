@@ -24,7 +24,7 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
   return (
     <>
       <PageHeader
-        title={`${round.competition} · ${round.label}`}
+        title={`${round.competition}, ${round.label}`}
         description={round.category}
         crumbs={[{ label: t("crumb"), href: "/competition/marks" }, { label: round.label }]}
         actions={<StatusBadge status={round.status} />}

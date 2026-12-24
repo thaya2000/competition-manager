@@ -59,7 +59,7 @@ export function Stepper({
         </ol>
       </div>
       <p className="text-center text-sm sm:hidden" aria-hidden>
-        <span className="nums text-muted">{t("stepper.stepOf", { current: current + 1, total })} · </span>
+        <span className="nums text-muted">{t("stepper.stepOf", { current: current + 1, total })}, </span>
         <span className="font-semibold text-[var(--gold-ink)]">{steps[current]?.label}</span>
       </p>
     </nav>

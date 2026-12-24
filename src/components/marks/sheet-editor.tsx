@@ -218,7 +218,7 @@ export function SheetEditor({
           </div>
           <p className="mt-1.5 text-xs text-muted" aria-live="polite">
             {pendingSaves > 0 ? t("saving") : t("saved")}
-            {rows.length - active.length > 0 && ` · ${t("absentCount", { count: rows.length - active.length })}`}
+            {rows.length - active.length > 0 && `, ${t("absentCount", { count: rows.length - active.length })}`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

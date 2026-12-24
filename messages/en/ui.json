@@ -50,7 +50,7 @@
     "title": "Command palette",
     "placeholder": "Search pages…",
     "empty": "No pages match.",
-    "hint": "Enter to open · Esc to close",
+    "hint": "Enter to open, Esc to close",
     "open": "Open command palette"
   },
   "combobox": {

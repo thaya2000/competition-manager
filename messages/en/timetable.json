@@ -81,6 +81,6 @@
   "waiting": {
     "title": "Waiting between a child's events",
     "summary": "{minutes} minutes in total, {count, plural, one {# child waits} other {# children wait}}.",
-    "group": "average {average} min · longest {longest} min"
+    "group": "average {average} min, longest {longest} min"
   }
 }

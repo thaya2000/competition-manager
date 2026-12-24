@@ -23,7 +23,7 @@ export function Slips({ ctx, slips, t, locale }: { ctx: PrintContext; slips: Pri
                 <div className="pr-slip-idx">{s.indexNumber}</div>
                 <div>
                   <div className="pr-slip-name">{s.name}</div>
-                  <div className="pr-slip-sub">{[s.school, s.grade].filter(Boolean).join(" · ")}</div>
+                  <div className="pr-slip-sub">{[s.school, s.grade].filter(Boolean).join(", ")}</div>
                 </div>
                 <ul>
                   {s.items.map((it, i) => (
@@ -34,7 +34,7 @@ export function Slips({ ctx, slips, t, locale }: { ctx: PrintContext; slips: Pri
                           it.room ?? t("toBeAnnounced"),
                           formatDateTime(it.scheduledAt, locale, timeZone),
                           it.seat != null ? `${t("seat")} ${it.seat}` : null,
-                        ].filter(Boolean).join(" · ")}
+                        ].filter(Boolean).join(", ")}
                       </span>
                     </li>
                   ))}

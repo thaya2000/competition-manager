@@ -160,9 +160,9 @@ export function PersonFinder({ inputRef, onSelect, onNew }: Props) {
                   </div>
                   <div className="nums text-xs text-muted">
                     {t("find.born", { date: p.dateOfBirth })}
-                    {p.phone ? ` · ${p.phone}` : ""}
+                    {p.phone ? `, ${p.phone}` : ""}
                     {p.last
-                      ? ` · ${t("find.last", { year: p.last.year, school: p.last.school, grade: p.last.grade, category: localized(locale, p.last.categoryName, p.last.categoryNameTa) })}`
+                      ? `, ${t("find.last", { year: p.last.year, school: p.last.school, grade: p.last.grade, category: localized(locale, p.last.categoryName, p.last.categoryNameTa) })}`
                       : ""}
                   </div>
                 </li>

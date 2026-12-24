@@ -119,7 +119,7 @@ export function ApprovalPanel({
                   <li key={w.participationId} className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="min-w-0">
                       <span className="font-medium">{w.name}</span>
-                      <span className="text-sm text-muted"> · {w.school} · <span className="nums">{w.indexNumber}</span></span>
+                      <span className="text-sm text-muted">, {w.school}, <span className="nums">{w.indexNumber}</span></span>
                     </span>
                     {w.average !== null && <span className="nums text-sm font-semibold">{w.average.toFixed(2)}</span>}
                   </li>

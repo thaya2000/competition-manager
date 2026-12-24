@@ -17,7 +17,7 @@ function Row({ p, onUse }: { p: PersonDetails; onUse: (p: PersonDetails) => void
     <li className="flex flex-wrap items-center justify-between gap-2">
       <span className="min-w-0 text-sm">
         <span className="font-medium">{p.firstName} {p.lastName}</span>{" "}
-        <span className="nums text-muted">{p.personCode} · {p.dateOfBirth}{p.phone ? ` · ${p.phone}` : ""}</span>
+        <span className="nums text-muted">{p.personCode}, {p.dateOfBirth}{p.phone ? `, ${p.phone}` : ""}</span>
       </span>
       <Button type="button" size="sm" variant="secondary" className="min-h-11 sm:min-h-8" onClick={() => onUse(p)}>
         <UserCheck /> {t("duplicates.use")}

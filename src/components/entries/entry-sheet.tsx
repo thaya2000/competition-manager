@@ -155,7 +155,7 @@ function EntryForm({ detail, locale, canOrganize, statusLabel, onSaved }: { deta
         </div>
         <Field label={t("sheet.category")} htmlFor="e-cat" hint={categoryId !== detail.ageCategoryId ? t("sheet.categoryNote") : undefined}>
           <Select id="e-cat" className="h-11 text-base" value={categoryId} onChange={(e) => changeCategory(e.target.value)}>
-            {detail.categories.map((c) => <option key={c.id} value={c.id}>{c.code} · {localized(locale, c.name, c.nameTa)}</option>)}
+            {detail.categories.map((c) => <option key={c.id} value={c.id}>{c.code}, {localized(locale, c.name, c.nameTa)}</option>)}
           </Select>
         </Field>
 

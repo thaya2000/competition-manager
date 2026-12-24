@@ -29,7 +29,7 @@ function Import({ edition }: { edition: EditionRow }) {
               lookups={{
                 categories: o.categories.map((c) => ({
                   code: c.code,
-                  label: `${c.code} · ${localized(locale, c.name, c.nameTa)}`,
+                  label: `${c.code}, ${localized(locale, c.name, c.nameTa)}`,
                   competitions: c.competitions.map((p) => ({ code: p.code ?? "", label: localized(locale, p.name, p.nameTa) })),
                 })),
               }}
@@ -50,7 +50,7 @@ function Import({ edition }: { edition: EditionRow }) {
                   <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                     <div className="min-w-0">
                       <p className="break-words font-medium">{x.fileName}</p>
-                      <p className="text-muted">{fmt.format(new Date(x.createdAt))} · {t("history.counts", { created: x.createdCount, skipped: x.skippedCount })}</p>
+                      <p className="text-muted">{fmt.format(new Date(x.createdAt))}, {t("history.counts", { created: x.createdCount, skipped: x.skippedCount })}</p>
                     </div>
                     <a className="inline-flex min-h-11 items-center font-medium text-primary underline" href={`/api/import/report/${x.id}`}>{t("history.report")}</a>
                   </li>

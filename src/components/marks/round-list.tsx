@@ -29,13 +29,13 @@ export function RoundList({ rounds }: { rounds: MarkableRound[] }) {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-semibold leading-tight">{r.competition}</p>
-                        <p className="mt-0.5 text-sm text-muted">{r.label}{r.roomName ? ` · ${r.roomName}` : ""}</p>
+                        <p className="mt-0.5 text-sm text-muted">{r.label}{r.roomName ? `, ${r.roomName}` : ""}</p>
                       </div>
                       <StatusBadge status={r.status} />
                     </div>
                     <div className="mt-4 flex items-center justify-between text-sm">
                       <span className="nums text-muted">
-                        {t("card.sheets", { done: r.submitted, total: r.judges })} · {t("card.seats", { count: r.seats })}
+                        {t("card.sheets", { done: r.submitted, total: r.judges })}, {t("card.seats", { count: r.seats })}
                       </span>
                       <ArrowRight className="size-4 text-primary" aria-hidden />
                     </div>

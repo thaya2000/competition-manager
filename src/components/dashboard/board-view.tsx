@@ -130,7 +130,7 @@ export function BoardView({ initial, isStaff, lang }: { initial: BoardSnapshot; 
           </p>
           <h1 className="mt-0.5 text-[clamp(1.1rem,2.4vw,2rem)] font-semibold leading-tight">
             {editionName || edition.year}
-            {edition.venue && <span className="font-normal text-muted"> · {t("forVenue", { venue: edition.venue })}</span>}
+            {edition.venue && <span className="font-normal text-muted">, {t("forVenue", { venue: edition.venue })}</span>}
           </h1>
         </div>
         <nav aria-label={t("language")} className="flex items-center rounded-full border border-border bg-card/60 p-1 text-sm font-medium">

@@ -56,7 +56,7 @@ export function SchemeList({ items }: { items: SchemeListItem[] }) {
                     <Link href={`/setup/schemes/edit?id=${s.id}`} className="block break-words text-base font-semibold [@media(hover:hover)]:hover:text-primary">
                       {localized(locale, s.name, s.nameTa)}
                     </Link>
-                    <p className="nums mt-0.5 text-sm text-muted">{t("list.criteria", { count: s.criteriaCount })} · {t("list.total", { total: s.total })}</p>
+                    <p className="nums mt-0.5 text-sm text-muted">{t("list.criteria", { count: s.criteriaCount })}, {t("list.total", { total: s.total })}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">

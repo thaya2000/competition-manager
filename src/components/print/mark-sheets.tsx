@@ -19,7 +19,7 @@ export function MarkSheets({ ctx, rounds, t, locale }: { ctx: PrintContext; roun
                 locale={locale}
                 extra={
                   <MetaItem label={t("judge")} wide>
-                    {t("judgeSlot", { slot: j.slot })} · {j.name ?? <span className="pr-fill" />}
+                    {t("judgeSlot", { slot: j.slot })}, {j.name ?? <span className="pr-fill" />}
                   </MetaItem>
                 }
               />

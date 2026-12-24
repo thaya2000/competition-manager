@@ -63,7 +63,7 @@ export function EntriesFilters({ options }: { options: FilterOptions }) {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <Select aria-label={t("filters.category")} className="h-11 text-base" value={category} onChange={(e) => push({ category: e.target.value, competition: "" })}>
           <option value="">{t("filters.category")}: {t("filters.all")}</option>
-          {options.categories.map((c) => <option key={c.id} value={c.id}>{c.code} · {localized(locale, c.name, c.nameTa)}</option>)}
+          {options.categories.map((c) => <option key={c.id} value={c.id}>{c.code}, {localized(locale, c.name, c.nameTa)}</option>)}
         </Select>
         <Select aria-label={t("filters.competition")} className="h-11 text-base" value={sp.get("competition") ?? ""} onChange={(e) => push({ competition: e.target.value })}>
           <option value="">{t("filters.competition")}: {t("filters.all")}</option>

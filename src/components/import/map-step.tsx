@@ -29,7 +29,7 @@ export function MapStep({
   const sample = (f: ImportField) => {
     const col = mapping[f];
     if (col === null) return "";
-    return parsed.rows.slice(0, 3).map((r) => r.cells[col]).filter(Boolean).join(" · ");
+    return parsed.rows.slice(0, 3).map((r) => r.cells[col]).filter(Boolean).join(", ");
   };
 
   return (

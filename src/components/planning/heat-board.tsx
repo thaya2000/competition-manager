@@ -30,7 +30,7 @@ export function ChipView({ p, className }: { p: PlannerParticipant; className?: 
       <span className="min-w-0 flex-1">
         <span className="block break-words font-medium leading-tight">{p.name}</span>
         <span className="block break-words text-xs leading-tight text-muted">
-          <span className="nums">{p.indexNumber}</span> · {p.school}
+          <span className="nums">{p.indexNumber}</span>, {p.school}
         </span>
       </span>
     </div>

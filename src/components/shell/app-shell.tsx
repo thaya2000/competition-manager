@@ -157,7 +157,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
             <div className="flex items-center justify-between pr-3">{brand(false)}<button aria-label={t("close")} className={iconBtn} onClick={() => setDrawer(false)}><X className="size-5" /></button></div>
             {nav(false)}
             <div className="border-t border-border p-3 pb-safe">
-              <p className="px-1 pb-2 text-sm"><span className="font-medium">{user.name}</span> <span className="text-muted">· {t(`roles.${user.role}`)}</span></p>
+              <p className="px-1 pb-2 text-sm"><span className="font-medium">{user.name}</span><span className="text-muted">, {t(`roles.${user.role}`)}</span></p>
               <div className="pb-2"><ThemeSwitch theme={theme ?? "auto"} onChange={chooseTheme} /></div>
               <div className="flex items-center gap-2">
                 {tools}

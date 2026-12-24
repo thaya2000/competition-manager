@@ -10,7 +10,7 @@ const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"
 const tamilSerif = Noto_Serif_Tamil({ subsets: ["tamil"], variable: "--font-tamil-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Competition Manager", template: "%s · Competition Manager" },
+  title: { default: "Competition Manager", template: "%s | Competition Manager" },
   description: "Run an annual multi-category competition from registration to certificates.",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Competitions" },
 };

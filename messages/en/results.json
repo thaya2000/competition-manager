@@ -83,7 +83,7 @@
     "anyway": "Revoke anyway"
   },
   "export": {
-    "title": "{category} · {competition} · {round}",
+    "title": "{category}, {competition}, {round}",
     "empty": "No results"
   },
   "errors": {

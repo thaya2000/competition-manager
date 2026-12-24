@@ -122,7 +122,7 @@ function JudgeCard({
   const total = judge.assignments.length;
   const pct = total ? Math.round((judge.submitted / total) * 100) : 0;
   const when = (iso: string) => fmt.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
-  const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) => `${localized(locale, r.competition.name, r.competition.nameTa)} · ${r.label}`;
+  const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) => `${localized(locale, r.competition.name, r.competition.nameTa)}, ${r.label}`;
   const active = judge.code.state === "ACTIVE" || judge.code.state === "UPCOMING";
 
   const assign = () =>
@@ -138,7 +138,7 @@ function JudgeCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="break-words text-base font-semibold">{judge.title ? `${judge.title} ` : ""}{judge.name}</p>
-            {(judge.phone || judge.email) && <p className="break-words text-sm text-muted">{[judge.phone, judge.email].filter(Boolean).join(" · ")}</p>}
+            {(judge.phone || judge.email) && <p className="break-words text-sm text-muted">{[judge.phone, judge.email].filter(Boolean).join(", ")}</p>}
           </div>
           <div className="-mr-2 -mt-2 flex shrink-0">
             <Button variant="ghost" size="icon" className="size-11" aria-label={`${t("form.editTitle")}: ${judge.name}`} onClick={onEdit}><Pencil aria-hidden /></Button>
@@ -225,8 +225,8 @@ function AssignmentRow({ a, name, when, onFail }: { a: JudgeView["assignments"][
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-medium">{name}</p>
         <p className="nums text-xs text-muted">
-          {a.round.room?.name ?? ""}{a.round.room && when ? " · " : ""}{when ?? ""}
-          {(a.round.room || when) ? " · " : ""}{t(`source.${a.round.markSource}`)}
+          {a.round.room?.name ?? ""}{a.round.room && when ? ", " : ""}{when ?? ""}
+          {(a.round.room || when) ? ", " : ""}{t(`source.${a.round.markSource}`)}
         </p>
       </div>
       <Pill tone={SHEET_TONE[a.sheet]}>{t(`sheet.${a.sheet}`)}</Pill>

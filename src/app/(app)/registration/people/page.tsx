@@ -75,7 +75,7 @@ function Results({ data, q, page }: { data: Page; q: string; page: number }) {
                     {n.alt && <div lang="ta" className="text-xs text-muted">{n.alt}</div>}
                     <div className="nums mt-1 text-sm text-primary">{p.personCode}</div>
                     <div className="mt-1 text-sm text-muted">{p.lastSchool ?? "-"}</div>
-                    <div className="nums mt-1 text-xs text-muted">{t("dob")}: {p.dateOfBirth}{p.phone ? ` · ${p.phone}` : ""}</div>
+                    <div className="nums mt-1 text-xs text-muted">{t("dob")}: {p.dateOfBirth}{p.phone ? `, ${p.phone}` : ""}</div>
                     {p.years.length > 0 && <div className="nums mt-1 text-xs text-muted">{t("years")}: {p.years.join(", ")}</div>}
                   </Link>
                 </li>

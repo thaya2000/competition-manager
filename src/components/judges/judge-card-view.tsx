@@ -87,11 +87,11 @@ export function JudgeCardView({ judge, edition }: { judge: CardJudge; edition: s
             {judge.assignments.map((a) => (
               <li key={a.round.id} className="text-sm">
                 <p className="break-words font-medium">
-                  {localized(locale, a.round.competition.name, a.round.competition.nameTa)} · {a.round.label}
+                  {localized(locale, a.round.competition.name, a.round.competition.nameTa)}, {a.round.label}
                 </p>
                 <p className="nums text-xs text-neutral-600">
-                  {t("card.slot", { slot: a.slot })} · {a.round.room ? t("card.room", { room: a.round.room.name }) : t("card.noRooms")}
-                  {a.round.scheduledAt ? ` · ${when(a.round.scheduledAt)}` : ""}
+                  {t("card.slot", { slot: a.slot })}, {a.round.room ? t("card.room", { room: a.round.room.name }) : t("card.noRooms")}
+                  {a.round.scheduledAt ? `, ${when(a.round.scheduledAt)}` : ""}
                 </p>
               </li>
             ))}

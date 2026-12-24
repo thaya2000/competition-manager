@@ -11,7 +11,7 @@ export function RoundMeta({ round, t, locale, extra }: { round: PrintRound; t: D
     <dl className="pr-meta">
       <MetaItem label={t("category")}>{round.category}</MetaItem>
       <MetaItem label={t("competition")} wide>{round.competition}</MetaItem>
-      <MetaItem label={t("round")}>{round.roundLabel} · {t(`stage.${round.stage}`)}</MetaItem>
+      <MetaItem label={t("round")}>{round.roundLabel}, {t(`stage.${round.stage}`)}</MetaItem>
       <MetaItem label={t("room")}>{round.room ?? t("toBeAnnounced")}</MetaItem>
       <MetaItem label={t("time")}>{when ?? t("toBeAnnounced")}</MetaItem>
       {extra}

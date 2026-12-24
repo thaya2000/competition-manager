@@ -157,9 +157,9 @@ function RowCard({
           <p className="break-words font-medium">{name}</p>
           <p className="break-words text-sm text-muted">
             <span className="nums">{t("review.line", { n: line })}</span>
-            {row.raw.dateOfBirth && <> · <span className="nums">{row.raw.dateOfBirth}</span></>}
-            {row.raw.school && <> · {row.raw.school}</>}
-            {row.raw.category && <> · {row.raw.category}</>}
+            {row.raw.dateOfBirth && <>, <span className="nums">{row.raw.dateOfBirth}</span></>}
+            {row.raw.school && <>, {row.raw.school}</>}
+            {row.raw.category && <>, {row.raw.category}</>}
           </p>
         </div>
         <Pill tone={TONE[row.status]}>{t(`status.${row.status}`)}</Pill>
@@ -195,7 +195,7 @@ function RowCard({
 }
 
 function candidateLabel(c: Candidate, lineOf: (i: number) => number, t: ReturnType<typeof useTranslations>) {
-  const bits = [c.name, c.dateOfBirth, c.school].filter(Boolean).join(" · ");
+  const bits = [c.name, c.dateOfBirth, c.school].filter(Boolean).join(", ");
   return c.ref.kind === "row" ? t("review.sameAsRow", { n: lineOf(c.ref.rowIndex), who: bits }) : t("review.useExisting", { who: bits });
 }
 

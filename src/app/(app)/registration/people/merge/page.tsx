@@ -71,7 +71,7 @@ function Merge({ role }: { role: Role }) {
                   {shown.remove.entries.length > 0 && (
                     <ul className="nums mt-3 divide-y divide-border rounded-[10px] border border-border text-sm">
                       {shown.remove.entries.map((e) => (
-                        <li key={e.id} className="flex flex-wrap gap-x-3 px-3 py-2"><span className="font-medium">{e.year}</span><span>{e.indexNumber}</span><span className="text-muted">{e.category} · {e.school}</span></li>
+                        <li key={e.id} className="flex flex-wrap gap-x-3 px-3 py-2"><span className="font-medium">{e.year}</span><span>{e.indexNumber}</span><span className="text-muted">{e.category}, {e.school}</span></li>
                       ))}
                     </ul>
                   )}

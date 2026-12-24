@@ -57,7 +57,7 @@ export function UsersManager({ users, currentUserId }: { users: UserRow[]; curre
                     </div>
                     {status(u)}
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">{role(u)}<span>{lang(u)}</span><span>· {last(u)}</span></div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">{role(u)}<span>{lang(u)}</span><span>, {last(u)}</span></div>
                   <div className="-mb-1 mt-2">{rowActions(u)}</div>
                 </Card>
               </li>

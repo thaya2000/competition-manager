@@ -94,7 +94,7 @@ export function IndexPatternField({
             <label key={s} className={cn(card, "flex-col gap-1")}>
               <input type="radio" name="sequenceScope" className="sr-only" checked={scope === s} disabled={s === "CATEGORY" && !hasGroup} onChange={() => onScope(s)} />
               <span className="text-sm font-semibold">{t(`scope.${s}`)}</span>
-              <span className="nums text-xs text-muted">{t(`example.${s}`)}</span>
+              <span className="nums whitespace-pre-line text-xs text-muted">{t(`example.${s}`)}</span>
               {scope === s && <Check className="absolute right-2 top-2 size-4 text-primary" aria-hidden />}
             </label>
           ))}

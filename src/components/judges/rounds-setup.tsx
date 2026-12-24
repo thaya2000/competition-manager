@@ -38,7 +38,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
     return <EmptyState icon={<Swords />} title={t("roundsEmptyTitle")} description={t("roundsEmptyDesc")} actions={<Button asChild><Link href="/competition/rounds">{t("roundsEmptyAction")}</Link></Button>} />;
   }
 
-  const label = (r: RoundJudgeSetup) => `${localized(locale, r.competition.name, r.competition.nameTa)} · ${r.label}`;
+  const label = (r: RoundJudgeSetup) => `${localized(locale, r.competition.name, r.competition.nameTa)}, ${r.label}`;
 
   return (
     <>
@@ -53,7 +53,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
                     <p className="text-xs text-muted">{localized(locale, r.category.name, r.category.nameTa)}</p>
                     <p className="break-words font-semibold">{label(r)}</p>
                     <p className="nums mt-0.5 text-sm text-muted">
-                      {r.room ? r.room.name : null}{r.room && r.scheduledAt ? " · " : null}
+                      {r.room ? r.room.name : null}{r.room && r.scheduledAt ? ", " : null}
                       {r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { dateStyle: "medium", timeStyle: "short" }) : null}
                     </p>
                   </div>
@@ -62,7 +62,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <p className={cn("nums text-sm", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
                     {r.judgeCount === 0 ? t("rounds.noJudges") : t("rounds.judgeCount", { count: r.judgeCount, target: r.defaultJudges })}
-                    {r.submittedSheets > 0 ? ` · ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
+                    {r.submittedSheets > 0 ? `, ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
                   </p>
                   <div role="radiogroup" aria-label={t("rounds.mark")} className="inline-flex rounded-[10px] border border-border bg-card p-0.5">
                     {SOURCES.map((s) => (

@@ -74,7 +74,7 @@ export function AwaitingApproval({ items }: { items: DashboardSnapshot["awaiting
                     <div className="min-w-0 flex-1">
                       <p className="font-medium leading-snug">{l(a.competition)}</p>
                       <p className="text-xs text-muted">
-                        {l(a.category)} · {t("participants", { count: a.participants })}
+                        {l(a.category)}, {t("participants", { count: a.participants })}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">

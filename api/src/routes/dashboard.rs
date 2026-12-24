@@ -316,7 +316,7 @@ async fn dashboard(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Qu
             "label": label(r),
         })
     };
-    let round_name = |r: &RoundInfo| format!("{} · {}", r.name, label(r));
+    let round_name = |r: &RoundInfo| format!("{}, {}", r.name, label(r));
 
     let stage_order = |status: &str| ["MARKING", "SEATED", "LOCKED"].iter().position(|s| *s == status);
     let mut marking: Vec<(usize, &RoundInfo)> = rounds.iter().filter_map(|r| stage_order(&r.status).map(|o| (o, r))).collect();

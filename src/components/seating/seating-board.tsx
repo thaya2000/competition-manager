@@ -92,7 +92,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
                 <li key={room.id}>
                   <Card className="p-4">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="min-w-0 break-words font-medium">{room.name}{room.building ? <span className="text-muted"> · {room.building}</span> : null}</p>
+                      <p className="min-w-0 break-words font-medium">{room.name}{room.building ? <span className="text-muted">, {room.building}</span> : null}</p>
                       <p className={cn("nums shrink-0 text-xs", over ? "font-semibold text-danger" : "text-muted")}>
                         {peak === 0 ? t("roomIdle") : over ? t("roomOver") : t("roomPeak", { seats: peak, capacity: room.capacity })}
                       </p>
@@ -133,7 +133,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
                 tz={tz}
                 locale={locale}
                 conflicts={conflicts.get(r.id) ?? []}
-                nameOf={(id) => { const o = byId.get(id); return o ? localized(locale, o.competition.name, o.competition.nameTa) + " · " + o.label : ""; }}
+                nameOf={(id) => { const o = byId.get(id); return o ? localized(locale, o.competition.name, o.competition.nameTa) + ", " + o.label : ""; }}
                 selectable={ready(r)}
                 checked={selected.has(r.id)}
                 onToggle={() => toggle(r.id)}
@@ -206,7 +206,7 @@ function RoundCard({
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">{category}</p>
-            <p className="break-words font-semibold">{name} <span className="font-normal text-muted">· {round.label}</span></p>
+            <p className="break-words font-semibold">{name}<span className="font-normal text-muted">, {round.label}</span></p>
             <p className="nums mt-0.5 text-sm text-muted">{t("round.seats", { count: round.seats })}</p>
           </div>
           <StatusBadge status={round.status} />

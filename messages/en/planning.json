@@ -36,7 +36,7 @@
     "next": "Review all rounds"
   },
   "planner": {
-    "description": "{category} · {count} participants",
+    "description": "{category}, {count} participants",
     "emptyTitle": "No participants to plan",
     "emptyDesc": "Register participants for this competition first, then come back to split them into heats.",
     "emptyAction": "Register participants",

@@ -9,10 +9,12 @@ import { useTranslations } from "next-intl";
  * `current` is the zero-based active index. On phones only the current stop is named, under the path.
  */
 export function Stepper({
-  steps, current, className,
+  steps, current, onStepClick, className,
 }: {
   steps: { key: string; label: string; icon?: LucideIcon }[];
   current: number;
+  /** Makes finished stops buttons that lead back to them. */
+  onStepClick?: (index: number) => void;
   className?: string;
 }) {
   const t = useTranslations("ui");
@@ -37,9 +39,17 @@ export function Stepper({
             const Icon = done ? Check : s.icon;
             return (
               <li key={s.key} aria-current={active ? "step" : undefined} className="absolute flex w-28 -translate-x-1/2 flex-col items-center" style={{ left: `${x(i) / 10}%`, top: y(i) - 26 }}>
-                <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
+                {done && onStepClick ? (
+                  <button type="button" onClick={() => onStepClick(i)} aria-label={s.label} className="press rounded-full">
+                    <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
                   {Icon ? <Icon className="size-5" aria-hidden /> : i + 1}
                 </span>
+                  </button>
+                ) : (
+                    <span className="mac-stop nums" data-state={done ? "done" : active ? "active" : "next"}>
+                  {Icon ? <Icon className="size-5" aria-hidden /> : i + 1}
+                </span>
+                )}
                 <span className={`mt-4 hidden text-center text-sm leading-tight sm:block ${active ? "font-bold text-[var(--gold-ink)]" : "text-muted"}`}>{s.label}</span>
                 <span className="sr-only sm:hidden">{s.label}</span>
                 <span className="sr-only">{done ? t("stepper.done") : active ? t("stepper.current") : t("stepper.upcoming")}</span>

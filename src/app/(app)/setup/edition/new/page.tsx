@@ -14,7 +14,7 @@ function Wizard({ editions }: { editions: EditionRow[] }) {
   const [previous] = useState(() => editions[0]);
   return (
     <div className="mac-page mx-auto max-w-3xl">
-      <Loaded query={sources}>{(d) => <EditionWizard sources={d?.items ?? []} locale={locale} defaultYear={defaultYear} previous={previous} />}</Loaded>
+      <Loaded query={sources}>{(d) => <EditionWizard sources={d?.items ?? []} locale={locale} defaultYear={defaultYear} previous={previous} editions={editions} />}</Loaded>
     </div>
   );
 }

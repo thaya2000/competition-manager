@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Copy, Flag, Hash, PartyPopper, PencilLine, Trophy } from "lucide-react";
+import { ArrowLeft, Copy, Flag, Hash, PartyPopper, PencilLine, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CloneSource } from "@/lib/api/setup-types";
 import { BasicsForm } from "./basics-form";
 import type { EditionRow } from "@/lib/api/setup-types";
 import { Stepper } from "@/components/stepper";
+import { PageSkeleton } from "@/components/skeletons";
 import { CloneStep } from "./clone-step";
 import { SettingsForm, type SettingsValues } from "./settings-form";
 
@@ -27,13 +28,17 @@ const DEFAULT_SETTINGS: SettingsValues = {
   publicResultsEnabled: false,
 };
 
-export function EditionWizard({ sources, locale, defaultYear, previous }: { sources: CloneSource[]; locale: string; defaultYear: number; previous?: EditionRow }) {
+export function EditionWizard({ sources, locale, defaultYear, previous, editions }: { sources: CloneSource[]; locale: string; defaultYear: number; previous?: EditionRow; editions: EditionRow[] }) {
   const t = useTranslations("setup.wizard");
   const router = useRouter();
   const [step, setStep] = useState<Step>("basics");
   const [editionId, setEditionId] = useState<string | null>(null);
   const [settings, setSettings] = useState<SettingsValues>(DEFAULT_SETTINGS);
   const idx = STEPS.indexOf(step);
+  // Going back shows what was saved, so saving again changes it instead of making a second edition.
+  const saved = editions.find((e) => e.id === editionId);
+  // Copying fills an empty edition only, so it is offered once.
+  const [copied, setCopied] = useState(false);
   // "Same as last time": everything that repeats yearly; the dates are left for the person.
   const [last, setLast] = useState<EditionRow | null>(null);
   const moved = (s: string) => (last ? s.replaceAll(String(last.year), String(defaultYear)) : s);
@@ -46,10 +51,17 @@ export function EditionWizard({ sources, locale, defaultYear, previous }: { sour
 
   return (
     <div ref={top} className="scroll-mt-24">
-      <Stepper current={idx} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
+      <Stepper current={idx} onStepClick={(i) => setStep(STEPS[i])} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
+      {idx > 0 && (
+        <Button type="button" variant="ghost" size="lg" className="mt-1" onClick={() => setStep(STEPS[idx - 1])}>
+          <ArrowLeft /> {t("back")}
+        </Button>
+      )}
       <h1 className="mb-4 mt-4 text-center text-[1.6rem] font-semibold tracking-tight sm:text-[1.9rem]">{t(`heading.${step}`)}</h1>
 
-      {step === "basics" ? (
+      {step === "basics" && editionId && !saved ? (
+        <PageSkeleton />
+      ) : step === "basics" ? (
             <>
             {previous && !editionId && !last && (
               <div className="mb-3 flex justify-center">
@@ -60,11 +72,11 @@ export function EditionWizard({ sources, locale, defaultYear, previous }: { sour
             )}
             {last && <p role="status" className="mb-3 text-center text-sm text-success">{t("filled")}</p>}
             <BasicsForm
-              key={last?.id ?? "blank"}
+              key={saved?.id ?? last?.id ?? "blank"}
               compact
               copyPictures={last ?? undefined}
               editionId={editionId ?? undefined}
-              defaults={{ year: defaultYear, name: moved(last?.name ?? ""), nameTa: last?.nameTa ? moved(last.nameTa) : null, startDate: "", endDate: "", venue: last?.venue ?? null, logoUrl: null, avatarUrl: null, memorialText: last?.memorialText ?? null, memorialTextTa: last?.memorialTextTa ?? null }}
+              defaults={saved ? { ...saved, startDate: saved.startDate ?? "", endDate: saved.endDate ?? "" } : { year: defaultYear, name: moved(last?.name ?? ""), nameTa: last?.nameTa ? moved(last.nameTa) : null, startDate: "", endDate: "", venue: last?.venue ?? null, logoUrl: null, avatarUrl: null, memorialText: last?.memorialText ?? null, memorialTextTa: last?.memorialTextTa ?? null }}
               submitLabel={t("continue")}
               onSaved={(id) => {
                 setEditionId(id);
@@ -76,9 +88,14 @@ export function EditionWizard({ sources, locale, defaultYear, previous }: { sour
       ) : (
         <Card className="mac-journey">
           <CardContent className="p-3 sm:p-4">
-            {step === "clone" && editionId && (
-              <CloneStep targetId={editionId} sources={sources} locale={locale} onDone={() => setStep("index")} onSkip={() => setStep("index")} />
-            )}
+            {step === "clone" && editionId && (copied ? (
+              <div className="flex flex-col items-center gap-4 py-6 text-center">
+                <p className="text-sm text-muted">{t("alreadyCopied")}</p>
+                <Button size="lg" onClick={() => setStep("index")}>{t("continue")}</Button>
+              </div>
+            ) : (
+              <CloneStep targetId={editionId} sources={sources.filter((x) => x.id !== editionId)} locale={locale} onDone={() => { setCopied(true); setStep("index"); }} onSkip={() => setStep("index")} />
+            ))}
             {step === "index" && editionId && (
               <SettingsForm
                 editionId={editionId}

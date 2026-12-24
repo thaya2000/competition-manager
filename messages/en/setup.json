@@ -197,7 +197,9 @@
       "done": "You're ready!"
     },
     "fillFrom": "Fill from {name}",
-    "filled": "Filled in. Just choose the dates."
+    "filled": "Filled in. Just choose the dates.",
+    "back": "Back",
+    "alreadyCopied": "Already copied into this edition."
   },
   "categories": {
     "title": "Age categories",

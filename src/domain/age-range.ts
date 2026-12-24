@@ -23,4 +23,16 @@ export function formatAge({ from, to }: AgeRange): string {
   return `${from ?? ""}-${to}`;
 }
 
-export const ageBackwards = ({ from, to }: AgeRange) => from !== null && to !== null && from > to;
+export type AgeMode = "single" | "range";
+
+/** One age is kept in `from`; anything with an upper end is a range. */
+export const ageMode = ({ from, to }: AgeRange): AgeMode => (to === null && from !== null ? "single" : "range");
+
+export const toSingle = ({ from, to }: AgeRange): AgeRange => ({ from: from ?? to, to: null });
+
+/** A range needs its upper end, and it cannot be below the lower one. */
+export function ageProblem(mode: AgeMode, { from, to }: AgeRange): "needsTo" | "backwards" | null {
+  if (mode === "single" || from === null) return null;
+  if (to === null) return "needsTo";
+  return from > to ? "backwards" : null;
+}

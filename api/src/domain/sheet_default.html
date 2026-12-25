@@ -1,0 +1,45 @@
+<!--
+  Mark sheet design. Change anything here, then import the file in the Print center.
+  Words in double curly brackets are filled in when printing:
+  edition_name, venue, kind, category, event, round, room, time, judge, judge_slot, marks_table
+  and the headings in the sheet's language: label_category, label_event, label_round, label_room,
+  label_time, label_judge, label_judge_signature, label_checked_by, label_date
+  marks_table (the table of students and criteria) is required, once.
+  Pictures must be inside the file (data: links). Scripts and outside links are not allowed.
+-->
+<style>
+  .pr-edition { font-family: var(--print-serif); font-size: 17pt; color: #151833; }
+  .pr-kind { border-top: 2pt solid #151833; border-bottom: .6pt solid #151833; letter-spacing: .22em; }
+  .pr-kind:lang(ta) { letter-spacing: 0; }
+  .pr-meta { border-color: #9096ab; }
+  .pr-sign { border-top: .75pt solid #111827; }
+  .pr-bottom { color: #5e6382; }
+</style>
+
+<div class="pr-head">
+  <div class="pr-edition">{{edition_name}}<small>{{venue}}</small></div>
+  <div class="pr-kind">{{kind}}</div>
+</div>
+
+<dl class="pr-meta">
+  <div><dt>{{label_category}}</dt><dd>{{category}}</dd></div>
+  <div class="wide"><dt>{{label_event}}</dt><dd>{{event}}</dd></div>
+  <div><dt>{{label_round}}</dt><dd>{{round}}</dd></div>
+  <div><dt>{{label_room}}</dt><dd>{{room}}</dd></div>
+  <div><dt>{{label_time}}</dt><dd>{{time}}</dd></div>
+  <div class="wide"><dt>{{label_judge}}</dt><dd>{{judge}}</dd></div>
+</dl>
+
+{{marks_table}}
+
+<div class="pr-tail">
+  <div class="pr-foot">
+    <div class="pr-sign">{{label_judge_signature}}</div>
+    <div class="pr-sign">{{label_checked_by}}</div>
+    <div class="pr-sign">{{label_date}}</div>
+  </div>
+  <div class="pr-bottom">
+    <span>{{edition_name}}</span>
+    <span>{{category}} {{event}} {{judge_slot}}</span>
+  </div>
+</div>

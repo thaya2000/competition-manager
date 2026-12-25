@@ -16,6 +16,7 @@ import { InfoHint } from "@/components/ui/info-hint";
 import { Pill } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { saveScheme, type SaveResult } from "@/lib/api/setup";
+import { SheetDesign } from "@/components/print/sheet-design";
 import { PaperPreview, PhonePreview } from "./preview";
 import { criterionSchema, fieldErrors, isLocked, schemeTotal, type SchemeUsage } from "@/domain";
 
@@ -25,11 +26,12 @@ type Row = { key: string; id?: string; name: string; nameTa: string; description
 const toRow = (c: EditorCriterion, key: string): Row => ({ key, id: c.id, name: c.name, nameTa: c.nameTa, description: c.description, max: String(c.maxMarks), step: String(c.step) });
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 /** One criterion on one line when there is room; the headings above share these columns. */
-const COLS = "@2xl:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_5rem_5rem_2.75rem_2.75rem]";
+const COLS = "@xl:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_5rem_5rem_2.75rem_2.75rem]";
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ""));
 
-export function SchemeEditor({ schemeId, initial, usage, editionName }: {
+export function SchemeEditor({ schemeId, initial, usage, editionName, editionId }: {
   editionName: string;
+  editionId: string;
   schemeId?: string;
   initial: { name: string; nameTa: string; criteria: EditorCriterion[] };
   usage: SchemeUsage;
@@ -164,7 +166,7 @@ export function SchemeEditor({ schemeId, initial, usage, editionName }: {
             }}
           >
             {rows.length > 0 && (
-              <div className={cn("hidden items-center gap-2 px-1 text-xs font-semibold text-muted @2xl:grid", COLS)}>
+              <div className={cn("hidden items-center gap-2 px-1 text-xs font-semibold text-muted @xl:grid", COLS)}>
                 <span />
                 <span>{t("editor.criterionName")} <span aria-hidden className="text-danger">*</span></span>
                 <span>{t("editor.criterionNameTa")}</span>
@@ -197,8 +199,9 @@ export function SchemeEditor({ schemeId, initial, usage, editionName }: {
               <div className="min-w-0 flex-1">{tabs}</div>
               <Button type="button" variant="secondary" size="icon" className="size-11 shrink-0" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} title={t("preview.fullScreen")}><Maximize2 aria-hidden /></Button>
             </div>
+            {view === "paper" && <SheetDesign editionId={editionId} />}
             {/* both stay mounted so the marks tried on the judge screen are kept */}
-            <div hidden={view !== "paper"}><button type="button" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} className="mx-auto block w-full max-w-[max(14rem,calc((100dvh-17rem)*0.7))] cursor-zoom-in overflow-hidden rounded-[6px] border border-border bg-white text-left shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} /></button></div>
+            <div hidden={view !== "paper"}><button type="button" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} className="mx-auto block w-full max-w-[max(14rem,calc((100dvh-17rem)*0.7))] cursor-zoom-in overflow-hidden rounded-[6px] border border-border bg-white text-left shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} editionId={editionId} /></button></div>
             <div hidden={view !== "phone"}><PhonePreview criteria={parsed.map(sanitize)} /></div>
           </CardContent>
         </Card>
@@ -206,7 +209,7 @@ export function SchemeEditor({ schemeId, initial, usage, editionName }: {
 
       <Dialog open={full} onOpenChange={setFull} title={t(`preview.${view}`)} size="xl" className={view === "paper" ? "max-w-[calc(210mm+2.5rem)]" : "max-w-md"}>
         {full && (view === "paper"
-          ? <div className="overflow-hidden rounded-[6px] border border-border bg-white shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} /></div>
+          ? <div className="overflow-hidden rounded-[6px] border border-border bg-white shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} editionId={editionId} /></div>
           : <PhonePreview criteria={parsed.map(sanitize)} />)}
       </Dialog>
 
@@ -243,7 +246,7 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove, autoFocus }: {
   const id = `${uid}-${row.key}`;
   const path = `criteria.${index}`;
   const [noteOpen, setNoteOpen] = useState(!!row.description);
-  const label = "mb-1 block text-xs font-semibold text-muted @2xl:sr-only";
+  const label = "mb-1 block text-xs font-semibold text-muted @xl:sr-only";
   const cell = (field: "name" | "nameTa" | "max" | "step", text: string, errorKey: string, extra: React.ComponentProps<typeof Input> = {}, wrap = "") => {
     const message = err(`${path}.${errorKey}`);
     return (
@@ -271,14 +274,14 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove, autoFocus }: {
         >
           <GripVertical className="size-5" aria-hidden />
         </button>
-        <div className="flex justify-end @2xl:contents">
+        <div className="flex justify-end @xl:contents">
           <button
             type="button"
             onClick={() => setNoteOpen((o) => !o)}
             aria-expanded={noteOpen}
             aria-label={t("guidance")}
             title={t("guidance")}
-            className={cn("press relative flex size-11 shrink-0 items-center justify-center rounded-[8px] @2xl:order-last [@media(hover:hover)]:hover:bg-primary-soft", row.description ? "text-primary" : "text-muted")}
+            className={cn("press relative flex size-11 shrink-0 items-center justify-center rounded-[8px] @xl:order-last [@media(hover:hover)]:hover:bg-primary-soft", row.description ? "text-primary" : "text-muted")}
           >
             <MessageSquareText className="size-5" aria-hidden />
           </button>
@@ -286,18 +289,18 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove, autoFocus }: {
             type="button"
             onClick={() => onRemove(row.key)}
             aria-label={row.name ? t("remove", { name: row.name }) : t("removeUnnamed", { n: index + 1 })}
-            className="press flex size-11 shrink-0 items-center justify-center rounded-[8px] text-muted @2xl:order-last [@media(hover:hover)]:hover:bg-danger-soft [@media(hover:hover)]:hover:text-danger"
+            className="press flex size-11 shrink-0 items-center justify-center rounded-[8px] text-muted @xl:order-last [@media(hover:hover)]:hover:bg-danger-soft [@media(hover:hover)]:hover:text-danger"
           >
             <Trash2 className="size-5" aria-hidden />
           </button>
         </div>
-        {cell("name", t("criterionName"), "name", { "aria-required": true, autoFocus }, "col-span-2 @2xl:col-span-1")}
-        {cell("nameTa", t("criterionNameTa"), "nameTa", { lang: "ta" }, "col-span-2 @2xl:col-span-1")}
+        {cell("name", t("criterionName"), "name", { "aria-required": true, autoFocus }, "col-span-2 @xl:col-span-1")}
+        {cell("nameTa", t("criterionNameTa"), "nameTa", { lang: "ta" }, "col-span-2 @xl:col-span-1")}
         {cell("max", t("max"), "maxMarks", { inputMode: "decimal", className: "nums", "aria-required": true })}
         {cell("step", t("step"), "step", { inputMode: "decimal", className: "nums", "aria-required": true })}
       </div>
       {(noteOpen || err(`${path}.description`)) && (
-        <div className="mt-2 @2xl:pl-[3.25rem]">
+        <div className="mt-2 @xl:pl-[3.25rem]">
           <Field label={t("guidance")} htmlFor={`${id}-desc`} error={err(`${path}.description`)}>
             <Textarea id={`${id}-desc`} rows={2} value={row.description} onChange={(e) => onChange(row.key, { description: e.target.value })} className="min-h-16 text-base" />
           </Field>

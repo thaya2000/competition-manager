@@ -99,6 +99,8 @@ model Edition {
   publicResultsEnabled        Boolean               @default(false)
   logoUrl                     String?
   avatarUrl                   String?
+  /// Imported HTML design of the mark sheet; null = built-in.
+  markSheetTemplate           String?
   /// Under the name on public pages: line 1 title and years, line 2 comma-separated highlights.
   memorialText                String?
   memorialTextTa              String?

@@ -107,5 +107,26 @@
     "toolbarPrint": "Print",
     "toolbarHint": "Choose A4 and turn off headers and footers for the cleanest result.",
     "checkedBy": "Checked by"
+  },
+  "design": {
+    "title": "Sheet design",
+    "hint": "Download the HTML, change anything except the marks table, then import it. It applies to every mark sheet of this edition.",
+    "builtIn": "Built-in",
+    "custom": "Your design",
+    "download": "Download",
+    "reset": "Use built-in",
+    "cancel": "Cancel",
+    "resetTitle": "Go back to the built-in design?",
+    "resetDesc": "Your imported design will be removed. Download it first if you want to keep it.",
+    "imported": "Design imported.",
+    "wasReset": "Built-in design restored.",
+    "errors": {
+      "tooBig": "The file is too big. Keep it under 500 KB.",
+      "forbidden": "Scripts, frames, forms and links to other files are not allowed.",
+      "unknownTag": "The file has a tag in curly brackets that the sheet does not know.",
+      "needsTable": "The design needs the marks table tag exactly once.",
+      "failed": "Could not save the design."
+    },
+    "import": "Import"
   }
 }

@@ -67,6 +67,11 @@ pub fn print_document(lang: &str, main: &str) -> String {
     wrap(lang, &style, &format!(r#"<div class="print-root"><main>{main}</main></div>"#))
 }
 
+/// The same page for an imported design: pictures may only come from inside the file.
+pub fn designed_document(lang: &str, main: &str) -> String {
+    print_document(lang, main).replacen("<head>", r#"<head><meta http-equiv="Content-Security-Policy" content="img-src data:">"#, 1)
+}
+
 fn wrap(lang: &str, style: &str, body: &str) -> String {
     let lang = if lang == "ta" { "ta" } else { "en" };
     format!(

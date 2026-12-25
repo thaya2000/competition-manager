@@ -20,4 +20,5 @@ pub mod round_label;
 pub mod schemes;
 pub mod scoring;
 pub mod seating;
+pub mod sheet_template;
 pub mod timetable;

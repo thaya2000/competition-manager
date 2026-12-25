@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { schemeTotal } from "@/domain";
 import { MarkSheets } from "@/components/print/mark-sheets";
+import { useSheetDesign } from "@/components/print/sheet-design";
 import type { PrintRound } from "@/lib/api/planning-types";
 import { docTranslator } from "@/lib/pdf/i18n";
 import "@/lib/pdf/fonts.css";
@@ -25,9 +26,17 @@ function useLabel() {
 const PAGE = { w: 794, h: 1123 };
 
 /** The very sheet the print center prints, with blank rows, shrunk to fit whatever holds it. */
-export function PaperPreview({ criteria, editionName }: { criteria: PreviewCriterion[]; editionName: string }) {
+export function PaperPreview({ criteria, editionName, editionId }: { criteria: PreviewCriterion[]; editionName: string; editionId: string }) {
   const locale = useLocale() === "ta" ? "ta" : "en";
   const label = useLabel();
+  const { data: design } = useSheetDesign(editionId);
+  // wait for typing to stop before asking the server to draw the imported design again
+  const wanted = JSON.stringify(criteria.map((c) => [label(c), c.maxMarks]));
+  const [settled, setSettled] = useState(wanted);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(wanted), 500);
+    return () => clearTimeout(timer);
+  }, [wanted]);
   const box = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ scale: 0, height: PAGE.h });
@@ -39,17 +48,22 @@ export function PaperPreview({ criteria, editionName }: { criteria: PreviewCrite
     watch.observe(box.current!);
     watch.observe(page.current!);
     return () => watch.disconnect();
-  }, []);
+  }, [design?.custom]);
   const round: PrintRound = {
     id: "preview", editionName, year: 0, venue: null, category: "", competition: "", roundLabel: "", stage: "SINGLE", room: null, scheduledAt: null,
     criteria: criteria.map((c) => ({ id: c.key, name: label(c), max: c.maxMarks })),
     judges: [{ slot: 1, name: null }],
     seats: Array.from({ length: 20 }, (_, i) => ({ seat: i + 1, indexNumber: "", name: "", school: "", grade: "" })),
   };
+  const framed = design?.custom
+    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, locale, sample: "1", criteria: settled, v: String(design.html.length) })}`
+    : null;
   return (
     <div ref={box} className="w-full overflow-hidden" style={{ height: size.height * size.scale }}>
       <div ref={page} className="origin-top-left text-[10pt] leading-[1.35] text-[#111827] [font-family:var(--print-sans)] [&_.pr-sheet]:m-0 [&_.pr-sheet]:min-h-[297mm] [&_.pr-sheet]:max-w-none [&_.pr-sheet]:shadow-none" style={{ width: PAGE.w, transform: `scale(${size.scale})` }} lang={locale}>
-        <MarkSheets ctx={{ editionName, year: 0, venue: null }} rounds={[round]} t={docTranslator(locale)} locale={locale} blank />
+        {framed
+          ? <iframe src={framed} title={editionName} sandbox="allow-same-origin" tabIndex={-1} className="pointer-events-none block h-[1123px] w-full border-0" />
+          : <MarkSheets ctx={{ editionName, year: 0, venue: null }} rounds={[round]} t={docTranslator(locale)} locale={locale} blank />}
       </div>
     </div>
   );

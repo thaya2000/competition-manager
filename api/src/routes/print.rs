@@ -22,8 +22,9 @@ use super::{
     seating::current_edition,
 };
 use crate::{
+    audit::{self, Actor, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
-    domain::certificates::escape_html,
+    domain::{certificates::escape_html, sheet_template},
     error::ApiError,
     pdf,
 };
@@ -34,7 +35,10 @@ pub fn routes() -> Router<AppState> {
             .route("/api/pdf", post(print_pdf))
             .route("/api/print/get-print-rounds", get(get_rounds))
             .route("/api/print/get-print-slips", get(get_slips))
-            .route("/api/print/get-print-options", get(get_options)),
+            .route("/api/print/get-print-options", get(get_options))
+            .route("/api/print/get-sheet-template", get(get_template))
+            .route("/api/print/save-sheet-template", post(save_template))
+            .route("/api/print/mark-sheets-html", get(mark_sheets_html)),
     )
 }
 
@@ -438,9 +442,11 @@ fn sheet(body: String) -> String {
     format!(r#"<section class="pr-sheet">{body}</section>"#)
 }
 
-/// One sheet per judge per round, a column per criterion.
-fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
+/// One sheet per judge per round, a column per criterion, laid out by `design`.
+/// `blank` leaves the round details empty, for previewing a design.
+fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blank: bool) -> String {
     let mut out = String::new();
+    let line = r#"<span class="pr-fill"></span>"#.to_string();
     for r in rounds {
         let total: f64 = r.criteria.iter().map(|c| c.2).sum();
         let columns: String = r
@@ -454,29 +460,148 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
             .map(|s| format!(r#"<tr>{}{}<td class="tot"></td><td class="rem"></td></tr>"#, seat_cells(s), r#"<td class="crit"></td>"#.repeat(r.criteria.len())))
             .collect();
         let dense = if r.criteria.len() > 5 { " pr-dense" } else { "" };
+        let table = format!(
+            r#"<table class="pr-table pr-marks{dense}"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>"#,
+            th(t.t("seat"), true),
+            th(t.t("index"), false),
+            th(t.t("name"), false),
+            th(format!("{}<small>{}</small>", t.t("total"), t.with("max", "max", &max_marks(total))), true),
+            th(t.t("remarks"), false),
+        );
+        let known = |v: String| if blank { line.clone() } else { v };
+        let stage = t.t(&format!("stage.{}", r.stage));
+        let label = escape_html(&r.label);
+        let values = [
+            ("edition_name", escape_html(&ctx.edition)),
+            ("venue", escape_html(ctx.venue.as_deref().unwrap_or_default())),
+            ("kind", t.t("marksheet")),
+            ("category", if blank { line.clone() } else { escape_html(&r.category) }),
+            ("event", known(escape_html(&r.competition))),
+            ("round", known(if label == stage { label.clone() } else { format!("{label}, {stage}") })),
+            ("room", known(r.room.as_deref().map(escape_html).unwrap_or_else(|| t.t("toBeAnnounced")))),
+            ("time", known(t.when(r.scheduled).unwrap_or_else(|| t.t("toBeAnnounced")))),
+            ("marks_table", table),
+            ("label_category", t.t("category")),
+            ("label_event", t.t("competition")),
+            ("label_round", t.t("round")),
+            ("label_room", t.t("room")),
+            ("label_time", t.t("time")),
+            ("label_judge", t.t("judge")),
+            ("label_judge_signature", t.t("judgeSignature")),
+            ("label_checked_by", t.t("checkedBy")),
+            ("label_date", t.t("date")),
+        ];
         for (slot, name) in &r.judges {
-            let name = name.as_deref().map(|n| format!(", {}", escape_html(n))).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
-            let judge = meta_item(t.t("judge"), format!("{}{name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
             let slot_name = t.with("judgeSlot", "slot", &slot.to_string());
-            out.push_str(&format!(
-                r#"<section class="pr-sheet pr-marksheet">{}{}<table class="pr-table pr-marks{dense}"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table><div class="pr-tail"><div class="pr-foot"><div class="pr-sign">{}</div><div class="pr-sign">{}</div><div class="pr-sign">{}</div></div><div class="pr-bottom"><span>{}</span><span>{}, {}, {slot_name}</span></div></div></section>"#,
-                head(ctx, &t.t("marksheet")),
-                round_meta(t, r, &judge),
-                th(t.t("seat"), true),
-                th(t.t("index"), false),
-                th(t.t("name"), false),
-                th(format!("{}<small>{}</small>", t.t("total"), t.with("max", "max", &max_marks(total))), true),
-                th(t.t("remarks"), false),
-                t.t("judgeSignature"),
-                t.t("checkedBy"),
-                t.t("date"),
-                escape_html(&ctx.edition),
-                escape_html(&r.category),
-                escape_html(&r.competition),
-            ));
+            let judge = format!("{slot_name}{}", name.as_deref().map(|n| format!(", {}", escape_html(n))).unwrap_or_else(|| line.clone()));
+            let mut all: Vec<(&str, &str)> = values.iter().map(|(k, v)| (*k, v.as_str())).collect();
+            all.push(("judge", &judge));
+            all.push(("judge_slot", &slot_name));
+            out.push_str(&format!(r#"<section class="pr-sheet pr-marksheet">{}</section>"#, sheet_template::fill(design, &all)));
         }
     }
     out
+}
+
+/// The design this edition imported, if any.
+async fn imported_design(c: &mut PgConnection, edition: &str) -> Result<Option<String>, sqlx::Error> {
+    Ok(sqlx::query_scalar::<_, Option<String>>(r#"SELECT "markSheetTemplate" FROM "Edition" WHERE id = $1"#).bind(edition).fetch_optional(c).await?.flatten())
+}
+
+/// The finished document: the built-in design unless the edition has its own.
+fn mark_sheet_document(t: &Doc, locale: &str, ctx: &Context, rounds: &[PrintRound], design: Option<&str>, blank: bool) -> String {
+    let main = mark_sheets(t, ctx, rounds, design.unwrap_or(sheet_template::DEFAULT), blank);
+    let main = if main.is_empty() { empty_page(t) } else { main };
+    match design {
+        Some(_) => pdf::designed_document(locale, &main),
+        None => pdf::print_document(locale, &main),
+    }
+}
+
+async fn get_template(user: AuthUser, State(s): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Some(edition) = q.get("editionId") else { return Ok(invalid()) };
+    let design = imported_design(&mut *s.db.acquire().await?, edition).await?;
+    Ok(Json(json!({
+        "custom": design.is_some(),
+        "canEdit": user.require(Action::SetupManage).is_ok(),
+        "html": design.unwrap_or_else(|| sheet_template::DEFAULT.to_string()),
+    }))
+    .into_response())
+}
+
+/// `html: null` goes back to the built-in design.
+async fn save_template(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::SetupManage)?;
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else { return Ok(invalid()) };
+    let Some(edition) = v.get("editionId").and_then(Value::as_str) else { return Ok(invalid()) };
+    let html = match v.get("html") {
+        Some(Value::Null) => None,
+        Some(Value::String(h)) => match sheet_template::check(h) {
+            Ok(()) => Some(h.as_str()),
+            Err(key) => return Ok(key_err(StatusCode::BAD_REQUEST, key)),
+        },
+        _ => return Ok(invalid()),
+    };
+    let mut tx = s.db.begin().await?;
+    let before = imported_design(&mut tx, edition).await?;
+    let done = sqlx::query(r#"UPDATE "Edition" SET "markSheetTemplate" = $2 WHERE id = $1"#).bind(edition).bind(html).execute(&mut *tx).await?;
+    if done.rows_affected() == 0 {
+        return Ok(not_found());
+    }
+    audit::write(
+        &mut tx,
+        AuditEntry {
+            actor: Actor { kind: "user", id: Some(user.id.clone()), name: Some(user.name.clone()) },
+            action: "edition.markSheetDesign",
+            entity_type: "Edition",
+            entity_id: edition,
+            edition_id: Some(edition),
+            before: Some(json!({ "html": before })),
+            after: Some(json!({ "html": html })),
+            reason: None,
+            ip: None,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "ok": true })).into_response())
+}
+
+/// Mark sheets as a page, for the on-screen preview and browser printing of an imported design.
+/// `sample=1` shows blank rows with the `criteria` given (the scheme being edited).
+async fn mark_sheets_html(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let locale = locale_of(&q, &jar);
+    let Some(edition) = q.get("editionId") else { return Ok(invalid()) };
+    let mut c = s.db.acquire().await?;
+    let Some(ctx) = context(&mut c, edition, locale).await? else { return Ok(not_found()) };
+    let design = imported_design(&mut c, edition).await?;
+    let sample = q.contains_key("sample");
+    let list = if sample {
+        let criteria: Vec<(String, f64)> = q.get("criteria").and_then(|v| serde_json::from_str(v).ok()).unwrap_or_default();
+        vec![PrintRound {
+            id: String::new(),
+            category: String::new(),
+            competition: String::new(),
+            label: String::new(),
+            stage: "SINGLE".into(),
+            room: None,
+            scheduled: None,
+            criteria: criteria.into_iter().map(|(name, max)| (String::new(), name, max)).collect(),
+            judges: vec![(1, None)],
+            seats: (1..=20).map(|seat| Seat { seat, index: String::new(), name: String::new(), school: String::new(), grade: String::new() }).collect(),
+        }]
+    } else {
+        let Some((edition, scope, id)) = read_params(&q) else { return Ok(invalid()) };
+        rounds(&mut c, edition, scope, id, locale).await?.0
+    };
+    let mut html = mark_sheet_document(&Doc::new(locale), locale, &ctx, &list, design.as_deref(), sample);
+    if sample {
+        // only the sheet itself, edge to edge, so the preview can scale it
+        html = html.replacen("</head>", "<style>.print-root{padding:0;background:#fff}.pr-sheet{margin:0;box-shadow:none}</style></head>", 1);
+    }
+    Ok(([(header::CONTENT_TYPE, "text/html; charset=utf-8"), (header::CACHE_CONTROL, "no-store")], html).into_response())
 }
 
 /// Attendance list (present / absent boxes and signature) or, with `door`, the list posted at the room door.
@@ -568,16 +693,19 @@ async fn print_pdf(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Re
         let mut c = s.db.acquire().await?;
         let Some(ctx) = context(&mut c, &p.edition, locale).await? else { return Ok(not_found()) };
         let t = Doc::new(locale);
-        let main = if p.kind == "slips" {
-            slip_pages(&t, &ctx, &slips(&mut c, &p.edition, &p.scope, id, locale).await?)
-        } else {
+        if p.kind == "marksheets" {
             let (list, _) = rounds(&mut c, &p.edition, &p.scope, id, locale).await?;
-            match p.kind.as_str() {
-                "marksheets" => mark_sheets(&t, &ctx, &list),
-                kind => roll_lists(&t, &ctx, &list, kind == "doors"),
-            }
-        };
-        pdf::print_document(locale, &if main.is_empty() { empty_page(&t) } else { main })
+            let design = imported_design(&mut c, &p.edition).await?;
+            mark_sheet_document(&t, locale, &ctx, &list, design.as_deref(), false)
+        } else {
+            let main = if p.kind == "slips" {
+                slip_pages(&t, &ctx, &slips(&mut c, &p.edition, &p.scope, id, locale).await?)
+            } else {
+                let (list, _) = rounds(&mut c, &p.edition, &p.scope, id, locale).await?;
+                roll_lists(&t, &ctx, &list, p.kind == "doors")
+            };
+            pdf::print_document(locale, &if main.is_empty() { empty_page(&t) } else { main })
+        }
     };
     Ok(match pdf::render(html).await {
         Ok(bytes) => (

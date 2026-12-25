@@ -20,7 +20,7 @@ function Scheme({ id, edition }: { id: string; edition: EditionRow | null }) {
           <>
             <PageHeader title={scheme.name} crumbs={[{ label: t("crumbSetup") }, { label: t("title"), href: "/setup/schemes" }, { label: scheme.name }]} />
             {/* key resets editor state after a save redirects to a new version */}
-            <SchemeEditor editionName={(locale === "ta" && edition?.nameTa) || edition?.name || ""} key={scheme.id} schemeId={scheme.id} initial={{ name: scheme.name, nameTa: scheme.nameTa, criteria: scheme.criteria }} usage={scheme.usage} />
+            <SchemeEditor editionId={edition?.id ?? ""} editionName={(locale === "ta" && edition?.nameTa) || edition?.name || ""} key={scheme.id} schemeId={scheme.id} initial={{ name: scheme.name, nameTa: scheme.nameTa, criteria: scheme.criteria }} usage={scheme.usage} />
           </>
         );
       }}

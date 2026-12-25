@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetDesign, useSheetDesign } from "./sheet-design";
 import { Dots } from "@/components/ui/dots";
 import { csrfToken } from "@/lib/api/client";
 import { useRef, useState } from "react";
@@ -40,7 +41,13 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
   const comps = options.flatMap((c) => c.competitions.map((comp) => ({ ...comp, category: c.name })));
   const rounds = comps.flatMap((c) => c.rounds.map((r) => ({ ...r, label: `${c.category}, ${c.name}, ${r.label}` })));
   const ready = scope === "all" || !!target;
-  const src = ready ? buildPrintPath({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }) + "&bare=1" : null;
+  const builtInSrc = ready ? buildPrintPath({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }) + "&bare=1" : null;
+  // an imported design is rendered by the server, the same way as the PDF
+  const { data: design } = useSheetDesign(editionId);
+  const designed = !!design?.custom && kind === "marksheets";
+  const src = builtInSrc && designed
+    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, scope, locale, ...(scope === "all" ? {} : { id: target }), v: String(design.html.length) })}`
+    : builtInSrc;
 
   function pickScope(s: PrintScope) {
     setScope(s);
@@ -161,6 +168,8 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
           </div>
         </section>
 
+        {kind === "marksheets" && <SheetDesign editionId={editionId} onChanged={() => setFrameLoading(true)} />}
+
         <div className="space-y-2">
           <Button size="lg" className="w-full" onClick={download} disabled={!ready} loading={busy}>
             {!busy && <Download aria-hidden />}
@@ -185,7 +194,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
                   <Dots /> {t("previewLoading")}
                 </div>
               )}
-              <iframe key={src} ref={frame} src={src} title={t("previewTitle")} onLoad={() => setFrameLoading(false)} className="size-full border-0" />
+              <iframe key={src} ref={frame} src={src} sandbox={designed ? "allow-same-origin allow-modals" : undefined} title={t("previewTitle")} onLoad={() => setFrameLoading(false)} className="size-full border-0" />
             </>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted">

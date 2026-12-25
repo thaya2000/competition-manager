@@ -34,14 +34,14 @@ export type CategoryOption = {
 
 type Form = {
   firstName: string; lastName: string; firstNameTa: string; lastNameTa: string;
-  dateOfBirth: string; phone: string; guardianName: string; guardianPhone: string; address: string;
+  dateOfBirth: string; phone: string; email: string; guardianName: string; guardianPhone: string; address: string;
   school: string; grade: string; categoryId: string; competitionIds: string[];
   certificateLocale: "en" | "ta"; notes: string;
 };
 
 const blank = (): Form => ({
   firstName: "", lastName: "", firstNameTa: "", lastNameTa: "", dateOfBirth: "", phone: "",
-  guardianName: "", guardianPhone: "", address: "", school: "", grade: "", categoryId: "",
+  email: "", guardianName: "", guardianPhone: "", address: "", school: "", grade: "", categoryId: "",
   competitionIds: [], // certificates are printed in Tamil
   certificateLocale: "ta", notes: "",
 });
@@ -51,7 +51,7 @@ function fromPerson(p: PersonMatch): Form {
     ...blank(),
     firstName: p.firstName, lastName: p.lastName, firstNameTa: p.firstNameTa ?? "", lastNameTa: p.lastNameTa ?? "",
     dateOfBirth: p.dateOfBirth, phone: p.phone ?? "", guardianName: p.guardianName ?? "",
-    guardianPhone: p.guardianPhone ?? "", address: p.address ?? "",
+    guardianPhone: p.guardianPhone ?? "", email: p.email ?? "", address: p.address ?? "",
     school: p.last?.school ?? "", grade: suggestNextGrade(p.last?.grade) ?? "",
   };
 }
@@ -172,7 +172,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       person: {
         firstName: form.firstName, lastName: form.lastName, firstNameTa: form.firstNameTa, lastNameTa: form.lastNameTa,
         dateOfBirth: form.dateOfBirth, phone: form.phone, guardianName: form.guardianName,
-        guardianPhone: form.guardianPhone, address: form.address,
+        guardianPhone: form.guardianPhone, email: form.email.trim(), address: form.address,
       },
       school: form.school, grade: form.grade, ageCategoryId: form.categoryId,
       competitionIds: form.competitionIds, certificateLocale: form.certificateLocale, notes: form.notes,
@@ -183,7 +183,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       for (const issue of parsed.error.issues) {
         const path = issue.path.join(".");
         const key = path.startsWith("person.") ? path.slice(7) : path === "ageCategoryId" ? "categoryId" : path;
-        next[key] = key === "dateOfBirth" ? t("errors.dob") : key === "competitionIds" ? t("errors.pickCompetition") : key === "categoryId" ? t("errors.pickCategory") : t("errors.required");
+        next[key] = key === "email" ? t("errors.email") : key === "dateOfBirth" ? t("errors.dob") : key === "competitionIds" ? t("errors.pickCompetition") : key === "categoryId" ? t("errors.pickCategory") : t("errors.required");
       }
       setErrors(next);
       const firstKey = Object.keys(next)[0];
@@ -290,7 +290,10 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           <Field label={t("fields.guardianPhone")} htmlFor="f-guardianPhone" hint={t("fields.optional")}>
             <Input id="f-guardianPhone" type="tel" inputMode="tel" className="nums text-base" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} />
           </Field>
-          <div className="sm:col-span-2">
+          <Field label={t("fields.email")} htmlFor="f-email" hint={t("fields.optional")} error={errors.email}>
+            <Input id="f-email" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" className="text-base" aria-describedby="f-email-error" aria-invalid={!!errors.email} value={form.email} onChange={(e) => set("email", e.target.value)} />
+          </Field>
+          <div>
             <Field label={t("fields.address")} htmlFor="f-address" hint={t("fields.optional")}>
               <Input id="f-address" className="text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
             </Field>

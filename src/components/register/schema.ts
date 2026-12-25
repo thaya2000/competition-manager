@@ -18,6 +18,7 @@ export const personInputSchema = z.object({
   lastNameTa: optionalText(100),
   dateOfBirth: isoDate,
   phone: optionalText(30),
+  email: z.union([z.literal(""), z.email().max(200)]).optional(),
   guardianName: optionalText(150),
   guardianPhone: optionalText(30),
   address: optionalText(300),

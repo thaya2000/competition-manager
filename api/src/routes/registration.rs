@@ -196,6 +196,7 @@ struct PersonIn {
     last_name_ta: Option<String>,
     date_of_birth: String,
     phone: Option<String>,
+    email: Option<String>,
     guardian_name: Option<String>,
     guardian_phone: Option<String>,
     address: Option<String>,
@@ -225,6 +226,10 @@ fn parse_person(p: &Value, prefix: &str, errs: &mut Vec<String>) -> PersonIn {
             String::new()
         }
     };
+    let email = zopt(p, "email", &f("email"), 200, errs);
+    if email.as_deref().is_some_and(|e| !e.contains('@')) {
+        push_once(errs, &f("email"));
+    }
     PersonIn {
         first_name,
         last_name,
@@ -232,6 +237,7 @@ fn parse_person(p: &Value, prefix: &str, errs: &mut Vec<String>) -> PersonIn {
         last_name_ta,
         date_of_birth: dob,
         phone: zopt(p, "phone", &f("phone"), 30, errs),
+        email,
         guardian_name: zopt(p, "guardianName", &f("guardianName"), 150, errs),
         guardian_phone: zopt(p, "guardianPhone", &f("guardianPhone"), 30, errs),
         address: zopt(p, "address", &f("address"), 300, errs),
@@ -348,7 +354,7 @@ async fn register_entry(
     let existing = match &input.person_id {
         Some(pid) => {
             let r = sqlx::query(
-                r#"SELECT id, "personCode", "firstName","lastName","firstNameTa","lastNameTa","dateOfBirth"::text AS dob, phone,"guardianName","guardianPhone",address, to_jsonb("Person") AS j
+                r#"SELECT id, "personCode", "firstName","lastName","firstNameTa","lastNameTa","dateOfBirth"::text AS dob, phone,email,"guardianName","guardianPhone",address, to_jsonb("Person") AS j
                    FROM "Person" WHERE id=$1 FOR UPDATE"#,
             )
             .bind(pid)
@@ -371,7 +377,7 @@ async fn register_entry(
     let p = &input.person;
     let person_data = json!({
         "firstName": p.first_name, "lastName": p.last_name, "firstNameTa": p.first_name_ta, "lastNameTa": p.last_name_ta,
-        "dateOfBirth": p.date_of_birth, "phone": p.phone, "guardianName": p.guardian_name, "guardianPhone": p.guardian_phone,
+        "dateOfBirth": p.date_of_birth, "phone": p.phone, "email": p.email, "guardianName": p.guardian_name, "guardianPhone": p.guardian_phone,
         "address": p.address, "firstNameNorm": normalize_name(&p.first_name), "lastNameNorm": normalize_name(&p.last_name),
     });
     let first_norm = normalize_name(&p.first_name);
@@ -386,6 +392,7 @@ async fn register_entry(
             || r.get::<Option<String>, _>("firstNameTa") != p.first_name_ta
             || r.get::<Option<String>, _>("lastNameTa") != p.last_name_ta
             || r.get::<Option<String>, _>("phone") != p.phone
+            || r.get::<Option<String>, _>("email") != p.email
             || r.get::<Option<String>, _>("guardianName") != p.guardian_name
             || r.get::<Option<String>, _>("guardianPhone") != p.guardian_phone
             || r.get::<Option<String>, _>("address") != p.address
@@ -393,10 +400,10 @@ async fn register_entry(
         if changed {
             sqlx::query(
                 r#"UPDATE "Person" SET "firstName"=$2,"lastName"=$3,"firstNameTa"=$4,"lastNameTa"=$5,"dateOfBirth"=$6::date,phone=$7,"guardianName"=$8,"guardianPhone"=$9,address=$10,
-                   "firstNameNorm"=$11,"lastNameNorm"=$12,"updatedAt"=now() WHERE id=$1"#,
+                   "firstNameNorm"=$11,"lastNameNorm"=$12,email=$13,"updatedAt"=now() WHERE id=$1"#,
             )
             .bind(&person_id).bind(&p.first_name).bind(&p.last_name).bind(&p.first_name_ta).bind(&p.last_name_ta).bind(&p.date_of_birth)
-            .bind(&p.phone).bind(&p.guardian_name).bind(&p.guardian_phone).bind(&p.address).bind(&first_norm).bind(&last_norm)
+            .bind(&p.phone).bind(&p.guardian_name).bind(&p.guardian_phone).bind(&p.address).bind(&first_norm).bind(&last_norm).bind(&p.email)
             .execute(&mut *c)
             .await?;
             let mut before: Value = r.get("j");
@@ -407,11 +414,11 @@ async fn register_entry(
         person_code = allocate_person_code(c).await?;
         person_id = new_id();
         sqlx::query(
-            r#"INSERT INTO "Person" (id,"personCode","firstName","lastName","firstNameTa","lastNameTa","dateOfBirth",phone,"guardianName","guardianPhone",address,"firstNameNorm","lastNameNorm","updatedAt")
-               VALUES ($1,$2,$3,$4,$5,$6,$7::date,$8,$9,$10,$11,$12,$13,now())"#,
+            r#"INSERT INTO "Person" (id,"personCode","firstName","lastName","firstNameTa","lastNameTa","dateOfBirth",phone,"guardianName","guardianPhone",address,"firstNameNorm","lastNameNorm","updatedAt",email)
+               VALUES ($1,$2,$3,$4,$5,$6,$7::date,$8,$9,$10,$11,$12,$13,now(),$14)"#,
         )
         .bind(&person_id).bind(&person_code).bind(&p.first_name).bind(&p.last_name).bind(&p.first_name_ta).bind(&p.last_name_ta).bind(&p.date_of_birth)
-        .bind(&p.phone).bind(&p.guardian_name).bind(&p.guardian_phone).bind(&p.address).bind(&first_norm).bind(&last_norm)
+        .bind(&p.phone).bind(&p.guardian_name).bind(&p.guardian_phone).bind(&p.address).bind(&first_norm).bind(&last_norm).bind(&p.email)
         .execute(&mut *c)
         .await?;
         let mut after = person_data;
@@ -486,6 +493,7 @@ struct PersonDetails {
     last_name_ta: Option<String>,
     date_of_birth: String,
     phone: Option<String>,
+    email: Option<String>,
     guardian_name: Option<String>,
     guardian_phone: Option<String>,
     address: Option<String>,
@@ -513,7 +521,7 @@ impl PersonRef for PersonDetails {
     }
 }
 
-const PERSON_COLS: &str = r#"id, "personCode", "firstName", "lastName", "firstNameTa", "lastNameTa", "dateOfBirth"::text AS dob, phone, "guardianName", "guardianPhone", address, "firstNameNorm", "lastNameNorm""#;
+const PERSON_COLS: &str = r#"id, "personCode", "firstName", "lastName", "firstNameTa", "lastNameTa", "dateOfBirth"::text AS dob, phone, email, "guardianName", "guardianPhone", address, "firstNameNorm", "lastNameNorm""#;
 
 fn person_from_row(r: &sqlx::postgres::PgRow) -> PersonDetails {
     PersonDetails {
@@ -525,6 +533,7 @@ fn person_from_row(r: &sqlx::postgres::PgRow) -> PersonDetails {
         last_name_ta: r.get("lastNameTa"),
         date_of_birth: r.get("dob"),
         phone: r.get("phone"),
+        email: r.get("email"),
         guardian_name: r.get("guardianName"),
         guardian_phone: r.get("guardianPhone"),
         address: r.get("address"),

@@ -47,7 +47,8 @@
     "schoolPick": "Choose school",
     "schoolSearch": "Search or type a new school",
     "addSchool": "Add “{name}”",
-    "gradePick": "Choose"
+    "gradePick": "Choose",
+    "email": "Email"
   },
   "grade": {
     "lkg": "LKG",
@@ -90,7 +91,8 @@
       "personNotFound": "That person no longer exists. Search again.",
       "alreadyRegistered": "This person is already registered for this edition.",
       "failed": "Could not save. Please try again."
-    }
+    },
+    "email": "Enter a valid email address"
   },
   "noAccess": {
     "title": "You cannot register participants",

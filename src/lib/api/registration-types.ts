@@ -8,6 +8,7 @@ export type PersonDetails = Names & {
   /** ISO date (YYYY-MM-DD) */
   dateOfBirth: string;
   phone: string | null;
+  email: string | null;
   guardianName: string | null;
   guardianPhone: string | null;
   address: string | null;

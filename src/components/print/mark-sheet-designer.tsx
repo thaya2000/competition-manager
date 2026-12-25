@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ImagePlus, Maximize2, Trash2 } from "lucide-react";
-import { SwitchRow } from "@/components/setup/switch";
+import { Check, ImagePlus, Maximize2, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { PaperPreview, type PreviewCriterion } from "@/components/schemes/preview";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -71,46 +70,39 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
     </Field>
   );
 
-  const toggle = (s: Exclude<keyof SheetOptions, "title" | "footerNote" | "logo" | "colour">) => (
-    <SwitchRow key={s} id={`show-${s}`} label={t(`show.${s}`)} checked={options![s]} onChange={(v) => void save({ ...options!, [s]: v })} />
-  );
+  /** An on/off pill: a tick when shown, a plus when hidden. A group's own pill is filled. */
+  const toggle = (s: Exclude<keyof SheetOptions, "title" | "footerNote" | "logo" | "colour">, group = false) => {
+    const on = options![s];
+    return (
+      <button key={s} type="button" role="switch" aria-checked={on} onClick={() => void save({ ...options!, [s]: !on })}
+        className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors [&>svg]:size-4 ${on ? (group ? "border-primary bg-primary text-white" : "border-primary/40 bg-primary/10 text-primary") : "border-border text-muted"}`}>
+        {on ? <Check aria-hidden /> : <Plus aria-hidden />}
+        {t(`show.${s}`)}
+      </button>
+    );
+  };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
       <div className="min-w-0 space-y-4">
-        {options && (
-          <>
-            <Card>
-              <CardContent className="space-y-3 p-4">
-                <div className="grid gap-x-6 sm:grid-cols-3">{SWITCHES.map((s) => toggle(s))}</div>
-                {GROUPS.map(([group, parts]) => (
-                  <div key={group} className="border-t border-border pt-3">
-                    {toggle(group)}
-                    {options[group] && <div className="grid gap-x-6 pl-4 sm:grid-cols-3">{parts.map((s) => toggle(s))}</div>}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="grid gap-3 p-4 sm:grid-cols-2">
-                {words("title", "en", 60)}
-                {words("title", "ta", 60)}
-                {words("footerNote", "en", 200)}
-                {words("footerNote", "ta", 200)}
-                <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                  <div className="flex w-full items-center gap-3">
+        <Card>
+          <CardContent className="space-y-3 p-4">
+            {options && (
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-2">
                   <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
                     {t("colour")}
                     <input type="color" className="h-11 w-14 cursor-pointer rounded-[8px] border border-border bg-white p-1" value={options.colour ?? "#151833"} onChange={(e) => pick({ ...options, colour: e.target.value })} />
                   </label>
-                  {options.colour && <Button type="button" variant="ghost" className="h-11" onClick={() => void save({ ...options, colour: null })}>{t("usualColour")}</Button>}
+                  {options.colour && <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => void save({ ...options, colour: null })} aria-label={t("usualColour")} title={t("usualColour")}><RotateCcw aria-hidden /></Button>}
                   </div>
                   {options.logo && (
                     // eslint-disable-next-line @next/next/no-img-element -- a data URL kept with the design
                     <img src={options.logo} alt={t("logo")} className="h-12 max-w-40 rounded-[8px] border border-border bg-white object-contain p-1" />
                   )}
                   <Button type="button" variant="secondary" className="h-11" onClick={() => file.current?.click()}><ImagePlus aria-hidden />{t(options.logo ? "changeLogo" : "addLogo")}</Button>
-                  {options.logo && <Button type="button" variant="ghost" className="h-11 text-danger" onClick={() => void save({ ...options, logo: null })}><Trash2 aria-hidden />{t("removeLogo")}</Button>}
+                  {options.logo && <Button type="button" variant="ghost" size="icon" className="size-11 text-danger" onClick={() => void save({ ...options, logo: null })} aria-label={t("removeLogo")} title={t("removeLogo")}><Trash2 aria-hidden /></Button>}
                   <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
                     onChange={async (e) => {
                       const chosen = e.target.files?.[0];
@@ -123,12 +115,23 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
                       }
                     }} />
                 </div>
-              </CardContent>
-            </Card>
-          </>
-        )}
-        <Card>
-          <CardContent className="p-4"><SheetDesign editionId={editionId} /></CardContent>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {words("title", "en", 60)}
+                  {words("title", "ta", 60)}
+                  {words("footerNote", "en", 200)}
+                  {words("footerNote", "ta", 200)}
+                </div>
+                <div className="flex flex-wrap gap-2 border-t border-border pt-3">{SWITCHES.map((s) => toggle(s))}</div>
+                {GROUPS.map(([group, parts]) => (
+                  <div key={group} className="flex flex-wrap gap-2 border-t border-border pt-3">
+                    {toggle(group, true)}
+                    {options[group] && parts.map((s) => toggle(s))}
+                  </div>
+                ))}
+              </>
+            )}
+            <div className="border-t border-border pt-3"><SheetDesign editionId={editionId} /></div>
+          </CardContent>
         </Card>
       </div>
 

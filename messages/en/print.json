@@ -105,6 +105,7 @@
       "FINAL": "Final"
     },
     "toolbarPrint": "Print",
-    "toolbarHint": "Choose A4 and turn off headers and footers for the cleanest result."
+    "toolbarHint": "Choose A4 and turn off headers and footers for the cleanest result.",
+    "checkedBy": "Checked by"
   }
 }

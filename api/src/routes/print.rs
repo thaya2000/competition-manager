@@ -455,10 +455,11 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
             .collect();
         let dense = if r.criteria.len() > 5 { " pr-dense" } else { "" };
         for (slot, name) in &r.judges {
-            let name = name.as_deref().map(escape_html).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
-            let judge = meta_item(t.t("judge"), format!("{}, {name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
-            out.push_str(&sheet(format!(
-                r#"{}{}<table class="pr-table pr-marks{dense}"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>{}"#,
+            let name = name.as_deref().map(|n| format!(", {}", escape_html(n))).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
+            let judge = meta_item(t.t("judge"), format!("{}{name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
+            let slot_name = t.with("judgeSlot", "slot", &slot.to_string());
+            out.push_str(&format!(
+                r#"<section class="pr-sheet pr-marksheet">{}{}<table class="pr-table pr-marks{dense}"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table><div class="pr-tail"><div class="pr-foot"><div class="pr-sign">{}</div><div class="pr-sign">{}</div><div class="pr-sign">{}</div></div><div class="pr-bottom"><span>{}</span><span>{}, {}, {slot_name}</span></div></div></section>"#,
                 head(ctx, &t.t("marksheet")),
                 round_meta(t, r, &judge),
                 th(t.t("seat"), true),
@@ -466,8 +467,13 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
                 th(t.t("name"), false),
                 th(format!("{}<small>{}</small>", t.t("total"), t.with("max", "max", &max_marks(total))), true),
                 th(t.t("remarks"), false),
-                signatures(t.t("judgeSignature"), t.t("date")),
-            )));
+                t.t("judgeSignature"),
+                t.t("checkedBy"),
+                t.t("date"),
+                escape_html(&ctx.edition),
+                escape_html(&r.category),
+                escape_html(&r.competition),
+            ));
         }
     }
     out

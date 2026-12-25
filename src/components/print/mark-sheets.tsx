@@ -11,7 +11,7 @@ export function MarkSheets({ ctx, rounds, t, locale, blank }: { ctx: PrintContex
         round.judges.map((j) => {
           const total = round.criteria.reduce((s, c) => s + c.max, 0);
           return (
-            <section key={`${round.id}-${j.slot}`} className="pr-sheet">
+            <section key={`${round.id}-${j.slot}`} className="pr-sheet pr-marksheet">
               <DocHeader ctx={ctx} kind={t("marksheet")} />
               <RoundMeta
                 round={round}
@@ -20,7 +20,7 @@ export function MarkSheets({ ctx, rounds, t, locale, blank }: { ctx: PrintContex
                 locale={locale}
                 extra={
                   <MetaItem label={t("judge")} wide>
-                    {t("judgeSlot", { slot: j.slot })}, {j.name ?? <span className="pr-fill" />}
+                    {t("judgeSlot", { slot: j.slot })}{j.name ? `, ${j.name}` : <span className="pr-fill" />}
                   </MetaItem>
                 }
               />
@@ -56,9 +56,16 @@ export function MarkSheets({ ctx, rounds, t, locale, blank }: { ctx: PrintContex
                   ))}
                 </tbody>
               </table>
-              <div className="pr-foot">
-                <div className="pr-sign">{t("judgeSignature")}</div>
-                <div className="pr-sign">{t("date")}</div>
+              <div className="pr-tail">
+                <div className="pr-foot">
+                  <div className="pr-sign">{t("judgeSignature")}</div>
+                  <div className="pr-sign">{t("checkedBy")}</div>
+                  <div className="pr-sign">{t("date")}</div>
+                </div>
+                <div className="pr-bottom">
+                  <span>{ctx.editionName}</span>
+                  <span>{[round.category, round.competition, t("judgeSlot", { slot: j.slot })].filter(Boolean).join(", ")}</span>
+                </div>
               </div>
             </section>
           );

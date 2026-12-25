@@ -10,17 +10,22 @@
 .pr-empty { max-width: 210mm; margin: 40px auto; padding: 32px; text-align: center; background: #fff; border-radius: 12px; }
 .pr-empty h1 { font-size: 18pt; margin: 0 0 6px; }
 
-/* Header */
-.pr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 2.25pt solid #151833; }
-.pr-edition { font-family: var(--print-serif); font-size: 15pt; font-weight: 700; color: #151833; line-height: 1.15; }
-.pr-edition small { display: block; font-family: var(--print-sans); font-size: 8.5pt; font-weight: 500; color: #5e6382; margin-top: 2px; }
-.pr-kind { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #fff; background: #151833; border-radius: 4pt; padding: 4pt 8pt; text-align: center; }
+/* Letterhead: the event centred on top, the kind of document in a ruled band under it. */
+.pr-head { text-align: center; }
+.pr-edition { font-family: var(--print-serif); font-size: 17pt; font-weight: 700; color: #151833; line-height: 1.15; }
+.pr-edition small { display: block; font-family: var(--print-sans); font-size: 8.5pt; font-weight: 500; color: #5e6382; margin-top: 2pt; }
+.pr-kind { margin-top: 6pt; padding: 3pt 0; font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: .22em; color: #151833; border-top: 2pt solid #151833; border-bottom: .6pt solid #151833; }
 
-.pr-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; margin: 10px 0 12px; padding: 7pt 9pt; border: .75pt solid #c9cde3; border-radius: 6pt; background: #fafaff; }
-.pr-meta dt { font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5e6382; }
-.pr-meta dd { margin: 0; font-size: 10.5pt; font-weight: 600; overflow-wrap: break-word; }
+/* Details: a ruled box, each label and its value on one line. */
+.pr-meta { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8pt 0; border-top: .6pt solid #9096ab; border-left: .6pt solid #9096ab; }
+.pr-meta > div { display: flex; align-items: baseline; gap: 6pt; min-height: 8mm; padding: 3.5pt 6pt; border-right: .6pt solid #9096ab; border-bottom: .6pt solid #9096ab; }
+.pr-meta dt { flex: none; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #5e6382; }
+.pr-meta dd { flex: 1; min-width: 0; margin: 0; font-size: 10pt; font-weight: 600; overflow-wrap: break-word; }
 .pr-meta .wide { grid-column: span 2; }
-.pr-fill { display: inline-block; min-width: 40mm; border-bottom: .75pt solid #111827; height: 1.25em; vertical-align: bottom; }
+.pr-meta .wide:last-child { grid-column: 1 / -1; }
+/* spacing letters apart breaks Tamil words into pieces */
+.pr-kind:lang(ta), .pr-meta dt:lang(ta) { letter-spacing: 0; }
+.pr-fill { display: inline-block; min-width: 30mm; height: 1.1em; vertical-align: bottom; }
 
 /* Tables */
 .pr-table { width: 100%; border-collapse: collapse; table-layout: auto; border: 1.25pt solid #151833; }
@@ -30,9 +35,9 @@
 .pr-table th small { display: block; font-weight: 500; color: #5e6382; margin-top: 1pt; }
 .pr-table tr { break-inside: avoid; page-break-inside: avoid; }
 .pr-table td.num, .pr-table th.num { text-align: center; }
-.pr-table td.seat { width: 16mm; text-align: center; font-weight: 700; }
+.pr-table td.seat { width: 11mm; text-align: center; font-weight: 700; }
 .pr-table td.idx { white-space: nowrap; font-weight: 600; }
-.pr-marks tbody td { height: 11mm; }
+.pr-marks tbody td { height: 9mm; padding-top: 1.5pt; padding-bottom: 1.5pt; }
 .pr-marks td.crit { width: 15mm; }
 .pr-table td.nm { min-width: 42mm; }
 .pr-marks td.tot { width: 19mm; background: #f4f5fc; }
@@ -72,3 +77,9 @@
 
 .pr-break { break-after: page; page-break-after: always; }
 
+
+/* A mark sheet is a whole page: signatures and the identifying line sit at its foot. */
+.pr-marksheet { display: flex; flex-direction: column; min-height: 297mm; }
+.pr-tail { margin-top: auto; padding-top: 12mm; break-inside: avoid; }
+.pr-tail .pr-foot { margin-top: 0; gap: 10mm; }
+.pr-bottom { display: flex; justify-content: space-between; gap: 12pt; margin-top: 5mm; padding-top: 3pt; border-top: .6pt solid #c9cde3; font-size: 7.5pt; color: #5e6382; }

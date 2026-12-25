@@ -44,7 +44,7 @@ export function PaperPreview({ criteria, editionName }: { criteria: PreviewCrite
     id: "preview", editionName, year: 0, venue: null, category: "", competition: "", roundLabel: "", stage: "SINGLE", room: null, scheduledAt: null,
     criteria: criteria.map((c) => ({ id: c.key, name: label(c), max: c.maxMarks })),
     judges: [{ slot: 1, name: null }],
-    seats: Array.from({ length: 12 }, (_, i) => ({ seat: i + 1, indexNumber: "", name: "", school: "", grade: "" })),
+    seats: Array.from({ length: 20 }, (_, i) => ({ seat: i + 1, indexNumber: "", name: "", school: "", grade: "" })),
   };
   return (
     <div ref={box} className="w-full overflow-hidden" style={{ height: size.height * size.scale }}>

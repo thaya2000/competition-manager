@@ -5,7 +5,8 @@
     "find": "Find person",
     "details": "Person details",
     "newDetails": "New person details",
-    "thisYear": "This year"
+    "thisYear": "This year",
+    "contact": "Contact"
   },
   "find": {
     "label": "Find person",

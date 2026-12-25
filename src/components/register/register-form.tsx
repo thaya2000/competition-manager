@@ -278,21 +278,9 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           <Field label={t("fields.lastNameTa")} htmlFor="f-lastNameTa" hint={t("fields.optional")}>
             <Input id="f-lastNameTa" lang="ta" className="text-base" value={form.lastNameTa} onChange={(e) => set("lastNameTa", e.target.value)} />
           </Field>
-          <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" required error={errors.dateOfBirth}>
-            <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
-          </Field>
-          <Field label={t("fields.phone")} htmlFor="f-phone" hint={t("fields.optional")}>
-            <Input id="f-phone" type="tel" inputMode="tel" className="nums text-base" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-          </Field>
-          <Field label={t("fields.guardian")} htmlFor="f-guardianName" hint={t("fields.optional")}>
-            <Input id="f-guardianName" className="text-base" value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} />
-          </Field>
-          <Field label={t("fields.email")} htmlFor="f-email" hint={t("fields.optional")} error={errors.email}>
-            <Input id="f-email" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" className="text-base" aria-describedby="f-email-error" aria-invalid={!!errors.email} value={form.email} onChange={(e) => set("email", e.target.value)} />
-          </Field>
           <div className="sm:col-span-2">
-            <Field label={t("fields.address")} htmlFor="f-address" hint={t("fields.optional")}>
-              <Input id="f-address" className="text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
+            <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" required error={errors.dateOfBirth}>
+              <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
             </Field>
           </div>
         </div>
@@ -371,6 +359,30 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
         </div>
 
       </Section>
+
+      <section className="min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm xl:col-span-2" aria-labelledby="sec-3">
+        <div className="flex items-center gap-2">
+          <span className="nums flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">3</span>
+          <h2 id="sec-3" className="text-base font-semibold">{t("sections.contact")}</h2>
+          <span className="text-xs text-muted">{t("fields.optional")}</span>
+        </div>
+        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.4fr]">
+          <Field label={t("fields.phone")} htmlFor="f-phone">
+            <Input id="f-phone" type="tel" inputMode="tel" className="nums text-base" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+          </Field>
+          <Field label={t("fields.guardian")} htmlFor="f-guardianName">
+            <Input id="f-guardianName" className="text-base" value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} />
+          </Field>
+          <Field label={t("fields.email")} htmlFor="f-email" error={errors.email}>
+            <Input id="f-email" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" className="text-base" aria-describedby="f-email-error" aria-invalid={!!errors.email} value={form.email} onChange={(e) => set("email", e.target.value)} />
+          </Field>
+          <div>
+            <Field label={t("fields.address")} htmlFor="f-address">
+              <Input id="f-address" className="text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
+            </Field>
+          </div>
+        </div>
+      </section>
 
       <div className="sticky bottom-0 z-10 col-span-full -mx-4 border-t border-border bg-card/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}

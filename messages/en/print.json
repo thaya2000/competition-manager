@@ -167,6 +167,7 @@
       "ta": "Title (தமிழ்)"
     },
     "colour": "Colour",
-    "usualColour": "Usual colour"
+    "usualColour": "Usual colour",
+    "headerPart": "Header"
   }
 }

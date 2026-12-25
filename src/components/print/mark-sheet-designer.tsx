@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, ImagePlus, Maximize2, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Maximize2, RotateCcw, Trash2 } from "lucide-react";
 import { PaperPreview, type PreviewCriterion } from "@/components/schemes/preview";
+import { SwitchRow } from "@/components/setup/switch";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -13,11 +14,8 @@ import { Field, Input } from "@/components/ui/input";
 import { apiPost } from "@/lib/api/client";
 import { designKey, SheetDesign, useSheetDesign, type SheetOptions } from "./sheet-design";
 
-const SWITCHES = ["venue", "remarks", "footer"] as const;
-const GROUPS = [
-  ["details", ["category", "event", "round", "room", "time", "judge"]],
-  ["signatures", ["judgeSignature", "checkedBy", "signDate"]],
-] as const;
+const DETAILS = ["category", "event", "round", "room", "time", "judge"] as const;
+const SIGNATURES = ["judgeSignature", "checkedBy", "signDate"] as const;
 const ERRORS = ["tooLong", "logoTooBig", "logoType", "colour"] as const;
 
 /** Shrinks a chosen picture so it stays small inside every sheet. */
@@ -70,90 +68,91 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
     </Field>
   );
 
-  /** An on/off pill: a tick when shown, a plus when hidden. A group's own pill is filled. */
-  const toggle = (s: Exclude<keyof SheetOptions, "title" | "footerNote" | "logo" | "colour">, group = false) => {
-    const on = options![s];
+  type Flag = Exclude<keyof SheetOptions, "title" | "footerNote" | "logo" | "colour">;
+  const flip = (flag: Flag) => void save({ ...options!, [flag]: !options![flag] });
+
+  /** Equal-sized tiles, so a group reads as a tidy checklist. */
+  const tile = (flag: Flag) => {
+    const on = options![flag];
     return (
-      <button key={s} type="button" role="switch" aria-checked={on} onClick={() => void save({ ...options!, [s]: !on })}
-        className={`press inline-flex min-h-11 items-center gap-1 rounded-full border px-2.5 text-[13px] font-medium transition-colors [&>svg]:size-3.5 ${on ? (group ? "border-primary bg-primary text-white" : "border-primary/40 bg-primary/10 text-primary") : "border-border text-muted"}`}>
-        {on ? <Check aria-hidden /> : <Plus aria-hidden />}
-        {t(`show.${s}`)}
+      <button key={flag} type="button" role="switch" aria-checked={on} onClick={() => flip(flag)}
+        className={`press flex min-h-11 items-center justify-between gap-2 rounded-[10px] border px-3 text-left text-sm font-medium transition-colors ${on ? "border-primary/40 bg-primary-soft/50 text-foreground" : "border-border text-muted"}`}>
+        <span className="min-w-0">{t(`show.${flag}`)}</span>
+        <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-[6px] border ${on ? "border-primary bg-primary text-white" : "border-border bg-card"}`}>
+          {on && <Check className="size-3.5" />}
+        </span>
       </button>
     );
   };
 
+  /** A part of the sheet that can be switched off as a whole. */
+  const section = (flag: Flag, children: React.ReactNode) => (
+    <section className="space-y-2">
+      <div className="border-b border-border [&_span]:font-semibold"><SwitchRow id={`show-${flag}`} label={t(`show.${flag}`)} checked={options![flag]} onChange={() => flip(flag)} /></div>
+      {options![flag] && children}
+    </section>
+  );
+
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
-      {/* everything is visible at once; two columns as soon as there is room */}
-      <div className="@container min-w-0">
-        <div className="grid items-start gap-4 @2xl:grid-cols-2">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto]">
+      {/* one panel, in the order the parts appear on the sheet, as tall as the preview */}
+      <Card className="@container min-w-0">
+        <CardContent className="flex h-full flex-col gap-3 p-3">
           {options && (
-            <>
-              <Card>
-                <CardContent className="p-4">
+            <div className="grid flex-1 content-start gap-x-5 gap-y-3 @2xl:grid-cols-2">
               <div className="space-y-2.5">
-                <div className="flex flex-wrap gap-1.5">{SWITCHES.map((s) => toggle(s))}</div>
-                {GROUPS.map(([group, parts]) => (
-                  <div key={group} className="flex flex-wrap gap-1.5 border-t border-border pt-2.5">
-                    {toggle(group, true)}
-                    {options[group] && parts.map((s) => toggle(s))}
+                <section className="space-y-2">
+                  <h2 className="flex min-h-11 items-center border-b border-border text-sm font-semibold">{t("headerPart")}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" variant="secondary" className="h-11 flex-1" onClick={() => file.current?.click()}>
+                      {options.logo
+                        ? // eslint-disable-next-line @next/next/no-img-element -- a data URL kept with the design
+                          <img src={options.logo} alt="" className="h-7 max-w-16 object-contain" />
+                        : <ImagePlus aria-hidden />}
+                      {t(options.logo ? "changeLogo" : "addLogo")}
+                    </Button>
+                    {options.logo && <Button type="button" variant="ghost" size="icon" className="size-11 text-danger" onClick={() => void save({ ...options, logo: null })} aria-label={t("removeLogo")} title={t("removeLogo")}><Trash2 aria-hidden /></Button>}
+                    <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                      {t("colour")}
+                      <input type="color" className="h-11 w-14 cursor-pointer rounded-[10px] border border-border bg-white p-1" value={options.colour ?? "#151833"} onChange={(e) => pick({ ...options, colour: e.target.value })} />
+                    </label>
+                    {options.colour && <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => void save({ ...options, colour: null })} aria-label={t("usualColour")} title={t("usualColour")}><RotateCcw aria-hidden /></Button>}
+                    <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
+                      onChange={async (e) => {
+                        const chosen = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!chosen) return;
+                        try {
+                          await save({ ...options, logo: await toLogo(chosen) });
+                        } catch {
+                          toast.error(t("errors.logoType"));
+                        }
+                      }} />
                   </div>
-                ))}
+                  <div className="grid grid-cols-2 gap-2">{words("title", "en", 60)}{words("title", "ta", 60)}</div>
+                  <div className="grid">{tile("venue")}</div>
+                </section>
+                {section("footer", <div className="grid grid-cols-2 gap-2">{words("footerNote", "en", 200)}{words("footerNote", "ta", 200)}</div>)}
               </div>
-                </CardContent>
-              </Card>
-              <div className="space-y-4">
-                <Card>
-                  <CardContent className="p-4">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2">
-                  <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
-                    {t("colour")}
-                    <input type="color" className="h-11 w-14 cursor-pointer rounded-[8px] border border-border bg-white p-1" value={options.colour ?? "#151833"} onChange={(e) => pick({ ...options, colour: e.target.value })} />
-                  </label>
-                  {options.colour && <Button type="button" variant="ghost" size="icon" className="size-11" onClick={() => void save({ ...options, colour: null })} aria-label={t("usualColour")} title={t("usualColour")}><RotateCcw aria-hidden /></Button>}
-                  </div>
-                  {options.logo && (
-                    // eslint-disable-next-line @next/next/no-img-element -- a data URL kept with the design
-                    <img src={options.logo} alt={t("logo")} className="h-12 max-w-40 rounded-[8px] border border-border bg-white object-contain p-1" />
-                  )}
-                  <Button type="button" variant="secondary" className="h-11" onClick={() => file.current?.click()}><ImagePlus aria-hidden />{t(options.logo ? "changeLogo" : "addLogo")}</Button>
-                  {options.logo && <Button type="button" variant="ghost" size="icon" className="size-11 text-danger" onClick={() => void save({ ...options, logo: null })} aria-label={t("removeLogo")} title={t("removeLogo")}><Trash2 aria-hidden /></Button>}
-                  <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
-                    onChange={async (e) => {
-                      const chosen = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!chosen) return;
-                      try {
-                        await save({ ...options, logo: await toLogo(chosen) });
-                      } catch {
-                        toast.error(t("errors.logoType"));
-                      }
-                    }} />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {words("title", "en", 60)}
-                  {words("title", "ta", 60)}
-                  {words("footerNote", "en", 200)}
-                  {words("footerNote", "ta", 200)}
-                </div>
+              <div className="space-y-2.5">
+                {section("details", <div className="grid grid-cols-2 gap-2">{DETAILS.map((d) => tile(d))}</div>)}
+                <div className="grid">{tile("remarks")}</div>
+                {section("signatures", <div className="grid grid-cols-2 gap-2">{SIGNATURES.map((d) => tile(d))}</div>)}
               </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4"><SheetDesign editionId={editionId} /></CardContent>
-                </Card>
-              </div>
-            </>
+            </div>
           )}
-        </div>
-      </div>
+          <div className="mt-auto flex flex-wrap items-end gap-3 border-t border-border pt-2">
+            <div className="min-w-64 flex-1"><SheetDesign editionId={editionId} /></div>
+            <Button type="button" variant="secondary" className="h-11" onClick={() => setFull(true)}><Maximize2 aria-hidden />{t("fullScreen")}</Button>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* sized from the screen height, so the whole A4 page is in view */}
-      <aside aria-label={t("preview")} className="relative w-full min-w-0 xl:sticky xl:top-4 xl:w-[max(22rem,calc((100dvh-11rem)*210/297))]">
-        <div className="overflow-hidden rounded-[8px] border border-border bg-white shadow-md"><PaperPreview criteria={sample} editionName={editionName} editionId={editionId} /></div>
-        <Button type="button" variant="secondary" size="icon" className="absolute right-2 top-2 size-11" onClick={() => setFull(true)} aria-label={t("fullScreen")} title={t("fullScreen")}><Maximize2 aria-hidden /></Button>
+      <aside aria-label={t("preview")} className="w-full min-w-0 self-start xl:sticky xl:top-4 xl:w-[max(22rem,calc((100dvh-11rem)*210/297))]">
+        <button type="button" onClick={() => setFull(true)} aria-label={t("fullScreen")} className="block w-full cursor-zoom-in overflow-hidden rounded-[10px] border border-border bg-white shadow-md">
+          <span className="pointer-events-none block"><PaperPreview criteria={sample} editionName={editionName} editionId={editionId} /></span>
+        </button>
       </aside>
 
       <Dialog open={full} onOpenChange={setFull} title={t("preview")} size="xl" className="max-w-[calc(210mm+2.5rem)]">

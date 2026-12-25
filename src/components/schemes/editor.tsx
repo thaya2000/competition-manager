@@ -64,6 +64,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
     setRows((rs) => arrayMove(rs, rs.findIndex((r) => r.key === active.id), rs.findIndex((r) => r.key === over.id)));
     setDirty(true);
   };
+  const [view, setView] = useState<"paper" | "phone">("paper");
   const [added, setAdded] = useState<string | null>(null);
   const add = () => {
     setAdded(`n${seq}`);
@@ -107,7 +108,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
   const title = name || t("newTitle");
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
       <div className="min-w-0 space-y-6">
         {locked && (
           <div role="note" className="flex gap-3 rounded-[12px] border border-warning/30 bg-warning-soft p-4 text-sm">
@@ -141,7 +142,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
             }}
           >
             {rows.length > 0 && (
-              <div className={cn("hidden items-center gap-2 px-2 text-xs font-semibold text-muted @2xl:grid", COLS)}>
+              <div className={cn("hidden items-center gap-2 px-1 text-xs font-semibold text-muted @2xl:grid", COLS)}>
                 <span />
                 <span>{t("editor.criterionName")} <span aria-hidden className="text-danger">*</span></span>
                 <span>{t("editor.criterionNameTa")}</span>
@@ -152,7 +153,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
             {rows.length === 0 && <p role={errors.criteria ? "alert" : undefined} className={cn("rounded-[12px] border border-dashed border-border p-6 text-center text-sm", errors.criteria ? "text-danger" : "text-muted")}>{t("editor.noCriteria")}</p>}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} accessibility={{ screenReaderInstructions: { draggable: t("editor.criteriaHint") } }}>
               <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-                <ul className="space-y-2">
+                <ul className="space-y-1">
                   {rows.map((r, i) => (
                     <CriterionRow key={r.key} autoFocus={r.key === added} row={r} index={i} uid={uid} err={err} onChange={patch} onRemove={remove} />
                   ))}
@@ -173,16 +174,22 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         </div>
       </div>
 
-      <aside aria-label={t("preview.title")} className="min-w-0 space-y-6 xl:sticky xl:top-4 xl:self-start">
-        <h2 className="text-base font-semibold">{t("preview.title")}</h2>
-        <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("preview.paper")}</p>
-          <PaperPreview criteria={parsed.map(sanitize)} title={title} />
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("preview.phone")}</p>
-          <PhonePreview criteria={parsed.map(sanitize)} />
-        </div>
+      <aside aria-label={t("preview.title")} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+        <Card>
+          <CardContent className="space-y-3 p-3">
+            <div role="group" aria-label={t("preview.title")} className="grid grid-cols-2 gap-1 rounded-[12px] bg-primary-soft/60 p-1">
+              {(["paper", "phone"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                  className={cn("press min-h-11 rounded-[9px] px-2 text-sm font-semibold", view === v ? "bg-card text-primary shadow-sm" : "text-muted")}>
+                  {t(`preview.${v}`)}
+                </button>
+              ))}
+            </div>
+            {/* both stay mounted so the marks tried on the judge screen are kept */}
+            <div hidden={view !== "paper"}><PaperPreview criteria={parsed.map(sanitize)} title={title} /></div>
+            <div hidden={view !== "phone"}><PhonePreview criteria={parsed.map(sanitize)} /></div>
+          </CardContent>
+        </Card>
       </aside>
 
       <Dialog
@@ -233,7 +240,7 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove, autoFocus }: {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("rounded-[12px] border border-border bg-background p-2", isDragging && "relative z-10 shadow-lg")}
+      className={cn("rounded-[12px] p-1 [@media(hover:hover)]:hover:bg-background", isDragging && "relative z-10 bg-card shadow-lg")}
     >
       <div className={cn("grid grid-cols-2 items-start gap-2", COLS)}>
         <button

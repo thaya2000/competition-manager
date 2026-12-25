@@ -50,7 +50,7 @@ function fromPerson(p: PersonMatch): Form {
   return {
     ...blank(),
     firstName: p.firstName, lastName: p.lastName, firstNameTa: p.firstNameTa ?? "", lastNameTa: p.lastNameTa ?? "",
-    dateOfBirth: p.dateOfBirth, phone: p.phone ?? "", guardianName: p.guardianName ?? "",
+    dateOfBirth: p.dateOfBirth, phone: p.phone || p.guardianPhone || "", guardianName: p.guardianName ?? "",
     guardianPhone: p.guardianPhone ?? "", email: p.email ?? "", address: p.address ?? "",
     school: p.last?.school ?? "", grade: suggestNextGrade(p.last?.grade) ?? "",
   };
@@ -287,13 +287,10 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           <Field label={t("fields.guardian")} htmlFor="f-guardianName" hint={t("fields.optional")}>
             <Input id="f-guardianName" className="text-base" value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} />
           </Field>
-          <Field label={t("fields.guardianPhone")} htmlFor="f-guardianPhone" hint={t("fields.optional")}>
-            <Input id="f-guardianPhone" type="tel" inputMode="tel" className="nums text-base" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} />
-          </Field>
           <Field label={t("fields.email")} htmlFor="f-email" hint={t("fields.optional")} error={errors.email}>
             <Input id="f-email" type="email" inputMode="email" autoComplete="off" autoCapitalize="none" className="text-base" aria-describedby="f-email-error" aria-invalid={!!errors.email} value={form.email} onChange={(e) => set("email", e.target.value)} />
           </Field>
-          <div>
+          <div className="sm:col-span-2">
             <Field label={t("fields.address")} htmlFor="f-address" hint={t("fields.optional")}>
               <Input id="f-address" className="text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
             </Field>

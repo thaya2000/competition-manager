@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Plus, Trash2, Info, MessageSquareText } from "lucide-react";
+import { GripVertical, Plus, Trash2, Info, MessageSquareText, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -28,7 +28,8 @@ const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 const COLS = "@2xl:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_5rem_5rem_2.75rem_2.75rem]";
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ""));
 
-export function SchemeEditor({ schemeId, initial, usage }: {
+export function SchemeEditor({ schemeId, initial, usage, editionName }: {
+  editionName: string;
   schemeId?: string;
   initial: { name: string; nameTa: string; criteria: EditorCriterion[] };
   usage: SchemeUsage;
@@ -65,6 +66,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
     setDirty(true);
   };
   const [view, setView] = useState<"paper" | "phone">("paper");
+  const [full, setFull] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
   const add = () => {
     setAdded(`n${seq}`);
@@ -105,7 +107,27 @@ export function SchemeEditor({ schemeId, initial, usage }: {
   }
 
   const sortableIds = rows.map((r) => r.key);
-  const title = name || t("newTitle");
+
+  const tabs = (
+          <div role="group" aria-label={t("preview.title")} className="grid grid-cols-2 gap-1 rounded-[12px] bg-primary-soft/60 p-1">
+            {(["paper", "phone"] as const).map((v) => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                className={cn("press min-h-11 rounded-[9px] px-2 text-sm font-semibold", view === v ? "bg-card text-primary shadow-sm" : "text-muted")}>
+                {t(`preview.${v}`)}
+              </button>
+            ))}
+          </div>
+  );
+  const saveRow = (
+    <div className="flex items-center justify-between gap-3">
+      <p className="min-w-0 text-sm text-muted">
+        {dirty ? <span className="text-warning">{t("editor.unsaved")}</span> : usage.competitions > 0 ? t("editor.usedBy", { competitions: usage.competitions }) : null}
+      </p>
+      <Button type="button" loading={pending} onClick={() => submit(false)} disabled={!dirty && !!schemeId} className="ml-auto h-11 shrink-0">
+        {locked ? t("editor.saveCopy") : t("editor.save")}
+      </Button>
+    </div>
+  );
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
@@ -164,33 +186,29 @@ export function SchemeEditor({ schemeId, initial, usage }: {
           </CardContent>
         </Card>
 
-        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border bg-card/95 p-3 shadow-md backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="min-w-0 text-sm text-muted">
-            {dirty ? <span className="text-warning">{t("editor.unsaved")}</span> : usage.competitions > 0 ? t("editor.usedBy", { competitions: usage.competitions }) : null}
-          </div>
-          <Button type="button" size="lg" loading={pending} onClick={() => submit(false)} disabled={!dirty && !!schemeId} className="min-h-11">
-            {locked ? t("editor.saveCopy") : t("editor.save")}
-          </Button>
-        </div>
+        <div className="xl:hidden">{saveRow}</div>
       </div>
 
       <aside aria-label={t("preview.title")} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
         <Card>
           <CardContent className="space-y-3 p-3">
-            <div role="group" aria-label={t("preview.title")} className="grid grid-cols-2 gap-1 rounded-[12px] bg-primary-soft/60 p-1">
-              {(["paper", "phone"] as const).map((v) => (
-                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-                  className={cn("press min-h-11 rounded-[9px] px-2 text-sm font-semibold", view === v ? "bg-card text-primary shadow-sm" : "text-muted")}>
-                  {t(`preview.${v}`)}
-                </button>
-              ))}
+            <div className="hidden xl:block">{saveRow}</div>
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1">{tabs}</div>
+              <Button type="button" variant="secondary" size="icon" className="size-11 shrink-0" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} title={t("preview.fullScreen")}><Maximize2 aria-hidden /></Button>
             </div>
             {/* both stay mounted so the marks tried on the judge screen are kept */}
-            <div hidden={view !== "paper"}><PaperPreview criteria={parsed.map(sanitize)} title={title} /></div>
+            <div hidden={view !== "paper"}><button type="button" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} className="mx-auto block w-full max-w-[max(14rem,calc((100dvh-17rem)*0.7))] cursor-zoom-in overflow-hidden rounded-[6px] border border-border bg-white text-left shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} /></button></div>
             <div hidden={view !== "phone"}><PhonePreview criteria={parsed.map(sanitize)} /></div>
           </CardContent>
         </Card>
       </aside>
+
+      <Dialog open={full} onOpenChange={setFull} title={t(`preview.${view}`)} size="xl" className={view === "paper" ? "max-w-[calc(210mm+2.5rem)]" : "max-w-md"}>
+        {full && (view === "paper"
+          ? <div className="overflow-hidden rounded-[6px] border border-border bg-white shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} /></div>
+          : <PhonePreview criteria={parsed.map(sanitize)} />)}
+      </Dialog>
 
       <Dialog
         open={!!copyAsk}

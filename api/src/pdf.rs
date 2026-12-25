@@ -60,7 +60,8 @@ pub struct Page {
 /// Mark sheets, attendance, door lists and slips, styled by the web app's print.css.
 pub fn print_document(lang: &str, main: &str) -> String {
     let style = format!(
-        "{}:where(body,h1,p,dl,dd,ul){{margin:0;padding:0}}body{{margin:0}}.pr-table{{width:calc(100% - 1px)}}",
+        "{}{}:where(body,h1,p,dl,dd,ul){{margin:0;padding:0}}body{{margin:0}}.pr-table{{width:calc(100% - 1px)}}",
+        include_str!("../../src/app/print/sheet.css"),
         include_str!("../../src/app/print/print.css")
     );
     wrap(lang, &style, &format!(r#"<div class="print-root"><main>{main}</main></div>"#))

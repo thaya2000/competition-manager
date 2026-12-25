@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { schemeTotal } from "@/domain";
+import { MarkSheets } from "@/components/print/mark-sheets";
+import type { PrintRound } from "@/lib/api/planning-types";
+import { docTranslator } from "@/lib/pdf/i18n";
+import "@/lib/pdf/fonts.css";
+import "@/app/print/sheet.css";
 
 export type PreviewCriterion = { key: string; name: string; nameTa: string; description: string; maxMarks: number; step: number };
 
@@ -16,51 +21,36 @@ function useLabel() {
   return (c: PreviewCriterion) => (locale === "ta" && c.nameTa ? c.nameTa : c.name) || t("unnamed");
 }
 
-/** How the printed mark sheet will look: one row per criterion, one column per judge slot is added by the print center. */
-export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]; title: string }) {
-  const t = useTranslations("schemes.preview");
+/** A4 at 96 dpi: 210 x 297 mm. */
+const PAGE = { w: 794, h: 1123 };
+
+/** The very sheet the print center prints, with blank rows, shrunk to fit whatever holds it. */
+export function PaperPreview({ criteria, editionName }: { criteria: PreviewCriterion[]; editionName: string }) {
+  const locale = useLocale() === "ta" ? "ta" : "en";
   const label = useLabel();
-  const total = schemeTotal(criteria);
+  const box = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ scale: 0, height: PAGE.h });
+  useEffect(() => {
+    const measure = () => {
+      if (box.current && page.current && box.current.clientWidth) setSize({ scale: Math.min(1, box.current.clientWidth / PAGE.w), height: page.current.offsetHeight });
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(box.current!);
+    watch.observe(page.current!);
+    return () => watch.disconnect();
+  }, []);
+  const round: PrintRound = {
+    id: "preview", editionName, year: 0, venue: null, category: "", competition: "", roundLabel: "", stage: "SINGLE", room: null, scheduledAt: null,
+    criteria: criteria.map((c) => ({ id: c.key, name: label(c), max: c.maxMarks })),
+    judges: [{ slot: 1, name: null }],
+    seats: Array.from({ length: 12 }, (_, i) => ({ seat: i + 1, indexNumber: "", name: "", school: "", grade: "" })),
+  };
   return (
-    <div className="w-full rounded-[8px] border border-border bg-white p-2 text-[#111]" aria-label={t("paper")}>
-      <p className="text-center text-sm font-semibold uppercase tracking-wide">{t("sheetTitle")}</p>
-      <p className="mt-0.5 text-center text-xs text-[#555]">{title}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-        {(["competition", "round", "judge", "seat"] as const).map((k) => (
-          <div key={k} className="flex items-end gap-2">
-            <dt className="shrink-0 text-[#555]">{t(k)}</dt>
-            <dd className="h-4 flex-1 border-b border-[#999]" />
-          </div>
-        ))}
-      </dl>
-      <div className="overflow-x-auto"><table className="nums mt-3 w-full border-collapse text-[10.5px] leading-tight">
-        <thead>
-          <tr className="bg-[#f2f2f2] text-left">
-            <th className="border border-[#999] px-1 py-1 font-semibold">{t("index")}</th>
-            <th className="border border-[#999] px-1 py-1 font-semibold">{t("participant")}</th>
-            {criteria.map((c) => (
-              <th key={c.key} className="border border-[#999] px-1 py-1 align-bottom font-semibold">
-                <span className="block">{label(c)}</span>
-                <span className="block font-normal text-[#555]">/ {fmt(c.maxMarks)}</span>
-              </th>
-            ))}
-            <th className="border border-[#999] px-1 py-1 align-bottom font-semibold">
-              <span className="block">{t("total")}</span>
-              <span className="block font-normal text-[#555]">/ {fmt(total)}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {[0, 1, 2].map((r) => (
-            <tr key={r}>
-              <td className="h-7 border border-[#999]" />
-              <td className="min-w-10 border border-[#999]" />
-              {criteria.map((c) => <td key={c.key} className="border border-[#999]" />)}
-              <td className="border border-[#999]" />
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
+    <div ref={box} className="w-full overflow-hidden" style={{ height: size.height * size.scale }}>
+      <div ref={page} className="origin-top-left text-[10pt] leading-[1.35] text-[#111827] [font-family:var(--print-sans)] [&_.pr-sheet]:m-0 [&_.pr-sheet]:min-h-[297mm] [&_.pr-sheet]:max-w-none [&_.pr-sheet]:shadow-none" style={{ width: PAGE.w, transform: `scale(${size.scale})` }} lang={locale}>
+        <MarkSheets ctx={{ editionName, year: 0, venue: null }} rounds={[round]} t={docTranslator(locale)} locale={locale} blank />
+      </div>
     </div>
   );
 }

@@ -413,7 +413,10 @@ fn round_meta(t: &Doc, r: &PrintRound, extra: &str) -> String {
         r#"<dl class="pr-meta">{}{}{}{}{}{extra}</dl>"#,
         meta_item(t.t("category"), escape_html(&r.category), false),
         meta_item(t.t("competition"), escape_html(&r.competition), true),
-        meta_item(t.t("round"), format!("{}, {}", escape_html(&r.label), t.t(&format!("stage.{}", r.stage))), false),
+        meta_item(t.t("round"), {
+            let (label, stage) = (escape_html(&r.label), t.t(&format!("stage.{}", r.stage)));
+            if label == stage { label } else { format!("{label}, {stage}") }
+        }, false),
         meta_item(t.t("room"), r.room.as_deref().map(escape_html).unwrap_or_else(|| tba.clone()), false),
         meta_item(t.t("time"), t.when(r.scheduled).unwrap_or(tba), false),
     )
@@ -450,11 +453,12 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound]) -> String {
             .iter()
             .map(|s| format!(r#"<tr>{}{}<td class="tot"></td><td class="rem"></td></tr>"#, seat_cells(s), r#"<td class="crit"></td>"#.repeat(r.criteria.len())))
             .collect();
+        let dense = if r.criteria.len() > 5 { " pr-dense" } else { "" };
         for (slot, name) in &r.judges {
             let name = name.as_deref().map(escape_html).unwrap_or_else(|| r#"<span class="pr-fill"></span>"#.into());
             let judge = meta_item(t.t("judge"), format!("{}, {name}", t.with("judgeSlot", "slot", &slot.to_string())), true);
             out.push_str(&sheet(format!(
-                r#"{}{}<table class="pr-table pr-marks"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>{}"#,
+                r#"{}{}<table class="pr-table pr-marks{dense}"><thead><tr>{}{}{}{columns}{}{}</tr></thead><tbody>{rows}</tbody></table>{}"#,
                 head(ctx, &t.t("marksheet")),
                 round_meta(t, r, &judge),
                 th(t.t("seat"), true),

@@ -53,20 +53,15 @@
     "title": "Preview",
     "paper": "Paper sheet",
     "phone": "Judge screen",
-    "sheetTitle": "Mark sheet",
-    "competition": "Event",
-    "round": "Round",
-    "judge": "Judge",
     "seat": "Seat",
-    "index": "Index no.",
     "total": "Total",
     "outOf": "out of {max}",
-    "participant": "Name",
     "unnamed": "Untitled criterion",
     "increase": "Increase {name}",
     "decrease": "Decrease {name}",
     "submit": "Submit marks",
-    "sample": "Sample participant"
+    "sample": "Sample participant",
+    "fullScreen": "Full screen"
   },
   "copyDialog": {
     "title": "Save as a new version?",

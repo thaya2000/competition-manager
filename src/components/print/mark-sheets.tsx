@@ -4,7 +4,7 @@ import { DocHeader, MetaItem } from "./doc-header";
 import { RoundMeta } from "./round-meta";
 
 /** A4 portrait, one sheet per judge per round (README 9.15). */
-export function MarkSheets({ ctx, rounds, t, locale }: { ctx: PrintContext; rounds: PrintRound[]; t: DocT; locale: "en" | "ta" }) {
+export function MarkSheets({ ctx, rounds, t, locale, blank }: { ctx: PrintContext; rounds: PrintRound[]; t: DocT; locale: "en" | "ta"; /** leave the round details as lines to write on */ blank?: boolean }) {
   return (
     <>
       {rounds.flatMap((round) =>
@@ -15,6 +15,7 @@ export function MarkSheets({ ctx, rounds, t, locale }: { ctx: PrintContext; roun
               <DocHeader ctx={ctx} kind={t("marksheet")} />
               <RoundMeta
                 round={round}
+                blank={blank}
                 t={t}
                 locale={locale}
                 extra={
@@ -23,7 +24,7 @@ export function MarkSheets({ ctx, rounds, t, locale }: { ctx: PrintContext; roun
                   </MetaItem>
                 }
               />
-              <table className="pr-table pr-marks">
+              <table className={round.criteria.length > 5 ? "pr-table pr-marks pr-dense" : "pr-table pr-marks"}>
                 <thead>
                   <tr>
                     <th className="num">{t("seat")}</th>

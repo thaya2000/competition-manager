@@ -21,41 +21,56 @@ import { useRun } from "./use-run";
 
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
 
+// One grid for the heading and every row, so the columns line up. On phones the age and event count sit under the name.
+const COLS = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[2.75rem_4.5rem_minmax(0,1fr)_11rem_7.5rem_6rem]";
+
 function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode; locale: string; onEdit: () => void; onDelete: () => void }) {
   const t = useTranslations("setup.categories");
   const common = useTranslations("common");
   const ageLabel = useAgeLabel();
   const age = parseAge(cat.description);
+  const count = cat.competitions.length;
+  const other = locale === "ta" ? cat.name : cat.nameTa;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id });
+  const code = <span className="nums inline-flex min-w-11 justify-center rounded-[10px] bg-gradient-to-b from-card to-primary-soft px-2 py-1.5 font-mono text-xs font-bold text-primary shadow-sm ring-1 ring-primary/15">{cat.code}</span>;
+  const ageChip = age ? <span className="nums inline-block whitespace-nowrap rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">{ageLabel(age)}</span> : <span className="text-xs text-muted">{cat.description || t("noAge")}</span>;
+  const events = (
+    <Link href={`/setup/events?category=${cat.id}`} className="press inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 text-sm font-medium [@media(hover:hover)]:hover:bg-primary-soft">
+      <span className={count ? "nums" : "text-muted"}>{t("competitionCount", { count })}</span>
+      <ChevronRight className="size-4 text-muted" aria-hidden />
+    </Link>
+  );
   return (
     <li
       ref={setNodeRef}
+      role="row"
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-stretch rounded-[16px] border border-border bg-card ${isDragging ? "z-10 shadow-[var(--shadow-md)]" : "shadow-sm"}`}
+      className={`${COLS} relative min-h-16 border-b border-border/70 bg-card py-1.5 last:border-b-0 ${isDragging ? "z-10 rounded-[14px] shadow-[var(--shadow-lg)]" : "transition-shadow [@media(hover:hover)]:hover:z-[1] [@media(hover:hover)]:hover:bg-primary-soft/40 [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]"}`}
     >
-      <button
-        ref={setActivatorNodeRef}
-        type="button"
-        aria-label={t("drag", { name: name(locale, cat.name, cat.nameTa) })}
-        className="flex w-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-l-[12px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical className="size-5" aria-hidden />
-      </button>
-      <Link href={`/setup/events?category=${cat.id}`} className="press flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 pr-2 [@media(hover:hover)]:hover:bg-primary-soft/60">
-        <span className="nums inline-flex h-9 min-w-11 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft px-2 font-mono text-xs font-bold text-primary">{cat.code}</span>
-        <span className="min-w-0 flex-1">
-          <span className="block break-words font-medium">{name(locale, cat.name, cat.nameTa)}</span>
-          <span className="block text-xs text-muted">{t("competitionCount", { count: cat.competitions.length })}</span>
-          {age && <span className="nums mt-1 inline-block rounded-full bg-primary-soft px-3 py-0.5 text-xs font-semibold text-primary">{ageLabel(age)}</span>}
-        </span>
-        <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
-      </Link>
-      <div className="flex shrink-0 items-center pr-1">
-        <Button variant="ghost" size="icon" className="size-11" onClick={onEdit} aria-label={`${common("edit")}: ${cat.name}`}><Pencil /></Button>
-        <Button variant="ghost" size="icon" className="size-11 text-danger" onClick={onDelete} aria-label={`${common("delete")}: ${cat.name}`}><Trash2 /></Button>
-      </div>
+      <span role="cell" className="flex justify-center">
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          aria-label={t("drag", { name: name(locale, cat.name, cat.nameTa) })}
+          className="flex size-11 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="size-5" aria-hidden />
+        </button>
+      </span>
+      <span role="cell" className="hidden sm:block">{code}</span>
+      <span role="cell" className="min-w-0 pr-2">
+        <span className="block break-words font-semibold">{name(locale, cat.name, cat.nameTa)}</span>
+        {other && other !== name(locale, cat.name, cat.nameTa) && <span className="block break-words text-xs text-muted">{other}</span>}
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 sm:hidden">{code}{ageChip}{events}</span>
+      </span>
+      <span role="cell" className="hidden sm:block">{ageChip}</span>
+      <span role="cell" className="hidden sm:block">{events}</span>
+      <span role="cell" className="flex justify-end pr-2">
+        <Button variant="ghost" size="icon" className="size-11 rounded-full" onClick={onEdit} aria-label={`${common("edit")}: ${cat.name}`}><Pencil /></Button>
+        <Button variant="ghost" size="icon" className="size-11 rounded-full text-danger [@media(hover:hover)]:hover:bg-danger-soft" onClick={onDelete} aria-label={`${common("delete")}: ${cat.name}`}><Trash2 /></Button>
+      </span>
     </li>
   );
 }
@@ -119,19 +134,36 @@ export function CategoriesBoard({
   }
 
   return (
-    <section className="max-w-2xl space-y-3">
-      <div className="flex justify-end">
-        <Button size="lg" onClick={() => setCatDialog({})}><Plus /> {t("add")}</Button>
+    <section className="max-w-4xl space-y-3">
+      <div role="table" aria-label={t("title")} className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-primary-soft to-card px-4 py-3">
+          <p className="flex items-center gap-3 font-semibold">
+            <span className="inline-flex size-10 items-center justify-center rounded-[12px] bg-card text-primary shadow-sm"><Layers className="size-5" aria-hidden /></span>
+            {t("total", { count: ordered.length })}
+          </p>
+          <Button size="lg" className="h-11 rounded-full bg-gradient-to-br from-primary to-primary/80 pl-2 pr-5 text-sm shadow-[var(--shadow-md)] ring-1 ring-inset ring-white/25 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-[var(--shadow-lg)]" onClick={() => setCatDialog({})}>
+            <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/20"><Plus /></span>
+            {t("add")}
+          </Button>
+        </div>
+        <div role="row" className={`${COLS} hidden border-y border-border bg-card py-2 text-xs font-semibold uppercase tracking-wide text-muted sm:grid`}>
+          <span role="columnheader" />
+          <span role="columnheader">{t("code")}</span>
+          <span role="columnheader">{t("colName")}</span>
+          <span role="columnheader">{t("age")}</span>
+          <span role="columnheader" className="pl-2">{t("colEvents")}</span>
+          <span role="columnheader" />
+        </div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={ordered.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+            <ul role="rowgroup" className="border-t border-border sm:border-t-0">
+              {ordered.map((c) => (
+                <SortableCategory key={c.id} cat={c} locale={locale} onEdit={() => setCatDialog({ cat: c })} onDelete={() => setDelCat(c)} />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       </div>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={ordered.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-          <ul className="space-y-2">
-            {ordered.map((c) => (
-              <SortableCategory key={c.id} cat={c} locale={locale} onEdit={() => setCatDialog({ cat: c })} onDelete={() => setDelCat(c)} />
-            ))}
-          </ul>
-        </SortableContext>
-      </DndContext>
       <p className="text-xs text-muted">{t("dragHint")}</p>
 
       {catDialog && (

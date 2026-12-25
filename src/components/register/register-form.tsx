@@ -19,7 +19,8 @@ import {
 } from "@/lib/api/registration";
 import type { PersonMatch } from "@/lib/api/registration-types";
 import { DuplicateCallout } from "./duplicate-callout";
-import { GRADE_OPTIONS, suggestNextGrade } from "@/domain";
+import { categoryForGrade, GRADE_OPTIONS, suggestNextGrade } from "@/domain";
+import { Combobox } from "@/components/ui/combobox";
 import { PersonFinder } from "./person-finder";
 import { registrationInputSchema } from "./schema";
 
@@ -38,15 +39,16 @@ type Form = {
   certificateLocale: "en" | "ta"; notes: string;
 };
 
-const blank = (locale: string): Form => ({
+const blank = (): Form => ({
   firstName: "", lastName: "", firstNameTa: "", lastNameTa: "", dateOfBirth: "", phone: "",
   guardianName: "", guardianPhone: "", address: "", school: "", grade: "", categoryId: "",
-  competitionIds: [], certificateLocale: locale === "ta" ? "ta" : "en", notes: "",
+  competitionIds: [], // certificates are printed in Tamil
+  certificateLocale: "ta", notes: "",
 });
 
-function fromPerson(p: PersonMatch, locale: string): Form {
+function fromPerson(p: PersonMatch): Form {
   return {
-    ...blank(locale),
+    ...blank(),
     firstName: p.firstName, lastName: p.lastName, firstNameTa: p.firstNameTa ?? "", lastNameTa: p.lastNameTa ?? "",
     dateOfBirth: p.dateOfBirth, phone: p.phone ?? "", guardianName: p.guardianName ?? "",
     guardianPhone: p.guardianPhone ?? "", address: p.address ?? "",
@@ -72,11 +74,12 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
   const t = useTranslations("register");
   const locale = useLocale();
   const router = useRouter();
-  const [form, setForm] = useState<Form>(() => (initialPerson ? fromPerson(initialPerson, locale) : blank(locale)));
+  const [form, setForm] = useState<Form>(() => (initialPerson ? fromPerson(initialPerson) : blank()));
   const [person, setPerson] = useState<PersonMatch | null>(initialPerson);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [dups, setDups] = useState<DuplicateCheck>({ exact: [], likely: [] });
   const [schools, setSchools] = useState<string[]>([]);
+  const [schoolsSeen, setSchoolsSeen] = useState(0);
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const finderRef = useRef<HTMLInputElement>(null);
@@ -106,27 +109,33 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
     return () => { live = false; clearTimeout(timer); };
   }, [canCheckDups, form.firstName, form.lastName, form.dateOfBirth, form.phone]);
 
-  // School autocomplete from previous entries.
+  // Every school used so far; a new one typed here joins the list once saved.
   useEffect(() => {
-    const term = form.school.trim();
-    if (term.length < 1) return;
     let live = true;
-    const timer = setTimeout(() => {
-      searchSchoolsAction(term).then((r) => live && setSchools(r)).catch(() => live && setSchools([]));
-    }, 200);
-    return () => { live = false; clearTimeout(timer); };
-  }, [form.school]);
+    searchSchoolsAction("").then((r) => live && setSchools(r)).catch(() => live && setSchools([]));
+    return () => { live = false; };
+  }, [schoolsSeen]);
+
+  /** Choosing a grade also picks the age category it belongs to. */
+  const chooseGrade = (grade: string) => {
+    set("grade", grade);
+    const match = categoryForGrade(grade, categories);
+    if (match && match.id !== form.categoryId) {
+      set("categoryId", match.id);
+      set("competitionIds", []);
+    }
+  };
 
   const selectPerson = useCallback((p: PersonMatch) => {
     setPerson(p);
-    setForm(fromPerson(p, locale));
+    setForm(fromPerson(p));
     setErrors({});
     setServerError(null);
-  }, [locale]);
+  }, []);
 
   function newPerson(typed: string) {
     setPerson(null);
-    const next = blank(locale);
+    const next = blank();
     // A typed name goes into the name fields; digits go to phone.
     if (/^[\d\s+()-]+$/.test(typed)) next.phone = typed;
     else if (typed && !/^p[-\s]?\d+$/i.test(typed)) {
@@ -147,7 +156,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
 
   function reset() {
     setPerson(null);
-    setForm(blank(locale));
+    setForm(blank());
     setErrors({});
     setServerError(null);
     setDups({ exact: [], likely: [] });
@@ -209,6 +218,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
         ),
         { duration: 12_000 },
       );
+      setSchoolsSeen((n) => n + 1);
       if (another) reset();
       else router.push("/registration/entries");
     });
@@ -219,6 +229,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
   }
 
   const gradeLabel = (g: string) => {
+    if (g === "Pre-KG") return t("grade.pkg");
     if (g === "LKG") return t("grade.lkg");
     if (g === "UKG") return t("grade.ukg");
     return t("grade.n", { n: g.replace(/\D/g, "") });
@@ -295,29 +306,33 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       <Section n={2} title={t("sections.thisYear")}>
         <div className="grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
-            <Input id="f-school" list="school-options" autoComplete="off" className="text-base" aria-describedby="f-school-error" aria-invalid={!!errors.school} value={form.school} onChange={(e) => set("school", e.target.value)} />
-            <datalist id="school-options">{(form.school.trim() ? schools : []).map((s) => <option key={s} value={s} />)}</datalist>
+            <Combobox id="f-school" value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
+              placeholder={t("fields.schoolPick")} search={t("fields.schoolSearch")} addLabel={(name) => t("fields.addSchool", { name })}
+              aria-describedby="f-school-error" aria-invalid={!!errors.school} />
           </Field>
           <Field label={t("fields.grade")} htmlFor="f-grade" required error={errors.grade} hint={suggested && form.grade !== suggested ? t("fields.gradeSuggested", { grade: suggested }) : undefined}>
-            <Input id="f-grade" list="grade-options" className="text-base" autoComplete="off" aria-describedby="f-grade-error" aria-invalid={!!errors.grade} value={form.grade} onChange={(e) => set("grade", e.target.value)} />
-            <datalist id="grade-options">{GRADE_OPTIONS.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}</datalist>
+            <Combobox id="f-grade" columns={3} value={form.grade} onChange={chooseGrade} options={GRADE_OPTIONS.map((g) => ({ value: g, label: gradeLabel(g) }))}
+              placeholder={t("fields.gradePick")} aria-describedby="f-grade-error" aria-invalid={!!errors.grade} />
           </Field>
         </div>
         <div>
           <p id="cat-label" className="mb-1.5 text-sm font-medium">{t("fields.category")}</p>
-          <div id="f-categoryId" role="radiogroup" aria-labelledby="cat-label" aria-describedby="f-categoryId-error" className="flex flex-wrap gap-1 rounded-[12px] bg-primary-soft p-1">
+          <div id="f-categoryId" tabIndex={-1} role="radiogroup" aria-labelledby="cat-label" aria-describedby="f-categoryId-error" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-6">
             {categories.map((c) => {
               const on = c.id === form.categoryId;
+              // "Senior (Grades 10 to 13)" reads better on two lines
+              const [, name, detail] = /^(.*?)\s*\((.*)\)$/.exec(catName(c)) ?? [null, catName(c), ""];
               return (
                 <button
-                  key={c.id} type="button" role="radio" aria-checked={on}
+                  key={c.id} type="button" role="radio" aria-checked={on} title={catName(c)}
                   onClick={() => { if (!on) { set("categoryId", c.id); set("competitionIds", []); } }}
                   className={cn(
-                    "press min-h-11 flex-1 whitespace-nowrap rounded-[8px] px-2.5 text-sm font-medium",
-                    on ? "bg-card text-primary shadow-sm" : "text-muted [@media(hover:hover)]:hover:text-foreground",
+                    "press flex min-h-12 flex-col items-center justify-center rounded-[12px] border px-1 text-sm font-semibold leading-tight transition-colors",
+                    on ? "border-primary bg-primary text-primary-fg shadow-md" : "border-border bg-card text-foreground [@media(hover:hover)]:hover:border-primary/50 [@media(hover:hover)]:hover:bg-primary-soft",
                   )}
                 >
-                  {catName(c)}
+                  <span>{name}</span>
+                  {detail && <span className={cn("text-[10px] font-medium", on ? "opacity-85" : "text-muted")}>{detail}</span>}
                 </button>
               );
             })}
@@ -355,20 +370,6 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           {errors.competitionIds && <p role="alert" className="mt-1 text-xs text-danger">{errors.competitionIds}</p>}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p id="cert-label" className="text-sm font-medium">{t("fields.certLanguage")}</p>
-          <div role="radiogroup" aria-labelledby="cert-label" className="inline-flex gap-1 rounded-[12px] bg-primary-soft p-1">
-            {(["en", "ta"] as const).map((l) => (
-              <button
-                key={l} type="button" role="radio" aria-checked={form.certificateLocale === l} onClick={() => set("certificateLocale", l)}
-                lang={l}
-                className={cn("press min-h-11 min-w-24 rounded-[8px] px-4 text-sm font-medium", form.certificateLocale === l ? "bg-card text-primary shadow-sm" : "text-muted")}
-              >
-                {t(`locales.${l}`)}
-              </button>
-            ))}
-          </div>
-        </div>
       </Section>
 
       <div className="sticky bottom-0 z-10 col-span-full -mx-4 border-t border-border bg-card/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">

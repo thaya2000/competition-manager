@@ -1,8 +1,8 @@
 //! Port of `grade.ts`.
 
 /// Canonical grade values stored on Entry.grade, in school order.
-pub const GRADE_OPTIONS: [&str; 10] = [
-    "LKG", "UKG", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8",
+pub const GRADE_OPTIONS: [&str; 16] = [
+    "Pre-KG", "LKG", "UKG", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12", "Grade 13",
 ];
 
 fn is_js_space(c: char) -> bool {
@@ -16,6 +16,9 @@ pub fn suggest_next_grade(last: Option<&str>) -> Option<String> {
         return None;
     }
     let upper = g.to_uppercase();
+    if upper == "PRE-KG" {
+        return Some("LKG".into());
+    }
     if upper == "LKG" {
         return Some("UKG".into());
     }

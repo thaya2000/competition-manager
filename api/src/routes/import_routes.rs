@@ -625,7 +625,7 @@ async fn register_entry(
     sqlx::query(
         r#"INSERT INTO "Entry" (id, "editionId", "personId", "ageCategoryId", "indexNumber", "indexSeq", school, grade, "certificateLocale",
            source, "importBatchId", "createdById", "updatedAt")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'en','IMPORT'::"EntrySource",$9,$10, now())"#,
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'ta','IMPORT'::"EntrySource",$9,$10, now())"#,
     )
     .bind(&entry_id).bind(&edition.id).bind(&pid).bind(category_id).bind(&index_number).bind(seq).bind(school).bind(grade)
     .bind(batch_id).bind(&user.id)

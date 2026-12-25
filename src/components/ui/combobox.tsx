@@ -1,181 +1,97 @@
 "use client";
 
-import { Dots } from "@/components/ui/dots";
-import * as React from "react";
-import * as P from "@radix-ui/react-popover";
-import { Check, ChevronsUpDown, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useState } from "react";
+import * as Popover from "@radix-ui/react-popover";
+import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import "./overlay.css";
 
-export type ComboboxOption = { value: string; label: string; description?: string; disabled?: boolean };
+export type ComboOption = { value: string; label: string };
 
-/**
- * USAGE (static list):
- *   <Combobox id="school" value={v} onValueChange={setV} options={schools.map(s => ({ value: s.id, label: s.name }))} />
- * USAGE (async / server search): pass `onSearch={(q) => fetch...}` and feed `options`; set `loading` while fetching.
- *   Local filtering is skipped when onSearch is given. `footer` renders under the list (e.g. a "Create new" button),
- *   `renderOption` customises rows (e.g. duplicate hints). Keyboard: type, Up/Down, Enter, Esc, Home/End.
- * Selected option not in `options` (async) can be shown via `selectedLabel`.
- */
-export function Combobox({
-  id, value, onValueChange, options, placeholder, searchPlaceholder, emptyText, onSearch, loading, disabled, clearable,
-  selectedLabel, footer, renderOption, className, "aria-invalid": invalid, "aria-describedby": describedBy,
-}: {
-  id?: string;
-  value: string | null | undefined;
-  onValueChange: (value: string | null, option?: ComboboxOption) => void;
-  options: ComboboxOption[];
-  placeholder?: string;
-  searchPlaceholder?: string;
-  emptyText?: string;
-  onSearch?: (query: string) => void;
-  loading?: boolean;
-  disabled?: boolean;
-  clearable?: boolean;
-  selectedLabel?: string;
-  footer?: React.ReactNode;
-  renderOption?: (o: ComboboxOption, state: { selected: boolean; active: boolean }) => React.ReactNode;
-  className?: string;
+type Props = {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: ComboOption[];
+  placeholder: string;
+  /** Short lists sit in a grid; long ones are a list. */
+  columns?: 1 | 3;
+  /** Give both to let people search and add a value that is not listed. */
+  search?: string;
+  addLabel?: (typed: string) => string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
-}) {
-  const t = useTranslations("ui");
-  const [open, setOpen] = React.useState(false);
-  const [query, setQuery] = React.useState("");
-  const [active, setActive] = React.useState(0);
-  const listId = React.useId();
-  const listRef = React.useRef<HTMLUListElement>(null);
+  "aria-required"?: boolean;
+};
 
-  const selected = options.find((o) => o.value === value);
-  const shownLabel = selected?.label ?? (value ? selectedLabel : undefined);
+/** A dropdown that looks like the other fields, with optional search and "add new". */
+export function Combobox({ id, value, onChange, options, placeholder, columns = 1, search, addLabel, ...aria }: Props) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [active, setActive] = useState(0);
+  const term = typed.trim().toLowerCase();
+  const shown = options.filter((o) => o.label.toLowerCase().includes(term));
+  const canAdd = !!addLabel && !!term && !options.some((o) => o.value.toLowerCase() === term);
+  const chosen = options.find((o) => o.value === value)?.label ?? value;
+  const count = shown.length + (canAdd ? 1 : 0);
 
-  const items = React.useMemo(() => {
-    if (onSearch || !query.trim()) return options;
-    const q = query.trim().toLowerCase();
-    return options.filter((o) => o.label.toLowerCase().includes(q) || o.description?.toLowerCase().includes(q));
-  }, [options, query, onSearch]);
-
-  React.useEffect(() => {
-    listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [active]);
-
-  const pick = (o: ComboboxOption) => {
-    if (o.disabled) return;
-    onValueChange(o.value, o);
+  function pick(next: string) {
+    onChange(next);
     setOpen(false);
-  };
-
-  const onOpen = (o: boolean) => {
-    setOpen(o);
-    if (o) {
-      setQuery("");
-      onSearch?.("");
-      setActive(Math.max(0, options.findIndex((x) => x.value === value)));
-    }
-  };
-
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(items.length - 1, a + 1)); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
-    else if (e.key === "End") { e.preventDefault(); setActive(Math.max(0, items.length - 1)); }
-    else if (e.key === "Enter") { e.preventDefault(); const o = items[active]; if (o) pick(o); }
-  };
+  }
 
   return (
-    <P.Root open={open} onOpenChange={onOpen}>
-      <div className={cn("relative", className)}>
-        <P.Trigger asChild>
-          <button
-            id={id}
-            type="button"
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={open ? listId : undefined}
-            aria-invalid={invalid}
-            aria-describedby={describedBy}
-            disabled={disabled}
-            className={cn(
-              "press flex h-10 w-full items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-3 text-left text-base shadow-sm focus-visible:border-primary disabled:opacity-60 aria-[invalid=true]:border-danger",
-              clearable && value && "pr-10",
-            )}
-          >
-            <span className={cn("min-w-0 flex-1 truncate", !shownLabel && "text-muted/70")}>{shownLabel ?? placeholder ?? t("combobox.placeholder")}</span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
-          </button>
-        </P.Trigger>
-        {clearable && value && !disabled && (
-          <button
-            type="button"
-            aria-label={t("combobox.clear")}
-            onClick={() => onValueChange(null)}
-            className="press absolute right-7 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted before:absolute before:-inset-1.5 before:content-['']"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
-        )}
-      </div>
-      <P.Portal>
-        <P.Content
-          align="start"
-          sideOffset={6}
-          collisionPadding={8}
-          className="ov-menu z-[60] w-[var(--radix-popover-trigger-width)] min-w-56 overflow-hidden rounded-[12px] border border-border bg-card shadow-[var(--shadow-md)]"
-          onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).querySelector("input")?.focus(); }}
-        >
-          <div className="border-b border-border p-2">
-            <input
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); setActive(0); onSearch?.(e.target.value); }}
-              onKeyDown={onKey}
-              placeholder={searchPlaceholder ?? t("combobox.search")}
-              aria-label={searchPlaceholder ?? t("combobox.search")}
-              aria-controls={listId}
-              aria-activedescendant={items[active] ? `${listId}-${active}` : undefined}
-              autoComplete="off"
-              className="h-10 w-full rounded-[8px] bg-background px-3 text-base outline-none placeholder:text-muted/70 focus-visible:outline-offset-0"
-            />
+    <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setTyped(""); setActive(0); }}>
+      <Popover.Trigger asChild>
+        <button id={id} type="button" {...aria}
+          className="flex h-11 w-full items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-3 text-left text-base shadow-sm focus-visible:border-primary aria-[invalid=true]:border-danger data-[state=open]:border-primary">
+          <span className={cn("min-w-0 truncate", !chosen && "text-muted/70")}>{chosen || placeholder}</span>
+          <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content align="start" sideOffset={6} collisionPadding={8}
+          className={cn("z-50 rounded-[12px] border border-border bg-card p-1.5 shadow-lg", columns === 3 ? "w-72" : "w-[var(--radix-popover-trigger-width)] min-w-64")}>
+          {search && (
+            <div className="relative mb-1.5">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+              <input aria-label={search} placeholder={search} value={typed} autoComplete="off" maxLength={200}
+                className="h-11 w-full rounded-[8px] border border-border bg-card pl-9 pr-3 text-base focus-visible:border-primary"
+                onChange={(e) => { setTyped(e.target.value); setActive(0); }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (count) setActive((a) => (a + (e.key === "ArrowDown" ? 1 : count - 1)) % count);
+                  } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (shown[active]) pick(shown[active].value);
+                    else if (canAdd) pick(typed.trim());
+                  }
+                }} />
+            </div>
+          )}
+          <div className={cn("max-h-64 overflow-y-auto overscroll-contain", columns === 3 && "grid grid-cols-3 gap-1")}>
+            {shown.map((o, i) => (
+              <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => pick(o.value)}
+                className={cn(
+                  "press flex min-h-11 w-full items-center justify-between gap-2 rounded-[8px] px-3 text-sm [@media(hover:hover)]:hover:bg-primary-soft",
+                  columns === 3 && "justify-center px-1",
+                  o.value === value ? "bg-primary-soft font-semibold text-primary" : search && i === active && "bg-primary-soft/60",
+                )}>
+                <span className="min-w-0 truncate">{o.label}</span>
+                {columns === 1 && o.value === value && <Check className="size-4 shrink-0" aria-hidden />}
+              </button>
+            ))}
           </div>
-          <ul ref={listRef} id={listId} role="listbox" className="max-h-64 overflow-y-auto overscroll-contain p-1">
-            {loading && (
-              <li className="flex items-center gap-2 px-3 py-2 text-sm text-muted"><Dots />{t("combobox.loading")}</li>
-            )}
-            {!loading && items.length === 0 && <li className="px-3 py-3 text-sm text-muted">{emptyText ?? t("combobox.empty")}</li>}
-            {items.map((o, i) => {
-              const isSel = o.value === value;
-              return (
-                <li
-                  key={o.value}
-                  id={`${listId}-${i}`}
-                  data-index={i}
-                  role="option"
-                  aria-selected={isSel}
-                  aria-disabled={o.disabled}
-                  onPointerMove={() => setActive(i)}
-                  onClick={() => pick(o)}
-                  className={cn(
-                    "flex min-h-11 cursor-pointer items-center gap-2 rounded-[8px] px-3 py-1.5 text-sm md:min-h-9",
-                    i === active && "bg-primary-soft",
-                    o.disabled && "cursor-not-allowed opacity-50",
-                  )}
-                >
-                  <span className="min-w-0 flex-1">
-                    {renderOption ? renderOption(o, { selected: isSel, active: i === active }) : (
-                      <>
-                        <span className="block">{o.label}</span>
-                        {o.description && <span className="block text-xs text-muted">{o.description}</span>}
-                      </>
-                    )}
-                  </span>
-                  {isSel && <Check className="size-4 shrink-0 text-primary" aria-hidden />}
-                </li>
-              );
-            })}
-          </ul>
-          {footer && <div className="border-t border-border p-1">{footer}</div>}
-        </P.Content>
-      </P.Portal>
-    </P.Root>
+          {canAdd && (
+            <button type="button" onClick={() => pick(typed.trim())}
+              className={cn("press flex min-h-11 w-full items-center gap-2 rounded-[8px] px-3 text-left text-sm font-semibold text-primary", active === shown.length && "bg-primary-soft")}>
+              <Plus className="size-4 shrink-0" aria-hidden />
+              <span className="min-w-0 truncate">{addLabel(typed.trim())}</span>
+            </button>
+          )}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

@@ -43,12 +43,17 @@
     "competitions": "Events",
     "pickCategoryFirst": "Choose an age category to see its events.",
     "noCompetitions": "This category has no events yet. Add some under Events.",
-    "certLanguage": "Certificate language"
+    "certLanguage": "Certificate language",
+    "schoolPick": "Choose school",
+    "schoolSearch": "Search or type a new school",
+    "addSchool": "Add “{name}”",
+    "gradePick": "Choose"
   },
   "grade": {
     "lkg": "LKG",
     "ukg": "UKG",
-    "n": "Grade {n}"
+    "n": "Grade {n}",
+    "pkg": "Pre-KG"
   },
   "locales": {
     "en": "English",

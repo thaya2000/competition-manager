@@ -661,11 +661,9 @@ async fn search_people_action(State(s): State<AppState>, user: AuthUser, jar: Co
 async fn search_schools_action(State(s): State<AppState>, user: AuthUser, Query(m): Query<HashMap<String, String>>) -> Result<Json<Value>, ApiError> {
     user.require(Action::RegistrationWrite)?;
     let q = q_param(&m, "query", 100).trim().to_string();
-    if q.is_empty() {
-        return Ok(Json(json!({ "items": [] })));
-    }
+    // with nothing typed this is the whole list, for the dropdown
     let items: Vec<String> = sqlx::query_scalar(
-        r#"SELECT school FROM "Entry" WHERE strpos(lower(school), lower($1)) > 0 GROUP BY school ORDER BY COUNT(school) DESC, school LIMIT 8"#,
+        r#"SELECT school FROM "Entry" WHERE $1 = '' OR strpos(lower(school), lower($1)) > 0 GROUP BY school ORDER BY school LIMIT 200"#,
     )
     .bind(&q)
     .fetch_all(&s.db)

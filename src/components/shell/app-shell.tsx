@@ -210,7 +210,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
           </div>
         </header>
         <main id="main" className="mac-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:rounded-[24px]">
-          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 pb-safe sm:px-6 sm:py-5">{children}</div>
+          <div className="mx-auto w-full max-w-[1400px] has-[[data-full-width]]:max-w-none px-4 py-6 pb-safe sm:px-6 sm:py-5">{children}</div>
         </main>
       </div>
     </div>

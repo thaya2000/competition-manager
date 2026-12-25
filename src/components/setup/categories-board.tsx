@@ -22,7 +22,7 @@ import { useRun } from "./use-run";
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
 
 // One grid for the heading and every row, so the columns line up. On phones the age and event count sit under the name.
-const COLS = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[2.75rem_4.5rem_minmax(0,1fr)_11rem_7.5rem_6rem]";
+const COLS = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[2.75rem_5rem_minmax(0,1fr)_11rem_8rem_6rem] lg:grid-cols-[3rem_7rem_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]";
 
 function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode; locale: string; onEdit: () => void; onDelete: () => void }) {
   const t = useTranslations("setup.categories");
@@ -134,7 +134,7 @@ export function CategoriesBoard({
   }
 
   return (
-    <section className="max-w-4xl space-y-3">
+    <section data-full-width className="space-y-3">
       <div role="table" aria-label={t("title")} className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-primary-soft to-card px-4 py-3">
           <p className="flex items-center gap-3 font-semibold">

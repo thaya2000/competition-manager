@@ -166,7 +166,18 @@
         "badType": "Choose a PNG, JPG or WebP picture.",
         "tooLarge": "The picture is too large.",
         "failed": "That did not work. Try again."
-      }
+      },
+      "textPart": "Words",
+      "footPart": "Bottom of the certificate",
+      "switch": "Certificates",
+      "fullScreen": "Full screen",
+      "tokens": {
+        "place": "place",
+        "event": "event",
+        "category": "category",
+        "competition": "competition"
+      },
+      "back": "All templates"
     },
     "addReadyMade": "Add ready-made templates"
   },

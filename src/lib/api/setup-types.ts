@@ -87,6 +87,7 @@ export type CertificateDesign = {
 
 export type Template = {
   id: string;
+  editionId: string;
   name: string;
   kind: "WINNER" | "PARTICIPATION";
   locale: string;

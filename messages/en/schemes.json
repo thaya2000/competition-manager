@@ -61,7 +61,7 @@
     "index": "Index no.",
     "total": "Total",
     "outOf": "out of {max}",
-    "participant": "Participant",
+    "participant": "Name",
     "unnamed": "Untitled criterion",
     "increase": "Increase {name}",
     "decrease": "Decrease {name}",

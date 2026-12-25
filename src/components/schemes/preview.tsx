@@ -37,6 +37,7 @@ export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]
         <thead>
           <tr className="bg-[#f2f2f2] text-left">
             <th className="border border-[#999] px-1 py-1 font-semibold">{t("index")}</th>
+            <th className="border border-[#999] px-1 py-1 font-semibold">{t("participant")}</th>
             {criteria.map((c) => (
               <th key={c.key} className="border border-[#999] px-1 py-1 align-bottom font-semibold">
                 <span className="block">{label(c)}</span>
@@ -53,6 +54,7 @@ export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]
           {[0, 1, 2].map((r) => (
             <tr key={r}>
               <td className="h-7 border border-[#999]" />
+              <td className="min-w-12 border border-[#999]" />
               {criteria.map((c) => <td key={c.key} className="border border-[#999]" />)}
               <td className="border border-[#999]" />
             </tr>

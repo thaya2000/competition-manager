@@ -701,7 +701,7 @@ Implement these in **pure, framework-free functions** in `src/domain/` with thor
 Order of work in a typical year, with the screen used for each step.
 
 1. **Set up the edition** (Admin/Organizer). Create Edition 2026 or **clone from last year** (copies categories, competitions, schemes, rooms, templates; not people or entries). Set index pattern, dates, venue, logo. → *Edition setup wizard*.
-2. **Define categories and competitions**: add age categories, competitions inside each, link a marking scheme, set winner places. → *Categories & competitions*.
+2. **Define categories and competitions**: add age categories, then the events inside each (name only). → *Age categories*, *Events*. The marking scheme is picked when rounds are planned; winner places (default 3) are settled before approving results.
 3. **Build marking schemes**: criteria with max marks and step; live total shown. → *Marking schemes*.
 4. **Add rooms** with capacities. → *Rooms*.
 5. **Register participants**:
@@ -835,7 +835,7 @@ Route `/board` (and `/results` when public results are enabled). Full-screen, la
 Stepper: Basics (year, names EN/TA, dates, venue, logo) → Clone from previous (optional checklist) → Index numbers (pattern with live preview) → Ranking and certificates settings → Done.
 
 ### 9.5 Categories & competitions
-Two-pane: categories list on the left (drag to reorder), competitions of the selected category on the right as cards (name EN/TA, scheme, winner places, format badge, participant count). Primary: Add competition.
+Two pages. *Age categories*: a sortable, paged table with an age or age range. *Events*: pick an age category, then its events as cards (name, scheme, format, participant count).
 
 ### 9.6 Marking scheme builder
 List of schemes; editor with criteria rows (name EN/TA, description, max, step), drag to reorder, live "Total: 100" badge, preview of how the paper sheet and judge screen will look. Warn when editing a scheme already used by a round that has marks (copy-on-write: create a new version instead).
@@ -923,7 +923,7 @@ Tasks:
 1. Edition CRUD and setup wizard, including **clone from previous edition**.
 2. Age categories CRUD with reorder.
 3. Marking schemes and criteria builder with live total and copy-on-write versioning.
-4. Competitions CRUD inside categories (scheme, winner places, default judges).
+4. Events CRUD inside age categories (scheme optional until planning; winner places set at results; judges are assigned by hand).
 5. Rooms CRUD.
 6. Settings page (ranking mode, index pattern with live preview, public results toggle, format threshold).
 

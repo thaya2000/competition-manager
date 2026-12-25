@@ -23,7 +23,7 @@ import { useRun } from "./use-run";
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
 
 const PAGE_SIZE = 10;
-const PAGE_BTN = "press nums inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-sm font-semibold text-primary shadow-sm disabled:opacity-40 [@media(hover:hover)]:hover:bg-primary-soft";
+const PAGE_BTN = "press nums inline-flex size-9 pointer-coarse:size-11 items-center justify-center rounded-full border border-border bg-card text-sm font-semibold text-primary shadow-sm disabled:opacity-40 [@media(hover:hover)]:hover:bg-primary-soft";
 
 // One grid for the heading and every row, so the columns line up. On phones the age and event count sit under the name.
 const COLS = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[2.75rem_5rem_minmax(0,1fr)_11rem_8rem_6rem] lg:grid-cols-[3rem_7rem_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]";
@@ -35,10 +35,10 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
   const age = parseAge(cat.description);
   const count = cat.competitions.length;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id });
-  const code = <span className="nums inline-flex min-w-11 justify-center rounded-[10px] bg-gradient-to-b from-card to-primary-soft px-2 py-1.5 font-mono text-xs font-bold text-primary shadow-sm ring-1 ring-primary/15">{cat.code}</span>;
-  const ageChip = age ? <span className="nums inline-block whitespace-nowrap rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">{ageLabel(age)}</span> : <span className="text-xs text-muted">{cat.description || t("noAge")}</span>;
+  const code = <span className="nums inline-flex min-w-11 justify-center rounded-[8px] bg-gradient-to-b from-card to-primary-soft px-2 py-0.5 font-mono text-xs font-bold text-primary shadow-sm ring-1 ring-primary/15">{cat.code}</span>;
+  const ageChip = age ? <span className="nums inline-block whitespace-nowrap rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{ageLabel(age)}</span> : <span className="text-xs text-muted">{cat.description || t("noAge")}</span>;
   const events = (
-    <Link href={`/setup/events?category=${cat.id}`} className="press inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 text-sm font-medium [@media(hover:hover)]:hover:bg-primary-soft">
+    <Link href={`/setup/events?category=${cat.id}`} className="press inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-2 text-sm font-medium [@media(hover:hover)]:hover:bg-primary-soft">
       <span className={count ? "nums" : "text-muted"}>{t("competitionCount", { count })}</span>
       <ChevronRight className="size-4 text-muted" aria-hidden />
     </Link>
@@ -48,30 +48,30 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
       ref={setNodeRef}
       role="row"
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`${COLS} relative min-h-16 border-b border-border/70 bg-card py-1.5 last:border-b-0 ${isDragging ? "z-10 rounded-[14px] shadow-[var(--shadow-lg)]" : "transition-shadow [@media(hover:hover)]:hover:z-[1] [@media(hover:hover)]:hover:bg-primary-soft/40 [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]"}`}
+      className={`${COLS} relative border-b border-border/70 bg-card py-0.5 text-sm last:border-b-0 ${isDragging ? "z-10 rounded-[14px] shadow-[var(--shadow-lg)]" : "transition-shadow [@media(hover:hover)]:hover:z-[1] [@media(hover:hover)]:hover:bg-primary-soft/40 [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]"}`}
     >
       <span role="cell" className="flex justify-center">
         <button
           ref={setActivatorNodeRef}
           type="button"
           aria-label={t("drag", { name: name(locale, cat.name, cat.nameTa) })}
-          className="flex size-11 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
+          className="flex size-9 pointer-coarse:size-11 cursor-grab touch-none items-center justify-center rounded-[10px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
           {...attributes}
           {...listeners}
         >
-          <GripVertical className="size-5" aria-hidden />
+          <GripVertical className="size-4" aria-hidden />
         </button>
       </span>
       <span role="cell" className="hidden sm:block">{code}</span>
       <span role="cell" className="min-w-0 pr-2">
         <span className="block break-words font-semibold">{name(locale, cat.name, cat.nameTa)}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 sm:hidden">{code}{ageChip}{events}</span>
+        <span className="flex flex-wrap items-center gap-x-2 sm:hidden">{code}{ageChip}{events}</span>
       </span>
       <span role="cell" className="hidden sm:block">{ageChip}</span>
       <span role="cell" className="hidden sm:block">{events}</span>
       <span role="cell" className="flex justify-end pr-2">
-        <Button variant="ghost" size="icon" className="size-11 rounded-full" onClick={onEdit} aria-label={`${common("edit")}: ${cat.name}`}><Pencil /></Button>
-        <Button variant="ghost" size="icon" className="size-11 rounded-full text-danger [@media(hover:hover)]:hover:bg-danger-soft" onClick={onDelete} aria-label={`${common("delete")}: ${cat.name}`}><Trash2 /></Button>
+        <Button variant="ghost" size="icon" className="size-9 pointer-coarse:size-11 rounded-full" onClick={onEdit} aria-label={`${common("edit")}: ${cat.name}`}><Pencil /></Button>
+        <Button variant="ghost" size="icon" className="size-9 pointer-coarse:size-11 rounded-full text-danger [@media(hover:hover)]:hover:bg-danger-soft" onClick={onDelete} aria-label={`${common("delete")}: ${cat.name}`}><Trash2 /></Button>
       </span>
     </li>
   );
@@ -145,7 +145,7 @@ export function CategoriesBoard({
     <section data-full-width className="space-y-3">
       {/* "clip", not "hidden": a hidden box would stop the heading row from sticking. */}
       <div role="table" aria-label={t("title")} className="overflow-clip rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
-        <div role="row" className={`${COLS} sticky top-0 z-20 hidden min-h-12 border-b border-border bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] py-2 text-xs font-semibold uppercase tracking-wide text-muted shadow-[0_8px_16px_-12px_rgb(25_30_80/0.45)] sm:!grid`}>
+        <div role="row" className={`${COLS} sticky top-0 z-20 hidden min-h-9 border-b border-border bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] py-1 text-xs font-semibold uppercase tracking-wide text-muted shadow-[0_8px_16px_-12px_rgb(25_30_80/0.45)] sm:!grid`}>
           <span role="columnheader" />
           <span role="columnheader">{t("code")}</span>
           <span role="columnheader">{t("colName")}</span>
@@ -163,7 +163,7 @@ export function CategoriesBoard({
           </SortableContext>
         </DndContext>
         {view.pages > 1 && (
-          <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] px-4 py-3">
+          <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] px-4 py-2">
             <p className="nums text-sm text-muted">{t("showing", { from: view.from, to: view.to, total: view.total })}</p>
             <div className="flex flex-wrap items-center gap-1.5">
               <button type="button" className={PAGE_BTN} disabled={view.page === 1} onClick={() => setPage(view.page - 1)} aria-label={t("prevPage")}><ChevronLeft className="size-4" aria-hidden /></button>

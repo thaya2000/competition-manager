@@ -19,6 +19,18 @@ const MAX_NOTE: usize = 200;
 /// About 220 KB of picture.
 const MAX_LOGO: usize = 300_000;
 
+/// A small picture kept inside the design.
+pub fn check_logo(logo: &str) -> Result<(), &'static str> {
+    if logo.len() > MAX_LOGO {
+        return Err("logoTooBig");
+    }
+    let data = ["png", "jpeg", "webp"].iter().find_map(|k| logo.strip_prefix(&format!("data:image/{k};base64,")));
+    match data {
+        Some(d) if !d.is_empty() && d.bytes().all(|b| b.is_ascii_alphanumeric() || b"+/=".contains(&b)) => Ok(()),
+        _ => Err("logoType"),
+    }
+}
+
 /// Wording in both languages; empty means "use the usual one".
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -76,15 +88,7 @@ impl Options {
         if self.colour.as_deref().is_some_and(|c| !hex(c)) {
             return Err("colour");
         }
-        let Some(logo) = &self.logo else { return Ok(()) };
-        if logo.len() > MAX_LOGO {
-            return Err("logoTooBig");
-        }
-        let data = ["png", "jpeg", "webp"].iter().find_map(|k| logo.strip_prefix(&format!("data:image/{k};base64,")));
-        match data {
-            Some(d) if !d.is_empty() && d.bytes().all(|b| b.is_ascii_alphanumeric() || b"+/=".contains(&b)) => Ok(()),
-            _ => Err("logoType"),
-        }
+        self.logo.as_deref().map_or(Ok(()), check_logo)
     }
 
     /// Takes the switched-off parts out of a design.
@@ -92,14 +96,7 @@ impl Options {
         let switches = [("venue", self.venue), ("details", self.details), ("signatures", self.signatures), ("checkedBy", self.checked_by), ("footer", self.footer),
             ("category", self.category), ("event", self.event), ("round", self.round), ("room", self.room), ("time", self.time), ("judge", self.judge),
             ("judgeSignature", self.judge_signature), ("signDate", self.sign_date)];
-        let out = switches.iter().filter(|s| !s.1).fold(template.to_string(), |mut out, (name, _)| {
-            let (open, close) = (format!("<!--if:{name}-->"), format!("<!--/{name}-->"));
-            while let Some(from) = out.find(&open) {
-                let Some(length) = out[from..].find(&close) else { break };
-                out.replace_range(from..from + length + close.len(), "");
-            }
-            out
-        });
+        let out = remove_parts(template, &switches);
         match &self.colour {
             Some(c) => format!("{out}<style>.pr-edition,.pr-kind,.pr-meta dt{{color:{c}}}.pr-kind,.pr-meta,.pr-meta>div,.pr-table,.pr-marks th,.pr-sign{{border-color:{c}}}</style>"),
             None => out,
@@ -119,12 +116,29 @@ fn parts(template: &str) -> (Vec<(&str, &str)>, &str) {
 }
 
 /// Why an imported design cannot be used, as a message key.
+/// Cuts out every part that is switched off: what sits between `<!--if:name-->` and `<!--/name-->`.
+pub fn remove_parts(template: &str, switches: &[(&str, bool)]) -> String {
+    switches.iter().filter(|s| !s.1).fold(template.to_string(), |mut out, (name, _)| {
+        let (open, close) = (format!("<!--if:{name}-->"), format!("<!--/{name}-->"));
+        while let Some(from) = out.find(&open) {
+            let Some(length) = out[from..].find(&close) else { break };
+            out.replace_range(from..from + length + close.len(), "");
+        }
+        out
+    })
+}
+
+/// Designs are printed by the server, so nothing that runs or loads from elsewhere.
+pub fn forbidden(template: &str) -> bool {
+    let lower = template.to_ascii_lowercase();
+    FORBIDDEN.iter().any(|f| lower.contains(f))
+}
+
 pub fn check(template: &str) -> Result<(), &'static str> {
     if template.len() > MAX_BYTES {
         return Err("tooBig");
     }
-    let lower = template.to_ascii_lowercase();
-    if FORBIDDEN.iter().any(|f| lower.contains(f)) {
+    if forbidden(template) {
         return Err("forbidden");
     }
     let (tags, _) = parts(template);

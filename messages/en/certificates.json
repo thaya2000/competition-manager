@@ -82,7 +82,7 @@
     "title": "Certificate templates",
     "subtitle": "HTML and CSS with placeholders. Winner and participation, English and Tamil.",
     "emptyTitle": "No templates yet",
-    "emptyDesc": "Templates are created when an edition is set up or cloned.",
+    "emptyDesc": "Add the ready-made winner and participation certificates, in English and Tamil.",
     "errorTitle": "Could not load templates",
     "default": "Default",
     "usedBy": "{count, plural, =0 {Not used yet} one {Used by # certificate} other {Used by # certificates}}",
@@ -123,7 +123,52 @@
         "inUse": "This template has issued certificates and cannot be deleted.",
         "unknown": "Something went wrong."
       }
-    }
+    },
+    "design": {
+      "preview": "Preview",
+      "addLogo": "Add logo",
+      "changeLogo": "Change logo",
+      "removeLogo": "Remove logo",
+      "background": "Background",
+      "removeBackground": "Remove background",
+      "colour": "Colour",
+      "usualColour": "Usual colour",
+      "download": "Download HTML",
+      "import": "Import HTML",
+      "reset": "Built-in",
+      "imported": "Design imported.",
+      "show": {
+        "showLogo": "Logo",
+        "school": "School details",
+        "border": "Border",
+        "corners": "Corners",
+        "sign1": "First signature",
+        "sign2": "Second signature",
+        "date": "Date",
+        "verify": "Serial and QR"
+      },
+      "words": {
+        "title": "Title",
+        "lead": "Line above the name",
+        "body": "Main text",
+        "signer1": "First signer",
+        "signer2": "Second signer",
+        "dateLabel": "Word for date",
+        "serialLabel": "Word for serial"
+      },
+      "errors": {
+        "tooLong": "That text is too long.",
+        "tooBig": "The file is too large.",
+        "forbidden": "Scripts and outside links are not allowed.",
+        "colour": "Choose a valid colour.",
+        "logoTooBig": "The logo is too large.",
+        "logoType": "Choose a PNG, JPG or WebP picture.",
+        "badType": "Choose a PNG, JPG or WebP picture.",
+        "tooLarge": "The picture is too large.",
+        "failed": "That did not work. Try again."
+      }
+    },
+    "addReadyMade": "Add ready-made templates"
   },
   "verify": {
     "title": "Certificate verification",

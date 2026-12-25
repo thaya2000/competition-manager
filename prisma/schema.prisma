@@ -490,6 +490,8 @@ model CertificateTemplate {
   backgroundUrl String?
   html          String
   css           String?
+  /// Choices behind the ready-made design; null for hand-written HTML.
+  design        Json?
   isDefault     Boolean         @default(false)
   certificates  Certificate[]
 }

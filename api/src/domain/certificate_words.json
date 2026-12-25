@@ -1,0 +1,38 @@
+{
+  "WINNER.en": {
+    "title": "Certificate of Achievement",
+    "lead": "This certificate is proudly presented to",
+    "body": "for securing {{placeOrdinal}} place in the {{competition.name}} competition,\n{{category.name}} category, at the {{edition.name}}.",
+    "signer1": "Chairperson",
+    "signer2": "Secretary",
+    "dateLabel": "Date",
+    "serialLabel": "Certificate No."
+  },
+  "PARTICIPATION.en": {
+    "title": "Certificate of Participation",
+    "lead": "This is to certify that",
+    "body": "participated in the {{competition.name}} competition,\n{{category.name}} category, at the {{edition.name}}, and is commended for their effort and spirit.",
+    "signer1": "Chairperson",
+    "signer2": "Secretary",
+    "dateLabel": "Date",
+    "serialLabel": "Certificate No."
+  },
+  "WINNER.ta": {
+    "title": "சாதனைச் சான்றிதழ்",
+    "lead": "இச்சான்றிதழ் பெருமையுடன் வழங்கப்படுவது",
+    "body": "{{edition.name}} நிகழ்வில் {{category.name}} பிரிவு {{competition.name}} போட்டியில்\n{{placeOrdinal}} இடம் பெற்றமைக்காக.",
+    "signer1": "தலைவர்",
+    "signer2": "செயலாளர்",
+    "dateLabel": "திகதி",
+    "serialLabel": "சான்றிதழ் இல."
+  },
+  "PARTICIPATION.ta": {
+    "title": "பங்குபற்றல் சான்றிதழ்",
+    "lead": "இதன் மூலம் உறுதிப்படுத்தப்படுவது",
+    "body": "{{edition.name}} நிகழ்வில் {{category.name}} பிரிவு {{competition.name}} போட்டியில் பங்குபற்றியமைக்காகப் பாராட்டுகிறோம்.",
+    "signer1": "தலைவர்",
+    "signer2": "செயலாளர்",
+    "dateLabel": "திகதி",
+    "serialLabel": "சான்றிதழ் இல."
+  }
+}

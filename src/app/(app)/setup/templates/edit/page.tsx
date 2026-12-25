@@ -3,6 +3,7 @@
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
+import { CertificateDesigner } from "@/components/certificates/certificate-designer";
 import { TemplateEditor } from "@/components/certificates/template-editor";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import type { Template } from "@/lib/api/setup-types";
@@ -18,10 +19,10 @@ function Edit({ id }: { id: string }) {
         return (
           <>
             <PageHeader title={tpl.name} crumbs={[{ label: t("title"), href: "/setup/templates" }, { label: tpl.name }]} />
-            <TemplateEditor
+            {tpl.design ? <CertificateDesigner key={tpl.id} template={tpl} /> : <TemplateEditor
               key={tpl.id}
               template={{ id: tpl.id, name: tpl.name, kind: tpl.kind, locale: tpl.locale === "ta" ? "ta" : "en", html: tpl.html, css: tpl.css ?? "", backgroundUrl: tpl.backgroundUrl, pageSize: tpl.pageSize, orientation: tpl.orientation }}
-            />
+            />}
           </>
         );
       }}

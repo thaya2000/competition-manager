@@ -3,6 +3,7 @@
 #![allow(dead_code)] // consumed by endpoints in later phases
 
 pub mod advancement;
+pub mod certificate_design;
 pub mod certificates;
 pub mod codes;
 pub mod duplicates;

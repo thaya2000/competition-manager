@@ -33,6 +33,7 @@ use super::{
 use crate::{
     audit::{self, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
+    domain::certificate_design::{self, Design},
     domain::certificates::{Locale, RenderOptions, file_stem, long_date, ordinal, parse_run_label, render_template},
     error::ApiError,
     http::{new_id, ok, ok_id},
@@ -51,6 +52,9 @@ pub fn routes() -> Router<AppState> {
             .route("/api/certificates/generate-chunk", post(generate_chunk))
             .route("/api/certificates/batches/{id}/mark-batch-printed", post(mark_printed))
             .route("/api/certificates/save-template", post(save_template))
+            .route("/api/certificates/add-starter-templates", post(add_starters))
+            .route("/api/certificates/save-template-design", post(save_design))
+            .route("/api/certificates/get-design-source", get(design_source))
             .route(
                 "/api/certificates/upload-template-background",
                 post(upload_background).layer(DefaultBodyLimit::max(BACKGROUND_MAX + 64 * 1024)),
@@ -562,7 +566,7 @@ async fn save_template(user: AuthUser, State(s): State<AppState>, jar: CookieJar
     else {
         return Ok(not_found());
     };
-    sqlx::query(r#"UPDATE "CertificateTemplate" SET name = $2, html = $3, css = $4, "backgroundUrl" = $5 WHERE id = $1"#)
+    sqlx::query(r#"UPDATE "CertificateTemplate" SET name = $2, html = $3, css = $4, "backgroundUrl" = $5, design = CASE WHEN html = $3 AND css IS NOT DISTINCT FROM $4 THEN design END WHERE id = $1"#)
         .bind(&d.id)
         .bind(name)
         .bind(&d.html)
@@ -575,6 +579,95 @@ async fn save_template(user: AuthUser, State(s): State<AppState>, jar: CookieJar
     log(&mut tx, &user, Some(&edition), "certificateTemplate.update", ("CertificateTemplate", &d.id), Some(before), Some(after)).await?;
     tx.commit().await?;
     Ok(ok().into_response())
+}
+
+/// Adds the ready-made certificate for every kind and language the edition does not have yet.
+async fn add_starters(user: AuthUser, State(s): State<AppState>, jar: CookieJar) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
+    let mut tx = s.db.begin().await?;
+    let Some(edition) = current_edition(&mut tx, &jar).await? else { return Ok(no_edition()) };
+    sqlx::query(r#"SELECT id FROM "Edition" WHERE id = $1 FOR UPDATE"#).bind(&edition).execute(&mut *tx).await?;
+    for (kind, locale) in [("WINNER", "en"), ("WINNER", "ta"), ("PARTICIPATION", "en"), ("PARTICIPATION", "ta")] {
+        let has: bool = sqlx::query_scalar(r#"SELECT EXISTS(SELECT 1 FROM "CertificateTemplate" WHERE "editionId" = $1 AND kind::text = $2 AND locale = $3)"#)
+            .bind(&edition)
+            .bind(kind)
+            .bind(locale)
+            .fetch_one(&mut *tx)
+            .await?;
+        if has {
+            continue;
+        }
+        let design = Design::default();
+        let (html, css) = design.build(kind, locale);
+        let id = new_id();
+        sqlx::query(r#"INSERT INTO "CertificateTemplate" (id, "editionId", kind, locale, name, html, css, design, "isDefault") VALUES ($1, $2, $3::"CertificateKind", $4, $5, $6, $7, $8, true)"#)
+            .bind(&id)
+            .bind(&edition)
+            .bind(kind)
+            .bind(locale)
+            .bind(certificate_design::usual_words(kind, locale).title)
+            .bind(html)
+            .bind(css)
+            .bind(json!(design))
+            .execute(&mut *tx)
+            .await?;
+        log(&mut tx, &user, Some(&edition), "certificateTemplate.create", ("CertificateTemplate", &id), None, Some(json!({ "readyMade": true }))).await?;
+    }
+    tx.commit().await?;
+    Ok(ok().into_response())
+}
+
+async fn save_design(user: AuthUser, State(s): State<AppState>, jar: CookieJar, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else { return Ok(invalid()) };
+    let id = v.get("id").and_then(Value::as_str).unwrap_or_default();
+    let name = v.get("name").and_then(Value::as_str).unwrap_or_default().trim();
+    let background = v.get("backgroundUrl").and_then(Value::as_str);
+    let Some(design) = v.get("design").and_then(|d| serde_json::from_value::<Design>(d.clone()).ok()) else { return Ok(invalid()) };
+    if id.is_empty() || !(1..=120).contains(&name.chars().count()) || background.is_some_and(|b| b.len() > 2000 || !b.starts_with("/uploads/") || b.contains(['\'', '"', ')'])) {
+        return Ok(invalid());
+    }
+    if let Err(key) = design.check() {
+        return Ok(key_err(StatusCode::BAD_REQUEST, key));
+    }
+    let mut tx = s.db.begin().await?;
+    let Some(edition) = current_edition(&mut tx, &jar).await? else { return Ok(no_edition()) };
+    let Some((kind, locale)) = sqlx::query_as::<_, (String, String)>(r#"SELECT kind::text, locale FROM "CertificateTemplate" WHERE id = $1 AND "editionId" = $2 FOR UPDATE"#)
+        .bind(id)
+        .bind(&edition)
+        .fetch_optional(&mut *tx)
+        .await?
+    else {
+        return Ok(not_found());
+    };
+    let (html, css) = design.build(&kind, &locale);
+    sqlx::query(r#"UPDATE "CertificateTemplate" SET name = $2, html = $3, css = $4, "backgroundUrl" = $5, design = $6 WHERE id = $1"#)
+        .bind(id)
+        .bind(name)
+        .bind(&html)
+        .bind(css)
+        .bind(background)
+        .bind(json!(design))
+        .execute(&mut *tx)
+        .await?;
+    log(&mut tx, &user, Some(&edition), "certificateTemplate.update", ("CertificateTemplate", id), None, Some(json!({ "name": name, "htmlLength": html.len() }))).await?;
+    tx.commit().await?;
+    Ok(ok().into_response())
+}
+
+/// The file to download and change, and the usual wording to show in empty boxes.
+async fn design_source(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    user.require(Action::CertificatesManage)?;
+    let mut c = s.db.acquire().await?;
+    let edition = edition_param(&mut c, &q, &jar).await?;
+    let row: Option<(String, String, Option<Value>)> = sqlx::query_as(r#"SELECT kind::text, locale, design FROM "CertificateTemplate" WHERE id = $1 AND "editionId" = $2"#)
+        .bind(q.get("id").map(String::as_str).unwrap_or_default())
+        .bind(&edition)
+        .fetch_optional(&mut *c)
+        .await?;
+    let Some((kind, locale, design)) = row else { return Ok(not_found()) };
+    let own = design.as_ref().and_then(|d| d["customHtml"].as_str()).map(str::to_string);
+    Ok(Json(json!({ "html": own.unwrap_or_else(|| certificate_design::HTML.to_string()), "words": certificate_design::usual_words(&kind, &locale) })).into_response())
 }
 
 async fn upload_background(user: AuthUser, State(s): State<AppState>, mut mp: Multipart) -> Result<Response, ApiError> {
@@ -650,8 +743,8 @@ async fn duplicate_template(user: AuthUser, State(s): State<AppState>, jar: Cook
     }
     let copy = new_id();
     sqlx::query(
-        r#"INSERT INTO "CertificateTemplate" (id, "editionId", kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, "isDefault")
-           SELECT $2, "editionId", kind, locale, name || ' (copy)', "pageSize", orientation, "backgroundUrl", html, css, false FROM "CertificateTemplate" WHERE id = $1"#,
+        r#"INSERT INTO "CertificateTemplate" (id, "editionId", kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, design, "isDefault")
+           SELECT $2, "editionId", kind, locale, name || ' (copy)', "pageSize", orientation, "backgroundUrl", html, css, design, false FROM "CertificateTemplate" WHERE id = $1"#,
     )
     .bind(&id)
     .bind(&copy)
@@ -800,7 +893,7 @@ async fn list_batches(user: AuthUser, State(s): State<AppState>, jar: CookieJar,
 }
 
 const TEMPLATE_JSON: &str = r#"json_build_object('id', m.id, 'editionId', m."editionId", 'kind', m.kind, 'locale', m.locale, 'name', m.name,
-    'pageSize', m."pageSize", 'orientation', m.orientation, 'backgroundUrl', m."backgroundUrl", 'html', m.html, 'css', m.css, 'isDefault', m."isDefault""#;
+    'pageSize', m."pageSize", 'orientation', m.orientation, 'backgroundUrl', m."backgroundUrl", 'html', m.html, 'css', m.css, 'design', m.design, 'isDefault', m."isDefault""#;
 
 async fn list_templates(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::CertificatesManage)?;

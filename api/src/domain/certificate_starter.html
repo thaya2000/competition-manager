@@ -1,0 +1,29 @@
+<!--
+  Certificate design. Change it, then import the file on the certificate template page.
+  Words between percent signs come from the page's text boxes: %title% %lead% %body% %signer1% %signer2% %dateLabel% %serialLabel%
+  Words in double curly brackets are filled in for each person:
+  participant.fullName, participant.fullNameTa, participant.indexNumber, participant.school, participant.grade,
+  competition.name, category.name, placeOrdinal, edition.name, date, serial, verifyUrl, qrDataUrl, logoUrl, backgroundUrl
+  The on/off choices remove what sits between comments such as if:border and /border; keep them to keep the choices working.
+  Pictures must be inside the file (data: links). Scripts and outside links are not allowed.
+-->
+<div class="cert" lang="%lang%">
+  <div class="bg" style="background-image:url('{{backgroundUrl}}')"></div>
+  <!--if:border--><div class="frame-outer"></div><div class="frame-inner"></div><!--/border-->
+  <!--if:corners--><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div><!--/corners-->
+  <div class="content">
+    <!--if:logo--><div class="logo" style="background-image:url('{{logoUrl}}')"></div><!--/logo-->
+    <div class="org">{{edition.name}}</div>
+    <div class="title">%title%</div>
+    <div class="divider"></div>
+    <div class="lead">%lead%</div>
+    <div class="name">%name%</div>
+    <!--if:school--><div class="school"><span>{{participant.school}}</span><span>{{participant.grade}}</span><span>{{participant.indexNumber}}</span></div><!--/school-->
+    <div class="body">%body%</div>
+    <div class="foot">
+      <div class="sig"><!--if:sign1--><div class="line"></div>%signer1%<!--/sign1--><!--if:date--><div class="date">%dateLabel%: {{date}}</div><!--/date--></div>
+      <div class="sig"><!--if:sign2--><div class="line"></div>%signer2%<!--/sign2--></div>
+      <div class="verify"><!--if:verify--><div>%serialLabel%<br><strong>{{serial}}</strong><br>{{verifyUrl}}</div><img src="{{qrDataUrl}}" alt=""><!--/verify--></div>
+    </div>
+  </div>
+</div>

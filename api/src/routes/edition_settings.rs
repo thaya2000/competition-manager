@@ -713,8 +713,8 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
         let ids: Vec<String> = sqlx::query_scalar(r#"SELECT id FROM "CertificateTemplate" WHERE "editionId" = $1 ORDER BY id"#).bind(source_id).fetch_all(&mut *tx).await?;
         for old in ids {
             sqlx::query(
-                r#"INSERT INTO "CertificateTemplate" (id, "editionId", kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, "isDefault")
-                   SELECT $2, $3, kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, "isDefault"
+                r#"INSERT INTO "CertificateTemplate" (id, "editionId", kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, design, "isDefault")
+                   SELECT $2, $3, kind, locale, name, "pageSize", orientation, "backgroundUrl", html, css, design, "isDefault"
                    FROM "CertificateTemplate" WHERE id = $1"#,
             )
             .bind(&old).bind(new_id()).bind(target_id).execute(&mut *tx).await?;

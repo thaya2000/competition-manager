@@ -76,6 +76,15 @@ export type SchemeDetail = {
   usage: SchemeUsage;
 };
 
+export type CertificateWords = { title: string; lead: string; body: string; signer1: string; signer2: string; dateLabel: string; serialLabel: string };
+export type CertificateDesign = {
+  words: CertificateWords;
+  colour: string | null;
+  logo: string | null;
+  customHtml: string | null;
+  showLogo: boolean; border: boolean; corners: boolean; school: boolean; date: boolean; sign1: boolean; sign2: boolean; verify: boolean;
+};
+
 export type Template = {
   id: string;
   name: string;
@@ -87,5 +96,6 @@ export type Template = {
   backgroundUrl: string | null;
   pageSize: string;
   orientation: string;
+  design?: CertificateDesign | null;
   _count?: { certificates: number };
 };

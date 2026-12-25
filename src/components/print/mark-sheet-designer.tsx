@@ -19,7 +19,7 @@ const SIGNATURES = ["judgeSignature", "checkedBy", "signDate"] as const;
 const ERRORS = ["tooLong", "logoTooBig", "logoType", "colour"] as const;
 
 /** Shrinks a chosen picture so it stays small inside every sheet. */
-async function toLogo(file: File) {
+export async function toLogo(file: File) {
   const image = await createImageBitmap(file);
   const scale = Math.min(1, 600 / image.width, 240 / image.height);
   const canvas = document.createElement("canvas");

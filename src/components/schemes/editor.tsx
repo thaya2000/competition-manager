@@ -66,7 +66,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
   };
   const add = () => {
     const last = rows[rows.length - 1];
-    setRows((rs) => [...rs, { key: `n${seq}`, name: "", nameTa: "", description: "", max: last?.max ?? "10", step: last?.step ?? "0.5" }]);
+    setRows((rs) => [...rs, { key: `n${seq}`, name: "", nameTa: "", description: "", max: last?.max ?? "10", step: last?.step ?? "0.1" }]);
     setSeq((s) => s + 1);
     setDirty(true);
   };

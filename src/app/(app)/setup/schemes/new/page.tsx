@@ -13,7 +13,7 @@ export default function NewSchemePage() {
         <>
           <PageHeader title={t("newTitle")} crumbs={[{ label: t("crumbSetup") }, { label: t("title"), href: "/setup/schemes" }, { label: t("new") }]} />
           <SchemeEditor
-            initial={{ name: "", nameTa: "", criteria: [{ name: "", nameTa: "", description: "", maxMarks: 10, step: 0.5 }] }}
+            initial={{ name: "", nameTa: "", criteria: [{ name: "", nameTa: "", description: "", maxMarks: 10, step: 0.1 }] }}
             usage={{ competitions: 0, lockedCompetitions: 0, lockedRounds: 0 }}
           />
         </>

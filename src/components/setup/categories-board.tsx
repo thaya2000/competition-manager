@@ -74,18 +74,21 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
 }
 
 export function CategoriesBoard({
-  editionId, categories, locale,
+  editionId, categories, locale, adding, onAdding,
 }: {
   editionId: string;
   categories: CategoryNode[];
   locale: string;
+  /** The "add" button lives in the page header, so the page says when the form is open. */
+  adding: boolean;
+  onAdding: (open: boolean) => void;
 }) {
   const t = useTranslations("setup.categories");
   const router = useRouter();
   const { run, pending } = useRun();
   const [order, setOrder] = useState<string[] | null>(null);
   const [seen, setSeen] = useState(categories);
-  const [catDialog, setCatDialog] = useState<{ cat?: CategoryNode } | null>(null);
+  const [catDialog, setCatDialog] = useState<{ cat: CategoryNode } | null>(null);
   const [delCat, setDelCat] = useState<CategoryNode | null>(null);
 
   // Fresh server data replaces the optimistic order.
@@ -124,27 +127,18 @@ export function CategoriesBoard({
           icon={<Layers />}
           title={t("emptyTitle")}
           description={t("emptyDesc")}
-          actions={<Button size="lg" onClick={() => setCatDialog({})}><Plus /> {t("add")}</Button>}
+          actions={<Button size="lg" onClick={() => onAdding(true)}><Plus /> {t("add")}</Button>}
         />
-        {catDialog && <CategoryDialog open onOpenChange={() => setCatDialog(null)} editionId={editionId} onSaved={() => router.refresh()} />}
+        {adding && <CategoryDialog open onOpenChange={() => onAdding(false)} editionId={editionId} onSaved={() => router.refresh()} />}
       </>
     );
   }
 
   return (
     <section data-full-width className="space-y-3">
-      <div role="table" aria-label={t("title")} className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-primary-soft to-card px-4 py-3">
-          <p className="flex items-center gap-3 font-semibold">
-            <span className="inline-flex size-10 items-center justify-center rounded-[12px] bg-card text-primary shadow-sm"><Layers className="size-5" aria-hidden /></span>
-            {t("total", { count: ordered.length })}
-          </p>
-          <Button size="lg" className="h-11 rounded-full bg-gradient-to-br from-primary to-primary/80 pl-2 pr-5 text-sm shadow-[var(--shadow-md)] ring-1 ring-inset ring-white/25 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-[var(--shadow-lg)]" onClick={() => setCatDialog({})}>
-            <span className="inline-flex size-7 items-center justify-center rounded-full bg-white/20"><Plus /></span>
-            {t("add")}
-          </Button>
-        </div>
-        <div role="row" className={`${COLS} hidden border-y border-border bg-card py-2 text-xs font-semibold uppercase tracking-wide text-muted sm:grid`}>
+      {/* "clip", not "hidden": a hidden box would stop the heading row from sticking. */}
+      <div role="table" aria-label={t("title")} className="overflow-clip rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
+        <div role="row" className={`${COLS} sticky top-0 z-20 hidden min-h-12 border-b border-border bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] py-2 text-xs font-semibold uppercase tracking-wide text-muted shadow-[0_8px_16px_-12px_rgb(25_30_80/0.45)] sm:!grid`}>
           <span role="columnheader" />
           <span role="columnheader">{t("code")}</span>
           <span role="columnheader">{t("colName")}</span>
@@ -154,7 +148,7 @@ export function CategoriesBoard({
         </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={ordered.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-            <ul role="rowgroup" className="border-t border-border sm:border-t-0">
+            <ul role="rowgroup">
               {ordered.map((c) => (
                 <SortableCategory key={c.id} cat={c} locale={locale} onEdit={() => setCatDialog({ cat: c })} onDelete={() => setDelCat(c)} />
               ))}
@@ -164,13 +158,13 @@ export function CategoriesBoard({
       </div>
       <p className="text-xs text-muted">{t("dragHint")}</p>
 
-      {catDialog && (
+      {(catDialog || adding) && (
         <CategoryDialog
-          key={catDialog.cat?.id ?? "new"}
+          key={catDialog?.cat?.id ?? "new"}
           open
-          onOpenChange={() => setCatDialog(null)}
+          onOpenChange={() => { setCatDialog(null); onAdding(false); }}
           editionId={editionId}
-          category={catDialog.cat}
+          category={catDialog?.cat}
           onSaved={() => router.refresh()}
         />
       )}

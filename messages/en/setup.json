@@ -249,7 +249,6 @@
     "ageSingle": "Single age",
     "ageSpan": "Age range",
     "ageNeedsTo": "Fill “To”, or choose Single age.",
-    "total": "{count, plural, one {# age category} other {# age categories}}",
     "colName": "Name",
     "colEvents": "Events",
     "noAge": "Not set"

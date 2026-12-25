@@ -37,6 +37,7 @@ pub fn routes() -> Router<AppState> {
     csrf_guarded(
         Router::new()
             .route("/api/results/approve-winners", post(approve_winners))
+            .route("/api/results/set-winner-places", post(set_winner_places))
             .route("/api/results/publish-results", post(publish))
             .route("/api/results/unpublish-results", post(unpublish))
             .route("/api/results/revoke-approval", post(revoke))
@@ -178,6 +179,22 @@ async fn approve_winners(user: AuthUser, State(s): State<AppState>, body: Bytes)
     log(&mut tx, &user, &round, "winners.approve", before, json!({ "awards": after }), None).await?;
     tx.commit().await?;
     Ok(Json(json!({ "ok": true, "count": won.len() })).into_response())
+}
+
+/// How many places get a winner certificate. Settled here, just before the winners are approved.
+async fn set_winner_places(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Result<Response, ApiError> {
+    let Some((v, id)) = round_id(&body) else { return Ok(bad()) };
+    user.require(Action::WinnersApprove)?;
+    let Some(places) = v.get("winnerPlaces").and_then(Value::as_i64).filter(|n| (1..=10).contains(n)) else { return Ok(bad()) };
+    let mut tx = s.db.begin().await?;
+    let Some(round) = load_round(&mut tx, &id).await? else { return Ok(key_err(StatusCode::NOT_FOUND, "NOT_FOUND")) };
+    if !awards_of(&mut tx, &round.competition_id).await?.is_empty() {
+        return Ok(conflict("PLACES_LOCKED"));
+    }
+    sqlx::query(r#"UPDATE "Competition" SET "winnerPlaces" = $2 WHERE id = $1"#).bind(&round.competition_id).bind(places as i32).execute(&mut *tx).await?;
+    log(&mut tx, &user, &round, "winners.places", json!({ "winnerPlaces": round.winner_places }), json!({ "winnerPlaces": places }), None).await?;
+    tx.commit().await?;
+    Ok(ok().into_response())
 }
 
 async fn publish(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Result<Response, ApiError> {

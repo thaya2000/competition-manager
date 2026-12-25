@@ -53,6 +53,8 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
           // remount when the saved plan changes so the client state follows the server
           key={rounds.map((r) => `${r.id}:${r.participationIds.length}:${r.advanceCount}`).join("|") + c.format}
           competitionId={c.id}
+          initialScheme={data.schemeId}
+          schemes={data.schemes}
           participants={participants}
           threshold={threshold}
           initialFormat={format}

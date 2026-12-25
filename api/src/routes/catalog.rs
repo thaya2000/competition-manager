@@ -163,8 +163,8 @@ struct CompetitionIn {
     description: Option<String>,
     /// None until the organiser picks one.
     scheme_id: Option<String>,
-    winner_places: i32,
-    default_judges: i32,
+    /// None leaves it as it is (3 for a new event); it is set when the results are finalized.
+    winner_places: Option<i32>,
 }
 
 fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
@@ -181,10 +181,12 @@ fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
             None
         }
     };
-    let winner_places = coerce_int(v, "winnerPlaces", 1, 10, &mut f) as i32;
-    let default_judges = coerce_int(v, "defaultJudges", 1, 15, &mut f) as i32;
+    let winner_places = match v.get("winnerPlaces") {
+        None | Some(Value::Null) => None,
+        Some(_) => Some(coerce_int(v, "winnerPlaces", 1, 10, &mut f) as i32),
+    };
     if f.is_empty() {
-        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, default_judges })
+        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places })
     } else {
         Err(f)
     }
@@ -343,11 +345,11 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let max: Option<i32> = sqlx::query_scalar(r#"SELECT MAX("sortOrder") FROM "Competition" WHERE "ageCategoryId"=$1"#).bind(&category_id).fetch_one(&mut *tx).await?;
     let id = new_id();
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","defaultJudges","sortOrder")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder")
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&category_id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id)
-    .bind(p.winner_places).bind(p.default_judges).bind(max.unwrap_or(-1) + 1)
+    .bind(p.winner_places.unwrap_or(3)).bind(max.unwrap_or(-1) + 1)
     .fetch_one(&mut *tx).await?;
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.create", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
@@ -384,7 +386,7 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
             return Err(ApiError::Conflict("schemeLocked"));
         }
     }
-    if before["winnerPlaces"].as_i64() != Some(p.winner_places as i64) {
+    if p.winner_places.is_some_and(|n| before["winnerPlaces"].as_i64() != Some(i64::from(n))) {
         let awarded: bool = sqlx::query_scalar(r#"SELECT EXISTS (SELECT 1 FROM "Award" w JOIN "Participation" p ON p.id=w."participationId" WHERE p."competitionId"=$1)"#)
             .bind(&id).fetch_one(&mut *tx).await?;
         if awarded {
@@ -395,9 +397,9 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
         return Err(code_taken());
     }
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=$7,"defaultJudges"=$8 WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces") WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
-    .bind(&id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id).bind(p.winner_places).bind(p.default_judges)
+    .bind(&id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id).bind(p.winner_places)
     .fetch_one(&mut *tx).await?;
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.update", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: Some(before), after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
@@ -734,10 +736,10 @@ mod tests {
 
     #[test]
     fn competition_validation_coerces_numbers() {
-        let c = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "s", "winnerPlaces": "3", "defaultJudges": 3 })).unwrap();
-        assert_eq!((c.winner_places, c.default_judges, c.code.as_str()), (3, 3, "X"));
-        let e = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "", "winnerPlaces": 11, "defaultJudges": 1.5 })).unwrap_err();
-        for k in ["winnerPlaces", "defaultJudges"] {
+        let c = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "s", "winnerPlaces": "3" })).unwrap();
+        assert_eq!((c.winner_places, c.code.as_str()), (Some(3), "X"));
+        let e = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "", "winnerPlaces": 11 })).unwrap_err();
+        for k in ["winnerPlaces"] {
             assert_eq!(e.get(k).map(String::as_str), Some("invalid"), "{k}");
         }
     }

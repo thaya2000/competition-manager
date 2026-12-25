@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { Gavel, Layers, Medal, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Layers, Medal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states";
@@ -46,10 +46,8 @@ function CompetitionCard({
         </div>
       </div>
       <p className="text-sm text-muted">{t("schemeLabel")}: <span className={cn("font-medium", comp.markingScheme ? "text-foreground" : "text-warning")}>{comp.markingScheme ? name(locale, comp.markingScheme.name, comp.markingScheme.nameTa) : t("schemeLater")}</span></p>
-      <dl className="grid grid-cols-3 gap-2 text-center">
+      <dl className="grid grid-cols-1 gap-2 text-center">
         {[
-          { icon: <Medal className="size-4" aria-hidden />, label: t("winnerPlaces"), value: comp.winnerPlaces },
-          { icon: <Gavel className="size-4" aria-hidden />, label: t("judgesShort"), value: comp.defaultJudges },
           { icon: <Users className="size-4" aria-hidden />, label: t("participants"), value: comp.participants },
         ].map((s) => (
           <div key={s.label} className="rounded-[8px] bg-primary-soft/60 px-2 py-2">
@@ -105,7 +103,7 @@ export function EventsBoard({
       ) : (
         <>
           <div className="flex justify-end"><Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button></div>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             {selected.competitions.map((comp) => (
               <li key={comp.id} className="flex">
                 <div className="flex-1">

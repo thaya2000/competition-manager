@@ -400,7 +400,7 @@ async fn revoke_access_code(State(s): State<AppState>, user: AuthUser, jar: Cook
 // ───────────────────────── reads (any signed-in user, like the pages) ─────────────────────────
 
 const ROUND_REF: &str = r#"r.id AS round_id, r.stage::text AS stage, r.sequence, r.status::text AS status, r."markSource"::text AS source, r."scheduledAt",
-    c.name, c."nameTa", c."defaultJudges", a.name AS cat_name, a."nameTa" AS cat_ta, m.name AS room, m.building"#;
+    c.name, c."nameTa", a.name AS cat_name, a."nameTa" AS cat_ta, m.name AS room, m.building"#;
 const ROUND_JOINS: &str = r#""Competition" c ON c.id = r."competitionId" JOIN "AgeCategory" a ON a.id = c."ageCategoryId" LEFT JOIN "Room" m ON m.id = r."roomId""#;
 
 fn round_ref(r: &sqlx::postgres::PgRow, locale: &str) -> Value {
@@ -490,7 +490,6 @@ async fn judges_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar, 
         .iter()
         .map(|r| {
             let mut v = round_ref(r, locale);
-            v["defaultJudges"] = json!(r.get::<i32, _>("defaultJudges"));
             v["judgeCount"] = json!(r.get::<i64, _>("judge_count"));
             v["submittedSheets"] = json!(r.get::<i64, _>("submitted"));
             v

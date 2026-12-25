@@ -49,8 +49,7 @@ export const competitionSchema = z.object({
   nameTa: optText(120),
   description: optText(300),
   markingSchemeId: z.string(),
-  winnerPlaces: z.coerce.number().int().min(1).max(10),
-  defaultJudges: z.coerce.number().int().min(1).max(15),
+  winnerPlaces: z.coerce.number().int().min(1).max(10).optional(),
 });
 
 export const roomSchema = z.object({

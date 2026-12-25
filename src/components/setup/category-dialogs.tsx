@@ -110,7 +110,7 @@ export function CompetitionDialog({
   categoryId: string;
   schemes: SchemeOption[];
   locale: string;
-  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; winnerPlaces: number; defaultJudges: number; markingSchemeId: string };
+  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string };
   onSaved: () => void;
 }) {
   const t = useTranslations("setup.competitions");
@@ -124,11 +124,8 @@ export function CompetitionDialog({
     nameTa: competition?.nameTa ?? "",
     description: competition?.description ?? "",
     markingSchemeId: competition?.markingSchemeId ?? "",
-    winnerPlaces: competition?.winnerPlaces ?? 3,
-    defaultJudges: competition?.defaultJudges ?? 3,
   });
   const text = (k: keyof Names | "description") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
-  const num = (k: "winnerPlaces" | "defaultJudges") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: Number(e.target.value) }));
 
   return (
     <Dialog
@@ -170,22 +167,17 @@ export function CompetitionDialog({
         <Field label={t("nameTa")} htmlFor="comp-nameTa">
           <Input id="comp-nameTa" lang="ta" className="h-11" value={v.nameTa} onChange={text("nameTa")} maxLength={120} />
         </Field>
-        <Field label={t("scheme")} htmlFor="comp-scheme" hint={t("schemeHint")} error={fe(errors.markingSchemeId)}>
-          <Select id="comp-scheme" className="h-11" value={v.markingSchemeId} onChange={(e) => setV((p) => ({ ...p, markingSchemeId: e.target.value }))}>
-            <option value="">{t("schemeLater")}</option>
-            {schemes.map((s) => (
-              <option key={s.id} value={s.id}>{locale === "ta" && s.nameTa ? s.nameTa : s.name}</option>
-            ))}
-          </Select>
-        </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("winnerPlaces")} htmlFor="comp-places" required hint={t("winnerPlacesHint")} error={fe(errors.winnerPlaces)}>
-            <Input id="comp-places" type="number" inputMode="numeric" min={1} max={10} className="nums h-11" value={v.winnerPlaces} onChange={num("winnerPlaces")} required />
+        {/* A new event only needs its name; the scheme is normally picked when its rounds are planned. */}
+        {competition && (
+          <Field label={t("scheme")} htmlFor="comp-scheme" hint={t("schemeHint")} error={fe(errors.markingSchemeId)}>
+            <Select id="comp-scheme" className="h-11" value={v.markingSchemeId} onChange={(e) => setV((p) => ({ ...p, markingSchemeId: e.target.value }))}>
+              <option value="">{t("schemeLater")}</option>
+              {schemes.map((s) => (
+                <option key={s.id} value={s.id}>{locale === "ta" && s.nameTa ? s.nameTa : s.name}</option>
+              ))}
+            </Select>
           </Field>
-          <Field label={t("defaultJudges")} htmlFor="comp-judges" required hint={t("defaultJudgesHint")} error={fe(errors.defaultJudges)}>
-            <Input id="comp-judges" type="number" inputMode="numeric" min={1} max={15} className="nums h-11" value={v.defaultJudges} onChange={num("defaultJudges")} required />
-          </Field>
-        </div>
+        )}
       </form>
     </Dialog>
   );

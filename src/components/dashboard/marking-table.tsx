@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 import { formatClock, useL } from "./hooks";
 import type { MarkingRow } from "@/lib/api/dashboard-types";
 
-/** Dots + count: one dot per expected judge, filled when that sheet is submitted. */
+/** Dots + count: one dot per assigned judge, filled when that sheet is submitted. */
 function JudgesCell({ row }: { row: MarkingRow }) {
   const t = useTranslations("dashboard.marking");
-  const expected = Math.max(row.judgesExpected, row.judgesAssigned);
-  const short = row.judgesAssigned < row.judgesExpected;
+  const expected = row.judgesAssigned;
+  const short = row.judgesAssigned === 0;
   return (
     <span className="inline-flex items-center gap-2">
       <span className="flex gap-1" aria-hidden>

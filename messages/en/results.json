@@ -60,7 +60,11 @@
     "unpublish": "Unpublish",
     "revoke": "Revoke approval",
     "adminOnly": "Only an admin can approve, publish or revoke winners.",
-    "needsLock": "Next: the round must be locked before winners can be approved."
+    "needsLock": "Next: the round must be locked before winners can be approved.",
+    "placesLabel": "Winner places",
+    "fewerPlaces": "One place fewer",
+    "morePlaces": "One place more",
+    "placesSaved": "Winner places updated."
   },
   "approve": {
     "title": "Approve these winners?",
@@ -68,7 +72,9 @@
     "bodyTie": "{winners} awards will be created for {places} places because of ties. You can revoke approval until certificates are printed.",
     "done": "Winners approved"
   },
-  "publish": { "done": "Results published" },
+  "publish": {
+    "done": "Results published"
+  },
   "unpublish": {
     "title": "Unpublish these results?",
     "body": "They disappear from the public board. Approval stays in place.",
@@ -95,6 +101,7 @@
     "NEEDS_REVIEW": "Marks changed. Re-approve the winners before publishing.",
     "NOT_PUBLISHED": "These results are not published.",
     "NOT_FOUND": "Not found. Refresh the page and try again.",
-    "PRINTED": "Winner certificates have already been printed."
+    "PRINTED": "Winner certificates have already been printed.",
+    "PLACES_LOCKED": "Winners are already approved, so the number of places cannot change."
   }
 }

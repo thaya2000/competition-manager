@@ -78,7 +78,12 @@
     "clear": "Remove plan",
     "clearConfirm": "Remove all rounds for this event?",
     "cleared": "Plan removed",
-    "next": "Seat the rounds: rooms, times and seat order"
+    "next": "Seat the rounds: rooms, times and seat order",
+    "scheme": "Marking scheme",
+    "schemeHint": "The score sheet judges will use.",
+    "schemePick": "Choose a scheme",
+    "noSchemes": "This edition has no marking schemes yet.",
+    "createScheme": "Create one"
   },
   "advancement": {
     "title": "Advancement",

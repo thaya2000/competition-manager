@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Megaphone, PartyPopper, Trophy, Undo2 } from "lucide-react";
+import { AlertTriangle, Megaphone, Minus, PartyPopper, Plus, Trophy, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { MedalBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { approveWinners, publishResults, revokeApproval, unpublishResults } from "@/lib/api/results";
+import { approveWinners, publishResults, setWinnerPlaces, revokeApproval, unpublishResults } from "@/lib/api/results";
 
 type Result = { ok: boolean; error?: string; detail?: string };
 
@@ -42,7 +42,7 @@ export function ApprovalPanel({
   for (const w of winners) byPlace.set(w.place, [...(byPlace.get(w.place) ?? []), w]);
 
   const errText = (r: Result) => {
-    const known = ["NOT_LOCKED", "NOT_FINAL", "NO_WINNERS", "NOT_APPROVED", "NEEDS_REVIEW", "NOT_PUBLISHED", "NOT_FOUND", "PRINTED"];
+    const known = ["NOT_LOCKED", "NOT_FINAL", "NO_WINNERS", "NOT_APPROVED", "NEEDS_REVIEW", "NOT_PUBLISHED", "NOT_FOUND", "PRINTED", "PLACES_LOCKED"];
     return known.includes(r.error ?? "") ? t(`errors.${r.error}`) : t("errors.UNKNOWN");
   };
   const call = async (fn: () => Promise<Result>): Promise<Result | null> => {
@@ -61,6 +61,8 @@ export function ApprovalPanel({
         else { if (r) toast.error(errText(r)); reject(new Error("failed")); }
       });
     });
+
+  const setPlaces = (n: number) => void act(() => setWinnerPlaces({ roundId, winnerPlaces: n }), t("panel.placesSaved")).catch(() => undefined);
 
   const celebrate = async () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -85,7 +87,16 @@ export function ApprovalPanel({
           <span className="flex size-10 items-center justify-center rounded-full bg-accent text-white"><Trophy className="size-5" aria-hidden /></span>
           <div>
             <h3 id={`win-${roundId}`} className="text-lg font-semibold">{approved ? t("panel.approvedTitle") : t("panel.proposedTitle")}</h3>
-            <p className="text-sm text-muted">{t("panel.places", { count: winnerPlaces })}</p>
+            {canApprove && !approved ? (
+              <div className="mt-1 flex items-center gap-2 text-sm">
+                <span className="text-muted">{t("panel.placesLabel")}</span>
+                <Button size="icon" variant="secondary" className="size-11 rounded-full" disabled={busy || winnerPlaces <= 1} aria-label={t("panel.fewerPlaces")} onClick={() => setPlaces(winnerPlaces - 1)}><Minus /></Button>
+                <span className="nums w-6 text-center text-lg font-semibold" aria-live="polite">{winnerPlaces}</span>
+                <Button size="icon" variant="secondary" className="size-11 rounded-full" disabled={busy || winnerPlaces >= 10} aria-label={t("panel.morePlaces")} onClick={() => setPlaces(winnerPlaces + 1)}><Plus /></Button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted">{t("panel.places", { count: winnerPlaces })}</p>
+            )}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">

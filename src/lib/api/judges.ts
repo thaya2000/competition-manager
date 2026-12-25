@@ -24,7 +24,7 @@ export type JudgeView = {
   submitted: number;
   code: { state: CodeState; validFrom: string | null; validUntil: string | null; lastUsedAt: string | null };
 };
-export type RoundJudgeSetup = JudgeRoundRef & { defaultJudges: number; judgeCount: number; submittedSheets: number };
+export type RoundJudgeSetup = JudgeRoundRef & { judgeCount: number; submittedSheets: number };
 
 export type JudgeCard = { id: string; name: string; title: string | null; assignments: { slot: number; round: JudgeRoundRef }[] };
 

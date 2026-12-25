@@ -33,6 +33,8 @@ export type PlannerRound = {
   participationIds: string[];
 };
 export type PlannerData = {
+  schemeId: string | null;
+  schemes: { id: string; name: string }[];
   competition: {
     id: string;
     code: string;

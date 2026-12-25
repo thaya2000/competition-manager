@@ -201,6 +201,7 @@ struct Plan {
     heats: Vec<Vec<String>>,
     reason: Option<String>,
     options: Option<Value>,
+    scheme_id: Option<String>,
 }
 
 fn parse_plan(b: &Value) -> Option<Plan> {
@@ -228,7 +229,7 @@ fn parse_plan(b: &Value) -> Option<Plan> {
         Some(v) if v.is_object() => Some(v.clone()),
         _ => return None,
     };
-    Some(Plan { competition_id, format, advance_per_heat, heat_advance, heats, reason: opt_reason(b).ok()?, options })
+    Some(Plan { competition_id, format, advance_per_heat, heat_advance, heats, reason: opt_reason(b).ok()?, options, scheme_id: str_id(b, "markingSchemeId").map(String::from) })
 }
 
 async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<Value>) -> Result<Response, ApiError> {
@@ -244,7 +245,7 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
 
     let mut tx = s.db.begin().await?;
     let Some(comp) = load_comp(&mut tx, &d.competition_id).await? else { return Ok(not_found()) };
-    if !comp.has_scheme {
+    if !comp.has_scheme && d.scheme_id.is_none() {
         return Ok(conflict("noScheme"));
     }
     let rounds = rounds_of(&mut tx, &d.competition_id).await?;
@@ -275,6 +276,18 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
         .iter()
         .map(|r| json!({ "stage": r.stage, "label": r.label, "status": r.status, "seats": r.seats, "advanceCount": r.advance_count }))
         .collect();
+
+    if let Some(scheme) = &d.scheme_id {
+        let changed = sqlx::query(r#"UPDATE "Competition" SET "markingSchemeId" = $2 WHERE id = $1 AND EXISTS (SELECT 1 FROM "MarkingScheme" WHERE id = $2 AND "editionId" = $3)"#)
+            .bind(&d.competition_id)
+            .bind(scheme)
+            .bind(&comp.edition_id)
+            .execute(&mut *tx)
+            .await?;
+        if changed.rows_affected() == 0 {
+            return Ok(invalid());
+        }
+    }
 
     // The final is derived from heat results, so a re-plan always discards it.
     sqlx::query(r#"DELETE FROM "Round" WHERE "competitionId" = $1 AND (stage::text = 'FINAL' OR sequence > $2)"#)
@@ -578,7 +591,7 @@ async fn planner_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
     let Some(id) = q.get("competitionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let Some(c) = sqlx::query(
-        r#"SELECT c.id, c.code, c.name, c."nameTa", c.format::text AS format, c."advancePerHeat",
+        r#"SELECT c.id, c.code, c.name, c."nameTa", c.format::text AS format, c."advancePerHeat", c."markingSchemeId",
                   a.id AS cat_id, a.name AS cat_name, a."nameTa" AS cat_ta, a."editionId", e."formatThreshold"
            FROM "Competition" c JOIN "AgeCategory" a ON a.id = c."ageCategoryId" JOIN "Edition" e ON e.id = a."editionId" WHERE c.id = $1"#,
     )
@@ -627,7 +640,12 @@ async fn planner_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
     })
     .collect();
 
+    let schemes: Vec<(String, String, Option<String>)> =
+        sqlx::query_as(r#"SELECT id, name, "nameTa" FROM "MarkingScheme" WHERE "editionId" = $1 ORDER BY name"#).bind(&edition_id).fetch_all(&s.db).await?;
+
     Ok(Json(json!({
+        "schemeId": c.get::<Option<String>, _>("markingSchemeId"),
+        "schemes": schemes.into_iter().map(|(id, name, ta)| json!({ "id": id, "name": localized(locale, name, ta) })).collect::<Vec<_>>(),
         "competition": {
             "id": c.get::<String, _>("id"), "code": c.get::<String, _>("code"),
             "name": localized(locale, c.get("name"), c.get("nameTa")),

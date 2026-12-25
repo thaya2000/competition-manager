@@ -74,7 +74,7 @@
     "doneHint": "Closing this window hides the code for good."
   },
   "rounds": {
-    "judgeCount": "{count} of {target} judges",
+    "judgeCount": "{count} judges",
     "noJudges": "No judges assigned",
     "mark": "Marking",
     "toPaperTitle": "Switch {round} to paper?",

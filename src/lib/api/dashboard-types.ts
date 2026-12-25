@@ -19,7 +19,6 @@ export type MarkingRow = {
   room: string | null;
   scheduledAt: string | null;
   judgesAssigned: number;
-  judgesExpected: number;
   submitted: number;
   seats: number;
 };

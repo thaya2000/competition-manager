@@ -6,6 +6,7 @@ export type SeatingResult<T = object> = ({ ok: true } & T) | Failure;
 
 export type PlanInput = {
   competitionId: string;
+  markingSchemeId?: string;
   format: Format;
   advancePerHeat: number | null;
   /** per-heat override, aligned with `heats`; null = use advancePerHeat */

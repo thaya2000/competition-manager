@@ -61,7 +61,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <p className={cn("nums text-sm", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
-                    {r.judgeCount === 0 ? t("rounds.noJudges") : t("rounds.judgeCount", { count: r.judgeCount, target: r.defaultJudges })}
+                    {r.judgeCount === 0 ? t("rounds.noJudges") : t("rounds.judgeCount", { count: r.judgeCount })}
                     {r.submittedSheets > 0 ? `, ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
                   </p>
                   <div role="radiogroup" aria-label={t("rounds.mark")} className="inline-flex rounded-[10px] border border-border bg-card p-0.5">

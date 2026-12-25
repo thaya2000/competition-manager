@@ -268,11 +268,6 @@
     "nameTa": "Name (Tamil)",
     "scheme": "Marking scheme",
     "schemeLabel": "Scheme",
-    "winnerPlaces": "Winner places",
-    "winnerPlacesHint": "How many places get a winner certificate.",
-    "defaultJudges": "Default judges",
-    "defaultJudgesHint": "Judges per round unless changed later.",
-    "judgesShort": "Judges",
     "participants": "Entered",
     "format": {
       "SINGLE": "Single round",

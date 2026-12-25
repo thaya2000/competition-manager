@@ -96,7 +96,7 @@ struct PrintRound {
     room: Option<String>,
     scheduled: Option<NaiveDateTime>,
     criteria: Vec<(String, String, f64)>,
-    /// assigned judges, or blank slots (name None) from the competition default
+    /// assigned judges, or one blank sheet (name None) when nobody is assigned yet
     judges: Vec<(i32, Option<String>)>,
     seats: Vec<Seat>,
 }
@@ -105,7 +105,7 @@ struct PrintRound {
 async fn rounds(c: &mut PgConnection, edition: &str, scope: &str, id: &str, locale: &str) -> Result<(Vec<PrintRound>, usize), sqlx::Error> {
     let rows = sqlx::query(
         r#"SELECT r.id, r.stage::text AS stage, r.sequence, r."scheduledAt", COALESCE(r."schemeOverrideId", k."markingSchemeId") AS scheme,
-                  m.name AS room, m.building, k.name, k."nameTa", k."defaultJudges", a.name AS category, a."nameTa" AS category_ta
+                  m.name AS room, m.building, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta
            FROM "Round" r JOIN "Competition" k ON k.id = r."competitionId" JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
            LEFT JOIN "Room" m ON m.id = r."roomId"
            WHERE a."editionId" = $1 AND ($2 = 'all' OR ($2 = 'round' AND r.id = $3) OR ($2 = 'competition' AND k.id = $3) OR ($2 = 'category' AND a.id = $3))
@@ -146,7 +146,7 @@ async fn rounds(c: &mut PgConnection, edition: &str, scope: &str, id: &str, loca
                 .fetch_all(&mut *c)
                 .await?;
         let judges = if assigned.is_empty() {
-            (1..=r.get::<i32, _>("defaultJudges").max(1)).map(|i| (i, None)).collect()
+            vec![(1, None)]
         } else {
             assigned
                 .into_iter()

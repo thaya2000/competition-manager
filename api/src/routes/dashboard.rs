@@ -187,7 +187,6 @@ struct RoundInfo {
     name_ta: Option<String>,
     category: String,
     category_ta: Option<String>,
-    judges_expected: i32,
     room: Option<String>,
     capacity: i32,
     judges: i64,
@@ -199,7 +198,7 @@ async fn rounds_of(c: &mut PgConnection, edition: &str) -> Result<Vec<RoundInfo>
     let rows = sqlx::query(
         r#"SELECT r.id, r."competitionId", r.stage::text AS stage, r.sequence, r.status::text AS status, r."scheduledAt",
                   COALESCE(r."advanceCount", k."advancePerHeat", 0)::int8 AS advance, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta,
-                  k."defaultJudges", m.name AS room, COALESCE(m.capacity, 0) AS capacity,
+                  m.name AS room, COALESCE(m.capacity, 0) AS capacity,
                   (SELECT COUNT(*) FROM "JudgeAssignment" j WHERE j."roundId" = r.id) AS judges,
                   (SELECT COUNT(*) FROM "RoundSeat" s WHERE s."roundId" = r.id) AS seats,
                   (SELECT COUNT(*) FROM "MarkSheet" t WHERE t."roundId" = r.id AND t.status::text = 'SUBMITTED') AS submitted
@@ -223,7 +222,6 @@ async fn rounds_of(c: &mut PgConnection, edition: &str) -> Result<Vec<RoundInfo>
             name_ta: r.get("nameTa"),
             category: r.get("category"),
             category_ta: r.get("category_ta"),
-            judges_expected: r.get("defaultJudges"),
             room: r.get("room"),
             capacity: r.get("capacity"),
             judges: r.get("judges"),
@@ -331,7 +329,6 @@ async fn dashboard(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Qu
             v["room"] = json!(r.room);
             v["scheduledAt"] = json!(r.scheduled_at.map(iso));
             v["judgesAssigned"] = json!(r.judges);
-            v["judgesExpected"] = json!(r.judges_expected);
             v["submitted"] = json!(r.submitted);
             v["seats"] = json!(r.seats);
             v
@@ -350,8 +347,8 @@ async fn dashboard(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Qu
         "/competition/judges",
         rounds
             .iter()
-            .filter(|r| matches!(r.status.as_str(), "SEATED" | "MARKING") && r.judges < i64::from(r.judges_expected))
-            .map(|r| item(&r.id, round_name(r), json!({ "assigned": r.judges, "expected": r.judges_expected })))
+            .filter(|r| matches!(r.status.as_str(), "SEATED" | "MARKING") && r.judges == 0)
+            .map(|r| item(&r.id, round_name(r), json!({ "assigned": r.judges })))
             .collect(),
     );
     alert(

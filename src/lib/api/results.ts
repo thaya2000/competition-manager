@@ -56,6 +56,7 @@ type Result = { ok: boolean; error?: string; detail?: string };
 const post = (action: string, body: unknown): Promise<Result> => apiPost(`/api/results/${action}`, body);
 
 export const approveWinners = (input: { roundId: string }) => post("approve-winners", input);
+export const setWinnerPlaces = (input: { roundId: string; winnerPlaces: number }) => post("set-winner-places", input);
 export const publishResults = (input: { roundId: string }) => post("publish-results", input);
 export const unpublishResults = (input: { roundId: string }) => post("unpublish-results", input);
 export const revokeApproval = (input: { roundId: string; reason: string; acknowledgePrinted?: boolean }) => post("revoke-approval", input);

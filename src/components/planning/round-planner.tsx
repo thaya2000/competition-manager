@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   DndContext,
   DragOverlay,
@@ -38,6 +39,8 @@ export function RoundPlanner(props: {
   initialHeats: string[][];
   initialHeatAdvance: (number | null)[];
   lock: PlanLock;
+  initialScheme: string | null;
+  schemes: { id: string; name: string }[];
 }) {
   const { competitionId, participants, threshold, lock } = props;
   const t = useTranslations("planning");
@@ -56,6 +59,7 @@ export function RoundPlanner(props: {
   const [seed, setSeed] = useState(1);
   const [spread, setSpread] = useState(true);
   const [reason, setReason] = useState("");
+  const [scheme, setScheme] = useState(props.initialScheme ?? "");
 
   const generate = (f: Format, o: { order?: Order; seed?: number; spread?: boolean } = {}): string[][] => {
     const list = participants.map((p) => ({ id: p.id, indexNumber: p.indexNumber, indexSeq: p.indexSeq, school: p.school }));
@@ -122,6 +126,7 @@ export function RoundPlanner(props: {
       () =>
         savePlan({
           competitionId,
+          markingSchemeId: scheme || undefined,
           format,
           advancePerHeat: format === "HEATS_FINAL" ? advance : null,
           heatAdvance: format === "HEATS_FINAL" ? heatAdvance.concat(heats.map(() => null)).slice(0, heats.length) : undefined,
@@ -159,6 +164,15 @@ export function RoundPlanner(props: {
       <fieldset disabled={readOnly || pending} className="min-w-0 rounded-[12px] border border-border bg-card p-4 shadow-sm sm:p-5">
         <legend className="sr-only">{t("planner.settings")}</legend>
         <div className="space-y-4">
+          <div className="max-w-md">
+            <Field label={t("planner.scheme")} htmlFor="plan-scheme" required hint={t("planner.schemeHint")}>
+              <Select id="plan-scheme" className="h-11" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
+                <option value="" disabled>{t("planner.schemePick")}</option>
+                {props.schemes.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </Select>
+            </Field>
+            {props.schemes.length === 0 && <p className="mt-1.5 text-sm text-warning">{t("planner.noSchemes")} <Link href="/setup/schemes" className="font-semibold underline">{t("planner.createScheme")}</Link></p>}
+          </div>
           <div>
             <p id="fmt-label" className="mb-1.5 text-sm font-medium">{t("planner.format")}</p>
             <div role="radiogroup" aria-labelledby="fmt-label" className="grid max-w-md grid-cols-2 gap-1 rounded-[10px] bg-background p-1">

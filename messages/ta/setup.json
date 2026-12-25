@@ -268,11 +268,6 @@
     "nameTa": "பெயர் (தமிழ்)",
     "scheme": "மதிப்பெண் திட்டம்",
     "schemeLabel": "திட்டம்",
-    "winnerPlaces": "வெற்றி இடங்கள்",
-    "winnerPlacesHint": "எத்தனை இடங்களுக்கு வெற்றிச் சான்றிதழ் கிடைக்கும்.",
-    "defaultJudges": "இயல்பு நடுவர்கள்",
-    "defaultJudgesHint": "பின்னர் மாற்றாவிட்டால் ஒரு சுற்றுக்கான நடுவர்கள்.",
-    "judgesShort": "நடுவர்கள்",
     "participants": "பதிவு",
     "format": {
       "SINGLE": "ஒரே சுற்று",

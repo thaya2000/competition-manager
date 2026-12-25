@@ -251,7 +251,12 @@
     "ageNeedsTo": "Fill “To”, or choose Single age.",
     "colName": "Name",
     "colEvents": "Events",
-    "noAge": "Not set"
+    "noAge": "Not set",
+    "pages": "Pages",
+    "showing": "{from} to {to} of {total}",
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageNumber": "Page {page}"
   },
   "competitions": {
     "add": "Add event",

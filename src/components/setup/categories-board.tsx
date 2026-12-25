@@ -8,11 +8,12 @@ import { useTranslations } from "next-intl";
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronRight, GripVertical, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, GripVertical, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { deleteCategory, reorderCategories } from "@/lib/api/setup";
 import type { CategoryNode } from "@/lib/api/setup-types";
+import { pageOf } from "@/domain/pages";
 import { parseAge } from "@/domain/age-range";
 import { useAgeLabel } from "./age-field";
 import { CategoryDialog } from "./category-dialogs";
@@ -20,6 +21,9 @@ import { ConfirmDelete } from "./confirm-delete";
 import { useRun } from "./use-run";
 
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
+
+const PAGE_SIZE = 10;
+const PAGE_BTN = "press nums inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-sm font-semibold text-primary shadow-sm disabled:opacity-40 [@media(hover:hover)]:hover:bg-primary-soft";
 
 // One grid for the heading and every row, so the columns line up. On phones the age and event count sit under the name.
 const COLS = "grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center sm:grid-cols-[2.75rem_5rem_minmax(0,1fr)_11rem_8rem_6rem] lg:grid-cols-[3rem_7rem_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_7rem]";
@@ -86,6 +90,7 @@ export function CategoriesBoard({
   const t = useTranslations("setup.categories");
   const router = useRouter();
   const { run, pending } = useRun();
+  const [page, setPage] = useState(1);
   const [order, setOrder] = useState<string[] | null>(null);
   const [seen, setSeen] = useState(categories);
   const [catDialog, setCatDialog] = useState<{ cat: CategoryNode } | null>(null);
@@ -104,6 +109,8 @@ export function CategoriesBoard({
   );
 
   const ordered = order ? order.map((id) => categories.find((c) => c.id === id)).filter((c): c is CategoryNode => !!c) : categories;
+
+  const view = pageOf(ordered, page, PAGE_SIZE);
 
   function onDragEnd(e: DragEndEvent) {
     if (!e.over || e.active.id === e.over.id) return;
@@ -147,14 +154,27 @@ export function CategoriesBoard({
           <span role="columnheader" />
         </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={ordered.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={view.rows.map((c) => c.id)} strategy={verticalListSortingStrategy}>
             <ul role="rowgroup">
-              {ordered.map((c) => (
+              {view.rows.map((c) => (
                 <SortableCategory key={c.id} cat={c} locale={locale} onEdit={() => setCatDialog({ cat: c })} onDelete={() => setDelCat(c)} />
               ))}
             </ul>
           </SortableContext>
         </DndContext>
+        {view.pages > 1 && (
+          <nav aria-label={t("pages")} className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-[color-mix(in_oklab,var(--primary)_5%,var(--card))] px-4 py-3">
+            <p className="nums text-sm text-muted">{t("showing", { from: view.from, to: view.to, total: view.total })}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button type="button" className={PAGE_BTN} disabled={view.page === 1} onClick={() => setPage(view.page - 1)} aria-label={t("prevPage")}><ChevronLeft className="size-4" aria-hidden /></button>
+              {Array.from({ length: view.pages }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" onClick={() => setPage(n)} aria-label={t("pageNumber", { page: n })} aria-current={n === view.page ? "page" : undefined}
+                  className={n === view.page ? `${PAGE_BTN} !border-transparent !bg-primary !text-primary-fg !shadow-[var(--shadow-md)]` : PAGE_BTN}>{n}</button>
+              ))}
+              <button type="button" className={PAGE_BTN} disabled={view.page === view.pages} onClick={() => setPage(view.page + 1)} aria-label={t("nextPage")}><ChevronRight className="size-4" aria-hidden /></button>
+            </div>
+          </nav>
+        )}
       </div>
       <p className="text-xs text-muted">{t("dragHint")}</p>
 
@@ -165,7 +185,7 @@ export function CategoriesBoard({
           onOpenChange={() => { setCatDialog(null); onAdding(false); }}
           editionId={editionId}
           category={catDialog?.cat}
-          onSaved={() => router.refresh()}
+          onSaved={() => { if (!catDialog) setPage(Number.MAX_SAFE_INTEGER); router.refresh(); }}
         />
       )}
       <ConfirmDelete

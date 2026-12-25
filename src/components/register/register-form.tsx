@@ -9,7 +9,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, CheckCircle2, Info, Printer, RotateCcw, Save, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Textarea } from "@/components/ui/input";
+import { Field, Input } from "@/components/ui/input";
+import { InfoHint } from "@/components/ui/info-hint";
 import { cn } from "@/lib/utils";
 import { localized } from "@/lib/i18n/localized";
 import {
@@ -54,13 +55,14 @@ function fromPerson(p: PersonMatch, locale: string): Form {
 }
 
 
-function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[16px] border border-border bg-card p-4 shadow-sm sm:p-6" aria-labelledby={`sec-${n}`}>
-      <h2 id={`sec-${n}`} className="mb-4 flex items-center gap-2.5 text-lg font-semibold">
-        <span className="nums flex size-7 items-center justify-center rounded-full bg-primary-soft text-sm text-primary">{n}</span>
-        {title}
-      </h2>
+    <section className="min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm" aria-labelledby={`sec-${n}`}>
+      <div className="flex items-center gap-2">
+        <span className="nums flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{n}</span>
+        <h2 id={`sec-${n}`} className="text-base font-semibold">{title}</h2>
+        {hint && <InfoHint>{hint}</InfoHint>}
+      </div>
       {children}
     </section>
   );
@@ -229,13 +231,12 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); submit(true); }
       }}
-      className="space-y-5"
+      className="grid gap-3 xl:grid-cols-2"
     >
-      <Section n={1} title={t("sections.find")}>
+      <Section n={1} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
         <PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />
-        <p className="mt-2 text-xs text-muted">{t("find.hint")}</p>
         {person && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-2">
             <p className="text-sm">
               <span className="font-medium">{person.firstName} {person.lastName}</span>{" "}
               <span className="nums text-muted">{person.personCode}</span>
@@ -245,7 +246,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           </div>
         )}
         {person?.registered && (
-          <div role="alert" className="mt-4 rounded-[12px] border border-info/40 bg-info-soft p-4 text-sm">
+          <div role="alert" className="rounded-[12px] border border-info/40 bg-info-soft p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-info"><Info className="size-4" aria-hidden /> {t("find.alreadyTitle")}</p>
             <p className="mt-1 text-muted">{t("find.alreadyBody", { index: person.registered.indexNumber })}</p>
             <Link href={`/registration/slip?id=${person.registered.entryId}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary">
@@ -253,10 +254,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
             </Link>
           </div>
         )}
-      </Section>
-
-      <Section n={2} title={person ? t("sections.details") : t("sections.newDetails")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
           <Field label={t("fields.firstName")} htmlFor="f-firstName" required error={errors.firstName}>
             <Input ref={firstNameRef} id="f-firstName" className="text-base" autoComplete="off" aria-describedby="f-firstName-error" aria-invalid={!!errors.firstName} value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
           </Field>
@@ -283,49 +281,31 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           </Field>
           <div className="sm:col-span-2">
             <Field label={t("fields.address")} htmlFor="f-address" hint={t("fields.optional")}>
-              <Textarea id="f-address" className="min-h-16 text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
+              <Input id="f-address" className="text-base" value={form.address} onChange={(e) => set("address", e.target.value)} />
             </Field>
           </div>
         </div>
         {!person && (
-          <div className="mt-4">
+          <div>
             <DuplicateCallout exact={canCheckDups ? dups.exact : []} likely={canCheckDups ? dups.likely : []} onUse={useExisting} />
           </div>
         )}
       </Section>
 
-      <Section n={3} title={t("sections.thisYear")}>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <Section n={2} title={t("sections.thisYear")}>
+        <div className="grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
             <Input id="f-school" list="school-options" autoComplete="off" className="text-base" aria-describedby="f-school-error" aria-invalid={!!errors.school} value={form.school} onChange={(e) => set("school", e.target.value)} />
             <datalist id="school-options">{(form.school.trim() ? schools : []).map((s) => <option key={s} value={s} />)}</datalist>
           </Field>
           <Field label={t("fields.grade")} htmlFor="f-grade" required error={errors.grade} hint={suggested && form.grade !== suggested ? t("fields.gradeSuggested", { grade: suggested }) : undefined}>
-            <Input id="f-grade" className="text-base" autoComplete="off" aria-describedby="f-grade-error" aria-invalid={!!errors.grade} value={form.grade} onChange={(e) => set("grade", e.target.value)} />
+            <Input id="f-grade" list="grade-options" className="text-base" autoComplete="off" aria-describedby="f-grade-error" aria-invalid={!!errors.grade} value={form.grade} onChange={(e) => set("grade", e.target.value)} />
+            <datalist id="grade-options">{GRADE_OPTIONS.map((g) => <option key={g} value={g}>{gradeLabel(g)}</option>)}</datalist>
           </Field>
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t("fields.grade")}>
-          {GRADE_OPTIONS.map((g) => {
-            const on = form.grade.trim().toLowerCase() === g.toLowerCase();
-            return (
-              <button
-                key={g} type="button" aria-pressed={on} onClick={() => set("grade", g)}
-                className={cn(
-                  "press nums min-h-11 min-w-11 rounded-full border px-3.5 text-sm",
-                  on ? "border-primary bg-primary text-primary-fg" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft",
-                  !on && g === suggested && "border-primary text-primary",
-                )}
-              >
-                {gradeLabel(g)}
-                {!on && g === suggested && <span className="sr-only"> ({t("fields.suggested")})</span>}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-6">
+        <div>
           <p id="cat-label" className="mb-1.5 text-sm font-medium">{t("fields.category")}</p>
-          <div id="f-categoryId" role="radiogroup" aria-labelledby="cat-label" aria-describedby="f-categoryId-error" className="flex flex-wrap gap-1.5 rounded-[12px] bg-primary-soft p-1.5">
+          <div id="f-categoryId" role="radiogroup" aria-labelledby="cat-label" aria-describedby="f-categoryId-error" className="flex flex-wrap gap-1 rounded-[12px] bg-primary-soft p-1">
             {categories.map((c) => {
               const on = c.id === form.categoryId;
               return (
@@ -333,11 +313,11 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
                   key={c.id} type="button" role="radio" aria-checked={on}
                   onClick={() => { if (!on) { set("categoryId", c.id); set("competitionIds", []); } }}
                   className={cn(
-                    "press min-h-11 flex-1 rounded-[8px] px-4 text-sm font-medium",
+                    "press min-h-11 flex-1 whitespace-nowrap rounded-[8px] px-2.5 text-sm font-medium",
                     on ? "bg-card text-primary shadow-sm" : "text-muted [@media(hover:hover)]:hover:text-foreground",
                   )}
                 >
-                  <span className="nums mr-1.5 text-xs">{c.code}</span>{catName(c)}
+                  {catName(c)}
                 </button>
               );
             })}
@@ -345,21 +325,21 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           {errors.categoryId && <p id="f-categoryId-error" role="alert" className="mt-1 text-xs text-danger">{errors.categoryId}</p>}
         </div>
 
-        <div className="mt-6" id="f-competitionIds" tabIndex={-1}>
+        <div id="f-competitionIds" tabIndex={-1}>
           <p className="mb-1.5 text-sm font-medium">{t("fields.competitions")}</p>
           {!category ? (
-            <p className="rounded-[12px] border border-dashed border-border p-4 text-sm text-muted">{t("fields.pickCategoryFirst")}</p>
+            <p className="flex min-h-11 items-center rounded-[10px] border border-dashed border-border px-3 text-sm text-muted">{t("fields.pickCategoryFirst")}</p>
           ) : category.competitions.length === 0 ? (
             <p className="rounded-[12px] border border-dashed border-border p-4 text-sm text-muted">{t("fields.noCompetitions")}</p>
           ) : (
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {category.competitions.map((c) => {
                 const on = form.competitionIds.includes(c.id);
                 return (
                   <button
                     key={c.id} type="button" role="checkbox" aria-checked={on} onClick={() => toggleCompetition(c.id)}
                     className={cn(
-                      "press flex min-h-14 items-center gap-3 rounded-[12px] border px-4 py-2 text-left",
+                      "press flex min-h-11 items-center gap-2 rounded-[10px] border px-3 py-1.5 text-left",
                       on ? "border-primary bg-primary-soft" : "border-border bg-card [@media(hover:hover)]:hover:border-primary/50",
                     )}
                   >
@@ -375,8 +355,8 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
           {errors.competitionIds && <p role="alert" className="mt-1 text-xs text-danger">{errors.competitionIds}</p>}
         </div>
 
-        <div className="mt-6">
-          <p id="cert-label" className="mb-1.5 text-sm font-medium">{t("fields.certLanguage")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p id="cert-label" className="text-sm font-medium">{t("fields.certLanguage")}</p>
           <div role="radiogroup" aria-labelledby="cert-label" className="inline-flex gap-1 rounded-[12px] bg-primary-soft p-1">
             {(["en", "ta"] as const).map((l) => (
               <button
@@ -391,14 +371,14 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
         </div>
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-4 border-t border-border bg-card/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky bottom-0 z-10 col-span-full -mx-4 border-t border-border bg-card/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <p className="mr-auto hidden text-xs text-muted md:block">{t("footer.shortcut")}</p>
-          <Button type="button" variant="secondary" size="lg" disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-12 flex-1 sm:flex-none">
+          <Button type="button" variant="secondary" size="lg" disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
             <UserPlus /> {t("footer.saveAnother")}
           </Button>
-          <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-12 flex-1 sm:flex-none">
+          <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-11 flex-1 sm:flex-none">
             <Save /> {t("footer.save")}
           </Button>
         </div>

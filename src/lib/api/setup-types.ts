@@ -32,7 +32,7 @@ export type CompetitionNode = {
   format: "SINGLE_ROUND" | "HEATS_FINAL" | null;
   winnerPlaces: number;
   defaultJudges: number;
-  markingScheme: { id: string; name: string; nameTa: string | null };
+  markingScheme: { id: string; name: string; nameTa: string | null } | null;
   participants: number;
 };
 

@@ -119,18 +119,19 @@ struct Comp {
     format: Option<String>,
     advance_per_heat: Option<i32>,
     edition_id: String,
+    has_scheme: bool,
 }
 
 /// Locks the competition row so two planners cannot interleave.
 async fn load_comp(c: &mut PgConnection, id: &str) -> Result<Option<Comp>, sqlx::Error> {
     let row = sqlx::query(
-        r#"SELECT c.format::text AS format, c."advancePerHeat", a."editionId" FROM "Competition" c
+        r#"SELECT c.format::text AS format, c."advancePerHeat", c."markingSchemeId" IS NOT NULL AS has_scheme, a."editionId" FROM "Competition" c
            JOIN "AgeCategory" a ON a.id = c."ageCategoryId" WHERE c.id = $1 FOR UPDATE OF c"#,
     )
     .bind(id)
     .fetch_optional(c)
     .await?;
-    Ok(row.map(|r| Comp { format: r.get("format"), advance_per_heat: r.get("advancePerHeat"), edition_id: r.get("editionId") }))
+    Ok(row.map(|r| Comp { format: r.get("format"), advance_per_heat: r.get("advancePerHeat"), edition_id: r.get("editionId"), has_scheme: r.get("has_scheme") }))
 }
 
 struct RoundState {
@@ -243,6 +244,9 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
 
     let mut tx = s.db.begin().await?;
     let Some(comp) = load_comp(&mut tx, &d.competition_id).await? else { return Ok(not_found()) };
+    if !comp.has_scheme {
+        return Ok(conflict("noScheme"));
+    }
     let rounds = rounds_of(&mut tx, &d.competition_id).await?;
     let lock = plan_lock(&rounds);
     if lock == Some("frozen") {

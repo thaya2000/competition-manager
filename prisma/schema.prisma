@@ -163,8 +163,8 @@ model Competition {
   nameTa          String?
   description     String?
   format          CompetitionFormat?
-  markingSchemeId String
-  markingScheme   MarkingScheme      @relation(fields: [markingSchemeId], references: [id])
+  markingSchemeId String?
+  markingScheme   MarkingScheme?     @relation(fields: [markingSchemeId], references: [id], onDelete: Restrict)
   winnerPlaces    Int                @default(3)
   advancePerHeat  Int?
   defaultJudges   Int                @default(3)

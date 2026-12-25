@@ -665,7 +665,7 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
             name: String,
             name_ta: Option<String>,
             description: Option<String>,
-            marking_scheme_id: String,
+            marking_scheme_id: Option<String>,
             winner_places: i32,
             default_judges: i32,
             sort_order: i32,
@@ -681,7 +681,8 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
         .fetch_all(&mut *tx)
         .await?;
         for c in comps {
-            let (Some(cat), Some(scheme)) = (cat_map.get(&c.age_category_id), scheme_map.get(&c.marking_scheme_id)) else { continue };
+            let Some(cat) = cat_map.get(&c.age_category_id) else { continue };
+            let scheme = c.marking_scheme_id.as_ref().and_then(|id| scheme_map.get(id));
             // Format and advancement depend on this year's counts, so they start undecided.
             sqlx::query(
                 r#"INSERT INTO "Competition" (id, "ageCategoryId", code, name, "nameTa", description, "markingSchemeId", "winnerPlaces", "defaultJudges", "sortOrder")
@@ -942,8 +943,8 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
         format: Option<String>,
         winner_places: i32,
         default_judges: i32,
-        scheme_id: String,
-        scheme_name: String,
+        scheme_id: Option<String>,
+        scheme_name: Option<String>,
         scheme_name_ta: Option<String>,
         participants: i64,
     }
@@ -955,7 +956,7 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
                     WHERE p."competitionId" = c.id AND p.withdrawn = false AND e.status = 'REGISTERED') AS participants
            FROM "Competition" c
            JOIN "AgeCategory" a ON a.id = c."ageCategoryId"
-           JOIN "MarkingScheme" m ON m.id = c."markingSchemeId"
+           LEFT JOIN "MarkingScheme" m ON m.id = c."markingSchemeId"
            WHERE a."editionId" = $1 ORDER BY c."sortOrder" ASC, c.code ASC"#,
     )
     .bind(&q.edition_id)
@@ -972,7 +973,7 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
                     json!({
                         "id": c.id, "code": c.code, "name": c.name, "nameTa": c.name_ta, "description": c.description,
                         "format": c.format, "winnerPlaces": c.winner_places, "defaultJudges": c.default_judges,
-                        "markingScheme": { "id": c.scheme_id, "name": c.scheme_name, "nameTa": c.scheme_name_ta },
+                        "markingScheme": c.scheme_id.as_ref().map(|id| json!({ "id": id, "name": c.scheme_name, "nameTa": c.scheme_name_ta })),
                         "participants": c.participants,
                     })
                 })

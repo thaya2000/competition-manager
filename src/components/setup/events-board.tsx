@@ -45,7 +45,7 @@ function CompetitionCard({
           <Button variant="ghost" size="icon" className="size-11 text-danger" onClick={onDelete} aria-label={`${common("delete")}: ${comp.name}`}><Trash2 /></Button>
         </div>
       </div>
-      <p className="text-sm text-muted">{t("schemeLabel")}: <span className="font-medium text-foreground">{name(locale, comp.markingScheme.name, comp.markingScheme.nameTa)}</span></p>
+      <p className="text-sm text-muted">{t("schemeLabel")}: <span className={cn("font-medium", comp.markingScheme ? "text-foreground" : "text-warning")}>{comp.markingScheme ? name(locale, comp.markingScheme.name, comp.markingScheme.nameTa) : t("schemeLater")}</span></p>
       <dl className="grid grid-cols-3 gap-2 text-center">
         {[
           { icon: <Medal className="size-4" aria-hidden />, label: t("winnerPlaces"), value: comp.winnerPlaces },
@@ -126,7 +126,7 @@ export function EventsBoard({
           categoryId={selected.id}
           schemes={schemes}
           locale={locale}
-          competition={dialog.comp ? { ...dialog.comp, markingSchemeId: dialog.comp.markingScheme.id } : undefined}
+          competition={dialog.comp ? { ...dialog.comp, markingSchemeId: dialog.comp.markingScheme?.id ?? "" } : undefined}
           onSaved={() => router.refresh()}
         />
       )}

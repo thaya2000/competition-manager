@@ -13,7 +13,8 @@
     "notFound": "This event no longer exists.",
     "frozen": "Marking has started, so the plan can no longer be changed.",
     "reasonRequired": "Rounds are already seated. Give a reason to change them.",
-    "participantsChanged": "Registrations changed while you were planning. Reload and generate the heats again."
+    "participantsChanged": "Registrations changed while you were planning. Reload and generate the heats again.",
+    "noScheme": "Choose a marking scheme for this event first, under Events."
   },
   "counts": {
     "title": "Counts & planning",

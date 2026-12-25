@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -124,7 +123,7 @@ export function CompetitionDialog({
     name: competition?.name ?? "",
     nameTa: competition?.nameTa ?? "",
     description: competition?.description ?? "",
-    markingSchemeId: competition?.markingSchemeId ?? schemes[0]?.id ?? "",
+    markingSchemeId: competition?.markingSchemeId ?? "",
     winnerPlaces: competition?.winnerPlaces ?? 3,
     defaultJudges: competition?.defaultJudges ?? 3,
   });
@@ -139,7 +138,7 @@ export function CompetitionDialog({
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>{common("cancel")}</Button>
-          <Button type="submit" form="competition-form" loading={pending} disabled={schemes.length === 0}>{common("save")}</Button>
+          <Button type="submit" form="competition-form" loading={pending}>{common("save")}</Button>
         </>
       }
     >
@@ -160,11 +159,6 @@ export function CompetitionDialog({
         }}
       >
         {errors._ && <p role="alert" className="rounded-[8px] bg-danger-soft px-3 py-2 text-sm text-danger">{message(errors._)}</p>}
-        {schemes.length === 0 && (
-          <p className="rounded-[12px] bg-warning-soft px-4 py-3 text-sm text-warning">
-            {t("noSchemes")} <Link href="/setup/schemes" className="font-semibold underline">{t("createScheme")}</Link>
-          </p>
-        )}
         <div className="grid grid-cols-[7rem_1fr] items-start gap-3">
           <Field label={t("code")} htmlFor="comp-code" error={fe(errors.code)}>
             <Input id="comp-code" placeholder={t("codeAuto")} className="h-11 font-mono uppercase placeholder:font-sans placeholder:normal-case" value={v.code} onChange={text("code")} maxLength={12} autoCapitalize="characters" aria-invalid={!!errors.code} aria-describedby={errors.code ? "comp-code-error" : undefined} />
@@ -176,8 +170,9 @@ export function CompetitionDialog({
         <Field label={t("nameTa")} htmlFor="comp-nameTa">
           <Input id="comp-nameTa" lang="ta" className="h-11" value={v.nameTa} onChange={text("nameTa")} maxLength={120} />
         </Field>
-        <Field label={t("scheme")} htmlFor="comp-scheme" required error={fe(errors.markingSchemeId)}>
-          <Select id="comp-scheme" className="h-11" value={v.markingSchemeId} onChange={(e) => setV((p) => ({ ...p, markingSchemeId: e.target.value }))} required>
+        <Field label={t("scheme")} htmlFor="comp-scheme" hint={t("schemeHint")} error={fe(errors.markingSchemeId)}>
+          <Select id="comp-scheme" className="h-11" value={v.markingSchemeId} onChange={(e) => setV((p) => ({ ...p, markingSchemeId: e.target.value }))}>
+            <option value="">{t("schemeLater")}</option>
             {schemes.map((s) => (
               <option key={s.id} value={s.id}>{locale === "ta" && s.nameTa ? s.nameTa : s.name}</option>
             ))}

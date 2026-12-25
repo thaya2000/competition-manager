@@ -28,7 +28,8 @@
     "codeLocked": "This code is in entry numbers already given, so it cannot change.",
     "schemeLocked": "Marks are already entered, so the marking scheme cannot change.",
     "placesLocked": "Winners are approved, so the number of prizes cannot change.",
-    "yearLocked": "Entry numbers are already given, so the year cannot change."
+    "yearLocked": "Entry numbers are already given, so the year cannot change.",
+    "schemeNeeded": "Rounds are already planned with this scheme, so it cannot be removed."
   },
   "edition": {
     "title": "Edition",
@@ -286,15 +287,15 @@
     "deleteDesc": "This cannot be undone.",
     "deleteBlocked": "This event has participants and cannot be deleted.",
     "deleteFailed": "Could not delete the event.",
-    "noSchemes": "This edition has no marking schemes yet.",
-    "createScheme": "Create one first",
     "pageTitle": "Events",
     "pageDescription": "What children compete in, such as Speech or Essay, for {year}.",
     "noCategoryTitle": "Add an age category first",
     "noCategoryDesc": "Events are created inside an age category.",
     "noCategoryAction": "Age categories",
     "pickCategory": "Age category",
-    "codeAuto": "Auto"
+    "codeAuto": "Auto",
+    "schemeLater": "Choose later",
+    "schemeHint": "You can pick it later. It is needed before planning rounds."
   },
   "rooms": {
     "title": "Rooms",

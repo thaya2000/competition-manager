@@ -161,7 +161,8 @@ struct CompetitionIn {
     name: String,
     name_ta: Option<String>,
     description: Option<String>,
-    scheme_id: String,
+    /// None until the organiser picks one.
+    scheme_id: Option<String>,
     winner_places: i32,
     default_judges: i32,
 }
@@ -173,10 +174,11 @@ fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
     let name_ta = opt_text(v, "nameTa", 120, &mut f);
     let description = opt_text(v, "description", 300, &mut f);
     let scheme_id = match v.get("markingSchemeId") {
-        Some(Value::String(s)) if !s.is_empty() => s.clone(),
+        Some(Value::String(s)) if !s.is_empty() => Some(s.clone()),
+        None | Some(Value::Null) | Some(Value::String(_)) => None,
         _ => {
             bad(&mut f, "markingSchemeId", "invalid");
-            String::new()
+            None
         }
     };
     let winner_places = coerce_int(v, "winnerPlaces", 1, 10, &mut f) as i32;
@@ -328,7 +330,7 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let mut tx = s.db.begin().await?;
     let edition_id: Option<String> = sqlx::query_scalar(r#"SELECT "editionId" FROM "AgeCategory" WHERE id=$1"#).bind(&category_id).fetch_optional(&mut *tx).await?;
     let edition_id = edition_id.ok_or(ApiError::NotFound)?;
-    if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
+    if p.scheme_id.is_some() && sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Ok(key_err(StatusCode::NOT_FOUND, "invalidScheme"));
     }
     if p.code.is_empty() {
@@ -361,14 +363,21 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
     )
     .bind(&id).fetch_optional(&mut *tx).await?;
     let (before, category_id, edition_id) = row.ok_or(ApiError::NotFound)?;
-    if sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
+    if p.scheme_id.is_some() && sqlx::query_scalar::<_, String>(r#"SELECT id FROM "MarkingScheme" WHERE id=$1 AND "editionId"=$2"#).bind(&p.scheme_id).bind(&edition_id).fetch_optional(&mut *tx).await?.is_none() {
         return Ok(key_err(StatusCode::NOT_FOUND, "invalidScheme"));
     }
     if p.code.is_empty() {
         p.code = before["code"].as_str().unwrap_or_default().to_string();
     }
     // Marks belong to the scheme they were given on, and approved winners to the number of places.
-    if before["markingSchemeId"].as_str() != Some(p.scheme_id.as_str()) {
+    // Rounds are marked with the scheme, so it cannot be taken away once they exist.
+    if p.scheme_id.is_none() && !before["markingSchemeId"].is_null() {
+        let planned: bool = sqlx::query_scalar(r#"SELECT EXISTS (SELECT 1 FROM "Round" WHERE "competitionId"=$1)"#).bind(&id).fetch_one(&mut *tx).await?;
+        if planned {
+            return Err(ApiError::Conflict("schemeNeeded"));
+        }
+    }
+    if before["markingSchemeId"].as_str() != p.scheme_id.as_deref() {
         let marked: bool = sqlx::query_scalar(concat!(r#"SELECT EXISTS (SELECT 1 FROM "Round" r WHERE r."competitionId"=$1 AND r."schemeOverrideId" IS NULL AND "#, has_marks!(), ")"))
             .bind(&id).fetch_one(&mut *tx).await?;
         if marked {
@@ -728,7 +737,7 @@ mod tests {
         let c = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "s", "winnerPlaces": "3", "defaultJudges": 3 })).unwrap();
         assert_eq!((c.winner_places, c.default_judges, c.code.as_str()), (3, 3, "X"));
         let e = parse_competition(&json!({ "code": "x", "name": "n", "markingSchemeId": "", "winnerPlaces": 11, "defaultJudges": 1.5 })).unwrap_err();
-        for k in ["markingSchemeId", "winnerPlaces", "defaultJudges"] {
+        for k in ["winnerPlaces", "defaultJudges"] {
             assert_eq!(e.get(k).map(String::as_str), Some("invalid"), "{k}");
         }
     }

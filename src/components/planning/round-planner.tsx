@@ -27,7 +27,7 @@ import { ChipView, HeatColumn } from "./heat-board";
 
 type Order = "INDEX" | "SHUFFLE";
 type Mode = "count" | "size";
-const ERROR_KEYS = ["invalid", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged"];
+const ERROR_KEYS = ["invalid", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged", "noScheme"];
 
 export function RoundPlanner(props: {
   competitionId: string;

@@ -267,12 +267,10 @@
     "name": "Name (English)",
     "nameTa": "Name (Tamil)",
     "scheme": "Marking scheme",
-    "schemeLabel": "Scheme",
     "participants": "Entered",
     "format": {
       "SINGLE": "Single round",
-      "HEATS_FINAL": "Heats and final",
-      "undecided": "Format undecided"
+      "HEATS_FINAL": "Heats and final"
     },
     "suggestHeats": "Over {threshold}: suggest heats",
     "emptyTitle": "No events in this category",
@@ -290,7 +288,8 @@
     "pickCategory": "Age category",
     "codeAuto": "Auto",
     "schemeLater": "Choose later",
-    "schemeHint": "You can pick it later. It is needed before planning rounds."
+    "schemeHint": "You can pick it later. It is needed before planning rounds.",
+    "schemeNone": "No scheme yet"
   },
   "rooms": {
     "title": "Rooms",

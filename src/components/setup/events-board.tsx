@@ -9,7 +9,6 @@ import { Layers, Medal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/states";
-import { Pill } from "@/components/status-badge";
 import { deleteCompetition } from "@/lib/api/setup";
 import type { CategoryNode, CompetitionNode } from "@/lib/api/setup-types";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,8 @@ import { useRun } from "./use-run";
 
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
 
-function CompetitionCard({
+/** One event as a slim row: code, name, what is set so far, how many entered. */
+function EventRow({
   comp, locale, threshold, onEdit, onDelete,
 }: {
   comp: CompetitionNode;
@@ -30,35 +30,27 @@ function CompetitionCard({
 }) {
   const t = useTranslations("setup.competitions");
   const common = useTranslations("common");
+  const title = name(locale, comp.name, comp.nameTa);
   const suggestHeats = !comp.format && comp.participants > threshold;
   return (
-    <Card className="flex flex-col gap-4 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-mono text-xs font-semibold text-muted">{comp.code}</p>
-          <h3 className="break-words text-base font-semibold">{name(locale, comp.name, comp.nameTa)}</h3>
-          {locale !== "ta" && comp.nameTa && <p lang="ta" className="break-words text-sm text-muted">{comp.nameTa}</p>}
-          {locale === "ta" && <p className="break-words text-sm text-muted">{comp.name}</p>}
-        </div>
-        <div className="-mr-2 -mt-2 flex shrink-0">
-          <Button variant="ghost" size="icon" className="size-11" onClick={onEdit} aria-label={`${common("edit")}: ${comp.name}`}><Pencil /></Button>
-          <Button variant="ghost" size="icon" className="size-11 text-danger" onClick={onDelete} aria-label={`${common("delete")}: ${comp.name}`}><Trash2 /></Button>
-        </div>
+    <Card className="flex w-full items-center gap-3 py-2 pl-3 pr-1">
+      <span className="grid h-11 w-12 shrink-0 place-items-center rounded-[10px] bg-primary-soft font-mono text-xs font-bold text-primary" title={comp.code}>{comp.code.slice(0, 3)}</span>
+      <div className="min-w-0 flex-1">
+        <h3 className="break-words text-base font-semibold leading-snug">{title}</h3>
+        <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
+          <span className={cn(!comp.markingScheme && "text-warning")}>{comp.markingScheme ? name(locale, comp.markingScheme.name, comp.markingScheme.nameTa) : t("schemeNone")}</span>
+          {comp.format && <span>{t(`format.${comp.format}`)}</span>}
+          {suggestHeats && <span className="font-medium text-warning">{t("suggestHeats", { threshold })}</span>}
+        </p>
       </div>
-      <p className="text-sm text-muted">{t("schemeLabel")}: <span className={cn("font-medium", comp.markingScheme ? "text-foreground" : "text-warning")}>{comp.markingScheme ? name(locale, comp.markingScheme.name, comp.markingScheme.nameTa) : t("schemeLater")}</span></p>
-      <dl className="grid grid-cols-1 gap-2 text-center">
-        {[
-          { icon: <Users className="size-4" aria-hidden />, label: t("participants"), value: comp.participants },
-        ].map((s) => (
-          <div key={s.label} className="rounded-[8px] bg-primary-soft/60 px-2 py-2">
-            <dt className="flex items-center justify-center gap-1 text-xs text-muted">{s.icon}<span>{s.label}</span></dt>
-            <dd className="nums mt-0.5 text-lg font-semibold">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-auto flex flex-wrap items-center gap-2">
-        <Pill tone={comp.format ? "primary" : "neutral"}>{comp.format ? t(`format.${comp.format}`) : t("format.undecided")}</Pill>
-        {suggestHeats && <Pill tone="warning">{t("suggestHeats", { threshold })}</Pill>}
+      <span className="nums flex shrink-0 items-center gap-1.5 text-sm font-semibold" title={t("participants")}>
+        <Users className="size-4 text-muted" aria-hidden />
+        <span className="sr-only">{t("participants")}</span>
+        {comp.participants}
+      </span>
+      <div className="flex shrink-0">
+        <Button variant="ghost" size="icon" className="size-11" onClick={onEdit} aria-label={`${common("edit")}: ${title}`}><Pencil /></Button>
+        <Button variant="ghost" size="icon" className="size-11 text-danger" onClick={onDelete} aria-label={`${common("delete")}: ${title}`}><Trash2 /></Button>
       </div>
     </Card>
   );
@@ -102,13 +94,14 @@ export function EventsBoard({
         <EmptyState icon={<Medal />} title={t("emptyTitle")} description={t("emptyDesc")} actions={<Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>} />
       ) : (
         <>
-          <div className="flex justify-end"><Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button></div>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">{name(locale, selected.name, selected.nameTa)}</h2>
+            <Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>
+          </div>
+          <ul className="grid gap-2 lg:grid-cols-2">
             {selected.competitions.map((comp) => (
               <li key={comp.id} className="flex">
-                <div className="flex-1">
-                  <CompetitionCard comp={comp} locale={locale} threshold={threshold} onEdit={() => setDialog({ comp })} onDelete={() => setRemove(comp)} />
-                </div>
+                <EventRow comp={comp} locale={locale} threshold={threshold} onEdit={() => setDialog({ comp })} onDelete={() => setRemove(comp)} />
               </li>
             ))}
           </ul>

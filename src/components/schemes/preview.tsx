@@ -54,7 +54,7 @@ export function PaperPreview({ criteria, title }: { criteria: PreviewCriterion[]
           {[0, 1, 2].map((r) => (
             <tr key={r}>
               <td className="h-7 border border-[#999]" />
-              <td className="min-w-12 border border-[#999]" />
+              <td className="min-w-10 border border-[#999]" />
               {criteria.map((c) => <td key={c.key} className="border border-[#999]" />)}
               <td className="border border-[#999]" />
             </tr>

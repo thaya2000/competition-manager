@@ -108,7 +108,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
   const title = name || t("newTitle");
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)]">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       <div className="min-w-0 space-y-6">
         {locked && (
           <div role="note" className="flex gap-3 rounded-[12px] border border-warning/30 bg-warning-soft p-4 text-sm">

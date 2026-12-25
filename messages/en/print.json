@@ -128,7 +128,8 @@
       "failed": "Could not save the design.",
       "tooLong": "That text is too long.",
       "logoTooBig": "The logo is too large. Choose a smaller picture.",
-      "logoType": "Choose a PNG, JPG or WebP picture."
+      "logoType": "Choose a PNG, JPG or WebP picture.",
+      "colour": "Choose a valid colour."
     },
     "import": "Import",
     "change": "Change sheet design",
@@ -143,7 +144,15 @@
       "remarks": "Remarks column",
       "signatures": "Signature lines",
       "checkedBy": "Checked by line",
-      "footer": "Footer line"
+      "footer": "Footer line",
+      "category": "Age category",
+      "event": "Event",
+      "round": "Round",
+      "room": "Room",
+      "time": "Time",
+      "judge": "Judge",
+      "judgeSignature": "Judge's signature",
+      "signDate": "Date"
     },
     "footerNote": {
       "en": "Footer note (English)",
@@ -156,6 +165,8 @@
     "heading": {
       "en": "Title (English)",
       "ta": "Title (Tamil)"
-    }
+    },
+    "colour": "Colour",
+    "usualColour": "Usual colour"
   }
 }

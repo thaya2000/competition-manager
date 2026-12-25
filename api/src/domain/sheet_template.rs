@@ -42,8 +42,18 @@ pub struct Options {
     pub footer_note: Words,
     /// A `data:image/...;base64,` picture shown above the name.
     pub logo: Option<String>,
+    /// Heading and rule colour as `#rrggbb`; none keeps the design's own.
+    pub colour: Option<String>,
     pub venue: bool,
     pub details: bool,
+    pub category: bool,
+    pub event: bool,
+    pub round: bool,
+    pub room: bool,
+    pub time: bool,
+    pub judge: bool,
+    pub judge_signature: bool,
+    pub sign_date: bool,
     pub remarks: bool,
     pub signatures: bool,
     pub checked_by: bool,
@@ -52,7 +62,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Self {
-        Self { title: Words::default(), footer_note: Words::default(), logo: None, venue: true, details: true, remarks: true, signatures: true, checked_by: true, footer: true }
+        Self { title: Words::default(), footer_note: Words::default(), logo: None, colour: None, venue: true, details: true, category: true, event: true, round: true, room: true, time: true, judge: true, judge_signature: true, sign_date: true, remarks: true, signatures: true, checked_by: true, footer: true }
     }
 }
 
@@ -61,6 +71,10 @@ impl Options {
         let too_long = |w: &Words, max: usize| w.en.chars().count() > max || w.ta.chars().count() > max;
         if too_long(&self.title, MAX_TITLE) || too_long(&self.footer_note, MAX_NOTE) {
             return Err("tooLong");
+        }
+        let hex = |c: &str| c.strip_prefix('#').is_some_and(|h| h.len() == 6 && h.bytes().all(|b| b.is_ascii_hexdigit()));
+        if self.colour.as_deref().is_some_and(|c| !hex(c)) {
+            return Err("colour");
         }
         let Some(logo) = &self.logo else { return Ok(()) };
         if logo.len() > MAX_LOGO {
@@ -75,15 +89,21 @@ impl Options {
 
     /// Takes the switched-off parts out of a design.
     pub fn apply(&self, template: &str) -> String {
-        let switches = [("venue", self.venue), ("details", self.details), ("signatures", self.signatures), ("checkedBy", self.checked_by), ("footer", self.footer)];
-        switches.iter().filter(|s| !s.1).fold(template.to_string(), |mut out, (name, _)| {
+        let switches = [("venue", self.venue), ("details", self.details), ("signatures", self.signatures), ("checkedBy", self.checked_by), ("footer", self.footer),
+            ("category", self.category), ("event", self.event), ("round", self.round), ("room", self.room), ("time", self.time), ("judge", self.judge),
+            ("judgeSignature", self.judge_signature), ("signDate", self.sign_date)];
+        let out = switches.iter().filter(|s| !s.1).fold(template.to_string(), |mut out, (name, _)| {
             let (open, close) = (format!("<!--if:{name}-->"), format!("<!--/{name}-->"));
             while let Some(from) = out.find(&open) {
                 let Some(length) = out[from..].find(&close) else { break };
                 out.replace_range(from..from + length + close.len(), "");
             }
             out
-        })
+        });
+        match &self.colour {
+            Some(c) => format!("{out}<style>.pr-edition,.pr-kind,.pr-meta dt{{color:{c}}}.pr-kind,.pr-meta,.pr-meta>div,.pr-table,.pr-marks th,.pr-sign{{border-color:{c}}}</style>"),
+            None => out,
+        }
     }
 }
 
@@ -155,6 +175,9 @@ mod tests {
         let out = off.apply(DEFAULT);
         assert!(!out.contains("pr-meta\"") && !out.contains("{{venue}}") && !out.contains("pr-sign\">") && !out.contains("{{footer_note}}"));
         assert_eq!(check(&out), Ok(()));
+        let one = Options { room: false, sign_date: false, colour: Some("#0a7d33".into()), ..Options::default() }.apply(DEFAULT);
+        assert!(!one.contains("{{label_room}}</dt>") && !one.contains("{{label_date}}</div>") && one.contains("{{label_time}}</dt>") && one.contains("color:#0a7d33"));
+        assert_eq!(Options { colour: Some("red}</style>".into()), ..Options::default() }.check(), Err("colour"));
         assert_eq!(Options::default().apply(DEFAULT), DEFAULT);
     }
 

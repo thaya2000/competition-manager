@@ -25,12 +25,12 @@
 
 <!--if:details-->
 <dl class="pr-meta">
-  <div><dt>{{label_category}}</dt><dd>{{category}}</dd></div>
-  <div class="wide"><dt>{{label_event}}</dt><dd>{{event}}</dd></div>
-  <div><dt>{{label_round}}</dt><dd>{{round}}</dd></div>
-  <div><dt>{{label_room}}</dt><dd>{{room}}</dd></div>
-  <div><dt>{{label_time}}</dt><dd>{{time}}</dd></div>
-  <div class="wide"><dt>{{label_judge}}</dt><dd>{{judge}}</dd></div>
+  <!--if:category--><div><dt>{{label_category}}</dt><dd>{{category}}</dd></div><!--/category-->
+  <!--if:event--><div class="wide"><dt>{{label_event}}</dt><dd>{{event}}</dd></div><!--/event-->
+  <!--if:round--><div><dt>{{label_round}}</dt><dd>{{round}}</dd></div><!--/round-->
+  <!--if:room--><div><dt>{{label_room}}</dt><dd>{{room}}</dd></div><!--/room-->
+  <!--if:time--><div><dt>{{label_time}}</dt><dd>{{time}}</dd></div><!--/time-->
+  <!--if:judge--><div class="wide"><dt>{{label_judge}}</dt><dd>{{judge}}</dd></div><!--/judge-->
 </dl>
 <!--/details-->
 
@@ -39,9 +39,9 @@
 <div class="pr-tail">
   <!--if:signatures-->
   <div class="pr-foot">
-    <div class="pr-sign">{{label_judge_signature}}</div>
+    <!--if:judgeSignature--><div class="pr-sign">{{label_judge_signature}}</div><!--/judgeSignature-->
     <!--if:checkedBy--><div class="pr-sign">{{label_checked_by}}</div><!--/checkedBy-->
-    <div class="pr-sign">{{label_date}}</div>
+    <!--if:signDate--><div class="pr-sign">{{label_date}}</div><!--/signDate-->
   </div>
   <!--/signatures-->
   <!--if:footer-->

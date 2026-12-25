@@ -14,6 +14,8 @@ export type SheetOptions = {
   title: { en: string; ta: string };
   footerNote: { en: string; ta: string };
   logo: string | null;
+  colour: string | null;
+  category: boolean; event: boolean; round: boolean; room: boolean; time: boolean; judge: boolean; judgeSignature: boolean; signDate: boolean;
   venue: boolean; details: boolean; remarks: boolean; signatures: boolean; checkedBy: boolean; footer: boolean;
 };
 type Design = { custom: boolean; imported: boolean; canEdit: boolean; html: string; options: SheetOptions };

@@ -18,12 +18,11 @@
 .pr-kind { margin-top: 6pt; padding: 3pt 0; font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: .22em; color: #151833; border-top: 2pt solid #151833; border-bottom: .6pt solid #151833; }
 
 /* Details: a ruled box, each label and its value on one line. */
-.pr-meta { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8pt 0; border-top: .6pt solid #9096ab; border-left: .6pt solid #9096ab; }
-.pr-meta > div { display: flex; align-items: baseline; gap: 6pt; min-height: 8mm; padding: 3.5pt 6pt; border-right: .6pt solid #9096ab; border-bottom: .6pt solid #9096ab; }
+.pr-meta { display: flex; flex-wrap: wrap; margin: 8pt 0; border-top: .6pt solid #9096ab; border-left: .6pt solid #9096ab; }
+.pr-meta > div { flex: 1 1 30%; min-width: 0; display: flex; align-items: baseline; gap: 6pt; min-height: 8mm; padding: 3.5pt 6pt; border-right: .6pt solid #9096ab; border-bottom: .6pt solid #9096ab; }
 .pr-meta dt { flex: none; font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #5e6382; }
 .pr-meta dd { flex: 1; min-width: 0; margin: 0; font-size: 10pt; font-weight: 600; overflow-wrap: break-word; }
-.pr-meta .wide { grid-column: span 2; }
-.pr-meta .wide:last-child { grid-column: 1 / -1; }
+.pr-meta > .wide { flex: 2 1 60%; }
 /* spacing letters apart breaks Tamil words into pieces */
 .pr-kind:lang(ta), .pr-meta dt:lang(ta) { letter-spacing: 0; }
 .pr-fill { display: inline-block; min-width: 30mm; height: 1.1em; vertical-align: bottom; }

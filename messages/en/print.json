@@ -167,11 +167,6 @@
       "ta": "Title (தமிழ்)"
     },
     "colour": "Colour",
-    "usualColour": "Usual colour",
-    "tabs": {
-      "show": "Show",
-      "text": "Text",
-      "html": "HTML"
-    }
+    "usualColour": "Usual colour"
   }
 }

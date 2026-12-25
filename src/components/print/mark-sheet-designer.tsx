@@ -18,7 +18,6 @@ const GROUPS = [
   ["details", ["category", "event", "round", "room", "time", "judge"]],
   ["signatures", ["judgeSignature", "checkedBy", "signDate"]],
 ] as const;
-const TABS = ["show", "text", "html"] as const;
 const ERRORS = ["tooLong", "logoTooBig", "logoType", "colour"] as const;
 
 /** Shrinks a chosen picture so it stays small inside every sheet. */
@@ -38,7 +37,6 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
   const client = useQueryClient();
   const file = useRef<HTMLInputElement>(null);
   const [full, setFull] = useState(false);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("show");
   const [draft, setDraft] = useState<SheetOptions | null>(null);
   const { data } = useSheetDesign(editionId);
   const options = draft ?? data?.options;
@@ -85,19 +83,14 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
   };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,24rem)_minmax(0,30rem)]">
-      <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
-        <Card>
-          <CardContent className="space-y-3 p-3">
-            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-[12px] bg-primary-soft/60 p-1">
-              {TABS.map((k) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                  className={`press min-h-11 rounded-[9px] px-2 text-sm font-semibold transition-colors ${tab === k ? "bg-card text-primary shadow-sm" : "text-muted"}`}>
-                  {t(`tabs.${k}`)}
-                </button>
-              ))}
-            </div>
-            {options && tab === "show" && (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start">
+      {/* everything is visible at once; two columns as soon as there is room */}
+      <div className="@container min-w-0">
+        <div className="grid items-start gap-4 @2xl:grid-cols-2">
+          {options && (
+            <>
+              <Card>
+                <CardContent className="p-4">
               <div className="space-y-2.5">
                 <div className="flex flex-wrap gap-1.5">{SWITCHES.map((s) => toggle(s))}</div>
                 {GROUPS.map(([group, parts]) => (
@@ -107,8 +100,11 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
                   </div>
                 ))}
               </div>
-            )}
-            {options && tab === "text" && (
+                </CardContent>
+              </Card>
+              <div className="space-y-4">
+                <Card>
+                  <CardContent className="p-4">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-2">
@@ -143,22 +139,21 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
                   {words("footerNote", "ta", 200)}
                 </div>
               </div>
-            )}
-            {tab === "html" && <SheetDesign editionId={editionId} />}
-          </CardContent>
-        </Card>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4"><SheetDesign editionId={editionId} /></CardContent>
+                </Card>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      <aside aria-label={t("preview")} className="min-w-0 xl:sticky xl:top-4 xl:self-start">
-        <Card>
-          <CardContent className="space-y-3 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="pl-1 text-sm font-semibold">{t("preview")}</p>
-              <Button type="button" variant="secondary" size="icon" className="size-11" onClick={() => setFull(true)} aria-label={t("fullScreen")} title={t("fullScreen")}><Maximize2 aria-hidden /></Button>
-            </div>
-            <div className="overflow-hidden rounded-[6px] border border-border bg-white shadow-md"><PaperPreview criteria={sample} editionName={editionName} editionId={editionId} /></div>
-          </CardContent>
-        </Card>
+      {/* sized from the screen height, so the whole A4 page is in view */}
+      <aside aria-label={t("preview")} className="relative w-full min-w-0 xl:sticky xl:top-4 xl:w-[max(22rem,calc((100dvh-11rem)*210/297))]">
+        <div className="overflow-hidden rounded-[8px] border border-border bg-white shadow-md"><PaperPreview criteria={sample} editionName={editionName} editionId={editionId} /></div>
+        <Button type="button" variant="secondary" size="icon" className="absolute right-2 top-2 size-11" onClick={() => setFull(true)} aria-label={t("fullScreen")} title={t("fullScreen")}><Maximize2 aria-hidden /></Button>
       </aside>
 
       <Dialog open={full} onOpenChange={setFull} title={t("preview")} size="xl" className="max-w-[calc(210mm+2.5rem)]">

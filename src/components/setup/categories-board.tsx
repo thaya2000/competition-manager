@@ -30,7 +30,6 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
   const ageLabel = useAgeLabel();
   const age = parseAge(cat.description);
   const count = cat.competitions.length;
-  const other = locale === "ta" ? cat.name : cat.nameTa;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: cat.id });
   const code = <span className="nums inline-flex min-w-11 justify-center rounded-[10px] bg-gradient-to-b from-card to-primary-soft px-2 py-1.5 font-mono text-xs font-bold text-primary shadow-sm ring-1 ring-primary/15">{cat.code}</span>;
   const ageChip = age ? <span className="nums inline-block whitespace-nowrap rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">{ageLabel(age)}</span> : <span className="text-xs text-muted">{cat.description || t("noAge")}</span>;
@@ -62,7 +61,6 @@ function SortableCategory({ cat, locale, onEdit, onDelete }: { cat: CategoryNode
       <span role="cell" className="hidden sm:block">{code}</span>
       <span role="cell" className="min-w-0 pr-2">
         <span className="block break-words font-semibold">{name(locale, cat.name, cat.nameTa)}</span>
-        {other && other !== name(locale, cat.name, cat.nameTa) && <span className="block break-words text-xs text-muted">{other}</span>}
         <span className="mt-1 flex flex-wrap items-center gap-x-2 sm:hidden">{code}{ageChip}{events}</span>
       </span>
       <span role="cell" className="hidden sm:block">{ageChip}</span>

@@ -101,6 +101,8 @@ model Edition {
   avatarUrl                   String?
   /// Imported HTML design of the mark sheet; null = built-in.
   markSheetTemplate           String?
+  /// Switches, own wording and logo of the mark sheet; null = everything on.
+  markSheetOptions            Json?
   /// Under the name on public pages: line 1 title and years, line 2 comma-separated highlights.
   memorialText                String?
   memorialTextTa              String?

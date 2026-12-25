@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Plus, Trash2, Info, MessageSquareText, Maximize2 } from "lucide-react";
+import { GripVertical, Plus, Trash2, Info, MessageSquareText, Maximize2, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -16,7 +16,7 @@ import { InfoHint } from "@/components/ui/info-hint";
 import { Pill } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { saveScheme, type SaveResult } from "@/lib/api/setup";
-import { SheetDesign } from "@/components/print/sheet-design";
+import Link from "next/link";
 import { PaperPreview, PhonePreview } from "./preview";
 import { criterionSchema, fieldErrors, isLocked, schemeTotal, type SchemeUsage } from "@/domain";
 
@@ -37,6 +37,7 @@ export function SchemeEditor({ schemeId, initial, usage, editionName, editionId 
   usage: SchemeUsage;
 }) {
   const t = useTranslations("schemes");
+  const tPrint = useTranslations("print");
   const router = useRouter();
   const uid = useId();
   const [pending, start] = useTransition();
@@ -199,7 +200,7 @@ export function SchemeEditor({ schemeId, initial, usage, editionName, editionId 
               <div className="min-w-0 flex-1">{tabs}</div>
               <Button type="button" variant="secondary" size="icon" className="size-11 shrink-0" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} title={t("preview.fullScreen")}><Maximize2 aria-hidden /></Button>
             </div>
-            {view === "paper" && <SheetDesign editionId={editionId} />}
+            {view === "paper" && <Button asChild variant="secondary" className="h-11 w-full"><Link href="/setup/mark-sheet"><PenLine aria-hidden />{tPrint("design.change")}</Link></Button>}
             {/* both stay mounted so the marks tried on the judge screen are kept */}
             <div hidden={view !== "paper"}><button type="button" onClick={() => setFull(true)} aria-label={t("preview.fullScreen")} className="mx-auto block w-full max-w-[max(14rem,calc((100dvh-17rem)*0.7))] cursor-zoom-in overflow-hidden rounded-[6px] border border-border bg-white text-left shadow-md"><PaperPreview criteria={parsed.map(sanitize)} editionName={editionName} editionId={editionId} /></button></div>
             <div hidden={view !== "phone"}><PhonePreview criteria={parsed.map(sanitize)} /></div>

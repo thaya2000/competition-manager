@@ -63,7 +63,8 @@
     "settings": "Settings",
     "more": "More",
     "timetable": "Timetable",
-    "events": "Events"
+    "events": "Events",
+    "markSheet": "Mark sheet design"
   },
   "shell": {
     "search": "Search or jump to…",

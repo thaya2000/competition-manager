@@ -10,7 +10,13 @@ import { Dialog } from "@/components/ui/dialog";
 import { InfoHint } from "@/components/ui/info-hint";
 import { apiGet, apiPost } from "@/lib/api/client";
 
-type Design = { custom: boolean; canEdit: boolean; html: string };
+export type SheetOptions = {
+  title: { en: string; ta: string };
+  footerNote: { en: string; ta: string };
+  logo: string | null;
+  venue: boolean; details: boolean; remarks: boolean; signatures: boolean; checkedBy: boolean; footer: boolean;
+};
+type Design = { custom: boolean; imported: boolean; canEdit: boolean; html: string; options: SheetOptions };
 const ERRORS = ["tooBig", "forbidden", "unknownTag", "needsTable"] as const;
 export const designKey = (editionId: string) => ["sheet-design", editionId];
 
@@ -58,12 +64,12 @@ export function SheetDesign({ editionId, onChanged }: { editionId: string; onCha
       <div className="flex items-center gap-1.5">
         <p className="text-sm font-semibold">{t("title")}</p>
         <InfoHint>{t("hint")}</InfoHint>
-        <span className="ml-auto text-xs text-muted">{data.custom ? t("custom") : t("builtIn")}</span>
+        <span className="ml-auto text-xs text-muted">{data.imported ? t("custom") : t("builtIn")}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="secondary" className="h-11" onClick={download}><Download aria-hidden />{t("download")}</Button>
         <Button type="button" variant="secondary" className="h-11" loading={pending} onClick={() => file.current?.click()}><Upload aria-hidden />{t("import")}</Button>
-        {data.custom && <Button type="button" variant="secondary" className="col-span-2 h-11" onClick={() => setAsk(true)}><RotateCcw aria-hidden />{t("reset")}</Button>}
+        {data.imported && <Button type="button" variant="secondary" className="col-span-2 h-11" onClick={() => setAsk(true)}><RotateCcw aria-hidden />{t("reset")}</Button>}
       </div>
       <input
         ref={file}

@@ -1,10 +1,11 @@
 <!--
   Mark sheet design. Change anything here, then import the file in the Print center.
   Words in double curly brackets are filled in when printing:
-  edition_name, venue, kind, category, event, round, room, time, judge, judge_slot, marks_table
+  logo, footer_note, edition_name, venue, kind, category, event, round, room, time, judge, judge_slot, marks_table
   and the headings in the sheet's language: label_category, label_event, label_round, label_room,
   label_time, label_judge, label_judge_signature, label_checked_by, label_date
   marks_table (the table of students and criteria) is required, once.
+  The on/off switches remove what sits between comments such as if:venue and /venue; keep them to keep the switches working.
   Pictures must be inside the file (data: links). Scripts and outside links are not allowed.
 -->
 <style>
@@ -17,10 +18,12 @@
 </style>
 
 <div class="pr-head">
-  <div class="pr-edition">{{edition_name}}<small>{{venue}}</small></div>
+  {{logo}}
+  <div class="pr-edition">{{edition_name}}<!--if:venue--><small>{{venue}}</small><!--/venue--></div>
   <div class="pr-kind">{{kind}}</div>
 </div>
 
+<!--if:details-->
 <dl class="pr-meta">
   <div><dt>{{label_category}}</dt><dd>{{category}}</dd></div>
   <div class="wide"><dt>{{label_event}}</dt><dd>{{event}}</dd></div>
@@ -29,17 +32,23 @@
   <div><dt>{{label_time}}</dt><dd>{{time}}</dd></div>
   <div class="wide"><dt>{{label_judge}}</dt><dd>{{judge}}</dd></div>
 </dl>
+<!--/details-->
 
 {{marks_table}}
 
 <div class="pr-tail">
+  <!--if:signatures-->
   <div class="pr-foot">
     <div class="pr-sign">{{label_judge_signature}}</div>
-    <div class="pr-sign">{{label_checked_by}}</div>
+    <!--if:checkedBy--><div class="pr-sign">{{label_checked_by}}</div><!--/checkedBy-->
     <div class="pr-sign">{{label_date}}</div>
   </div>
+  <!--/signatures-->
+  <!--if:footer-->
   <div class="pr-bottom">
     <span>{{edition_name}}</span>
+    <span>{{footer_note}}</span>
     <span>{{category}} {{event}} {{judge_slot}}</span>
   </div>
+  <!--/footer-->
 </div>

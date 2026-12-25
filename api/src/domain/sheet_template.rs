@@ -1,16 +1,91 @@
 //! The mark sheet as an HTML design with `{{tags}}`. The marks table is always built by the app.
+use serde::{Deserialize, Serialize};
 
 /// The design used until one is imported, and the file offered for download.
 pub const DEFAULT: &str = include_str!("sheet_default.html");
 
 const MAX_BYTES: usize = 500_000;
 const TABLE: &str = "marks_table";
-const TAGS: [&str; 20] = [
+const TAGS: [&str; 22] = [
+    "logo", "footer_note",
     "edition_name", "venue", "kind", "category", "event", "round", "room", "time", "judge", "judge_slot", TABLE,
     "label_category", "label_event", "label_round", "label_room", "label_time", "label_judge", "label_judge_signature", "label_checked_by", "label_date",
 ];
 /// Anything that could run, load from elsewhere or send the page somewhere else.
 const FORBIDDEN: [&str; 11] = ["<script", "<iframe", "<frame", "<object", "<embed", "<link", "<meta", "<base", "<form", "@import", "javascript:"];
+
+const MAX_TITLE: usize = 60;
+const MAX_NOTE: usize = 200;
+/// About 220 KB of picture.
+const MAX_LOGO: usize = 300_000;
+
+/// Wording in both languages; empty means "use the usual one".
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Words {
+    pub en: String,
+    pub ta: String,
+}
+
+impl Words {
+    pub fn get(&self, locale: &str) -> &str {
+        let ta = self.ta.trim();
+        if locale == "ta" && !ta.is_empty() { ta } else { self.en.trim() }
+    }
+}
+
+/// What the sheet shows. Everything is on unless switched off.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct Options {
+    pub title: Words,
+    pub footer_note: Words,
+    /// A `data:image/...;base64,` picture shown above the name.
+    pub logo: Option<String>,
+    pub venue: bool,
+    pub details: bool,
+    pub remarks: bool,
+    pub signatures: bool,
+    pub checked_by: bool,
+    pub footer: bool,
+}
+
+impl Default for Options {
+    fn default() -> Self {
+        Self { title: Words::default(), footer_note: Words::default(), logo: None, venue: true, details: true, remarks: true, signatures: true, checked_by: true, footer: true }
+    }
+}
+
+impl Options {
+    pub fn check(&self) -> Result<(), &'static str> {
+        let too_long = |w: &Words, max: usize| w.en.chars().count() > max || w.ta.chars().count() > max;
+        if too_long(&self.title, MAX_TITLE) || too_long(&self.footer_note, MAX_NOTE) {
+            return Err("tooLong");
+        }
+        let Some(logo) = &self.logo else { return Ok(()) };
+        if logo.len() > MAX_LOGO {
+            return Err("logoTooBig");
+        }
+        let data = ["png", "jpeg", "webp"].iter().find_map(|k| logo.strip_prefix(&format!("data:image/{k};base64,")));
+        match data {
+            Some(d) if !d.is_empty() && d.bytes().all(|b| b.is_ascii_alphanumeric() || b"+/=".contains(&b)) => Ok(()),
+            _ => Err("logoType"),
+        }
+    }
+
+    /// Takes the switched-off parts out of a design.
+    pub fn apply(&self, template: &str) -> String {
+        let switches = [("venue", self.venue), ("details", self.details), ("signatures", self.signatures), ("checkedBy", self.checked_by), ("footer", self.footer)];
+        switches.iter().filter(|s| !s.1).fold(template.to_string(), |mut out, (name, _)| {
+            let (open, close) = (format!("<!--if:{name}-->"), format!("<!--/{name}-->"));
+            while let Some(from) = out.find(&open) {
+                let Some(length) = out[from..].find(&close) else { break };
+                out.replace_range(from..from + length + close.len(), "");
+            }
+            out
+        })
+    }
+}
 
 /// Splits a template into (text before, tag name) pairs and the text after the last tag.
 fn parts(template: &str) -> (Vec<(&str, &str)>, &str) {
@@ -72,6 +147,24 @@ mod tests {
         assert_eq!(check("<h1>{{event}}</h1>"), Err("needsTable"));
         assert_eq!(check("{{marks_table}}{{marks_table}}"), Err("needsTable"));
         assert_eq!(check(&"x".repeat(MAX_BYTES + 1)), Err("tooBig"));
+    }
+
+    #[test]
+    fn switches_remove_their_part_and_keep_the_table() {
+        let off = Options { venue: false, details: false, signatures: false, checked_by: false, footer: false, ..Options::default() };
+        let out = off.apply(DEFAULT);
+        assert!(!out.contains("pr-meta\"") && !out.contains("{{venue}}") && !out.contains("pr-sign\">") && !out.contains("{{footer_note}}"));
+        assert_eq!(check(&out), Ok(()));
+        assert_eq!(Options::default().apply(DEFAULT), DEFAULT);
+    }
+
+    #[test]
+    fn options_are_checked_and_words_fall_back() {
+        let logo = |l: &str| Options { logo: Some(l.into()), ..Options::default() }.check();
+        assert_eq!(logo("data:image/png;base64,iVBOR="), Ok(()));
+        assert_eq!(logo("data:image/png;base64,\"><script>"), Err("logoType"));
+        assert_eq!(logo("https://x.test/a.png"), Err("logoType"));
+        assert_eq!(Words { en: "Score sheet".into(), ta: String::new() }.get("ta"), "Score sheet");
     }
 
     #[test]

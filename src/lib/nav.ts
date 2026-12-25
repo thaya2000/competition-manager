@@ -1,4 +1,5 @@
 import {
+  FileSpreadsheet,
   LayoutDashboard, Tv, Layers, ListChecks, DoorOpen, Award, UserPlus, Users, ClipboardList, FileUp,
   Medal, Download, Grid3x3, Swords, Armchair, Gavel, Printer, Keyboard, Trophy, ScrollText, ShieldCheck, History, SlidersHorizontal, CalendarRange, CalendarClock,
   type LucideIcon,
@@ -20,6 +21,7 @@ export const NAV: NavGroup[] = [
     { key: "events", href: "/setup/events", icon: Medal, needs: "setup.manage" },
     { key: "schemes", href: "/setup/schemes", icon: ListChecks, needs: "setup.manage" },
     { key: "rooms", href: "/setup/rooms", icon: DoorOpen, needs: "setup.manage" },
+    { key: "markSheet", href: "/setup/mark-sheet", icon: FileSpreadsheet, needs: "setup.manage" },
     { key: "templates", href: "/setup/templates", icon: Award, needs: "certificates.manage" },
   ] },
   { key: "registration", items: [

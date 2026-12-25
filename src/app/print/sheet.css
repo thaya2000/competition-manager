@@ -12,6 +12,7 @@
 
 /* Letterhead: the event centred on top, the kind of document in a ruled band under it. */
 .pr-head { text-align: center; }
+.pr-logo { display: block; margin: 0 auto 4pt; max-height: 18mm; max-width: 60mm; }
 .pr-edition { font-family: var(--print-serif); font-size: 17pt; font-weight: 700; color: #151833; line-height: 1.15; }
 .pr-edition small { display: block; font-family: var(--print-sans); font-size: 8.5pt; font-weight: 500; color: #5e6382; margin-top: 2pt; }
 .pr-kind { margin-top: 6pt; padding: 3pt 0; font-size: 10pt; font-weight: 700; text-transform: uppercase; letter-spacing: .22em; color: #151833; border-top: 2pt solid #151833; border-bottom: .6pt solid #151833; }

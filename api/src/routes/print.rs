@@ -24,7 +24,7 @@ use super::{
 use crate::{
     audit::{self, Actor, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
-    domain::{certificates::escape_html, sheet_template},
+    domain::{certificates::escape_html, sheet_template::{self, Options}},
     error::ApiError,
     pdf,
 };
@@ -38,6 +38,7 @@ pub fn routes() -> Router<AppState> {
             .route("/api/print/get-print-options", get(get_options))
             .route("/api/print/get-sheet-template", get(get_template))
             .route("/api/print/save-sheet-template", post(save_template))
+            .route("/api/print/save-sheet-options", post(save_options))
             .route("/api/print/mark-sheets-html", get(mark_sheets_html)),
     )
 }
@@ -444,9 +445,12 @@ fn sheet(body: String) -> String {
 
 /// One sheet per judge per round, a column per criterion, laid out by `design`.
 /// `blank` leaves the round details empty, for previewing a design.
-fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blank: bool) -> String {
+fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, options: &Options, locale: &str, blank: bool) -> String {
     let mut out = String::new();
     let line = r#"<span class="pr-fill"></span>"#.to_string();
+    let design = options.apply(design);
+    let logo = options.logo.as_deref().map(|l| format!(r#"<img class="pr-logo" alt="" src="{l}">"#)).unwrap_or_default();
+    let title = options.title.get(locale);
     for r in rounds {
         let total: f64 = r.criteria.iter().map(|c| c.2).sum();
         let columns: String = r
@@ -457,7 +461,10 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blan
         let rows: String = r
             .seats
             .iter()
-            .map(|s| format!(r#"<tr>{}{}<td class="tot"></td><td class="rem"></td></tr>"#, seat_cells(s), r#"<td class="crit"></td>"#.repeat(r.criteria.len())))
+            .map(|s| {
+                let remarks = if options.remarks { r#"<td class="rem"></td>"# } else { "" };
+                format!(r#"<tr>{}{}<td class="tot"></td>{remarks}</tr>"#, seat_cells(s), r#"<td class="crit"></td>"#.repeat(r.criteria.len()))
+            })
             .collect();
         let dense = if r.criteria.len() > 5 { " pr-dense" } else { "" };
         let table = format!(
@@ -466,7 +473,7 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blan
             th(t.t("index"), false),
             th(t.t("name"), false),
             th(format!("{}<small>{}</small>", t.t("total"), t.with("max", "max", &max_marks(total))), true),
-            th(t.t("remarks"), false),
+            if options.remarks { th(t.t("remarks"), false) } else { String::new() },
         );
         let known = |v: String| if blank { line.clone() } else { v };
         let stage = t.t(&format!("stage.{}", r.stage));
@@ -474,7 +481,9 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blan
         let values = [
             ("edition_name", escape_html(&ctx.edition)),
             ("venue", escape_html(ctx.venue.as_deref().unwrap_or_default())),
-            ("kind", t.t("marksheet")),
+            ("kind", if title.is_empty() { t.t("marksheet") } else { escape_html(title) }),
+            ("logo", logo.clone()),
+            ("footer_note", escape_html(options.footer_note.get(locale))),
             ("category", if blank { line.clone() } else { escape_html(&r.category) }),
             ("event", known(escape_html(&r.competition))),
             ("round", known(if label == stage { label.clone() } else { format!("{label}, {stage}") })),
@@ -497,22 +506,38 @@ fn mark_sheets(t: &Doc, ctx: &Context, rounds: &[PrintRound], design: &str, blan
             let mut all: Vec<(&str, &str)> = values.iter().map(|(k, v)| (*k, v.as_str())).collect();
             all.push(("judge", &judge));
             all.push(("judge_slot", &slot_name));
-            out.push_str(&format!(r#"<section class="pr-sheet pr-marksheet">{}</section>"#, sheet_template::fill(design, &all)));
+            out.push_str(&format!(r#"<section class="pr-sheet pr-marksheet">{}</section>"#, sheet_template::fill(&design, &all)));
         }
     }
     out
 }
 
-/// The design this edition imported, if any.
-async fn imported_design(c: &mut PgConnection, edition: &str) -> Result<Option<String>, sqlx::Error> {
-    Ok(sqlx::query_scalar::<_, Option<String>>(r#"SELECT "markSheetTemplate" FROM "Edition" WHERE id = $1"#).bind(edition).fetch_optional(c).await?.flatten())
+/// What an edition changed about its mark sheet: an imported design and its switches.
+struct Design {
+    html: Option<String>,
+    options: Options,
+}
+
+impl Design {
+    /// Anything changed, so the server has to draw the sheet rather than the built-in preview.
+    fn custom(&self) -> bool {
+        self.html.is_some() || self.options != Options::default()
+    }
+}
+
+async fn design_of(c: &mut PgConnection, edition: &str) -> Result<Design, sqlx::Error> {
+    let row: Option<(Option<String>, Option<Value>)> =
+        sqlx::query_as(r#"SELECT "markSheetTemplate", "markSheetOptions" FROM "Edition" WHERE id = $1"#).bind(edition).fetch_optional(c).await?;
+    let (html, options) = row.unwrap_or_default();
+    Ok(Design { html, options: options.and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default() })
 }
 
 /// The finished document: the built-in design unless the edition has its own.
-fn mark_sheet_document(t: &Doc, locale: &str, ctx: &Context, rounds: &[PrintRound], design: Option<&str>, blank: bool) -> String {
-    let main = mark_sheets(t, ctx, rounds, design.unwrap_or(sheet_template::DEFAULT), blank);
+fn mark_sheet_document(t: &Doc, locale: &str, ctx: &Context, rounds: &[PrintRound], design: &Design, blank: bool) -> String {
+    let html = design.html.as_deref().unwrap_or(sheet_template::DEFAULT);
+    let main = mark_sheets(t, ctx, rounds, html, &design.options, locale, blank);
     let main = if main.is_empty() { empty_page(t) } else { main };
-    match design {
+    match design.html {
         Some(_) => pdf::designed_document(locale, &main),
         None => pdf::print_document(locale, &main),
     }
@@ -521,11 +546,13 @@ fn mark_sheet_document(t: &Doc, locale: &str, ctx: &Context, rounds: &[PrintRoun
 async fn get_template(user: AuthUser, State(s): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::PlanningManage)?;
     let Some(edition) = q.get("editionId") else { return Ok(invalid()) };
-    let design = imported_design(&mut *s.db.acquire().await?, edition).await?;
+    let design = design_of(&mut *s.db.acquire().await?, edition).await?;
     Ok(Json(json!({
-        "custom": design.is_some(),
+        "custom": design.custom(),
+        "imported": design.html.is_some(),
+        "options": design.options,
         "canEdit": user.require(Action::SetupManage).is_ok(),
-        "html": design.unwrap_or_else(|| sheet_template::DEFAULT.to_string()),
+        "html": design.html.unwrap_or_else(|| sheet_template::DEFAULT.to_string()),
     }))
     .into_response())
 }
@@ -544,7 +571,7 @@ async fn save_template(user: AuthUser, State(s): State<AppState>, body: Bytes) -
         _ => return Ok(invalid()),
     };
     let mut tx = s.db.begin().await?;
-    let before = imported_design(&mut tx, edition).await?;
+    let before = design_of(&mut tx, edition).await?.html;
     let done = sqlx::query(r#"UPDATE "Edition" SET "markSheetTemplate" = $2 WHERE id = $1"#).bind(edition).bind(html).execute(&mut *tx).await?;
     if done.rows_affected() == 0 {
         return Ok(not_found());
@@ -568,6 +595,41 @@ async fn save_template(user: AuthUser, State(s): State<AppState>, body: Bytes) -
     Ok(Json(json!({ "ok": true })).into_response())
 }
 
+async fn save_options(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::SetupManage)?;
+    let Ok(v) = serde_json::from_slice::<Value>(&body) else { return Ok(invalid()) };
+    let Some(edition) = v.get("editionId").and_then(Value::as_str) else { return Ok(invalid()) };
+    let Some(options) = v.get("options").and_then(|o| serde_json::from_value::<Options>(o.clone()).ok()) else { return Ok(invalid()) };
+    if let Err(key) = options.check() {
+        return Ok(key_err(StatusCode::BAD_REQUEST, key));
+    }
+    let mut tx = s.db.begin().await?;
+    let before = design_of(&mut tx, edition).await?.options;
+    // the audit log records that the logo changed, not the picture itself
+    let brief = |o: &Options| json!(Options { logo: o.logo.as_ref().map(|l| format!("picture, {} bytes", l.len())), ..o.clone() });
+    let done = sqlx::query(r#"UPDATE "Edition" SET "markSheetOptions" = $2 WHERE id = $1"#).bind(edition).bind(json!(options)).execute(&mut *tx).await?;
+    if done.rows_affected() == 0 {
+        return Ok(not_found());
+    }
+    audit::write(
+        &mut tx,
+        AuditEntry {
+            actor: Actor { kind: "user", id: Some(user.id.clone()), name: Some(user.name.clone()) },
+            action: "edition.markSheetOptions",
+            entity_type: "Edition",
+            entity_id: edition,
+            edition_id: Some(edition),
+            before: Some(brief(&before)),
+            after: Some(brief(&options)),
+            reason: None,
+            ip: None,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "ok": true })).into_response())
+}
+
 /// Mark sheets as a page, for the on-screen preview and browser printing of an imported design.
 /// `sample=1` shows blank rows with the `criteria` given (the scheme being edited).
 async fn mark_sheets_html(user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
@@ -576,7 +638,7 @@ async fn mark_sheets_html(user: AuthUser, State(s): State<AppState>, jar: Cookie
     let Some(edition) = q.get("editionId") else { return Ok(invalid()) };
     let mut c = s.db.acquire().await?;
     let Some(ctx) = context(&mut c, edition, locale).await? else { return Ok(not_found()) };
-    let design = imported_design(&mut c, edition).await?;
+    let design = design_of(&mut c, edition).await?;
     let sample = q.contains_key("sample");
     let list = if sample {
         let criteria: Vec<(String, f64)> = q.get("criteria").and_then(|v| serde_json::from_str(v).ok()).unwrap_or_default();
@@ -596,7 +658,7 @@ async fn mark_sheets_html(user: AuthUser, State(s): State<AppState>, jar: Cookie
         let Some((edition, scope, id)) = read_params(&q) else { return Ok(invalid()) };
         rounds(&mut c, edition, scope, id, locale).await?.0
     };
-    let mut html = mark_sheet_document(&Doc::new(locale), locale, &ctx, &list, design.as_deref(), sample);
+    let mut html = mark_sheet_document(&Doc::new(locale), locale, &ctx, &list, &design, sample);
     if sample {
         // only the sheet itself, edge to edge, so the preview can scale it
         html = html.replacen("</head>", "<style>.print-root{padding:0;background:#fff}.pr-sheet{margin:0;box-shadow:none}</style></head>", 1);
@@ -695,8 +757,8 @@ async fn print_pdf(user: AuthUser, State(s): State<AppState>, body: Bytes) -> Re
         let t = Doc::new(locale);
         if p.kind == "marksheets" {
             let (list, _) = rounds(&mut c, &p.edition, &p.scope, id, locale).await?;
-            let design = imported_design(&mut c, &p.edition).await?;
-            mark_sheet_document(&t, locale, &ctx, &list, design.as_deref(), false)
+            let design = design_of(&mut c, &p.edition).await?;
+            mark_sheet_document(&t, locale, &ctx, &list, &design, false)
         } else {
             let main = if p.kind == "slips" {
                 slip_pages(&t, &ctx, &slips(&mut c, &p.edition, &p.scope, id, locale).await?)

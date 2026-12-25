@@ -418,7 +418,7 @@ pub async fn create_edition(
     .await?;
     if let Some((source_id, o)) = &clone {
         copy_config(&mut tx, &user, &id, source_id, *o).await?;
-        sqlx::query(r#"UPDATE "Edition" SET "markSheetTemplate" = (SELECT "markSheetTemplate" FROM "Edition" WHERE id = $2) WHERE id = $1"#)
+        sqlx::query(r#"UPDATE "Edition" SET ("markSheetTemplate", "markSheetOptions") = (SELECT "markSheetTemplate", "markSheetOptions" FROM "Edition" WHERE id = $2) WHERE id = $1"#)
             .bind(&id)
             .bind(source_id)
             .execute(&mut *tx)

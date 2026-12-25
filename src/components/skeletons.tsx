@@ -128,6 +128,7 @@ const SCREENS: Record<string, Screen> = {
   "/setup/schemes/new": { parts: ["form", "table"], crumbs: true },
   "/setup/schemes/edit": { parts: ["form", "table"], crumbs: true, own: true },
   "/setup/rooms": { parts: ["table"], crumbs: true },
+  "/setup/mark-sheet": { parts: ["form", "document"] },
   "/setup/templates": { parts: ["cards"] },
   "/setup/templates/edit": { parts: ["form", "document"], own: true },
   "/registration/register": { parts: ["search", "form"] },

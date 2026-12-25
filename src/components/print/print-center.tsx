@@ -1,6 +1,8 @@
 "use client";
 
-import { SheetDesign, useSheetDesign } from "./sheet-design";
+import { useSheetDesign } from "./sheet-design";
+import Link from "next/link";
+import { PenLine } from "lucide-react";
 import { Dots } from "@/components/ui/dots";
 import { csrfToken } from "@/lib/api/client";
 import { useRef, useState } from "react";
@@ -43,10 +45,10 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
   const ready = scope === "all" || !!target;
   const builtInSrc = ready ? buildPrintPath({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }) + "&bare=1" : null;
   // an imported design is rendered by the server, the same way as the PDF
-  const { data: design } = useSheetDesign(editionId);
+  const { data: design, dataUpdatedAt } = useSheetDesign(editionId);
   const designed = !!design?.custom && kind === "marksheets";
   const src = builtInSrc && designed
-    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, scope, locale, ...(scope === "all" ? {} : { id: target }), v: String(design.html.length) })}`
+    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, scope, locale, ...(scope === "all" ? {} : { id: target }), v: String(dataUpdatedAt) })}`
     : builtInSrc;
 
   function pickScope(s: PrintScope) {
@@ -168,7 +170,9 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
           </div>
         </section>
 
-        {kind === "marksheets" && <SheetDesign editionId={editionId} onChanged={() => setFrameLoading(true)} />}
+        {kind === "marksheets" && design?.canEdit && (
+          <Button asChild variant="secondary" size="lg" className="w-full"><Link href="/setup/mark-sheet"><PenLine aria-hidden />{t("design.change")}</Link></Button>
+        )}
 
         <div className="space-y-2">
           <Button size="lg" className="w-full" onClick={download} disabled={!ready} loading={busy}>

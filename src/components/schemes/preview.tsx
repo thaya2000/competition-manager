@@ -29,7 +29,7 @@ const PAGE = { w: 794, h: 1123 };
 export function PaperPreview({ criteria, editionName, editionId }: { criteria: PreviewCriterion[]; editionName: string; editionId: string }) {
   const locale = useLocale() === "ta" ? "ta" : "en";
   const label = useLabel();
-  const { data: design } = useSheetDesign(editionId);
+  const { data: design, dataUpdatedAt } = useSheetDesign(editionId);
   // wait for typing to stop before asking the server to draw the imported design again
   const wanted = JSON.stringify(criteria.map((c) => [label(c), c.maxMarks]));
   const [settled, setSettled] = useState(wanted);
@@ -56,7 +56,7 @@ export function PaperPreview({ criteria, editionName, editionId }: { criteria: P
     seats: Array.from({ length: 20 }, (_, i) => ({ seat: i + 1, indexNumber: "", name: "", school: "", grade: "" })),
   };
   const framed = design?.custom
-    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, locale, sample: "1", criteria: settled, v: String(design.html.length) })}`
+    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, locale, sample: "1", criteria: settled, v: String(dataUpdatedAt) })}`
     : null;
   return (
     <div ref={box} className="w-full overflow-hidden" style={{ height: size.height * size.scale }}>

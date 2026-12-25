@@ -2,12 +2,12 @@
 
 import { DateField } from "@/components/ui/date-field";
 import { todayIso } from "@/domain/import/dates";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, CheckCircle2, Info, Printer, RotateCcw, Save, UserPlus } from "lucide-react";
+import { Check, CheckCircle2, Info, Phone, Printer, RotateCcw, Save, Trophy, UserPlus, UserRound, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { InfoHint } from "@/components/ui/info-hint";
@@ -57,18 +57,25 @@ function fromPerson(p: PersonMatch): Form {
 }
 
 
-function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+function Section({ icon: Icon, done, title, hint, note, className, children }: { icon: LucideIcon; done?: boolean; title: string; hint?: string; note?: string; className?: string; children: React.ReactNode }) {
+  const id = useId();
   return (
-    <section className="min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm" aria-labelledby={`sec-${n}`}>
+    <section className={cn("min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm", className)} aria-labelledby={id}>
       <div className="flex items-center gap-2">
-        <span className="nums flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{n}</span>
-        <h2 id={`sec-${n}`} className="text-base font-semibold">{title}</h2>
+        {/* turns into a tick once everything required here is filled in */}
+        <span className={cn("flex size-8 items-center justify-center rounded-[10px] text-primary-fg shadow-sm transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
+          {done ? <Check className="size-4" /> : <Icon className="size-4" />}
+        </span>
+        <h2 id={id} className="text-base font-semibold">{title}</h2>
+        {note && <span className="text-xs text-muted">{note}</span>}
         {hint && <InfoHint>{hint}</InfoHint>}
       </div>
       {children}
     </section>
   );
 }
+
+const PERSON_KEYS = ["firstName", "lastName", "dateOfBirth"];
 
 export function RegisterForm({ categories, initialPerson }: { categories: CategoryOption[]; initialPerson: PersonMatch | null }) {
   const t = useTranslations("register");
@@ -235,6 +242,18 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
     return t("grade.n", { n: g.replace(/\D/g, "") });
   };
 
+  const missing = (
+    [
+      ["firstName", !form.firstName.trim(), t("fields.firstName")],
+      ["lastName", !form.lastName.trim(), t("fields.lastName")],
+      ["dateOfBirth", !form.dateOfBirth, t("fields.dob")],
+      ["school", !form.school.trim(), t("fields.school")],
+      ["grade", !form.grade.trim(), t("fields.grade")],
+      ["categoryId", !form.categoryId, t("fields.category")],
+      ["competitionIds", !form.competitionIds.length, t("fields.competitions")],
+    ] as const
+  ).flatMap(([key, empty, label]) => (empty ? [{ key: key as string, label }] : []));
+
   return (
     <form
       noValidate
@@ -244,7 +263,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       }}
       className="grid gap-3 xl:grid-cols-2"
     >
-      <Section n={1} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
+      <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
         <PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />
         {person && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-2">
@@ -291,7 +310,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
         )}
       </Section>
 
-      <Section n={2} title={t("sections.thisYear")}>
+      <Section icon={Trophy} done={!missing.some((m) => !PERSON_KEYS.includes(m.key))} title={t("sections.thisYear")}>
         <div className="grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
             <Combobox id="f-school" value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
@@ -360,12 +379,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
 
       </Section>
 
-      <section className="min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm xl:col-span-2" aria-labelledby="sec-3">
-        <div className="flex items-center gap-2">
-          <span className="nums flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary">3</span>
-          <h2 id="sec-3" className="text-base font-semibold">{t("sections.contact")}</h2>
-          <span className="text-xs text-muted">{t("fields.optional")}</span>
-        </div>
+      <Section icon={Phone} title={t("sections.contact")} note={t("fields.optional")} className="xl:col-span-2">
         <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.4fr]">
           <Field label={t("fields.phone")} htmlFor="f-phone">
             <Input id="f-phone" type="tel" inputMode="tel" className="nums text-base" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
@@ -382,13 +396,29 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
             </Field>
           </div>
         </div>
-      </section>
+      </Section>
 
       <div className="sticky bottom-0 z-10 col-span-full -mx-4 border-t border-border bg-card/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <p className="mr-auto hidden text-xs text-muted md:block">{t("footer.shortcut")}</p>
-          <Button type="button" variant="secondary" size="lg" disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
+          <div className="mr-auto hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 text-sm md:flex">
+            {person?.registered ? null : missing.length ? (
+              <>
+                <span className="text-muted">{t("footer.missing")}</span>
+                {missing.map((m) => (
+                  <button key={m.key} type="button" onClick={() => document.getElementById(`f-${m.key}`)?.focus()}
+                    className="press min-h-9 rounded-full bg-warning-soft px-3 text-xs font-semibold text-foreground pointer-coarse:min-h-11">
+                    {m.label}
+                  </button>
+                ))}
+              </>
+            ) : (
+              <span className="flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 font-semibold text-success">
+                <Check className="size-4" aria-hidden /> {t("footer.ready")}
+              </span>
+            )}
+          </div>
+          <Button type="button" variant="secondary" size="lg" title={t("footer.shortcut")} disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
             <UserPlus /> {t("footer.saveAnother")}
           </Button>
           <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-11 flex-1 sm:flex-none">

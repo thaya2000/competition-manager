@@ -71,7 +71,9 @@
   "footer": {
     "save": "Save",
     "saveAnother": "Save and add another",
-    "shortcut": "Ctrl + Enter saves and starts the next registration."
+    "shortcut": "Ctrl + Enter saves and starts the next registration.",
+    "missing": "Still needed",
+    "ready": "Ready to save"
   },
   "toast": {
     "saved": "{name} registered",

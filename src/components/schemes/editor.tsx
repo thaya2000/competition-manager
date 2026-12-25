@@ -7,11 +7,12 @@ import { toast } from "sonner";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Plus, Trash2, Info } from "lucide-react";
+import { GripVertical, Plus, Trash2, Info, MessageSquareText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Pill } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 import { saveScheme, type SaveResult } from "@/lib/api/setup";
@@ -23,6 +24,8 @@ type Row = { key: string; id?: string; name: string; nameTa: string; description
 
 const toRow = (c: EditorCriterion, key: string): Row => ({ key, id: c.id, name: c.name, nameTa: c.nameTa, description: c.description, max: String(c.maxMarks), step: String(c.step) });
 const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
+/** One criterion on one line when there is room; the headings above share these columns. */
+const COLS = "@2xl:grid-cols-[2.75rem_minmax(0,1fr)_minmax(0,1fr)_5rem_5rem_2.75rem_2.75rem]";
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, ""));
 
 export function SchemeEditor({ schemeId, initial, usage }: {
@@ -112,7 +115,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         )}
 
         <Card>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid gap-3 p-4 sm:grid-cols-2">
             <Field label={t("editor.name")} htmlFor={`${uid}-name`} required error={err("name")}>
               <Input id={`${uid}-name`} value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-invalid={!!errors.name} aria-describedby={`${uid}-name-error`} className="text-base" />
             </Field>
@@ -123,18 +126,27 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         </Card>
 
         <Card>
-          <CardHeader>
-            <div>
+          <CardHeader className="flex-row items-center justify-between gap-3 p-4 pb-2">
+            <div className="flex items-center gap-1.5">
               <CardTitle>{t("editor.criteria")}</CardTitle>
-              <p className="mt-0.5 text-sm text-muted">{t("editor.criteriaHint")}</p>
+              <InfoHint>{t("editor.criteriaHint")}</InfoHint>
             </div>
             <Pill tone="primary" className="nums text-sm"><span aria-live="polite">{t("editor.total", { total: fmt(total) })}</span></Pill>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="@container space-y-2 p-4 pt-0">
+            {rows.length > 0 && (
+              <div className={cn("hidden items-center gap-2 px-2 text-xs font-semibold text-muted @2xl:grid", COLS)}>
+                <span />
+                <span>{t("editor.criterionName")} <span aria-hidden className="text-danger">*</span></span>
+                <span>{t("editor.criterionNameTa")}</span>
+                <span>{t("editor.max")} <span aria-hidden className="text-danger">*</span></span>
+                <span className="flex items-center gap-1">{t("editor.step")} <InfoHint>{t("editor.stepHint")}</InfoHint></span>
+              </div>
+            )}
             {rows.length === 0 && <p role={errors.criteria ? "alert" : undefined} className={cn("rounded-[12px] border border-dashed border-border p-6 text-center text-sm", errors.criteria ? "text-danger" : "text-muted")}>{t("editor.noCriteria")}</p>}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} accessibility={{ screenReaderInstructions: { draggable: t("editor.criteriaHint") } }}>
               <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-                <ul className="space-y-3">
+                <ul className="space-y-2">
                   {rows.map((r, i) => (
                     <CriterionRow key={r.key} row={r} index={i} uid={uid} err={err} onChange={patch} onRemove={remove} />
                   ))}
@@ -147,7 +159,7 @@ export function SchemeEditor({ schemeId, initial, usage }: {
 
         <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border bg-card/95 p-3 shadow-md backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 text-sm text-muted">
-            {dirty ? <span className="text-warning">{t("editor.unsaved")}</span> : usage.competitions > 0 ? t("editor.usedBy", { competitions: usage.competitions }) : t("editor.next")}
+            {dirty ? <span className="text-warning">{t("editor.unsaved")}</span> : usage.competitions > 0 ? t("editor.usedBy", { competitions: usage.competitions }) : null}
           </div>
           <Button type="button" size="lg" loading={pending} onClick={() => submit(false)} disabled={!dirty && !!schemeId} className="min-h-11">
             {locked ? t("editor.saveCopy") : t("editor.save")}
@@ -199,51 +211,67 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove }: {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: row.key });
   const id = `${uid}-${row.key}`;
   const path = `criteria.${index}`;
+  const [noteOpen, setNoteOpen] = useState(!!row.description);
+  const label = "mb-1 block text-xs font-semibold text-muted @2xl:sr-only";
+  const cell = (field: "name" | "nameTa" | "max" | "step", text: string, errorKey: string, extra: React.ComponentProps<typeof Input> = {}, wrap = "") => {
+    const message = err(`${path}.${errorKey}`);
+    return (
+      <div className={cn("min-w-0", wrap)}>
+        <label htmlFor={`${id}-${field}`} className={label}>{text}</label>
+        <Input id={`${id}-${field}`} value={row[field]} onChange={(e) => onChange(row.key, { [field]: e.target.value })} aria-invalid={!!message} aria-describedby={message ? `${id}-${field}-error` : undefined} {...extra} className={cn("h-11 text-base", extra.className)} />
+        {message && <p id={`${id}-${field}-error`} role="alert" className="mt-1 text-xs text-danger">{message}</p>}
+      </div>
+    );
+  };
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("rounded-[12px] border border-border bg-background p-3 sm:p-4", isDragging && "relative z-10 shadow-lg")}
+      className={cn("rounded-[12px] border border-border bg-background p-2", isDragging && "relative z-10 shadow-lg")}
     >
-      <div className="flex items-start gap-2">
+      <div className={cn("grid grid-cols-2 items-start gap-2", COLS)}>
         <button
           type="button"
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
           aria-label={t("dragHandle", { n: index + 1 })}
-          className="press -ml-1 flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-[8px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
+          className="press order-first flex size-11 cursor-grab touch-none items-center justify-center rounded-[8px] text-muted active:cursor-grabbing [@media(hover:hover)]:hover:bg-primary-soft"
         >
           <GripVertical className="size-5" aria-hidden />
         </button>
-        <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
-          <Field label={t("criterionName")} htmlFor={`${id}-name`} required error={err(`${path}.name`)}>
-            <Input id={`${id}-name`} value={row.name} onChange={(e) => onChange(row.key, { name: e.target.value })} aria-invalid={!!err(`${path}.name`)} aria-describedby={`${id}-name-error`} className="text-base" />
-          </Field>
-          <Field label={t("criterionNameTa")} htmlFor={`${id}-nameTa`} error={err(`${path}.nameTa`)}>
-            <Input id={`${id}-nameTa`} lang="ta" value={row.nameTa} onChange={(e) => onChange(row.key, { nameTa: e.target.value })} className="text-base" />
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label={t("guidance")} htmlFor={`${id}-desc`} error={err(`${path}.description`)}>
-              <Textarea id={`${id}-desc`} rows={2} value={row.description} onChange={(e) => onChange(row.key, { description: e.target.value })} className="min-h-16 text-base" />
-            </Field>
-          </div>
-          <Field label={t("max")} htmlFor={`${id}-max`} required error={err(`${path}.maxMarks`)}>
-            <Input id={`${id}-max`} inputMode="decimal" value={row.max} onChange={(e) => onChange(row.key, { max: e.target.value })} aria-invalid={!!err(`${path}.maxMarks`)} aria-describedby={`${id}-max-error`} className="nums text-base" />
-          </Field>
-          <Field label={t("step")} htmlFor={`${id}-step`} required error={err(`${path}.step`)}>
-            <Input id={`${id}-step`} inputMode="decimal" value={row.step} onChange={(e) => onChange(row.key, { step: e.target.value })} aria-invalid={!!err(`${path}.step`)} aria-describedby={`${id}-step-error`} className="nums text-base" />
+        <div className="flex justify-end @2xl:contents">
+          <button
+            type="button"
+            onClick={() => setNoteOpen((o) => !o)}
+            aria-expanded={noteOpen}
+            aria-label={t("guidance")}
+            title={t("guidance")}
+            className={cn("press relative flex size-11 shrink-0 items-center justify-center rounded-[8px] @2xl:order-last [@media(hover:hover)]:hover:bg-primary-soft", row.description ? "text-primary" : "text-muted")}
+          >
+            <MessageSquareText className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => onRemove(row.key)}
+            aria-label={row.name ? t("remove", { name: row.name }) : t("removeUnnamed", { n: index + 1 })}
+            className="press flex size-11 shrink-0 items-center justify-center rounded-[8px] text-muted @2xl:order-last [@media(hover:hover)]:hover:bg-danger-soft [@media(hover:hover)]:hover:text-danger"
+          >
+            <Trash2 className="size-5" aria-hidden />
+          </button>
+        </div>
+        {cell("name", t("criterionName"), "name", { "aria-required": true }, "col-span-2 @2xl:col-span-1")}
+        {cell("nameTa", t("criterionNameTa"), "nameTa", { lang: "ta" }, "col-span-2 @2xl:col-span-1")}
+        {cell("max", t("max"), "maxMarks", { inputMode: "decimal", className: "nums", "aria-required": true })}
+        {cell("step", t("step"), "step", { inputMode: "decimal", className: "nums", "aria-required": true })}
+      </div>
+      {(noteOpen || err(`${path}.description`)) && (
+        <div className="mt-2 @2xl:pl-[3.25rem]">
+          <Field label={t("guidance")} htmlFor={`${id}-desc`} error={err(`${path}.description`)}>
+            <Textarea id={`${id}-desc`} rows={2} value={row.description} onChange={(e) => onChange(row.key, { description: e.target.value })} className="min-h-16 text-base" />
           </Field>
         </div>
-        <button
-          type="button"
-          onClick={() => onRemove(row.key)}
-          aria-label={row.name ? t("remove", { name: row.name }) : t("removeUnnamed", { n: index + 1 })}
-          className="press flex size-11 shrink-0 items-center justify-center rounded-[8px] text-muted [@media(hover:hover)]:hover:bg-danger-soft [@media(hover:hover)]:hover:text-danger"
-        >
-          <Trash2 className="size-5" aria-hidden />
-        </button>
-      </div>
+      )}
     </li>
   );
 }

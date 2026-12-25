@@ -4,8 +4,14 @@
   "new": "New scheme",
   "newTitle": "New marking scheme",
   "crumbSetup": "Setup",
-  "empty": { "title": "No marking schemes yet", "description": "Create a scheme with criteria such as Content and Delivery. Events will use it for paper sheets and the judge screen." },
-  "noEdition": { "title": "No edition selected", "description": "Create or choose an edition first." },
+  "empty": {
+    "title": "No marking schemes yet",
+    "description": "Create a scheme with criteria such as Content and Delivery. Events will use it for paper sheets and the judge screen."
+  },
+  "noEdition": {
+    "title": "No edition selected",
+    "description": "Create or choose an edition first."
+  },
   "list": {
     "criteria": "{count, plural, one {# criterion} other {# criteria}}",
     "competitions": "{count, plural, one {# event} other {# events}}",
@@ -41,7 +47,7 @@
     "unsaved": "Unsaved changes",
     "usedBy": "Used by {competitions, plural, one {# event} other {# events}}.",
     "lockedNotice": "Some rounds using this scheme already have marks. Saving creates a new version and leaves those rounds untouched.",
-    "next": "Next: assign this scheme to events in Events."
+    "stepHint": "The smallest amount a mark can go up by, for example 0.5."
   },
   "preview": {
     "title": "Preview",

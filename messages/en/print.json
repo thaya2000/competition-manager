@@ -155,18 +155,23 @@
       "signDate": "Date"
     },
     "footerNote": {
-      "en": "Footer note (English)",
-      "ta": "Footer note (Tamil)"
+      "en": "Footer (EN)",
+      "ta": "Footer (தமிழ்)"
     },
     "logo": "Logo",
     "addLogo": "Add logo",
     "changeLogo": "Change logo",
     "removeLogo": "Remove",
     "heading": {
-      "en": "Title (English)",
-      "ta": "Title (Tamil)"
+      "en": "Title (EN)",
+      "ta": "Title (தமிழ்)"
     },
     "colour": "Colour",
-    "usualColour": "Usual colour"
+    "usualColour": "Usual colour",
+    "tabs": {
+      "show": "Show",
+      "text": "Text",
+      "html": "HTML"
+    }
   }
 }

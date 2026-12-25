@@ -18,6 +18,7 @@ const GROUPS = [
   ["details", ["category", "event", "round", "room", "time", "judge"]],
   ["signatures", ["judgeSignature", "checkedBy", "signDate"]],
 ] as const;
+const TABS = ["show", "text", "html"] as const;
 const ERRORS = ["tooLong", "logoTooBig", "logoType", "colour"] as const;
 
 /** Shrinks a chosen picture so it stays small inside every sheet. */
@@ -37,6 +38,7 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
   const client = useQueryClient();
   const file = useRef<HTMLInputElement>(null);
   const [full, setFull] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("show");
   const [draft, setDraft] = useState<SheetOptions | null>(null);
   const { data } = useSheetDesign(editionId);
   const options = draft ?? data?.options;
@@ -75,7 +77,7 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
     const on = options![s];
     return (
       <button key={s} type="button" role="switch" aria-checked={on} onClick={() => void save({ ...options!, [s]: !on })}
-        className={`press inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors [&>svg]:size-4 ${on ? (group ? "border-primary bg-primary text-white" : "border-primary/40 bg-primary/10 text-primary") : "border-border text-muted"}`}>
+        className={`press inline-flex min-h-11 items-center gap-1 rounded-full border px-2.5 text-[13px] font-medium transition-colors [&>svg]:size-3.5 ${on ? (group ? "border-primary bg-primary text-white" : "border-primary/40 bg-primary/10 text-primary") : "border-border text-muted"}`}>
         {on ? <Check aria-hidden /> : <Plus aria-hidden />}
         {t(`show.${s}`)}
       </button>
@@ -83,12 +85,31 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
   };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
-      <div className="min-w-0 space-y-4">
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,24rem)_minmax(0,30rem)]">
+      <div className="min-w-0 xl:sticky xl:top-4 xl:self-start">
         <Card>
-          <CardContent className="space-y-3 p-4">
-            {options && (
-              <>
+          <CardContent className="space-y-3 p-3">
+            <div role="tablist" className="grid grid-cols-3 gap-1 rounded-[12px] bg-primary-soft/60 p-1">
+              {TABS.map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                  className={`press min-h-11 rounded-[9px] px-2 text-sm font-semibold transition-colors ${tab === k ? "bg-card text-primary shadow-sm" : "text-muted"}`}>
+                  {t(`tabs.${k}`)}
+                </button>
+              ))}
+            </div>
+            {options && tab === "show" && (
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap gap-1.5">{SWITCHES.map((s) => toggle(s))}</div>
+                {GROUPS.map(([group, parts]) => (
+                  <div key={group} className="flex flex-wrap gap-1.5 border-t border-border pt-2.5">
+                    {toggle(group, true)}
+                    {options[group] && parts.map((s) => toggle(s))}
+                  </div>
+                ))}
+              </div>
+            )}
+            {options && tab === "text" && (
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-2">
                   <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
@@ -115,22 +136,15 @@ export function MarkSheetDesigner({ editionId, editionName }: { editionId: strin
                       }
                     }} />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2">
                   {words("title", "en", 60)}
                   {words("title", "ta", 60)}
                   {words("footerNote", "en", 200)}
                   {words("footerNote", "ta", 200)}
                 </div>
-                <div className="flex flex-wrap gap-2 border-t border-border pt-3">{SWITCHES.map((s) => toggle(s))}</div>
-                {GROUPS.map(([group, parts]) => (
-                  <div key={group} className="flex flex-wrap gap-2 border-t border-border pt-3">
-                    {toggle(group, true)}
-                    {options[group] && parts.map((s) => toggle(s))}
-                  </div>
-                ))}
-              </>
+              </div>
             )}
-            <div className="border-t border-border pt-3"><SheetDesign editionId={editionId} /></div>
+            {tab === "html" && <SheetDesign editionId={editionId} />}
           </CardContent>
         </Card>
       </div>

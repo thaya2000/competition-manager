@@ -64,7 +64,9 @@ export function SchemeEditor({ schemeId, initial, usage }: {
     setRows((rs) => arrayMove(rs, rs.findIndex((r) => r.key === active.id), rs.findIndex((r) => r.key === over.id)));
     setDirty(true);
   };
+  const [added, setAdded] = useState<string | null>(null);
   const add = () => {
+    setAdded(`n${seq}`);
     const last = rows[rows.length - 1];
     setRows((rs) => [...rs, { key: `n${seq}`, name: "", nameTa: "", description: "", max: last?.max ?? "10", step: last?.step ?? "0.1" }]);
     setSeq((s) => s + 1);
@@ -115,17 +117,14 @@ export function SchemeEditor({ schemeId, initial, usage }: {
         )}
 
         <Card>
-          <CardContent className="grid gap-3 p-4 sm:grid-cols-2">
+          <CardContent className="grid gap-3 border-b border-border p-4 sm:grid-cols-2">
             <Field label={t("editor.name")} htmlFor={`${uid}-name`} required error={err("name")}>
-              <Input id={`${uid}-name`} value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-invalid={!!errors.name} aria-describedby={`${uid}-name-error`} className="text-base" />
+              <Input id={`${uid}-name`} autoFocus={!schemeId} value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-invalid={!!errors.name} aria-describedby={`${uid}-name-error`} className="text-base" />
             </Field>
             <Field label={t("editor.nameTa")} htmlFor={`${uid}-nameTa`} error={err("nameTa")}>
               <Input id={`${uid}-nameTa`} lang="ta" value={nameTa} onChange={(e) => { setNameTa(e.target.value); setDirty(true); }} className="text-base" />
             </Field>
           </CardContent>
-        </Card>
-
-        <Card>
           <CardHeader className="flex-row items-center justify-between gap-3 p-4 pb-2">
             <div className="flex items-center gap-1.5">
               <CardTitle>{t("editor.criteria")}</CardTitle>
@@ -133,7 +132,14 @@ export function SchemeEditor({ schemeId, initial, usage }: {
             </div>
             <Pill tone="primary" className="nums text-sm"><span aria-live="polite">{t("editor.total", { total: fmt(total) })}</span></Pill>
           </CardHeader>
-          <CardContent className="@container space-y-2 p-4 pt-0">
+          <CardContent
+            className="@container space-y-2 p-4 pt-0"
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || !(e.target instanceof HTMLInputElement)) return;
+              e.preventDefault();
+              add();
+            }}
+          >
             {rows.length > 0 && (
               <div className={cn("hidden items-center gap-2 px-2 text-xs font-semibold text-muted @2xl:grid", COLS)}>
                 <span />
@@ -148,12 +154,12 @@ export function SchemeEditor({ schemeId, initial, usage }: {
               <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
                 <ul className="space-y-2">
                   {rows.map((r, i) => (
-                    <CriterionRow key={r.key} row={r} index={i} uid={uid} err={err} onChange={patch} onRemove={remove} />
+                    <CriterionRow key={r.key} autoFocus={r.key === added} row={r} index={i} uid={uid} err={err} onChange={patch} onRemove={remove} />
                   ))}
                 </ul>
               </SortableContext>
             </DndContext>
-            <Button type="button" variant="secondary" onClick={add} className="w-full sm:w-auto"><Plus aria-hidden />{t("editor.add")}</Button>
+            <Button type="button" variant="secondary" onClick={add} className="h-11 w-full border border-dashed border-primary/40"><Plus aria-hidden />{t("editor.add")}</Button>
           </CardContent>
         </Card>
 
@@ -201,8 +207,8 @@ function sanitize(p: { key: string; name: string; nameTa: string; description: s
   return { ...p, maxMarks: Number.isFinite(p.maxMarks) && p.maxMarks > 0 ? p.maxMarks : 0, step: Number.isFinite(p.step) && p.step > 0 ? p.step : 1 };
 }
 
-function CriterionRow({ row, index, uid, err, onChange, onRemove }: {
-  row: Row; index: number; uid: string;
+function CriterionRow({ row, index, uid, err, onChange, onRemove, autoFocus }: {
+  autoFocus: boolean; row: Row; index: number; uid: string;
   err: (path: string) => string | undefined;
   onChange: (key: string, p: Partial<Row>) => void;
   onRemove: (key: string) => void;
@@ -260,7 +266,7 @@ function CriterionRow({ row, index, uid, err, onChange, onRemove }: {
             <Trash2 className="size-5" aria-hidden />
           </button>
         </div>
-        {cell("name", t("criterionName"), "name", { "aria-required": true }, "col-span-2 @2xl:col-span-1")}
+        {cell("name", t("criterionName"), "name", { "aria-required": true, autoFocus }, "col-span-2 @2xl:col-span-1")}
         {cell("nameTa", t("criterionNameTa"), "nameTa", { lang: "ta" }, "col-span-2 @2xl:col-span-1")}
         {cell("max", t("max"), "maxMarks", { inputMode: "decimal", className: "nums", "aria-required": true })}
         {cell("step", t("step"), "step", { inputMode: "decimal", className: "nums", "aria-required": true })}

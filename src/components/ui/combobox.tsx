@@ -7,9 +7,6 @@ import { cn } from "@/lib/utils";
 
 export type ComboOption = { value: string; label: string; detail?: string };
 
-const BADGES = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#f472b6] to-[#be185d]"];
-const badge = (label: string) => BADGES[[...label].reduce((n, c) => n + c.codePointAt(0)!, 0) % BADGES.length];
-
 type Props = {
   id: string;
   value: string;
@@ -86,16 +83,11 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                     "press flex min-h-11 w-full items-center gap-2 rounded-[10px] text-sm transition-colors",
                     columns === 3
                       ? cn("min-h-12 flex-col justify-center gap-0 border px-1 font-semibold leading-tight", on ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : "border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft")
-                      : cn("px-1.5 text-left font-medium [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && i === active && "bg-primary-soft/60"),
+                      : cn("px-3 text-left [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && typed && i === active && "bg-primary-soft/60"),
                   )}>
-                  {columns === 1 && (
-                    <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br text-xs font-bold uppercase text-white shadow-sm", badge(o.label))}>
-                      {Array.from(o.label.trim())[0]}
-                    </span>
-                  )}
-                  <span className={cn("max-w-full truncate", columns === 1 && "flex-1")}>{o.label}</span>
+                  <span className={cn("max-w-full", columns === 1 ? "min-w-0 flex-1 py-1.5 leading-snug [overflow-wrap:anywhere]" : "truncate")}>{o.label}</span>
                   {o.detail && <span className={cn("text-[10px] font-medium", on && columns === 3 ? "opacity-85" : "text-muted")}>{o.detail}</span>}
-                  {columns === 1 && on && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg"><Check className="size-3" aria-hidden /></span>}
+                  {columns === 1 && on && <Check className="size-4 shrink-0" aria-hidden />}
                 </button>
               );
             })}
@@ -110,23 +102,23 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
           {adder && !canAdd && (
             <div className="mt-2 border-t border-border/70 pt-2">
               {adding ? (
-                <div className="animate-in rounded-[12px] border border-primary/30 bg-primary-soft p-2">
-                  <p className="mb-1.5 flex items-center gap-1.5 px-0.5 text-xs font-semibold text-primary"><Plus className="size-3.5" aria-hidden /> {adder.open}</p>
+                <div className="p-1">
+                  <p className="mb-1.5 text-xs font-medium text-muted">{adder.open}</p>
                   <div className="flex gap-1.5">
                     <input autoFocus aria-label={adder.name} placeholder={adder.name} value={name} autoComplete="off" maxLength={200}
                       className="h-11 min-w-0 flex-1 rounded-[10px] border border-border bg-card px-3 text-base shadow-sm focus-visible:border-primary"
                       onChange={(e) => setName(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (name.trim()) pick(name.trim()); } }} />
                     <button type="button" disabled={!name.trim()} onClick={() => pick(name.trim())}
-                      className="press flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-4 text-sm font-semibold text-white shadow-md disabled:opacity-50">
-                      <Check className="size-4" aria-hidden /> {adder.add}
+                      className="press h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-fg disabled:opacity-50">
+                      {adder.add}
                     </button>
                   </div>
                 </div>
               ) : (
                 <button type="button" onClick={() => setAdding(true)}
-                  className="press flex min-h-11 w-full items-center gap-2 rounded-[12px] border border-dashed border-primary/40 px-1.5 text-left text-sm font-semibold text-primary transition-colors [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
-                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-sm"><Plus className="size-4" /></span>
+                  className="press flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm font-semibold text-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                  <Plus className="size-4 shrink-0" aria-hidden />
                   {adder.open}
                 </button>
               )}

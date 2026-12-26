@@ -15,7 +15,11 @@
     "clear": "Clear filters",
     "title": "Filters"
   },
-  "source": { "MANUAL": "Manual", "IMPORT": "Import", "ONLINE": "Online" },
+  "source": {
+    "MANUAL": "Manual",
+    "IMPORT": "Import",
+    "ONLINE": "Online"
+  },
   "table": {
     "index": "Index",
     "name": "Name",
@@ -39,8 +43,15 @@
     "filteredTitle": "No entries match these filters",
     "filteredDesc": "Try a different search or clear the filters."
   },
-  "error": { "title": "Could not load entries", "desc": "Please try again." },
-  "export": { "label": "Export", "xlsx": "Excel (.xlsx)", "csv": "CSV" },
+  "error": {
+    "title": "Could not load entries",
+    "desc": "Please try again."
+  },
+  "export": {
+    "label": "Export",
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV"
+  },
   "bulk": {
     "selected": "{count} selected",
     "printSlips": "Print slips",
@@ -124,8 +135,17 @@
     "lastSchool": "Last school",
     "years": "Years participated",
     "count": "{count, plural, one {# person} other {# people}}",
-    "empty": { "title": "No people yet", "desc": "People appear here after the first registration or import.", "action": "Register participant", "filteredTitle": "Nobody matches that search", "filteredDesc": "Check the spelling, or try a person code or phone number." },
-    "error": { "title": "Could not load people", "desc": "Please try again." },
+    "empty": {
+      "title": "No people yet",
+      "desc": "People appear here after the first registration or import.",
+      "action": "Register participant",
+      "filteredTitle": "Nobody matches that search",
+      "filteredDesc": "Check the spelling, or try a person code or phone number."
+    },
+    "error": {
+      "title": "Could not load people",
+      "desc": "Please try again."
+    },
     "private": "Date of birth and phone are visible to staff only."
   },
   "profile": {
@@ -204,5 +224,6 @@
     "swap": "Swap",
     "next": "Next: review the entries on the kept profile."
   },
-  "export_hint": "Date of birth is not included in exports."
+  "export_hint": "Date of birth is not included in exports.",
+  "showing": "Showing {from} to {to} of {total}"
 }

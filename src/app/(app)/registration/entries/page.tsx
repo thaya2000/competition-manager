@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ClipboardList, Download, FileUp, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { InfoHint } from "@/components/ui/info-hint";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { EntriesFilters } from "@/components/entries/entries-filters";
@@ -34,9 +35,9 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
 
   const actions = (
     <>
-      <Button variant="secondary" asChild className="min-h-11"><a href={`/api/export/entries?format=xlsx${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.xlsx")}</a></Button>
-      <Button variant="secondary" asChild className="min-h-11"><a href={`/api/export/entries?format=csv${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.csv")}</a></Button>
-      <Button asChild className="min-h-11"><Link href="/registration/register"><UserPlus aria-hidden />{t("register")}</Link></Button>
+      <Button variant="secondary" asChild className="min-h-11 rounded-full px-4"><a href={`/api/export/entries?format=xlsx${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.xlsx")}</a></Button>
+      <Button variant="secondary" asChild className="min-h-11 rounded-full px-4"><a href={`/api/export/entries?format=csv${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.csv")}</a></Button>
+      <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-5 text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)]"><Link href="/registration/register"><UserPlus aria-hidden />{t("register")}</Link></Button>
     </>
   );
 
@@ -49,14 +50,17 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
           indexNumber: e.indexNumber,
           name: `${e.person.firstName} ${e.person.lastName}`,
           nameAlt: e.person.firstNameTa || e.person.lastNameTa ? `${e.person.firstNameTa ?? ""} ${e.person.lastNameTa ?? ""}`.trim() : null,
-          category: `${e.ageCategory.code}, ${localized(locale, e.ageCategory.name, e.ageCategory.nameTa)}`,
+          category: localized(locale, e.ageCategory.name, e.ageCategory.nameTa),
           school: e.school,
           grade: e.grade,
           competitions: [...e.participations].sort((a, b) => a.competition.sortOrder - b.competition.sortOrder).map((p) => localized(locale, p.competition.name, p.competition.nameTa)),
           status: e.status,
         }));
+        const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
         return (
-          <>
+          // the list scrolls; the paging bar stays at the bottom
+          <div data-fill className="flex min-h-0 flex-1 flex-col gap-2">
+            <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-3">
             <PageHeader title={t("title")} description={`${edition.year}, ${t("count", { count: total })}`} actions={actions} />
             {options.data && <EntriesFilters options={options.data} />}
             {rows.length === 0 ? (
@@ -76,11 +80,19 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
             ) : (
               <>
                 <EntriesTable rows={rows} canOrganize={can({ role }, "planning.manage")} />
-                <Pager page={page} pageCount={Math.max(1, Math.ceil(total / PAGE_SIZE))} params={params} base="/registration/entries" />
-                <p className="mt-4 text-xs text-muted">{t("export_hint")}</p>
               </>
             )}
-          </>
+            </div>
+            {rows.length > 0 && (
+              <div className="mb-1 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[20px] border border-border bg-card p-2 pl-4 shadow-[var(--shadow-lg)]">
+                <p className="flex items-center gap-2 text-sm text-muted">
+                  <span className="nums font-medium text-foreground">{t("showing", { from: (page - 1) * PAGE_SIZE + 1, to: (page - 1) * PAGE_SIZE + rows.length, total })}</span>
+                  <InfoHint>{t("export_hint")}</InfoHint>
+                </p>
+                <Pager page={page} pageCount={pages} params={params} base="/registration/entries" className="mt-0" />
+              </div>
+            )}
+          </div>
         );
       }}
     </Loaded>

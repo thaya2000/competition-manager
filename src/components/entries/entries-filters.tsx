@@ -47,20 +47,20 @@ export function EntriesFilters({ options }: { options: FilterOptions }) {
   const active = KEYS.some((k) => sp.get(k));
 
   return (
-    <div className="mb-4 space-y-3" aria-busy={pending}>
-      <div className="relative">
+    <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]" aria-busy={pending}>
+      <div className="relative min-w-60 flex-[1.6]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
         <Input
           type="search"
           inputMode="search"
           aria-label={t("filters.search")}
           placeholder={t("filters.search")}
-          className="h-11 pl-9 text-base"
+          className="h-11 rounded-full pl-9 text-base"
           value={q}
           onChange={(e) => { setQ(e.target.value); debounced("q", e.target.value); }}
         />
       </div>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+      <div className="grid min-w-0 flex-[5] basis-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 xl:basis-0">
         <Select aria-label={t("filters.category")} className="h-11 text-base" value={category} onChange={(e) => push({ category: e.target.value, competition: "" })}>
           <option value="">{t("filters.category")}: {t("filters.all")}</option>
           {options.categories.map((c) => <option key={c.id} value={c.id}>{c.code}, {localized(locale, c.name, c.nameTa)}</option>)}
@@ -91,8 +91,8 @@ export function EntriesFilters({ options }: { options: FilterOptions }) {
         </Select>
       </div>
       {active && (
-        <Button variant="ghost" size="sm" className="min-h-11" onClick={() => { clearTimeout(timer.current); setQ(""); setSchool(""); start(() => router.replace(pathname, { scroll: false })); }}>
-          <X aria-hidden /> {t("filters.clear")}
+        <Button variant="ghost" size="sm" className="min-h-11 rounded-full" aria-label={t("filters.clear")} title={t("filters.clear")} onClick={() => { clearTimeout(timer.current); setQ(""); setSchool(""); start(() => router.replace(pathname, { scroll: false })); }}>
+          <X aria-hidden />
         </Button>
       )}
     </div>

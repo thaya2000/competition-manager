@@ -54,11 +54,14 @@ export function RoundRow({
     });
 
   const full = `${name} ${round.label}`;
+  const problems = conflicts.map((c) =>
+    c.type === "capacity" ? t("conflict.capacity", { seats: c.seats, capacity: c.capacity })
+    : nameOf(c.withRoundId) ? t("conflict.overlap", { name: nameOf(c.withRoundId) }) : t("conflict.overlapGeneric"));
   const field = "h-11 rounded-[12px] text-sm";
   const missing = (empty: boolean) => editable && empty && "border-warning/60 bg-warning-soft";
 
   return (
-    <li className={cn("relative px-3 py-2.5", conflicts.length > 0 && "bg-danger-soft/40")}>
+    <li className={cn("relative px-3 py-1.5", conflicts.length > 0 && "bg-danger-soft/40")}>
       <span aria-hidden className={cn("absolute inset-y-2 left-0 w-1 rounded-r-full", conflicts.length ? "bg-danger" : round.status !== "DRAFT" ? "bg-success" : !round.roomId || !round.scheduledAt ? "bg-warning" : "bg-primary/40")} />
       <div className={cn("grid grid-cols-2 items-center gap-2 sm:grid-cols-4", ROW_GRID)}>
         <div className="col-span-2 flex min-w-0 items-center sm:col-span-4 xl:contents">
@@ -67,17 +70,24 @@ export function RoundRow({
           </label>
           <p className="min-w-0 flex-1">
             <span className="block truncate font-semibold leading-snug" title={full}>{name} <span className="font-medium text-muted">{round.stage === "SINGLE" ? "" : round.label}</span></span>
-            <span className="nums flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" aria-hidden />{t("round.seats", { count: round.seats })}</span>
+            {problems.length > 0 ? (
+              <span role="alert" className="flex items-center gap-1 text-xs font-semibold text-danger" title={problems.join(". ")}>
+                <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{problems.join(". ")}</span>
+              </span>
+            ) : (
+              <span className="nums flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" aria-hidden />{t("round.seats", { count: round.seats })}</span>
+            )}
           </p>
         </div>
-        <div className="col-span-2 xl:col-span-1">
+        <div className="col-span-2 flex flex-col justify-center xl:col-span-1">
         <Select aria-label={`${full}: ${t("round.room")}`} className={cn(field, missing(!round.roomId))} disabled={!editable || pending} value={round.roomId ?? ""}
           onChange={(e) => save(e.target.value || null, time)}>
           <option value="">{t("round.noRoom")}</option>
           {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
         </Select>
         </div>
-        <div className="col-span-2 xl:col-span-1">
+        <div className="col-span-2 flex flex-col justify-center xl:col-span-1">
         <Input aria-label={`${full}: ${t("round.time")}`} type="datetime-local" className={cn(field, "nums", missing(!time))} disabled={!editable || pending} value={time}
           onChange={(e) => setTime(e.target.value)} onBlur={() => { if (time !== serverTime) save(round.roomId, time); }} />
         </div>
@@ -121,20 +131,6 @@ export function RoundRow({
           </P.Root>
         )}
       </div>
-      {conflicts.length > 0 && (
-        <ul className="mt-1.5 space-y-1 xl:pl-11" aria-label={t("filter.conflicts")}>
-          {conflicts.map((c, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm text-danger">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>
-                {c.type === "capacity"
-                  ? t("conflict.capacity", { seats: c.seats, capacity: c.capacity })
-                  : nameOf(c.withRoundId) ? t("conflict.overlap", { name: nameOf(c.withRoundId) }) : t("conflict.overlapGeneric")}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
     </li>
   );
 }

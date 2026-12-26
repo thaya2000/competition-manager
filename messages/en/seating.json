@@ -78,5 +78,6 @@
   "readyCount": "{count} ready to seat",
   "holds": "Holds {capacity}",
   "noTime": "No time yet",
-  "freeRooms": "Free rooms:"
+  "freeRooms": "Free rooms:",
+  "seatAllConfirm": "Mark all {count} ready rounds as seated?"
 }

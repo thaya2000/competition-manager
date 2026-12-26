@@ -2,7 +2,6 @@
 
 import { Armchair } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { PageHeader } from "@/components/page-header";
 import { SeatingBoard } from "@/components/seating/seating-board";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
@@ -13,7 +12,6 @@ function Seating({ editionId }: { editionId: string }) {
   const data = useApi<{ rounds: SeatingRound[]; rooms: SeatingRoom[]; timeZone: string }>(`/api/seating/get-seating-data?editionId=${editionId}`);
   return (
     <>
-      <PageHeader title={t("title")} />
       <Loaded query={data}>{(d) => <SeatingBoard rounds={d!.rounds} rooms={d!.rooms} tz={d!.timeZone} />}</Loaded>
     </>
   );

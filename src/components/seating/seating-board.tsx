@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ArrowRight, CheckCircle2, DoorOpen, List, Search, Users } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,9 +64,9 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
 
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const onSeated = () =>
+  const onSeated = (roundIds: string[]) =>
     startSeating(async () => {
-      const res = await markSeated({ roundIds: chosen });
+      const res = await markSeated({ roundIds });
       if (!res.ok) { fail(res); return; }
       setRounds((rs) => rs.map((r) => (res.seated.includes(r.id) ? { ...r, status: "SEATED" } : r)));
       setSelected(new Set());
@@ -75,48 +76,68 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
 
   if (rounds.length === 0) {
     return (
+      <>
+      <PageHeader title={t("title")} />
       <EmptyState icon={<Users />} title={t("emptyTitle")} description={t("emptyDesc")} actions={<Button asChild><Link href="/competition/rounds">{t("emptyAction")}</Link></Button>} />
+      </>
     );
   }
 
   const filters: Filter[] = ["all", "unscheduled", "conflicts", "draft"];
+  const seat = () => {
+    if (chosen.length === 0 && !window.confirm(t("seatAllConfirm", { count: readyIds.length }))) return;
+    onSeated(chosen.length > 0 ? chosen : readyIds);
+  };
 
   return (
-    <div className="space-y-3 pb-24">
-      <section className="flex flex-col gap-3 rounded-[20px] border border-border/60 bg-card p-3 shadow-[var(--shadow-md)]">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-48 flex-1">
-            <p className="nums text-sm font-semibold">{t("progress", { done, total: rounds.length })}</p>
-            <div role="progressbar" aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={done} aria-label={t("progress", { done, total: rounds.length })} className="mt-1.5 h-2 overflow-hidden rounded-full bg-border">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#b4470f] transition-[width] duration-500" style={{ width: `${(done / rounds.length) * 100}%` }} />
+    <div className="space-y-3 pb-6">
+      <PageHeader
+        title={t("title")}
+        actions={
+          <>
+            <div role="radiogroup" aria-label={t("view.label")} className="flex h-11 gap-1 rounded-full border border-border/60 bg-card p-1 shadow-sm">
+              {(["list", "rooms"] as const).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => setView(v)}
+                  className={cn("press flex items-center gap-1.5 rounded-full px-3 text-sm font-semibold", view === v ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-sm" : "text-muted")}>
+                  {v === "list" ? <List className="size-4" aria-hidden /> : <DoorOpen className="size-4" aria-hidden />}
+                  {t(`view.${v}`)}
+                </button>
+              ))}
             </div>
-          </div>
-          <div role="radiogroup" aria-label={t("view.label")} className="flex h-11 gap-1 rounded-full bg-background p-1">
-            {(["list", "rooms"] as const).map((v) => (
-              <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => setView(v)}
-                className={cn("press flex items-center gap-1.5 rounded-full px-3 text-sm font-semibold", view === v ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-sm" : "text-muted")}>
-                {v === "list" ? <List className="size-4" aria-hidden /> : <DoorOpen className="size-4" aria-hidden />}
-                {t(`view.${v}`)}
-              </button>
-            ))}
+            <Button asChild variant="secondary" className="min-h-11 rounded-full px-4">
+              <Link href="/competition/judges">{t("nextAction")} <ArrowRight aria-hidden /></Link>
+            </Button>
+            {readyIds.length > 0 && (
+              <Button className="min-h-11 rounded-full px-5" loading={seating} onClick={seat}>
+                <CheckCircle2 aria-hidden /> {t("markSeatedCount", { count: chosen.length || readyIds.length })}
+              </Button>
+            )}
+          </>
+        }
+      />
+      <section className="flex flex-wrap items-center gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]">
+        <div className="w-full px-2 sm:w-40">
+          <p className="nums text-sm font-semibold">{t("progress", { done, total: rounds.length })}</p>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={done} aria-label={t("progress", { done, total: rounds.length })} className="mt-1 h-1.5 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#b4470f] transition-[width] duration-500" style={{ width: `${(done / rounds.length) * 100}%` }} />
           </div>
         </div>
         {view === "list" && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-56 flex-1">
+          <>
+            <div className="relative min-w-48 flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-primary" aria-hidden />
               <Input type="search" aria-label={t("search")} placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 rounded-full pl-11" />
             </div>
-            <div className="flex flex-wrap gap-2" role="group">
+            <div className="flex flex-wrap gap-1.5" role="group">
               {filters.map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
-                  className={cn("press flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm font-semibold", filter === f ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-muted [@media(hover:hover)]:hover:text-foreground")}>
+                  className={cn("press flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold", filter === f ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-muted [@media(hover:hover)]:hover:text-foreground")}>
                   {t(`filter.${f}`)}
                   <span className={cn("nums min-w-6 rounded-full px-1.5 text-xs", f === "conflicts" && conflicts.size ? "bg-danger text-white" : "bg-background")}>{rounds.filter((r) => passes(r, f)).length}</span>
                 </button>
               ))}
             </div>
-          </div>
+          </>
         )}
       </section>
 
@@ -138,7 +159,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
           </div>
           {groups.map((g) => (
             <section key={g.category} aria-label={g.category} className="overflow-hidden rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)]">
-              <h2 className="flex items-center justify-between bg-primary-soft px-4 py-2 text-sm font-bold text-primary">
+              <h2 className="flex items-center justify-between bg-primary-soft px-4 py-1.5 text-sm font-bold text-primary">
                 {g.category}
                 <span className="nums text-xs font-semibold">{t("progress", { done: g.list.filter((r) => r.status !== "DRAFT").length, total: g.list.length })}</span>
               </h2>
@@ -165,20 +186,6 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
         </>
       )}
 
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center justify-end gap-2 rounded-[22px] border border-border/60 bg-card/95 p-2 sm:justify-between sm:rounded-full sm:pl-5 shadow-[var(--shadow-lg)] backdrop-blur md:bottom-2">
-        <p className="nums hidden text-sm font-semibold sm:block">{t("readyCount", { count: readyIds.length })}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {readyIds.length > 0 && (
-            <button type="button" className="press min-h-11 rounded-full px-3 text-sm font-semibold text-primary" onClick={() => setSelected(new Set(readyIds))}>{t("selectAll")}</button>
-          )}
-          <Button size="lg" className="rounded-full" disabled={chosen.length === 0} loading={seating} onClick={onSeated}>
-            <CheckCircle2 aria-hidden /> {chosen.length > 0 ? t("markSeatedCount", { count: chosen.length }) : t("markSeated")}
-          </Button>
-          <Button asChild variant="secondary" size="lg" className="rounded-full">
-            <Link href="/competition/judges" aria-label={t("nextAction")}><span className="hidden sm:inline">{t("nextAction")}</span> <ArrowRight aria-hidden /></Link>
-          </Button>
-        </div>
-      </div>
     </div>
   );
 }

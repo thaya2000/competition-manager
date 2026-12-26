@@ -4,8 +4,8 @@
   "noEdition": "No edition selected",
   "noEditionDesc": "Create or select an edition first.",
   "format": {
-    "SINGLE": "Single round",
-    "HEATS_FINAL": "Heats + final"
+    "SINGLE": "Direct final",
+    "HEATS_FINAL": "Heats → Final"
   },
   "errors": {
     "invalid": "Some values are not valid. Please check and try again.",
@@ -39,7 +39,7 @@
     "emptyAction": "Set up categories",
     "next": "Review all rounds",
     "keyDarker": "Darker means more people",
-    "heats": "{count, plural, one {# heat} other {# heats}} + final",
+    "heats": "{count, plural, one {# heat} other {# heats}} → Final",
     "keyAuto": "set automatically",
     "keyYours": "you planned it"
   },
@@ -143,7 +143,7 @@
     "emptyDesc": "Rounds are created when you save a plan for an event.",
     "emptyAction": "Open counts & planning",
     "seats": "{count, plural, one {# seat} other {# seats}}",
-    "single": "Single round",
+    "single": "Direct final",
     "final": "Final",
     "needsReview": "Needs review",
     "allGroups": "All age groups",
@@ -156,8 +156,8 @@
     "byKind": "By round type",
     "kind": {
       "all": "All events",
-      "single": "Single round",
-      "heats": "Heats + final"
+      "single": "Direct final",
+      "heats": "Heats → Final"
     }
   }
 }

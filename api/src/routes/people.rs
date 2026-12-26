@@ -443,7 +443,7 @@ fn round_label(locale: &str, stage: &str, sequence: i64) -> String {
     let ta = locale == "ta";
     match round_label_parts(stage, sequence) {
         RoundLabelParts::Final => if ta { "இறுதி" } else { "Final" }.to_string(),
-        RoundLabelParts::Single => if ta { "ஒற்றைச் சுற்று" } else { "Single round" }.to_string(),
+        RoundLabelParts::Single => if ta { "நேரடி இறுதி" } else { "Direct final" }.to_string(),
         RoundLabelParts::Heat { letter } => if ta { format!("சுற்று {letter}") } else { format!("Heat {letter}") },
     }
 }

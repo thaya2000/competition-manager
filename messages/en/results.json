@@ -95,7 +95,7 @@
   "errors": {
     "UNKNOWN": "Something went wrong. Please try again.",
     "NOT_LOCKED": "Lock the round before approving winners.",
-    "NOT_FINAL": "Winners are approved on single rounds and finals only.",
+    "NOT_FINAL": "Winners are approved on finals only.",
     "NO_WINNERS": "There are no ranked participants to approve.",
     "NOT_APPROVED": "Approve the winners first.",
     "NEEDS_REVIEW": "Marks changed. Re-approve the winners before publishing.",

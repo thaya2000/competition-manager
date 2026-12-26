@@ -273,8 +273,8 @@
     "scheme": "Marking scheme",
     "participants": "Entered",
     "format": {
-      "SINGLE": "Single round",
-      "HEATS_FINAL": "Heats and final"
+      "SINGLE": "Direct final",
+      "HEATS_FINAL": "Heats → Final"
     },
     "suggestHeats": "Over {threshold}: suggest heats",
     "emptyTitle": "No events in this category",

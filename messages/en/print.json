@@ -100,7 +100,7 @@
     "emptyDesc": "There are no seated participants in this scope. Seat the rounds first.",
     "skipped": "{count, plural, one {# round without seated participants was skipped.} other {# rounds without seated participants were skipped.}}",
     "stage": {
-      "SINGLE": "Single round",
+      "SINGLE": "Direct final",
       "HEAT": "Heat",
       "FINAL": "Final"
     },

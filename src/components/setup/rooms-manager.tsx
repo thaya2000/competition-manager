@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { DoorOpen, Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Building2, DoorOpen, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { CATEGORY_COLOURS } from "@/components/category-colours";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/states";
@@ -81,6 +82,14 @@ export function RoomsManager({ editionId, rooms }: { editionId: string; rooms: R
   const [dialog, setDialog] = useState<{ room?: RoomRow } | null>(null);
   const [del, setDel] = useState<RoomRow | null>(null);
   const total = rooms.reduce((n, r) => n + r.capacity, 0);
+  const largest = Math.max(1, ...rooms.map((r) => r.capacity));
+  // biggest building first, rooms in name order ("Room 2" before "Room 10")
+  const groups = [...new Set(rooms.map((r) => r.building ?? ""))]
+    .map((name) => {
+      const own = rooms.filter((r) => (r.building ?? "") === name).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      return { name, rooms: own, seats: own.reduce((n, r) => n + r.capacity, 0) };
+    })
+    .sort((a, b) => b.seats - a.seats);
 
   return (
     <div className="space-y-4">
@@ -88,31 +97,49 @@ export function RoomsManager({ editionId, rooms }: { editionId: string; rooms: R
         <EmptyState icon={<DoorOpen />} title={t("emptyTitle")} description={t("emptyDesc")} actions={<Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="nums text-sm text-muted">{t("summary", { rooms: rooms.length, seats: total })}</p>
-            <Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <dl className="flex flex-wrap gap-3">
+              {([[DoorOpen, t("statRooms"), rooms.length], [Users, t("statSeats"), total], [Building2, t("statBuildings"), groups.filter((g) => g.name).length]] as const).map(([Icon, label, value]) => (
+                <div key={label} className="flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-4 shadow-sm">
+                  <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary"><Icon className="size-4" /></span>
+                  <dd className="nums order-1 text-lg font-bold leading-none">{value}</dd>
+                  <dt className="order-2 text-xs font-medium text-muted">{label}</dt>
+                </div>
+              ))}
+            </dl>
+            <Button size="lg" className="ml-auto min-h-11 rounded-full px-5" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {rooms.map((r) => (
-              <li key={r.id}>
-                <Card className="flex h-full flex-col gap-3 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="break-words text-base font-semibold">{r.name}</h3>
-                      {r.building && <p className="break-words text-sm text-muted">{r.building}</p>}
-                    </div>
-                    <div className="-mr-2 -mt-2 flex shrink-0">
-                      <Button variant="ghost" size="icon" className="size-11" onClick={() => setDialog({ room: r })} aria-label={`${common("edit")}: ${r.name}`}><Pencil /></Button>
-                      <Button variant="ghost" size="icon" className="size-11 text-danger" onClick={() => setDel(r)} aria-label={`${common("delete")}: ${r.name}`}><Trash2 /></Button>
-                    </div>
-                  </div>
-                  <p className="flex items-center gap-2 text-sm"><Users className="size-4 text-muted" aria-hidden /><span className="nums text-lg font-semibold">{r.capacity}</span><span className="text-muted">{t("seats")}</span></p>
-                  {r.notes && <p className="break-words text-sm text-muted">{r.notes}</p>}
-                </Card>
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-muted">{t("next")}</p>
+          {groups.map((g, i) => {
+            const colour = CATEGORY_COLOURS[i % CATEGORY_COLOURS.length];
+            return (
+              <section key={g.name} aria-label={g.name || t("noBuilding")} className="rounded-[20px] border border-border/60 bg-card/60 p-3 shadow-sm">
+                <h2 className="mb-2.5 flex flex-wrap items-center gap-x-2 px-1 text-sm font-bold">
+                  <Building2 className="size-4" style={{ color: colour }} aria-hidden />{g.name || t("noBuilding")}
+                  <span className="nums text-xs font-medium text-muted">{t("group", { rooms: g.rooms.length, seats: g.seats })}</span>
+                </h2>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {g.rooms.map((r) => (
+                    <li key={r.id} className="rounded-[16px] border border-border bg-card p-3 shadow-sm transition-shadow [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]">
+                      <div className="flex items-center gap-2">
+                        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-[12px]" style={{ background: `color-mix(in srgb, ${colour} 14%, var(--card))`, color: colour }}><DoorOpen className="size-5" /></span>
+                        <h3 className="min-w-0 break-words text-[15px] font-bold leading-tight">{r.name}</h3>
+                        {r.notes && <InfoHint>{r.notes}</InfoHint>}
+                        <div className="-mr-2 ml-auto flex shrink-0">
+                          <Button variant="ghost" size="icon" className="size-11 text-muted" onClick={() => setDialog({ room: r })} aria-label={`${common("edit")}: ${r.name}`}><Pencil /></Button>
+                          <Button variant="ghost" size="icon" className="size-11 text-muted [@media(hover:hover)]:hover:text-danger" onClick={() => setDel(r)} aria-label={`${common("delete")}: ${r.name}`}><Trash2 /></Button>
+                        </div>
+                      </div>
+                      <div className="mt-2 flex items-center gap-3">
+                        <p className="flex items-baseline gap-1"><span className="nums text-2xl font-bold leading-none">{r.capacity}</span><span className="text-xs text-muted">{t("seats")}</span></p>
+                        {/* size at a glance, against the largest room */}
+                        <span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-background"><span className="block h-full rounded-full" style={{ width: `${Math.max(6, (r.capacity / largest) * 100)}%`, background: colour }} /></span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </>
       )}
       {dialog && <RoomDialog key={dialog.room?.id ?? "new"} editionId={editionId} room={dialog.room} onClose={() => setDialog(null)} />}

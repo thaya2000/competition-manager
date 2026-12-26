@@ -305,13 +305,16 @@
     "capacityHint": "Seats for participants.",
     "notes": "Notes",
     "seats": "seats",
-    "summary": "{rooms} rooms, {seats} seats in total",
     "emptyTitle": "No rooms yet",
     "emptyDesc": "Add the rooms where events will run, with how many participants each can hold.",
-    "next": "Next: register participants.",
     "deleteTitle": "Delete {name}?",
     "deleteDesc": "This cannot be undone.",
     "deleteBlocked": "This room is used by a round and cannot be deleted.",
-    "deleteFailed": "Could not delete the room."
+    "deleteFailed": "Could not delete the room.",
+    "statRooms": "rooms",
+    "statSeats": "seats",
+    "statBuildings": "buildings",
+    "noBuilding": "Other rooms",
+    "group": "{rooms, plural, one {# room} other {# rooms}} · {seats} seats"
   }
 }

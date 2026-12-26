@@ -18,12 +18,12 @@ function Import({ edition }: { edition: EditionRow }) {
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   const history = (
-    <section aria-labelledby="history-h" className="rounded-[20px] border border-border/60 bg-card p-4 shadow-[var(--shadow-md)]">
+    <section aria-labelledby="history-h" className="flex flex-1 flex-col rounded-[20px] border border-border/60 bg-card p-4 shadow-[var(--shadow-md)]">
       <h2 id="history-h" className="mb-2 flex items-center gap-2 font-semibold"><History className="size-5 text-primary" aria-hidden />{t("history.title")}</h2>
       <Loaded query={batches}>
         {(b) =>
           !b?.items.length ? (
-            <p className="rounded-[14px] border border-dashed border-border p-4 text-center text-sm text-muted">{t("history.empty")}</p>
+            <p className="flex min-h-24 flex-1 items-center justify-center rounded-[14px] border border-dashed border-border p-4 text-center text-sm text-muted">{t("history.empty")}</p>
           ) : (
             <ul className="mac-scroll max-h-56 divide-y divide-border overflow-y-auto">
               {b.items.map((x) => (

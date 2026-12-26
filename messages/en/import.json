@@ -13,7 +13,13 @@
   "back": "Back",
   "retry": "Try again",
   "validateFailed": "Could not check the file",
-  "steps": { "upload": "Upload", "map": "Map columns", "review": "Review", "confirm": "Confirm", "report": "Report" },
+  "steps": {
+    "upload": "Upload",
+    "map": "Map columns",
+    "review": "Review",
+    "confirm": "Confirm",
+    "report": "Report"
+  },
   "fields": {
     "firstName": "First name",
     "lastName": "Last name",
@@ -30,7 +36,13 @@
     "email": "Email",
     "address": "Address"
   },
-  "status": { "ALL": "All", "NEW": "New", "MATCHED": "Matched existing", "DUPLICATE": "Possible duplicate", "ERROR": "Error" },
+  "status": {
+    "ALL": "All",
+    "NEW": "New",
+    "MATCHED": "Matched existing",
+    "DUPLICATE": "Possible duplicate",
+    "ERROR": "Error"
+  },
   "issues": {
     "required": "This is required.",
     "invalidDate": "Not a valid date: {value}. Use dd/mm/yyyy or yyyy-mm-dd.",
@@ -60,7 +72,8 @@
       "tooManyRows": "The file has more than 5000 rows. Split it and import in parts.",
       "forbidden": "You do not have access to import.",
       "noEdition": "No edition is selected."
-    }
+    },
+    "columns": "Columns your file needs"
   },
   "map": {
     "alreadyImported": "This exact file was imported before.",
@@ -136,7 +149,12 @@
     "attention": "Needs attention",
     "next": "Next:",
     "nextEntries": "review the entries list",
-    "outcome": { "CREATED": "Created", "LINKED": "Added to existing person", "SKIPPED": "Skipped", "ERROR": "Error" },
+    "outcome": {
+      "CREATED": "Created",
+      "LINKED": "Added to existing person",
+      "SKIPPED": "Skipped",
+      "ERROR": "Error"
+    },
     "reasons": {
       "alreadyRegistered": "Already registered this year",
       "edition": "Edition is archived",
@@ -152,7 +170,14 @@
     "file": "File",
     "date": "Imported",
     "totalRows": "Rows in file",
-    "col": { "row": "Row", "name": "Name", "outcome": "Outcome", "indexNumber": "Index number", "personCode": "Person code", "reason": "Note" }
+    "col": {
+      "row": "Row",
+      "name": "Name",
+      "outcome": "Outcome",
+      "indexNumber": "Index number",
+      "personCode": "Person code",
+      "reason": "Note"
+    }
   },
   "history": {
     "title": "Recent imports",

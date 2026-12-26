@@ -59,7 +59,7 @@ export function UploadStep({ onParsed, aside, lookups }: { onParsed: (p: ParsedU
           className="flex flex-1 flex-col rounded-[24px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]"
         >
           <div className={cn(
-            "flex min-h-56 flex-1 flex-col items-center justify-center rounded-[18px] border-2 border-dashed bg-gradient-to-b px-6 py-6 text-center transition-colors",
+            "flex min-h-56 flex-1 flex-col items-center justify-center rounded-[18px] border-2 border-dashed bg-gradient-to-b px-6 py-3 text-center transition-colors",
             drag ? "border-primary from-primary-soft to-primary-soft" : "border-primary/30 from-primary-soft/70 to-transparent",
           )}>
             <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-[0_14px_28px_-10px_rgb(67_56_202/0.7)]">

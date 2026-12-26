@@ -19,17 +19,17 @@ export function Stepper({
 }) {
   const t = useTranslations("ui");
   const total = steps.length;
-  // A 1000 x 112 drawing stretched to the width; stops alternate high and low.
+  // A 1000 x 144 drawing stretched to the width; the uneven heights make it read as a trail.
   const x = (i: number) => ((i + 0.5) / total) * 1000;
-  const y = (i: number) => (i % 2 ? 28 : 52);
+  const y = (i: number) => [62, 26, 76, 32, 66, 28][i % 6];
   const leg = (i: number) => {
     const mid = (x(i) + x(i + 1)) / 2;
     return `M${x(i)} ${y(i)}C${mid} ${y(i)} ${mid} ${y(i + 1)} ${x(i + 1)} ${y(i + 1)}`;
   };
   return (
     <nav aria-label={t("stepper.label")} className={className}>
-      <div className="relative h-24 sm:h-32">
-        <svg className="absolute inset-x-0 top-0 h-28 w-full" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden>
+      <div className="relative h-28 sm:h-[9.5rem]">
+        <svg className="absolute inset-x-0 top-0 h-36 w-full" viewBox="0 0 1000 144" preserveAspectRatio="none" aria-hidden>
           {steps.slice(1).map((s, i) => <path key={s.key} d={leg(i)} className="mac-trail" data-done={i < current} data-next={i === current} />)}
         </svg>
         <ol>

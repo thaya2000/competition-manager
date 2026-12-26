@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Plus, Trash2 } from "lucide-react";
+import { Clock, Hourglass, Minus, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { InfoHint } from "@/components/ui/info-hint";
 import { Field, Input, Select } from "@/components/ui/input";
 import { addRoomBlock, generateTimetable, type Timetable, type TimetableRoom, type TimetableRound } from "@/lib/api/timetable";
 import { cn } from "@/lib/utils";
@@ -134,58 +135,85 @@ export function GenerateDialog({ categories, days: initial, onClose }: {
       else toast.success(t("done"));
       onClose();
     });
+  const minutes = Math.max(0, Math.min(240, Number(gap) || 0));
+  const card = "rounded-[16px] border border-border bg-card p-3 shadow-sm";
+  const step = "press flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary disabled:opacity-40";
   return (
     <Dialog
       open
       onOpenChange={(o) => !o && !pending && onClose()}
-      title={t("title")}
-      description={t("description")}
+      title={<span className="flex items-center gap-2">{t("title")}<InfoHint>{t("description")}</InfoHint></span>}
       size="lg"
       footer={
         <>
           <Button variant="secondary" className="min-h-11" disabled={pending} onClick={onClose}>{c("cancel")}</Button>
-          <Button className="min-h-11" loading={pending} disabled={!ready} onClick={run}>{pending ? t("working") : t("run")}</Button>
+          <Button className="min-h-11" loading={pending} disabled={!ready} onClick={run}><Sparkles aria-hidden />{pending ? t("working") : t("run")}</Button>
         </>
       }
     >
-      <p className="mb-4 text-sm text-muted">{t("description")}</p>
-      <fieldset className="space-y-3">
-        <legend className="mb-1 text-sm font-medium">{t("days")}</legend>
-        {days.map((d, i) => (
-          <div key={i} className="flex flex-wrap items-center gap-2">
-            <Input type="date" aria-label={t("date")} className="h-11 w-44 text-base" value={d.date} onChange={(e) => edit(i, "date", e.target.value)} />
-            <Input type="time" aria-label={t("opens")} className="h-11 w-32 text-base" value={d.start} onChange={(e) => edit(i, "start", e.target.value)} />
-            <Input type="time" aria-label={t("closes")} className="h-11 w-32 text-base" value={d.end} onChange={(e) => edit(i, "end", e.target.value)} />
-            {days.length > 1 && (
-              <Button variant="ghost" size="icon" className="size-11" aria-label={t("removeDay")} onClick={() => setDays((l) => l.filter((_, j) => j !== i))}><Trash2 aria-hidden /></Button>
+      <div className="space-y-3">
+        <section className={card} aria-labelledby="gen-days">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h3 id="gen-days" className="flex items-center gap-2 text-sm font-bold"><Clock className="size-4 text-primary" aria-hidden />{t("days")}</h3>
+            {days.length < 14 && (
+              <button type="button" onClick={() => setDays((l) => [...l, { date: "", start: "08:00", end: "17:00" }])}
+                className="press -my-2 flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                <Plus className="size-4" aria-hidden />{t("addDay")}
+              </button>
             )}
           </div>
-        ))}
-        {days.length < 14 && (
-          <Button variant="secondary" className="min-h-11" onClick={() => setDays((l) => [...l, { date: "", start: "08:00", end: "17:00" }])}><Plus aria-hidden />{t("addDay")}</Button>
-        )}
-      </fieldset>
-      <div className="mt-5 max-w-40">
-        <Field label={t("gap")} htmlFor="gen-gap">
-          <Input id="gen-gap" type="number" inputMode="numeric" min={0} max={240} className="h-11 text-base" value={gap} onChange={(e) => setGap(e.target.value)} />
-        </Field>
+          <div aria-hidden className="mb-1 hidden gap-2 text-xs font-medium text-muted sm:flex">
+            <span className={cn("grid flex-1 gap-2", days.length > 1 ? "grid-cols-[1.2fr_1fr_1fr_2.75rem]" : "grid-cols-[1.2fr_1fr_1fr]")}><span>{t("date")}</span><span>{t("opens")}</span><span>{t("closes")}</span></span>
+          </div>
+          <div className="space-y-2">
+            {days.map((d, i) => (
+              <div key={i} className={cn("grid items-center gap-2", days.length > 1 ? "grid-cols-[1fr_2.75rem] sm:grid-cols-[1.2fr_1fr_1fr_2.75rem]" : "sm:grid-cols-[1.2fr_1fr_1fr]")}>
+                <Input type="date" aria-label={t("date")} className="h-11 w-full min-w-0 text-base" value={d.date} onChange={(e) => edit(i, "date", e.target.value)} />
+                {days.length > 1 && (
+                  <Button variant="ghost" size="icon" className="size-11 sm:order-last" aria-label={t("removeDay")} onClick={() => setDays((l) => l.filter((_, j) => j !== i))}><Trash2 aria-hidden /></Button>
+                )}
+                {/* a row of their own on a phone, so AM and PM are never cut off */}
+                <div className="col-span-full grid grid-cols-2 gap-2 sm:contents">
+                  <Input type="time" aria-label={t("opens")} className="h-11 w-full min-w-0 text-base" value={d.start} onChange={(e) => edit(i, "start", e.target.value)} />
+                  <Input type="time" aria-label={t("closes")} className="h-11 w-full min-w-0 text-base" value={d.end} onChange={(e) => edit(i, "end", e.target.value)} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={cn(card, "flex flex-wrap items-center justify-between gap-2")}>
+          <label htmlFor="gen-gap" className="flex items-center gap-2 text-sm font-bold"><Timer className="size-4 text-primary" aria-hidden />{t("gap")}</label>
+          <div className="flex items-center gap-2">
+            <button type="button" className={step} aria-label={t("less")} disabled={minutes <= 0} onClick={() => setGap(String(Math.max(0, minutes - 5)))}><Minus className="size-4" aria-hidden /></button>
+            <Input id="gen-gap" type="number" inputMode="numeric" min={0} max={240} className="nums h-11 w-16 text-center text-base font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" value={gap} onChange={(e) => setGap(e.target.value)} />
+            <span className="text-sm text-muted">{t("unit")}</span>
+            <button type="button" className={step} aria-label={t("more")} disabled={minutes >= 240} onClick={() => setGap(String(Math.min(240, minutes + 5)))}><Plus className="size-4" aria-hidden /></button>
+          </div>
+        </section>
+
+        <section className={card} aria-labelledby="gen-priority">
+          <div className="mb-2 flex items-center gap-2">
+            <h3 id="gen-priority" className="flex items-center gap-2 text-sm font-bold"><Hourglass className="size-4 text-primary" aria-hidden />{t("priority")}</h3>
+            <InfoHint>{t("priorityHint")}</InfoHint>
+            {priority.length > 0 && (
+              <button type="button" onClick={() => setPriority([])} className="press -my-2 ml-auto min-h-11 rounded-full px-3 text-sm font-semibold text-primary [@media(hover:hover)]:hover:bg-primary-soft">{t("clear")}</button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((k) => {
+              const n = priority.indexOf(k.id) + 1;
+              return (
+                <button key={k.id} type="button" aria-pressed={n > 0} onClick={() => toggle(k.id)}
+                  className={cn("press flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold", n > 0 ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-sm" : "border-border bg-background")}>
+                  {n > 0 && <span className="nums flex size-5 items-center justify-center rounded-full bg-white text-xs text-[#b4470f]">{n}</span>}{k.name}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        {failed && <p role="alert" className="text-sm text-danger">{t("failed")}</p>}
       </div>
-      <fieldset className="mt-5">
-        <legend className="text-sm font-medium">{t("priority")}</legend>
-        <p className="mb-2 text-xs text-muted">{t("priorityHint")}</p>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((k) => {
-            const n = priority.indexOf(k.id) + 1;
-            return (
-              <button key={k.id} type="button" aria-pressed={n > 0} onClick={() => toggle(k.id)}
-                className={cn("press min-h-11 rounded-full border px-4 text-sm font-medium", n > 0 ? "border-primary bg-primary text-primary-fg" : "border-border bg-card")}>
-                {n > 0 && <span className="nums mr-1.5">{n}.</span>}{k.name}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-      {failed && <p role="alert" className="mt-3 text-sm text-danger">{t("failed")}</p>}
     </Dialog>
   );
 }

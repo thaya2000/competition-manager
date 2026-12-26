@@ -56,14 +56,18 @@
     "closes": "Closes",
     "addDay": "Add a day",
     "removeDay": "Remove this day",
-    "gap": "Gap between rounds (minutes)",
-    "priority": "Less waiting for these age groups",
+    "gap": "Gap between rounds",
+    "priority": "Less waiting for",
     "priorityHint": "Tap in order of importance. Leave empty to treat all the same.",
     "run": "Generate",
     "working": "Searching…",
     "done": "Timetable generated.",
     "unplaced": "{count, plural, one {# round did not fit.} other {# rounds did not fit.}} Add time or rooms.",
-    "failed": "Could not generate. Check the days and hours."
+    "failed": "Could not generate. Check the days and hours.",
+    "unit": "min",
+    "less": "Shorter gap",
+    "more": "Longer gap",
+    "clear": "Clear"
   },
   "warnings": {
     "title": "Warnings",

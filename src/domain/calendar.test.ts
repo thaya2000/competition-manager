@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthCells, typedDate, shiftMonth, showDate, toIso } from "./calendar";
+import { monthCells, typedDate, shiftMonth, showDate, toIso, addDays } from "./calendar";
 
 describe("typedDate", () => {
   it("reads day-first and ISO forms", () => {
@@ -19,5 +19,12 @@ describe("calendar grid", () => {
     expect(c.slice(0, 3)).toEqual([null, 1, 2]);
     expect(c.length % 7).toBe(0);
     expect(c.filter(Boolean)).toHaveLength(31);
+  });
+});
+
+describe("addDays", () => {
+  it("crosses months and years", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2027-03-01", -1)).toBe("2027-02-28");
   });
 });

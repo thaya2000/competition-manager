@@ -99,7 +99,11 @@
     "done": "Done",
     "adjustCircleHint": "Drag the picture to place it. The circle shows how it looks in the top bar and on the sign-in page.",
     "adjustSquareHint": "Drag the picture to place it. The square is what gets saved.",
-    "optional": "Memorial and pictures (optional)"
+    "optional": "Memorial and pictures (optional)",
+    "days": "How many days",
+    "fewerDays": "One day fewer",
+    "moreDays": "One more day",
+    "noDays": "Pick a start date to see the days."
   },
   "indexPattern": {
     "label": "My pattern",

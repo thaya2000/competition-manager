@@ -37,3 +37,8 @@ export function monthCells(y: number, m: number): (number | null)[] {
   while (cells.length % 7) cells.push(null);
   return cells;
 }
+
+/** The date `by` days after a yyyy-mm-dd date. */
+export function addDays(iso: string, by: number): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
+}

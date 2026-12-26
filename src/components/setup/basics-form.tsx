@@ -6,8 +6,8 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
-import { DateField } from "@/components/ui/date-field";
 import { createEdition, updateEdition } from "@/lib/api/setup";
+import { EventDays } from "./event-days";
 import { ImageField } from "./image-field";
 import { useRun } from "./use-run";
 
@@ -93,16 +93,13 @@ export function BasicsForm({
       </fieldset>
       <fieldset className="mac-section">
       <legend>{t("section.when")}</legend>
-      <div className="grid gap-3 sm:grid-cols-[10.5rem_10.5rem_1fr]">
-        <Field label={t("startDate")} htmlFor="startDate" error={fe("startDate")}>
-          <DateField id="startDate" name="startDate" defaultValue={defaults.startDate} aria-invalid={!!errors.startDate} />
-        </Field>
-        <Field label={t("endDate")} htmlFor="endDate" error={fe("endDate")}>
-          <DateField id="endDate" name="endDate" defaultValue={defaults.endDate} aria-invalid={!!errors.endDate} aria-describedby={errors.endDate ? "endDate-error" : undefined} />
-        </Field>
-      <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
-        <Input id="venue" name="venue" className="h-10 pointer-coarse:h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
-      </Field>
+      <div className={cn("grid gap-3 sm:grid-cols-[10.5rem_auto_10.5rem]", compact && "lg:grid-cols-[10.5rem_auto_10.5rem_1fr]")}>
+        <EventDays startDate={defaults.startDate} endDate={defaults.endDate} errors={{ startDate: fe("startDate"), endDate: fe("endDate") }} invalid={{ startDate: !!errors.startDate, endDate: !!errors.endDate }} />
+        <div className={cn("col-span-full", compact && "lg:col-span-1 lg:col-start-4 lg:row-start-1")}>
+          <Field label={t("venue")} htmlFor="venue" error={fe("venue")}>
+            <Input id="venue" name="venue" className="h-10 pointer-coarse:h-11" defaultValue={defaults.venue ?? ""} maxLength={200} />
+          </Field>
+        </div>
       </div>
       </fieldset>
       <Optional closed={compact && !errors.memorialText && !errors.logo && !errors.avatar} label={t("optional")} wrap={!!compact}>

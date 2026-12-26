@@ -1,8 +1,9 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { School, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
@@ -19,20 +20,6 @@ export function SingleRoundList({ members }: { members: PlannerParticipant[] }) 
     .map((p, i) => ({ p, order: i + 1 }))
     .filter(({ p }) => (school === null || norm(p.school) === school) && (!q || norm(`${p.name} ${p.indexNumber}`).includes(q)));
 
-  const pill = (key: string | null, label: string, count: number) => (
-    <button
-      key={key ?? "all"}
-      type="button"
-      aria-pressed={school === key}
-      onClick={() => setSchool(school === key ? null : key)}
-      className={cn("press flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-semibold", school === key ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-[var(--shadow-md)]" : "border-border bg-card text-muted")}
-    >
-      {key !== null && <span aria-hidden className="size-2.5 rounded-full ring-2 ring-white/70" style={{ background: hue(key) }} />}
-      {label}
-      <span className={cn("nums rounded-full px-1.5 text-xs", school === key ? "bg-white/25" : "bg-background")}>{count}</span>
-    </button>
-  );
-
   return (
     <section aria-label={t("allParticipants")} className="flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] lg:min-h-0 lg:flex-1">
       <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-primary-soft/60 p-3 sm:flex-row sm:items-center">
@@ -40,21 +27,25 @@ export function SingleRoundList({ members }: { members: PlannerParticipant[] }) 
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
           <Input type="search" aria-label={t("find")} placeholder={t("find")} value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 rounded-full pl-10" />
         </div>
-        <div className="mac-scroll flex min-w-0 gap-2 overflow-x-auto py-0.5">
-          {pill(null, t("allSchools"), members.length)}
-          {schoolMix(members).parts.map(([key, count]) => pill(key, names.get(key) ?? key, count))}
+        <div className="sm:w-96 sm:min-w-0">
+          <Combobox id="single-school" slide icon={<School />} active={school !== null} aria-label={t("school")} placeholder={t("allSchools")} search={t("schoolSearch")}
+            value={school ?? ""} onChange={(v) => setSchool(v || null)}
+            options={[{ value: "", label: t("allSchools"), detail: String(members.length) }, ...schoolMix(members).parts.map(([key, count]) => ({ value: key, label: names.get(key) ?? key, detail: String(count) }))]} />
         </div>
+        <p role="status" className="nums px-1 text-sm font-semibold text-muted sm:ml-auto">{shown.length} / {members.length}</p>
       </div>
-      <ol className="mac-scroll grid max-h-[26rem] grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] content-start gap-2.5 overflow-y-auto p-3 lg:max-h-none lg:flex-1">
+      <ol className="mac-scroll grid max-h-[26rem] grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] content-start gap-2.5 overflow-y-auto p-3 lg:max-h-none lg:flex-1">
         {shown.map(({ p, order }) => (
-          <li key={p.id} className="flex items-center gap-3 rounded-[16px] border border-border bg-card p-2.5 shadow-sm">
-            <span aria-hidden className="nums flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold" style={{ color: `color-mix(in srgb, ${hue(norm(p.school))} 70%, var(--foreground))`, background: `color-mix(in srgb, ${hue(norm(p.school))} 16%, var(--card))` }}>
+          <li key={p.id} className="flex items-center gap-2.5 rounded-[14px] border border-border bg-card px-2.5 py-2 shadow-sm">
+            <span aria-hidden className="nums flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold" style={{ color: `color-mix(in srgb, ${hue(norm(p.school))} 70%, var(--foreground))`, background: `color-mix(in srgb, ${hue(norm(p.school))} 16%, var(--card))` }}>
               {order}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold leading-snug" title={p.name}>{p.name}</span>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="truncate font-semibold leading-snug" title={p.name}>{p.name}</span>
+                <span className="nums shrink-0 text-[11px] text-muted">{p.indexNumber}</span>
+              </span>
               <span className="block truncate text-xs text-muted" title={p.school}>{p.school}</span>
-              <span className="nums block text-[11px] text-muted/80">{p.indexNumber}</span>
             </span>
           </li>
         ))}

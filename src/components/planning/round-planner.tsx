@@ -195,7 +195,7 @@ export function RoundPlanner(props: {
       {props.next}
       <Button type="button" onClick={save} loading={pending} disabled={readOnly || needReason || !scheme || heats.length === 0}
         className="min-h-11 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-6 text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)]">
-        <Save aria-hidden /> {t("planner.save")}
+        <Save aria-hidden /> {t(heatsMode ? "planner.save" : "planner.saveRound")}
         {dirty && !pending && scheme && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
       </Button>
     </>

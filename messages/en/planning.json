@@ -38,7 +38,6 @@
     "emptyDesc": "Add age categories and events before planning rounds.",
     "emptyAction": "Set up categories",
     "next": "Review all rounds",
-    "keyChosen": "Planned",
     "keyDarker": "Darker means more people",
     "notPlanned": "Not planned",
     "unplanned": "{count, plural, one {# event} other {# events}} not planned"

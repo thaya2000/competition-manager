@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CircleAlert, Flag, Layers, Split } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { stepOf, type RoundStep } from "@/domain/roundStep";
 import { cn } from "@/lib/utils";
 import type { CountsMatrix } from "@/lib/api/planning-types";
 
@@ -13,23 +14,21 @@ function tint(count: number, max: number) {
 
 const DOTS = ["bg-[#ee8a3c]", "bg-[#a8a29e]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#2dd4bf]"];
 
-/** An event with children but no saved plan: it has no rounds, so it is on no timetable. */
-export function NotPlannedTag({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-warning/50 bg-warning-soft px-2.5 py-0.5 text-[11px] font-bold leading-tight">
-      <CircleAlert className="size-3 text-warning" aria-hidden />
-      {children}
-    </span>
-  );
-}
+const TAG: Record<RoundStep | "notPlanned", string> = {
+  notPlanned: "border-warning bg-warning-soft text-foreground",
+  notSeated: "border-muted/50 bg-card text-foreground",
+  seated: "border-transparent bg-info text-white",
+  marking: "border-transparent bg-primary text-primary-fg",
+  done: "border-transparent bg-success text-white",
+};
 
-/** How a planned event is run. */
-export function FormatTag({ format, children }: { format: "SINGLE" | "HEATS_FINAL"; chosen?: boolean; children: React.ReactNode }) {
-  const Icon = format === "HEATS_FINAL" ? Split : Flag;
+/** Where an event stands: the same words as the Rounds page. */
+export function ProgressTag({ step }: { step: RoundStep | "notPlanned" }) {
+  const t = useTranslations("planning");
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-transparent bg-primary px-2.5 py-0.5 text-[11px] font-semibold leading-tight text-primary-fg">
-      <Icon className="size-3" aria-hidden />
-      {children}
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold leading-tight", TAG[step])}>
+      {step === "notPlanned" && <CircleAlert className="size-3 text-warning" aria-hidden />}
+      {step === "notPlanned" ? t("counts.notPlanned") : t(`rounds.step.${step}`)}
     </span>
   );
 }
@@ -72,12 +71,18 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
                       href={`/competition/planning/competition?id=${cell.competitionId}`}
                       style={tint(cell.count, m.max)}
                       aria-label={t("counts.open", { count: cell.count, category: r.name, competition: c.name })}
-                      className={cn("press group relative flex items-center justify-center rounded-[14px] border px-2", cell.format ? "border-primary/15" : "border-2 border-dashed border-warning/70",
+                      className={cn("press group relative flex items-center justify-center rounded-[14px] border px-2", cell.roundCount ? "border-primary/15" : "border-2 border-dashed border-warning/70",
                         " shadow-sm transition-[box-shadow,border-color,translate] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", cellHeight, dense ? "gap-2 py-1" : "flex-col gap-1 py-2")}
                     >
                       <ArrowRight className={cn("absolute right-2 ", dense ? "top-1/2 -translate-y-1/2" : "top-2", "size-3.5 text-primary opacity-0 transition-opacity [@media(hover:hover)]:group-hover:opacity-100")} aria-hidden />
                       <span className={cn("nums font-bold leading-none", dense ? "text-lg" : "text-2xl")}>{cell.count}</span>
-                      {cell.format ? <FormatTag format={cell.format}>{t(`format.${cell.format}`)}</FormatTag> : <NotPlannedTag>{t("counts.notPlanned")}</NotPlannedTag>}
+                      {cell.roundCount > 0 && cell.format && (
+                        <span className="flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted" title={t(`format.${cell.format}`)}>
+                          {cell.format === "HEATS_FINAL" ? <Split className="size-3" aria-hidden /> : <Flag className="size-3" aria-hidden />}
+                          <span className={dense ? "sr-only" : undefined}>{t(`format.${cell.format}`)}</span>
+                        </span>
+                      )}
+                      <ProgressTag step={cell.roundCount ? stepOf(cell.status ?? "DRAFT") : "notPlanned"} />
                     </Link>
                   </td>
                 );

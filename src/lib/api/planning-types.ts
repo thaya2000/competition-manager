@@ -6,6 +6,8 @@ export type CountCell = {
   format: Format | null;
   suggested: Format;
   roundCount: number;
+  /** of the round furthest behind; null without rounds */
+  status: string | null;
 };
 export type CountsMatrix = {
   threshold: number;

@@ -683,6 +683,9 @@ pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str)
         r#"SELECT a.id AS cat_id, a.code AS cat_code, a.name AS cat_name, a."nameTa" AS cat_ta,
                   c.id AS comp_id, c.code, c.name, c."nameTa", c.format::text AS format,
                   (SELECT COUNT(*) FROM "Round" r WHERE r."competitionId" = c.id) AS rounds,
+                  -- the round furthest behind says where the event stands; finished heats still await their final
+                  (SELECT CASE WHEN c.format::text = 'HEATS_FINAL' AND NOT bool_or(r.stage::text = 'FINAL') AND MIN(r.status) >= 'LOCKED' THEN 'MARKING' ELSE MIN(r.status)::text END
+                     FROM "Round" r WHERE r."competitionId" = c.id) AS status,
                   (SELECT COUNT(*) FROM "Participation" p JOIN "Entry" e ON e.id = p."entryId"
                     WHERE p."competitionId" = c.id AND NOT p.withdrawn AND e."editionId" = $1 AND e.status::text = 'REGISTERED') AS n
            FROM "AgeCategory" a LEFT JOIN "Competition" c ON c."ageCategoryId" = a.id
@@ -718,6 +721,7 @@ pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str)
             "format": r.get::<Option<String>, _>("format"),
             "suggested": if count > i64::from(threshold) { "HEATS_FINAL" } else { "SINGLE" },
             "roundCount": r.get::<i64, _>("rounds"),
+            "status": r.get::<Option<String>, _>("status"),
         });
         grand += count;
         max = max.max(count);

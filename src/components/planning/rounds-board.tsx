@@ -6,13 +6,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Armchair, ChevronRight, Clock, DoorOpen, Flag } from "lucide-react";
 import { categoryColour } from "@/components/category-colours";
 import { Pill, ROUND_STATUS_TONE } from "@/components/status-badge";
+import { ROUND_STEPS, stepOf, type RoundStep } from "@/domain/roundStep";
 import type { RoundRow } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 
-/** Where a round stands, in the order the work happens. */
-const STEPS = { notSeated: ["DRAFT"], seated: ["SEATED"], marking: ["MARKING"], done: ["LOCKED", "PUBLISHED"] } as const;
-type Step = keyof typeof STEPS;
-const stepOf = (status: string) => (Object.keys(STEPS) as Step[]).find((k) => (STEPS[k] as readonly string[]).includes(status)) ?? "notSeated";
 
 const chip = (on: boolean) => cn("press flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-sm",
   on ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white" : "border-border bg-card");
@@ -63,16 +60,16 @@ function EventCard({ rounds, colour }: { rounds: RoundRow[]; colour: string }) {
 /** Every round, grouped by age group and then by event, filtered by where it stands. */
 export function RoundsBoard({ rows }: { rows: RoundRow[] }) {
   const t = useTranslations("planning.rounds");
-  const [step, setStep] = useState<Step | null>(null);
+  const [step, setStep] = useState<RoundStep | null>(null);
   const [group, setGroup] = useState<string | null>(null);
   const groups = [...new Set(rows.map((r) => r.categoryName))];
   const shown = rows.filter((r) => (!group || r.categoryName === group) && (!step || stepOf(r.status) === step));
-  const count = (k: Step) => rows.filter((r) => (!group || r.categoryName === group) && stepOf(r.status) === k).length;
+  const count = (k: RoundStep) => rows.filter((r) => (!group || r.categoryName === group) && stepOf(r.status) === k).length;
   return (
     <div className="space-y-3">
       <div role="group" aria-label={t("byStatus")} className="mac-scroll flex gap-2 overflow-x-auto pb-1">
         <button type="button" aria-pressed={!step} onClick={() => setStep(null)} className={chip(!step)}>{t("all")}<span className="nums">{rows.filter((r) => !group || r.categoryName === group).length}</span></button>
-        {(Object.keys(STEPS) as Step[]).map((k) => (
+        {ROUND_STEPS.map((k) => (
           <button key={k} type="button" aria-pressed={step === k} onClick={() => setStep(step === k ? null : k)} className={chip(step === k)}>{t(`step.${k}`)}<span className="nums">{count(k)}</span></button>
         ))}
       </div>

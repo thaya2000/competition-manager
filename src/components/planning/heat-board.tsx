@@ -76,45 +76,45 @@ export function HeatColumn({
     <section
       aria-label={title}
       className={cn(
-        "flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[14rem] sm:flex-1 lg:min-h-0",
+        "flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[17rem] sm:flex-1 lg:min-h-0",
         single && "w-full sm:w-full",
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
-      <header className="shrink-0 space-y-2 bg-gradient-to-b from-[#5d63ee] to-[#4338ca] px-3 py-2.5 text-white">
-        <div className="flex items-center gap-2">
-          {!single && <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#4338ca]">{letter}</span>}
-          <h3 className="min-w-0 flex-1 whitespace-nowrap text-base font-semibold">{title}</h3>
-          <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold" title={t("planner.size", { count: members.length })}>
-            <Users className="size-3.5" aria-hidden />
-            {members.length}
-            <span className="sr-only">{t("planner.size", { count: members.length })}</span>
-          </span>
-        </div>
-        <p className="truncate text-xs text-white/85" title={t("planner.mix", { schools: mix.schools, top: mix.top })}>{t("planner.mix", { schools: mix.schools, top: mix.top })}</p>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden>
-          {mix.parts.map(([key, n]) => (
-            <span key={key} style={{ width: `${(n / Math.max(members.length, 1)) * 100}%`, background: hue(key) }} />
-          ))}
-        </div>
+      <header className="flex min-h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-[#5d63ee] to-[#4338ca] px-3 py-1.5 text-white">
+        {!single && <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#4338ca]">{letter}</span>}
+        <h3 className="shrink-0 whitespace-nowrap text-base font-semibold">{title}</h3>
+        <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">
+          <Users className="size-3.5" aria-hidden />
+          <span aria-hidden>{members.length}</span>
+          <span className="sr-only">{t("planner.size", { count: members.length })}</span>
+        </span>
+        <span className="flex-1" />
+        {showAdvance && (
+          <label className="flex shrink-0 items-center gap-1.5 text-xs font-semibold" htmlFor={inputId}>
+            <span aria-hidden title={t("planner.advanceHeat")}>{t("planner.top")}</span>
+            <span className="sr-only">{t("planner.advanceHeat")}</span>
+            <Input
+              id={inputId}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              disabled={disabled}
+              placeholder={String(defaultAdvance)}
+              value={advanceOverride ?? ""}
+              onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}
+              className="h-9 !w-14 text-center text-sm font-bold text-foreground pointer-coarse:h-11"
+            />
+          </label>
+        )}
       </header>
-      {showAdvance && (
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-primary-soft px-3 py-1">
-          <label htmlFor={inputId} className="text-xs font-semibold">{t("planner.advanceHeat")}</label>
-          <Input
-            id={inputId}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            disabled={disabled}
-            placeholder={String(defaultAdvance)}
-            value={advanceOverride ?? ""}
-            onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}
-            className="h-9 w-16 text-center pointer-coarse:h-11"
-          />
-        </div>
-      )}
-      <div ref={setNodeRef} className={cn("mac-scroll min-h-24 max-h-[26rem] gap-2 overflow-y-auto p-2.5 lg:max-h-none lg:flex-1", single ? "grid content-start sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col")}>
+      {/* one coloured slice per school; the counts are in the tooltip */}
+      <div role="img" aria-label={t("planner.mix", { schools: mix.schools, top: mix.top })} title={t("planner.mix", { schools: mix.schools, top: mix.top })} className="flex h-1.5 shrink-0 overflow-hidden bg-border">
+        {mix.parts.map(([key, n]) => (
+          <span key={key} style={{ width: `${(n / Math.max(members.length, 1)) * 100}%`, background: hue(key) }} />
+        ))}
+      </div>
+      <div ref={setNodeRef} className={cn("mac-scroll min-h-24 max-h-[26rem] gap-2 overflow-y-auto p-2.5 lg:max-h-none lg:flex-1", "grid content-start grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]")}>
         {members.map((p) => (
           <Chip key={p.id} p={p} disabled={disabled} />
         ))}

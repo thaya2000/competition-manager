@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { Flag, Lock, Save, Shuffle, Split, Trash2, Wand2 } from "lucide-react";
+import { Check, Flag, Lock, Minus, Plus, Save, School, Shuffle, Split, Trash2, Users, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
@@ -20,7 +20,7 @@ import { toast } from "sonner";
 import { distributeHeats } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { clearPlan, savePlan } from "@/lib/api/planning";
 import type { Format, PlanLock } from "@/domain/planning";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
@@ -43,6 +43,8 @@ export function RoundPlanner(props: {
   initialScheme: string | null;
   schemes: { id: string; name: string }[];
   next?: React.ReactNode;
+  header: (actions: React.ReactNode) => React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const { competitionId, participants, threshold, lock } = props;
   const t = useTranslations("planning");
@@ -63,12 +65,13 @@ export function RoundPlanner(props: {
   const [reason, setReason] = useState("");
   const [scheme, setScheme] = useState(props.initialScheme ?? "");
 
-  const generate = (f: Format, o: { order?: Order; seed?: number; spread?: boolean } = {}): string[][] => {
+  const generate = (f: Format, o: { order?: Order; seed?: number; spread?: boolean; mode?: Mode; heatCount?: number; targetSize?: number } = {}): string[][] => {
+    const by = o.mode ?? mode;
     const list = participants.map((p) => ({ id: p.id, indexNumber: p.indexNumber, indexSeq: p.indexSeq, school: p.school }));
     if (f === "SINGLE") return list.length ? [list.map((p) => p.id)] : [];
     return distributeHeats(list, {
-      heatCount: mode === "count" ? heatCount : undefined,
-      targetSize: mode === "size" ? targetSize : undefined,
+      heatCount: by === "count" ? (o.heatCount ?? heatCount) : undefined,
+      targetSize: by === "size" ? (o.targetSize ?? targetSize) : undefined,
       order: o.order ?? order,
       seed: o.seed ?? seed,
       spreadSchools: o.spread ?? spread,
@@ -143,134 +146,157 @@ export function RoundPlanner(props: {
 
   if (n === 0) return null;
 
-  const step = (num: number, label: string, children: React.ReactNode) => (
-    <section className="space-y-2.5">
-      <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <span aria-hidden className="nums flex size-6 items-center justify-center rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-xs text-white">{num}</span>
-        {label}
-      </h2>
+  const heatsMode = format === "HEATS_FINAL";
+  const locked = readOnly || pending;
+  const size = mode === "count" ? heatCount : targetSize;
+  const setSize = (v: number) => {
+    const next = Math.min(Math.max(2, Math.floor(v) || 2), Math.max(n, 2));
+    if (mode === "count") setHeatCount(next);
+    else setTargetSize(next);
+    regenerate(mode === "count" ? { heatCount: next } : { targetSize: next });
+  };
+  const changeAdvance = (v: number) => { setAdvance(Math.max(1, Math.floor(v) || 1)); setDirty(true); };
+  const pickFormat = (f: Format) => { setFormat(f); apply(generate(f)); };
+
+  const group = (label: React.ReactNode, children: React.ReactNode, className?: string) => (
+    <div className={cn("flex flex-col gap-1", className)}>
+      <div className="flex h-6 items-center gap-1 text-xs font-semibold text-muted">{label}</div>
       {children}
-    </section>
-  );
-  const segment = <V extends string>(id: string, label: string, value: V, options: { v: V; text: string; icon?: React.ReactNode; disabled?: boolean }[], onPick: (v: V) => void) => (
-    <div role="radiogroup" id={id} aria-label={label} className="grid grid-cols-2 gap-1 rounded-[14px] bg-background p-1">
-      {options.map((o) => (
-        <button
-          key={o.v}
-          type="button"
-          role="radio"
-          aria-checked={value === o.v}
-          disabled={o.disabled}
-          onClick={() => onPick(o.v)}
-          className={cn(
-            "press flex min-h-11 items-center justify-center gap-1.5 rounded-[11px] px-2 text-sm font-semibold leading-tight disabled:opacity-40",
-            value === o.v ? "bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-[var(--shadow-md)]" : "text-muted",
-          )}
-        >
-          {o.icon}
-          {o.text}
-        </button>
-      ))}
     </div>
   );
-  const heatsMode = format === "HEATS_FINAL";
+  const stepper = (id: string, name: string, value: number, min: number, onChange: (v: number) => void) => (
+    <div className="flex h-11 items-center rounded-full border border-border bg-card shadow-sm">
+      <button type="button" aria-label={t("planner.less", { name })} disabled={value <= min} onClick={() => onChange(value - 1)} className="press flex size-11 items-center justify-center rounded-full text-primary disabled:opacity-30">
+        <Minus className="size-4" aria-hidden />
+      </button>
+      <input id={id} aria-label={name} type="number" inputMode="numeric" min={min} value={value} onChange={(e) => onChange(Number(e.target.value))}
+        className="nums w-10 bg-transparent text-center text-lg font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
+      <button type="button" aria-label={t("planner.more", { name })} onClick={() => onChange(value + 1)} className="press flex size-11 items-center justify-center rounded-full text-primary">
+        <Plus className="size-4" aria-hidden />
+      </button>
+    </div>
+  );
+  const round = "press flex size-11 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm";
+
+  const actions = (
+    <>
+      <span className="flex min-h-11 items-center gap-1.5 rounded-full border border-border/60 bg-card px-4 text-sm font-semibold shadow-[var(--shadow-md)]">
+        <Users className="size-4 text-primary" aria-hidden />
+        {t("planner.size", { count: n })}
+      </span>
+      {hasPlan && !readOnly && (
+        <button type="button" title={t("planner.clear")} aria-label={t("planner.clear")} className={cn(round, "text-danger disabled:opacity-40")}
+          disabled={pending || (lock === "seated" && !reason.trim())}
+          onClick={() => { if (window.confirm(t("planner.clearConfirm"))) run(() => clearPlan({ competitionId, reason: reason.trim() || undefined }), t("planner.cleared")); }}>
+          <Trash2 className="size-4" aria-hidden />
+        </button>
+      )}
+      {props.next}
+      <Button type="button" onClick={save} loading={pending} disabled={readOnly || needReason || !scheme || heats.length === 0}
+        className="min-h-11 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-6 text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)]">
+        <Save aria-hidden /> {t("planner.save")}
+        {dirty && !pending && scheme && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
+      </Button>
+    </>
+  );
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full lg:min-h-[26rem]">
-      <div className="flex flex-col gap-3 lg:min-h-0 lg:flex-1 lg:flex-row">
-        <fieldset disabled={readOnly || pending} className="mac-scroll min-w-0 rounded-[20px] border border-border/60 bg-card p-4 shadow-[var(--shadow-md)] lg:w-[19rem] lg:shrink-0 lg:overflow-y-auto">
-          <legend className="sr-only">{t("planner.settings")}</legend>
-          <div className="space-y-3.5">
-            {readOnly && (
-              <p role="status" className="flex items-start gap-2 rounded-[12px] border border-warning/30 bg-warning-soft px-3 py-2 text-sm">
-                <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                {t("planner.frozen")}
-              </p>
-            )}
-            {lock === "seated" && (
-              <div className="space-y-2 rounded-[12px] border border-warning/30 bg-warning-soft px-3 py-2 text-sm">
-                <p className="flex items-start gap-2">
-                  <Lock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                  {t("planner.seatedWarning")}
-                </p>
-                <Field label={t("planner.reason")} htmlFor="plan-reason" required hint={t("planner.reasonHint")}>
-                  <Textarea id="plan-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="min-h-16 bg-card" />
-                </Field>
-              </div>
-            )}
-            {step(1, t("planner.scheme"), (
-              <>
-                <Select id="plan-scheme" aria-label={t("planner.scheme")} aria-required className="h-11" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
-                  <option value="" disabled>{t("planner.schemePick")}</option>
-                  {props.schemes.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </Select>
-                {props.schemes.length === 0 && <p className="text-xs text-warning">{t("planner.noSchemes")} <Link href="/setup/schemes" className="font-semibold underline">{t("planner.createScheme")}</Link></p>}
-              </>
-            ))}
-            {step(2, t("planner.format"), (
-              <>
-                {segment("fmt", t("planner.format"), format, [
-                  { v: "SINGLE" as Format, text: t("format.SINGLE"), icon: <Flag className="size-4" aria-hidden /> },
-                  { v: "HEATS_FINAL" as Format, text: t("format.HEATS_FINAL"), icon: <Split className="size-4" aria-hidden />, disabled: n < 2 },
-                ], (f) => { setFormat(f); apply(generate(f)); })}
-                <p className="text-xs text-muted">{t("planner.suggestion", { threshold, format: t(`format.${n > threshold ? "HEATS_FINAL" : "SINGLE"}`) })}</p>
-              </>
-            ))}
-            {heatsMode && step(3, t("planner.heats"), (
-              <div className="space-y-3">
-                {segment("mode", t("planner.splitBy"), mode, [
-                  { v: "count" as Mode, text: t("planner.byCount") },
-                  { v: "size" as Mode, text: t("planner.bySize") },
-                ], setMode)}
-                <div className="grid grid-cols-2 gap-3">
-                  {mode === "count" ? (
-                    <Field label={t("planner.heatCountShort")} htmlFor="heat-count">
-                      <Input id="heat-count" type="number" inputMode="numeric" min={2} max={Math.max(n, 2)} value={heatCount} className="h-11 text-center text-lg font-bold"
-                        onChange={(e) => setHeatCount(Math.max(2, Math.floor(Number(e.target.value)) || 2))} />
-                    </Field>
-                  ) : (
-                    <Field label={t("planner.targetSizeShort")} htmlFor="target-size">
-                      <Input id="target-size" type="number" inputMode="numeric" min={2} value={targetSize} className="h-11 text-center text-lg font-bold"
-                        onChange={(e) => setTargetSize(Math.max(2, Math.floor(Number(e.target.value)) || 2))} />
-                    </Field>
-                  )}
-                  <Field label={t("planner.advanceHeat")} htmlFor="advance" hint={t("planner.advanceHint")}>
-                    <Input id="advance" type="number" inputMode="numeric" min={1} value={advance} className="h-11 text-center text-lg font-bold"
-                      onChange={(e) => { setAdvance(Math.max(1, Math.floor(Number(e.target.value)) || 1)); setDirty(true); }} />
-                  </Field>
-                </div>
-              </div>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="flex min-w-0 flex-col gap-2 lg:min-h-0 lg:flex-1">
-          {heatsMode && !readOnly && (
-            <fieldset disabled={pending} className="flex min-w-0 shrink-0 flex-wrap items-center gap-2">
-              <legend className="sr-only">{t("planner.distribution")}</legend>
-              <Select id="order" aria-label={t("planner.distribution")} value={order} className="h-11 !w-auto rounded-full"
-                onChange={(e) => { const o = e.target.value as Order; setOrder(o); regenerate({ order: o }); }}>
-                <option value="INDEX">{t("planner.byIndex")}</option>
-                <option value="SHUFFLE">{t("planner.shuffle")}</option>
-              </Select>
-              <label className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium shadow-sm">
-                <input type="checkbox" checked={spread} onChange={(e) => { setSpread(e.target.checked); regenerate({ spread: e.target.checked }); }} className="size-5 accent-[var(--primary)]" />
-                {t("planner.spread")}
-              </label>
-              <InfoHint>{`${t("planner.spreadHint")} ${t("planner.dragHint")}`}</InfoHint>
-              <span className="ml-auto flex flex-wrap gap-2">
-                {order === "SHUFFLE" && (
-                  <Button type="button" variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => { const s = Math.floor(Math.random() * 1_000_000) + 1; setSeed(s); regenerate({ seed: s }); }}>
-                    <Shuffle aria-hidden /> {t("planner.reshuffle")}
-                    <span className="nums text-xs text-muted">#{seed}</span>
-                  </Button>
-                )}
-                <Button type="button" variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => regenerate()}>
-                  <Wand2 aria-hidden /> {t("planner.generate")}
-                </Button>
-              </span>
-            </fieldset>
+    <>
+      {props.header(actions)}
+      <div className="mac-scroll -mx-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 pb-2">
+        <div className="flex flex-col gap-3 lg:h-full lg:min-h-[22rem] lg:shrink-0">
+          {readOnly && (
+            <p role="status" className="flex shrink-0 items-center gap-2 rounded-full border border-warning/30 bg-warning-soft px-4 py-2 text-sm">
+              <Lock className="size-4 shrink-0 text-warning" aria-hidden />
+              {t("planner.frozen")}
+            </p>
           )}
+          {lock === "seated" && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2 rounded-[20px] border border-warning/30 bg-warning-soft px-3 py-2 text-sm">
+              <Lock className="size-4 shrink-0 text-warning" aria-hidden />
+              <Input id="plan-reason" aria-label={t("planner.reason")} aria-required placeholder={t("planner.reason")} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className="h-11 min-w-48 flex-1 bg-card" />
+              <InfoHint>{`${t("planner.seatedWarning")} ${t("planner.reasonHint")}`}</InfoHint>
+            </div>
+          )}
+
+          <fieldset disabled={locked} className="flex min-w-0 shrink-0 flex-wrap items-end gap-x-3 gap-y-3 rounded-[20px] border border-border/60 bg-card px-3 pb-3 pt-2 shadow-[var(--shadow-md)]">
+            <legend className="sr-only">{t("planner.settings")}</legend>
+            {group(
+              <>
+                <label htmlFor="plan-scheme">{t("planner.scheme")}</label>
+                <InfoHint>{props.schemes.length === 0 ? `${t("planner.schemeHint")} ${t("planner.noSchemes")}` : t("planner.schemeHint")}</InfoHint>
+                {props.schemes.length === 0 && <Link href="/setup/schemes" className="ml-1 font-semibold text-primary underline">{t("planner.createScheme")}</Link>}
+              </>,
+              <Select id="plan-scheme" aria-required className="h-11 rounded-full" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
+                <option value="" disabled>{t("planner.schemePick")}</option>
+                {props.schemes.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </Select>,
+              "w-full sm:w-56",
+            )}
+            {group(
+              <>
+                {t("planner.format")}
+                <InfoHint>{t("planner.suggestion", { threshold, format: t(`format.${n > threshold ? "HEATS_FINAL" : "SINGLE"}`) })}</InfoHint>
+              </>,
+              <div role="radiogroup" aria-label={t("planner.format")} className="flex h-11 gap-1 rounded-full bg-background p-1">
+                {(["SINGLE", "HEATS_FINAL"] as const).map((f) => (
+                  <button key={f} type="button" role="radio" aria-checked={format === f} disabled={f === "HEATS_FINAL" && n < 2} onClick={() => pickFormat(f)}
+                    className={cn("press flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold disabled:opacity-40", format === f ? "bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-[var(--shadow-md)]" : "text-muted")}>
+                    {f === "SINGLE" ? <Flag className="size-4" aria-hidden /> : <Split className="size-4" aria-hidden />}
+                    {t(`format.${f}`)}
+                  </button>
+                ))}
+              </div>,
+            )}
+            {heatsMode && (
+              <>
+                {group(
+                  <select aria-label={t("planner.splitBy")} value={mode} className="-ml-1 h-6 rounded-md bg-transparent px-0.5 !text-xs font-semibold text-muted"
+                    onChange={(e) => { const m = e.target.value as Mode; setMode(m); regenerate({ mode: m }); }}>
+                    <option value="count">{t("planner.byCount")}</option>
+                    <option value="size">{t("planner.bySize")}</option>
+                  </select>,
+                  stepper("heat-size", mode === "count" ? t("planner.byCount") : t("planner.bySize"), size, 2, setSize),
+                )}
+                {group(
+                  <>
+                    {t("planner.advance")}
+                    <InfoHint>{t("planner.advanceHint")}</InfoHint>
+                  </>,
+                  stepper("advance", t("planner.advance"), advance, 1, changeAdvance),
+                )}
+                {group(
+                  <>
+                    {t("planner.distribution")}
+                    <InfoHint>{`${t("planner.spreadHint")} ${t("planner.dragHint")}`}</InfoHint>
+                  </>,
+                  <div className="flex gap-2">
+                    <Select id="order" aria-label={t("planner.distribution")} value={order} className="h-11 !w-auto rounded-full"
+                      onChange={(e) => { const o = e.target.value as Order; setOrder(o); regenerate({ order: o }); }}>
+                      <option value="INDEX">{t("planner.byIndex")}</option>
+                      <option value="SHUFFLE">{t("planner.shuffle")}</option>
+                    </Select>
+                    <button type="button" aria-pressed={spread} onClick={() => { setSpread(!spread); regenerate({ spread: !spread }); }}
+                      className={cn("press flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-semibold shadow-sm", spread ? "border-primary/30 bg-primary-soft text-primary" : "border-border bg-card text-muted")}>
+                      {spread ? <Check className="size-4" aria-hidden /> : <School className="size-4" aria-hidden />}
+                      {t("planner.mixSchools")}
+                    </button>
+                    <button type="button" title={order === "SHUFFLE" ? t("planner.reshuffle") : t("planner.generate")} aria-label={order === "SHUFFLE" ? t("planner.reshuffle") : t("planner.generate")} className={round}
+                      onClick={() => { if (order !== "SHUFFLE") return regenerate(); const v = Math.floor(Math.random() * 1_000_000) + 1; setSeed(v); regenerate({ seed: v }); }}>
+                      {order === "SHUFFLE" ? <Shuffle className="size-4" aria-hidden /> : <Wand2 className="size-4" aria-hidden />}
+                    </button>
+                  </div>,
+                )}
+              </>
+            )}
+          </fieldset>
+
+          {(!scheme && !readOnly) || unbalanced ? (
+            <p role="status" className="-my-1 shrink-0 px-2 text-sm font-medium text-warning">
+              {[!scheme && !readOnly ? t("planner.needScheme") : null, unbalanced ? t("planner.unbalanced") : null].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
+
           <DndContext
             sensors={sensors}
             onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
@@ -283,7 +309,7 @@ export function RoundPlanner(props: {
                   key={i}
                   index={i}
                   members={ids.map((id) => byId.get(id)).filter((p): p is PlannerParticipant => !!p)}
-                  disabled={readOnly || pending || format === "SINGLE"}
+                  disabled={locked || format === "SINGLE"}
                   showAdvance={heatsMode}
                   advanceOverride={heatAdvance[i] ?? null}
                   defaultAdvance={advance}
@@ -295,39 +321,8 @@ export function RoundPlanner(props: {
             <DragOverlay>{activeId && byId.get(activeId) ? <ChipView p={byId.get(activeId)!} className="shadow-lg ring-2 ring-primary" /> : null}</DragOverlay>
           </DndContext>
         </div>
+        {props.children}
       </div>
-
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border/60 bg-card px-3 py-2 shadow-[var(--shadow-md)]">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="px-2 text-sm font-medium" aria-live="polite">
-            {t("planner.summary", { participants: n, heats: heats.length, min: Math.min(...sizes, n), max: Math.max(...sizes, 0) })}
-            {unbalanced && <span className="ml-2 text-warning">{t("planner.unbalanced")}</span>}
-          </p>
-          {hasPlan && !readOnly && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="min-h-11"
-              disabled={pending || (lock === "seated" && !reason.trim())}
-              onClick={() => { if (window.confirm(t("planner.clearConfirm"))) run(() => clearPlan({ competitionId, reason: reason.trim() || undefined }), t("planner.cleared")); }}
-            >
-              <Trash2 aria-hidden /> {t("planner.clear")}
-            </Button>
-          )}
-          {!scheme && !readOnly ? (
-            <span className="px-2 text-sm text-warning">{t("planner.needScheme")}</span>
-          ) : (
-            dirty && !pending && <span className="px-2 text-sm text-muted">{t("planner.unsaved")}</span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {props.next}
-          <Button type="button" onClick={save} loading={pending} disabled={readOnly || needReason || !scheme || heats.length === 0}
-            className="min-h-11 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-6 text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)]">
-            <Save aria-hidden /> {t("planner.save")}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

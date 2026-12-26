@@ -29,7 +29,7 @@ import { UploadStep } from "./upload-step";
 
 const CHUNK = 200;
 
-export function ImportWizard({ lookups }: { lookups: ImportLookups }) {
+export function ImportWizard({ lookups, history }: { lookups: ImportLookups; history: React.ReactNode }) {
   const t = useTranslations("import");
   const [step, setStep] = useState<StepKey>("upload");
   const [parsed, setParsed] = useState<ParsedUpload | null>(null);
@@ -143,9 +143,10 @@ export function ImportWizard({ lookups }: { lookups: ImportLookups }) {
 
   return (
     <div>
-      <Stepper className="mb-6" steps={steps} current={STEP_ORDER.indexOf(step)} />
+      <Stepper compact className="mb-4" steps={steps} current={STEP_ORDER.indexOf(step)} />
       {step === "upload" && (
         <UploadStep
+          aside={history}
           onParsed={(p) => {
             setParsed(p);
             setMapping(p.mapping);

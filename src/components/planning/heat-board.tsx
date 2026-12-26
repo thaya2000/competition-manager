@@ -66,6 +66,7 @@ export function HeatColumn({
   index,
   members,
   disabled,
+  advanceLocked,
   showAdvance,
   advanceOverride,
   defaultAdvance,
@@ -76,6 +77,7 @@ export function HeatColumn({
   disabled: boolean;
   showAdvance: boolean;
   advanceOverride: number | null;
+  advanceLocked: boolean;
   defaultAdvance: number;
   onAdvance: (v: number | null) => void;
 }) {
@@ -110,7 +112,7 @@ export function HeatColumn({
               type="number"
               inputMode="numeric"
               min={1}
-              disabled={disabled}
+              disabled={advanceLocked}
               placeholder={String(defaultAdvance)}
               value={advanceOverride ?? ""}
               onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}

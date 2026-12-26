@@ -21,8 +21,8 @@ import { distributeHeats } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Input, Select } from "@/components/ui/input";
-import { clearPlan, savePlan } from "@/lib/api/planning";
-import type { Format, PlanLock } from "@/domain/planning";
+import { clearPlan, savePlan, confirmAdvancement, setAdvanceCounts } from "@/lib/api/planning";
+import { advanceStillOpen, type Format, type PlanLock } from "@/domain/planning";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 import { ChipView, HeatColumn } from "./heat-board";
@@ -31,7 +31,7 @@ import { SingleRoundList } from "./single-round-list";
 
 type Order = "INDEX" | "SHUFFLE";
 type Mode = "count" | "size";
-const ERROR_KEYS = ["invalid", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged", "noScheme"];
+const ERROR_KEYS = ["invalid", "finalSeated", "notHeats", "heatsNotLocked", "nobodyAdvances", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged", "noScheme"];
 
 export function RoundPlanner(props: {
   competitionId: string;
@@ -42,6 +42,8 @@ export function RoundPlanner(props: {
   initialHeats: string[][];
   initialHeatAdvance: (number | null)[];
   lock: PlanLock;
+  finalStatus: string | null;
+  canConfirm: boolean;
   initialScheme: string | null;
   schemes: { id: string; name: string }[];
   next?: React.ReactNode;
@@ -55,6 +57,9 @@ export function RoundPlanner(props: {
   const n = participants.length;
   const byId = useMemo(() => new Map(participants.map((p) => [p.id, p])), [participants]);
   const readOnly = lock === "frozen";
+  // after marking only the "go through" numbers stay open
+  const advanceOnly = readOnly && props.initialFormat === "HEATS_FINAL" && advanceStillOpen(props.finalStatus);
+  const advanceLocked = (readOnly && !advanceOnly) || pending;
 
   const [format, setFormat] = useState<Format>(props.initialFormat);
   const [mode, setMode] = useState<Mode>("count");
@@ -144,6 +149,14 @@ export function RoundPlanner(props: {
       t("planner.saved"),
     );
 
+  const saveAdvance = () =>
+    run(async () => {
+      const r = await setAdvanceCounts({ competitionId, advancePerHeat: advance, heatAdvance: heats.map((_, i) => heatAdvance[i] ?? null) });
+      // an already created final holds the old list, so rebuild it
+      if (r.ok && props.finalStatus === "DRAFT" && props.canConfirm) return confirmAdvancement({ competitionId });
+      return r;
+    }, t("planner.saved"));
+
   const needReason = lock === "seated" && !reason.trim();
 
   if (n === 0) return null;
@@ -185,7 +198,7 @@ export function RoundPlanner(props: {
         </button>
       )}
       {props.next}
-      <Button type="button" onClick={save} loading={pending} disabled={readOnly || needReason || !scheme || heats.length === 0}
+      <Button type="button" onClick={advanceOnly ? saveAdvance : save} loading={pending} disabled={advanceOnly ? !dirty : readOnly || needReason || !scheme || heats.length === 0}
         className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-6 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]">
         <Save aria-hidden /> {t(heatsMode ? "planner.save" : "planner.saveRound")}
         {dirty && !pending && scheme && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
@@ -201,7 +214,7 @@ export function RoundPlanner(props: {
           {readOnly && (
             <p role="status" className="flex shrink-0 items-center gap-2 rounded-full border border-warning/30 bg-warning-soft px-4 py-2 text-sm">
               <Lock className="size-4 shrink-0 text-warning" aria-hidden />
-              {t("planner.frozen")}
+              {t(advanceOnly ? "planner.frozenAdvance" : "planner.frozen")}
             </p>
           )}
           {lock === "seated" && (
@@ -212,8 +225,9 @@ export function RoundPlanner(props: {
             </div>
           )}
 
-          <fieldset disabled={locked} className="flex min-w-0 shrink-0 flex-wrap items-end gap-x-3 gap-y-3 rounded-[20px] border border-border/60 bg-card px-3 pb-3 pt-2 shadow-[var(--shadow-md)]">
+          <fieldset disabled={pending} className="flex min-w-0 shrink-0 flex-wrap items-end gap-x-3 gap-y-3 rounded-[20px] border border-border/60 bg-card px-3 pb-3 pt-2 shadow-[var(--shadow-md)]">
             <legend className="sr-only">{t("planner.settings")}</legend>
+            <fieldset disabled={readOnly} className="contents">
             {group(
               <>
                 <label htmlFor="plan-scheme">{t("planner.scheme")}</label>
@@ -239,8 +253,10 @@ export function RoundPlanner(props: {
                 ))}
               </div>,
             )}
+            </fieldset>
             {heatsMode && (
               <>
+                <fieldset disabled={readOnly} className="contents">
                 {group(
                   <select aria-label={t("planner.splitBy")} value={mode} className="-ml-1 h-6 rounded-md bg-transparent px-0.5 !text-xs font-semibold text-muted"
                     onChange={(e) => { const m = e.target.value as Mode; setMode(m); regenerate({ mode: m }); }}>
@@ -249,6 +265,8 @@ export function RoundPlanner(props: {
                   </select>,
                   stepper("heat-size", mode === "count" ? t("planner.byCount") : t("planner.bySize"), size, 2, setSize),
                 )}
+                </fieldset>
+                <fieldset disabled={advanceLocked} className="contents">
                 {group(
                   <>
                     {t("planner.advance")}
@@ -256,6 +274,8 @@ export function RoundPlanner(props: {
                   </>,
                   stepper("advance", t("planner.advance"), advance, 1, changeAdvance),
                 )}
+                </fieldset>
+                <fieldset disabled={readOnly} className="contents">
                 {group(
                   <>
                     {t("planner.distribution")}
@@ -278,6 +298,7 @@ export function RoundPlanner(props: {
                     </button>
                   </div>,
                 )}
+                </fieldset>
               </>
             )}
             {((!scheme && !readOnly) || unbalanced) && (
@@ -307,6 +328,7 @@ export function RoundPlanner(props: {
                   index={i}
                   members={ids.map((id) => byId.get(id)).filter((p): p is PlannerParticipant => !!p)}
                   disabled={locked}
+                  advanceLocked={advanceLocked}
                   showAdvance={heatsMode}
                   advanceOverride={heatAdvance[i] ?? null}
                   defaultAdvance={advance}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heatsAllLocked, planLockState, suggestFormat } from "./planning";
+import { advanceStillOpen, heatsAllLocked, planLockState, suggestFormat } from "./planning";
 
 const rounds = (...statuses: string[]) => statuses.map((status) => ({ status }));
 
@@ -17,5 +17,11 @@ describe("planning", () => {
     expect(heatsAllLocked([])).toBe(false);
     expect(heatsAllLocked(rounds("LOCKED", "PUBLISHED"))).toBe(true);
     expect(heatsAllLocked(rounds("LOCKED", "MARKING"))).toBe(false);
+  });
+});
+
+describe("advanceStillOpen", () => {
+  it("stays open until the final has been seated or started", () => {
+    expect([null, "DRAFT", "SEATED", "MARKING", "LOCKED", "PUBLISHED"].map(advanceStillOpen)).toEqual([true, true, false, false, false, false]);
   });
 });

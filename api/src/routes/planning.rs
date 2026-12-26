@@ -32,6 +32,7 @@ pub fn routes() -> Router<AppState> {
         Router::new()
             .route("/api/planning/save-plan", post(save_plan))
             .route("/api/rounds/clear-plan", post(clear_plan))
+        .route("/api/planning/set-advance", post(set_advance))
             .route("/api/advancement/confirm-advancement", post(confirm_advancement))
             .route("/api/planning/get-counts-matrix", get(counts_matrix))
             .route("/api/planning/get-planner-data", get(planner_data))
@@ -396,6 +397,55 @@ async fn clear_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<
             before: Some(json!({ "format": comp.format, "rounds": before })),
             after: None,
             reason: reason.as_deref(),
+            ip: None,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(ok().into_response())
+}
+
+// ───────────────────────── set-advance ─────────────────────────
+
+/// How many go through can still change after marking: seats and marks are untouched.
+/// Only a final that has already been seated or started closes it.
+async fn set_advance(State(s): State<AppState>, user: AuthUser, Json(body): Json<Value>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let count = |v: &Value| v.as_i64().and_then(|n| i32::try_from(n).ok()).filter(|n| *n >= 1);
+    let (Some(id), Some(per_heat), Some(list)) = (str_id(&body, "competitionId"), count(&body["advancePerHeat"]), body["heatAdvance"].as_array()) else {
+        return Ok(invalid());
+    };
+    if list.iter().any(|v| !v.is_null() && count(v).is_none()) {
+        return Ok(invalid());
+    }
+    let mut tx = s.db.begin().await?;
+    let Some(comp) = load_comp(&mut tx, id).await? else { return Ok(not_found()) };
+    if comp.format.as_deref() != Some("HEATS_FINAL") {
+        return Ok(conflict("notHeats"));
+    }
+    let rounds = rounds_of(&mut tx, id).await?;
+    if rounds.iter().any(|r| r.stage == "FINAL" && r.status != "DRAFT") {
+        return Ok(conflict("finalSeated"));
+    }
+    let heats: Vec<&RoundState> = rounds.iter().filter(|r| r.stage == "HEAT").collect();
+    if heats.len() != list.len() {
+        return Ok(conflict("participantsChanged"));
+    }
+    sqlx::query(r#"UPDATE "Competition" SET "advancePerHeat" = $2 WHERE id = $1"#).bind(id).bind(per_heat).execute(&mut *tx).await?;
+    for (heat, v) in heats.iter().zip(list) {
+        sqlx::query(r#"UPDATE "Round" SET "advanceCount" = $2 WHERE id = $1"#).bind(&heat.id).bind(count(v)).execute(&mut *tx).await?;
+    }
+    audit::write(
+        &mut tx,
+        AuditEntry {
+            actor: actor(&user),
+            action: "plan.advance",
+            entity_type: "Competition",
+            entity_id: id,
+            edition_id: Some(&comp.edition_id),
+            before: Some(json!({ "advancePerHeat": comp.advance_per_heat, "heatAdvance": heats.iter().map(|h| h.advance_count).collect::<Vec<_>>() })),
+            after: Some(json!({ "advancePerHeat": per_heat, "heatAdvance": list })),
+            reason: None,
             ip: None,
         },
     )

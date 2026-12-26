@@ -56,7 +56,7 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
       ) : (
         <RoundPlanner
           // remount when the saved plan changes so the client state follows the server
-          key={rounds.map((r) => `${r.id}:${r.participationIds.length}:${r.advanceCount}`).join("|") + c.format}
+          key={rounds.map((r) => `${r.id}:${r.participationIds.length}:${r.advanceCount}`).join("|") + c.format + c.advancePerHeat}
           competitionId={c.id}
           initialScheme={data.schemeId}
           schemes={data.schemes}
@@ -67,6 +67,8 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
           initialHeats={planned.map((r) => r.participationIds)}
           initialHeatAdvance={planned.map((r) => r.advanceCount)}
           lock={lock}
+          finalStatus={final?.status ?? null}
+          canConfirm={can({ role }, "advancement.confirm")}
           header={header}
           next={
             rounds.length > 0 && (

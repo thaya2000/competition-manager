@@ -18,6 +18,8 @@ export type PlanInput = {
 
 export const savePlan = (input: PlanInput) => apiPost("/api/planning/save-plan", input);
 export const clearPlan = (input: { competitionId: string; reason?: string }) => apiPost("/api/rounds/clear-plan", input);
+export const setAdvanceCounts = (input: { competitionId: string; advancePerHeat: number; heatAdvance: (number | null)[] }) =>
+  apiPost("/api/planning/set-advance", input);
 export const confirmAdvancement = (input: { competitionId: string }) => apiPost("/api/advancement/confirm-advancement", input);
 
 export const setRoundSchedule = (input: { roundId: string; roomId: string | null; scheduledAt: string | null; durationMinutes?: number }) =>

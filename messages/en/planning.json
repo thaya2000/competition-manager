@@ -14,7 +14,11 @@
     "frozen": "Marking has started, so the plan can no longer be changed.",
     "reasonRequired": "Rounds are already seated. Give a reason to change them.",
     "participantsChanged": "Registrations changed while you were planning. Reload and generate the heats again.",
-    "noScheme": "Choose a marking scheme for this event first, under Events."
+    "noScheme": "Choose a marking scheme for this event first, under Events.",
+    "finalSeated": "The final has already started, so this can no longer change.",
+    "notHeats": "This event has no heats.",
+    "heatsNotLocked": "Lock every heat first.",
+    "nobodyAdvances": "Nobody would go through."
   },
   "counts": {
     "title": "Counts & planning",
@@ -93,7 +97,8 @@
     "schoolSearch": "Search schools",
     "grade": "Grade",
     "allGrades": "All grades",
-    "clearFilters": "Clear search and filters"
+    "clearFilters": "Clear search and filters",
+    "frozenAdvance": "Marking has started. You can still change how many go through."
   },
   "advancement": {
     "title": "Advancement",

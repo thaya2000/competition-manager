@@ -9,6 +9,9 @@ export function planLockState(rounds: readonly { status: string }[]): PlanLock {
   return "open";
 }
 
+/** "How many go through" can change until the final has been seated or started. */
+export const advanceStillOpen = (finalStatus: string | null) => finalStatus === null || finalStatus === "DRAFT";
+
 export function suggestFormat(count: number, threshold: number): Format {
   return count > threshold ? "HEATS_FINAL" : "SINGLE";
 }

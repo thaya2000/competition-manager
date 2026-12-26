@@ -363,7 +363,7 @@ async fn delete_block(user: AuthUser, State(s): State<AppState>, jar: CookieJar,
 }
 
 /// Writes the length of every not-yet-started round of an event that has a time set.
-async fn apply_times(c: &mut PgConnection, edition: &str) -> Result<(), sqlx::Error> {
+pub(super) async fn apply_times(c: &mut PgConnection, edition: &str) -> Result<(), sqlx::Error> {
     let times: HashMap<String, (i32, bool)> = sqlx::query_as::<_, (String, i32, bool)>(
         r#"SELECT k.id, k."timeMinutes", k."timePerChild" FROM "Competition" k JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
            WHERE a."editionId" = $1 AND k."timeMinutes" IS NOT NULL"#,

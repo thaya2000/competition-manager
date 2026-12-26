@@ -289,7 +289,9 @@
     "codeAuto": "Auto",
     "schemeLater": "Choose later",
     "schemeHint": "You can pick it later. It is needed before planning rounds.",
-    "schemeNone": "No scheme yet"
+    "schemeNone": "No scheme yet",
+    "time": "Time needed",
+    "timeHint": "Optional. Used to work out round lengths for the timetable. You can also set it later on the Timetable page."
   },
   "rooms": {
     "title": "Rooms",

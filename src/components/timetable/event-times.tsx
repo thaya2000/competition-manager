@@ -3,10 +3,11 @@
 import { useState, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { CopyCheck, User, Users } from "lucide-react";
+import { CopyCheck } from "lucide-react";
 import { toast } from "sonner";
 import { categoryColour } from "@/components/category-colours";
 import { Loaded, useApi } from "@/components/setup/staff-page";
+import { guessPerChild, TimeMode } from "@/components/time-mode";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { InfoHint } from "@/components/ui/info-hint";
@@ -17,8 +18,6 @@ import { cn } from "@/lib/utils";
 
 type Draft = { minutes: string; perChild: boolean; chosen: boolean };
 
-/** Until someone picks, a few minutes means each child in turn and a longer time means everyone together. */
-const guess = (minutes: string) => minutes === "" || Number(minutes) <= 10;
 
 function Editor({ events, onClose, queryKey }: { events: EventTime[]; onClose: () => void; queryKey: string }) {
   const t = useTranslations("timetable.times");
@@ -35,7 +34,7 @@ function Editor({ events, onClose, queryKey }: { events: EventTime[]; onClose: (
   const draft = (e: EventTime) => edits[e.id] ?? saved(e);
   const set = (e: EventTime, patch: Partial<Draft>) => setEdits((all) => {
     const next = { ...(all[e.id] ?? saved(e)), ...patch };
-    if (!next.chosen) next.perChild = guess(next.minutes);
+    if (!next.chosen) next.perChild = guessPerChild(next.minutes);
     return { ...all, [e.id]: next };
   });
   const valid = (d: Draft) => d.minutes === "" || (Number.isInteger(Number(d.minutes)) && Number(d.minutes) >= 1 && Number(d.minutes) <= 480);
@@ -58,14 +57,6 @@ function Editor({ events, onClose, queryKey }: { events: EventTime[]; onClose: (
       toast.success(t("saved"));
       onClose();
     });
-
-  const mode = (e: EventTime, d: Draft, perChild: boolean) => (
-    <button type="button" aria-pressed={d.perChild === perChild} onClick={() => set(e, { perChild, chosen: true })}
-      className={cn("press flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold whitespace-nowrap sm:flex-none",
-        d.perChild === perChild ? "bg-card text-primary shadow-sm" : "text-muted")}>
-      {perChild ? <User className="size-3.5" aria-hidden /> : <Users className="size-3.5" aria-hidden />}{t(perChild ? "perChild" : "whole")}
-    </button>
-  );
 
   return (
     <Dialog
@@ -110,7 +101,7 @@ function Editor({ events, onClose, queryKey }: { events: EventTime[]; onClose: (
                         {length ? <span className="font-bold text-primary"> → {t("length", { hours: Math.floor(length / 60), minutes: length % 60 })}</span> : null}
                       </p>
                     </div>
-                    <div role="group" aria-label={e.name} className="flex grow rounded-full bg-background p-0.5 sm:grow-0">{mode(e, d, true)}{mode(e, d, false)}</div>
+                    <TimeMode perChild={d.perChild} label={e.name} onPick={(perChild) => set(e, { perChild, chosen: true })} />
                     <label className="flex items-center gap-1.5 text-xs text-muted">
                       <Input type="number" inputMode="numeric" min={1} max={480} placeholder="–" aria-label={t("minutesFor", { name: e.name })} aria-invalid={!valid(d)}
                         className="nums h-11 w-16 text-center text-base font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" value={d.minutes} onChange={(ev) => set(e, { minutes: ev.target.value })} />

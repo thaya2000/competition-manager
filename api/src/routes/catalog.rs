@@ -165,6 +165,8 @@ struct CompetitionIn {
     scheme_id: Option<String>,
     /// None leaves it as it is (3 for a new event); it is set when the results are finalized.
     winner_places: Option<i32>,
+    /// None leaves the time as it is; Some(None) removes it.
+    time: Option<(Option<i32>, bool)>,
 }
 
 fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
@@ -185,8 +187,12 @@ fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
         None | Some(Value::Null) => None,
         Some(_) => Some(coerce_int(v, "winnerPlaces", 1, 10, &mut f) as i32),
     };
+    let time = v.get("timeMinutes").map(|m| {
+        let minutes = (!m.is_null()).then(|| coerce_int(v, "timeMinutes", 1, 480, &mut f) as i32);
+        (minutes, v["timePerChild"].as_bool().unwrap_or(false))
+    });
     if f.is_empty() {
-        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places })
+        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, time })
     } else {
         Err(f)
     }
@@ -345,11 +351,12 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let max: Option<i32> = sqlx::query_scalar(r#"SELECT MAX("sortOrder") FROM "Competition" WHERE "ageCategoryId"=$1"#).bind(&category_id).fetch_one(&mut *tx).await?;
     let id = new_id();
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild")
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&category_id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id)
     .bind(p.winner_places.unwrap_or(3)).bind(max.unwrap_or(-1) + 1)
+    .bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
     .fetch_one(&mut *tx).await?;
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.create", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
@@ -397,10 +404,15 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
         return Err(code_taken());
     }
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces") WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces"),"timeMinutes"=CASE WHEN $8 THEN $9 ELSE "timeMinutes" END,"timePerChild"=CASE WHEN $8 THEN $10 ELSE "timePerChild" END WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id).bind(p.winner_places)
+    .bind(p.time.is_some()).bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
     .fetch_one(&mut *tx).await?;
+    // rounds already planned take the new length
+    if p.time.is_some() {
+        super::timetable::apply_times(&mut tx, &edition_id).await?;
+    }
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.update", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: Some(before), after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
     Ok(ok().into_response())
@@ -742,6 +754,12 @@ mod tests {
         for k in ["winnerPlaces"] {
             assert_eq!(e.get(k).map(String::as_str), Some("invalid"), "{k}");
         }
+        // Time is optional: left out keeps it, null removes it.
+        let time = |v: Value| parse_competition(&v).map(|c| c.time);
+        assert_eq!(time(json!({ "code": "x", "name": "n" })).unwrap(), None);
+        assert_eq!(time(json!({ "code": "x", "name": "n", "timeMinutes": null })).unwrap(), Some((None, false)));
+        assert_eq!(time(json!({ "code": "x", "name": "n", "timeMinutes": 3, "timePerChild": true })).unwrap(), Some((Some(3), true)));
+        assert!(time(json!({ "code": "x", "name": "n", "timeMinutes": 0 })).is_err());
     }
 
     #[test]

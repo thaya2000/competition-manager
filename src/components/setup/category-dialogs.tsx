@@ -7,6 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ageMode, ageProblem, formatAge, parseAge, type AgeMode, type AgeRange } from "@/domain/age-range";
 import { createCategory, updateCategory } from "@/lib/api/setup";
+import { guessPerChild, TimeMode } from "@/components/time-mode";
 import { createCompetition, updateCompetition } from "@/lib/api/setup";
 import { AgeField } from "./age-field";
 import type { ActionResult } from "./schemas";
@@ -110,7 +111,7 @@ export function CompetitionDialog({
   categoryId: string;
   schemes: SchemeOption[];
   locale: string;
-  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string };
+  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number | null; timePerChild: boolean };
   onSaved: () => void;
 }) {
   const t = useTranslations("setup.competitions");
@@ -125,6 +126,10 @@ export function CompetitionDialog({
     description: competition?.description ?? "",
     markingSchemeId: competition?.markingSchemeId ?? "",
   });
+  const tt = useTranslations("timetable.times");
+  const [minutes, setMinutes] = useState(competition?.timeMinutes ? String(competition.timeMinutes) : "");
+  const [perChild, setPerChild] = useState<boolean | null>(competition?.timeMinutes ? competition.timePerChild : null);
+  const each = perChild ?? guessPerChild(minutes);
   const text = (k: keyof Names | "description") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
   return (
@@ -146,7 +151,10 @@ export function CompetitionDialog({
           e.preventDefault();
           setErrors({});
           run(
-            () => (competition ? updateCompetition(competition.id, v) : createCompetition(categoryId, v)),
+            () => {
+              const body = { ...v, timeMinutes: minutes === "" ? null : Number(minutes), timePerChild: each };
+              return competition ? updateCompetition(competition.id, body) : createCompetition(categoryId, body);
+            },
             () => {
               onSaved();
               onOpenChange(false);
@@ -166,6 +174,15 @@ export function CompetitionDialog({
         </div>
         <Field label={t("nameTa")} htmlFor="comp-nameTa">
           <Input id="comp-nameTa" lang="ta" className="h-11" value={v.nameTa} onChange={text("nameTa")} maxLength={120} />
+        </Field>
+        <Field label={t("time")} htmlFor="comp-time" hint={t("timeHint")} error={fe(errors.timeMinutes)}>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1.5 text-sm text-muted">
+              <Input id="comp-time" type="number" inputMode="numeric" min={1} max={480} placeholder="–" className="nums h-11 w-20 text-center text-base font-bold" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+              {tt("unit")}
+            </label>
+            <TimeMode perChild={each} label={t("time")} onPick={setPerChild} />
+          </div>
         </Field>
         {/* A new event only needs its name; the scheme is normally picked when its rounds are planned. */}
         {competition && (

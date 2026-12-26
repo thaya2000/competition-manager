@@ -65,6 +65,7 @@ function Chip({ p, disabled }: { p: PlannerParticipant; disabled: boolean }) {
 export function HeatColumn({
   index,
   members,
+  match,
   disabled,
   advanceLocked,
   onDrop,
@@ -75,6 +76,7 @@ export function HeatColumn({
 }: {
   index: number;
   members: PlannerParticipant[];
+  match?: (p: PlannerParticipant) => boolean;
   disabled: boolean;
   showAdvance: boolean;
   advanceOverride: number | null;
@@ -88,6 +90,7 @@ export function HeatColumn({
   const letter = heatLabel(index);
   const title = t("planner.heatName", { letter });
   const inputId = `adv-${index}`;
+  const shown = match ? members.filter(match) : members;
   return (
     <section
       aria-label={title}
@@ -96,12 +99,12 @@ export function HeatColumn({
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
-      <header className="flex min-h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-[#d0611c] to-[#b4470f] px-3 py-1.5 text-white">
+      <header className="flex min-h-14 shrink-0 items-center gap-1.5 bg-gradient-to-b from-[#d0611c] to-[#b4470f] px-3 py-1.5 text-white">
         <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#b4470f]">{letter}</span>
         <h3 className="shrink-0 whitespace-nowrap text-base font-semibold">{title}</h3>
-        <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">
+        <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-sm font-bold">
           <Users className="size-3.5" aria-hidden />
-          <span aria-hidden>{members.length}</span>
+          <span aria-hidden>{match ? `${shown.length}/${members.length}` : members.length}</span>
           <span className="sr-only">{t("planner.size", { count: members.length })}</span>
         </span>
         <span className="flex-1" />
@@ -118,16 +121,17 @@ export function HeatColumn({
               placeholder={String(defaultAdvance)}
               value={advanceOverride ?? ""}
               onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}
-              className="h-9 !w-14 text-center text-sm font-bold text-foreground pointer-coarse:h-11"
+              className="h-9 !w-12 !px-1 text-center text-sm font-bold text-foreground pointer-coarse:h-11"
             />
           </label>
         )}
       </header>
       <div ref={setNodeRef} className={cn("mac-scroll min-h-24 max-h-[26rem] gap-2 overflow-y-auto p-2.5 lg:max-h-none lg:flex-1", "grid content-start grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]")}>
-        {members.map((p) => (
+        {shown.map((p) => (
           <Chip key={p.id} p={p} disabled={disabled} />
         ))}
         {members.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t("planner.dropHere")}</p>}
+        {members.length > 0 && shown.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t("planner.noMatch")}</p>}
       </div>
       {onDrop && (
         <button type="button" onClick={onDrop}

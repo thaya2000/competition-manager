@@ -28,6 +28,7 @@ import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 import { ChipView, HeatColumn } from "./heat-board";
 import { NumberStepper } from "./number-stepper";
+import { useParticipantFilter } from "./participant-filter";
 import { SingleRoundList } from "./single-round-list";
 
 type Order = "INDEX" | "SHUFFLE";
@@ -101,6 +102,7 @@ export function RoundPlanner(props: {
   };
   const regenerate = (o?: Parameters<typeof generate>[1]) => apply(generate(format, o));
 
+  const filter = useParticipantFilter(participants);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
@@ -329,6 +331,10 @@ export function RoundPlanner(props: {
           {!heatsMode ? (
             <SingleRoundList members={participants} />
           ) : (
+          <>
+          <search aria-label={t("planner.find")} className="flex shrink-0 flex-col gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)] md:flex-row md:items-center">
+            {filter.controls}
+          </search>
           <DndContext
             sensors={sensors}
             onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
@@ -341,6 +347,7 @@ export function RoundPlanner(props: {
                   key={i}
                   index={i}
                   members={ids.map((id) => byId.get(id)).filter((p): p is PlannerParticipant => !!p)}
+                  match={filter.active ? filter.match : undefined}
                   disabled={locked}
                   advanceLocked={advanceLocked}
                   onDrop={canDrop(i) ? () => drop(i, t("advancement.heatName", { letter: heatLabel(i) })) : undefined}
@@ -353,6 +360,7 @@ export function RoundPlanner(props: {
             </div>
             <DragOverlay>{activeId && byId.get(activeId) ? <ChipView p={byId.get(activeId)!} className="shadow-lg ring-2 ring-primary" /> : null}</DragOverlay>
           </DndContext>
+          </>
           )}
         </div>
         {props.children}

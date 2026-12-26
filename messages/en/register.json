@@ -69,11 +69,11 @@
     "use": "Use this person"
   },
   "footer": {
-    "save": "Save",
-    "saveAnother": "Save and add another",
+    "save": "Register",
+    "saveAnother": "Register and add next",
     "shortcut": "Ctrl + Enter saves and starts the next registration.",
     "missing": "Still needed",
-    "ready": "Ready to save"
+    "ready": "Ready to register"
   },
   "toast": {
     "saved": "{name} registered",

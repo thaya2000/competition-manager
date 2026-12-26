@@ -91,7 +91,7 @@ export function PersonFinder({ inputRef, onSelect, onNew }: Props) {
           enterKeyHint="search"
           value={q}
           placeholder={t("find.placeholder")}
-          className="h-12 pl-10 pr-10 text-base"
+          className="h-11 pl-10 pr-10 text-base"
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);

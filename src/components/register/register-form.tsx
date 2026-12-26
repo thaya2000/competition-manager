@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, CheckCircle2, Info, Phone, Printer, RotateCcw, Save, Trophy, UserPlus, UserRound, type LucideIcon } from "lucide-react";
+import { Check, CheckCircle2, Info, Phone, Printer, RotateCcw, Trophy, UserPlus, UserRound, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { InfoHint } from "@/components/ui/info-hint";
@@ -75,6 +75,7 @@ function Section({ icon: Icon, done, title, hint, note, className, children }: {
   );
 }
 
+const REQUIRED = 7;
 const PERSON_KEYS = ["firstName", "lastName", "dateOfBirth"];
 
 export function RegisterForm({ categories, initialPerson }: { categories: CategoryOption[]; initialPerson: PersonMatch | null }) {
@@ -261,8 +262,11 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       onKeyDown={(e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); submit(true); }
       }}
-      className="grid gap-3 xl:grid-cols-2"
+      data-fill
+      className="flex min-h-0 flex-1 flex-col gap-2"
     >
+      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+      <div className="grid gap-2 xl:grid-cols-2">
       <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
         <PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />
         {person && (
@@ -398,32 +402,42 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
         </div>
       </Section>
 
-      <div className="sticky bottom-0 z-10 col-span-full -mx-4 border-t border-border bg-card/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+      </div>
+      </div>
+
+      <div className="mb-2 shrink-0">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <div className="mr-auto hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 text-sm md:flex">
-            {person?.registered ? null : missing.length ? (
-              <>
-                <span className="text-muted">{t("footer.missing")}</span>
-                {missing.map((m) => (
-                  <button key={m.key} type="button" onClick={() => document.getElementById(`f-${m.key}`)?.focus()}
-                    className="press min-h-9 rounded-full bg-warning-soft px-3 text-xs font-semibold text-foreground pointer-coarse:min-h-11">
-                    {m.label}
-                  </button>
-                ))}
-              </>
-            ) : (
-              <span className="flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 font-semibold text-success">
-                <Check className="size-4" aria-hidden /> {t("footer.ready")}
-              </span>
-            )}
+        <div className={cn("overflow-hidden rounded-[18px] border bg-card shadow-[var(--shadow-lg)] transition-colors", missing.length ? "border-border" : "border-success")}>
+          {/* how far through the required fields */}
+          <div className="h-1 bg-primary-soft" aria-hidden>
+            <div className={cn("h-full transition-[width] duration-300", missing.length ? "bg-primary" : "bg-success")} style={{ width: `${((REQUIRED - missing.length) / REQUIRED) * 100}%` }} />
           </div>
-          <Button type="button" variant="secondary" size="lg" title={t("footer.shortcut")} disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
-            <UserPlus /> {t("footer.saveAnother")}
-          </Button>
-          <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-11 flex-1 sm:flex-none">
-            <Save /> {t("footer.save")}
-          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2 p-1.5">
+            <div className="mr-auto hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-1 text-sm md:flex">
+              {person?.registered ? null : missing.length ? (
+                <>
+                  <span className="mr-1 font-medium text-muted">{t("footer.missing")}</span>
+                  {missing.map((m) => (
+                    <button key={m.key} type="button" onClick={() => document.getElementById(`f-${m.key}`)?.focus()}
+                      className="press min-h-9 rounded-full border border-border bg-card px-3 text-xs font-semibold pointer-coarse:min-h-11 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                      {m.label}
+                    </button>
+                  ))}
+                </>
+              ) : (
+                <span className="flex items-center gap-2 font-semibold text-success">
+                  <CheckCircle2 className="size-5" aria-hidden /> {t("footer.ready")}
+                  <span className="truncate font-medium text-foreground">{`${form.firstName} ${form.lastName}`.trim()}</span>
+                </span>
+              )}
+            </div>
+            <Button type="button" variant="secondary" size="lg" title={t("footer.shortcut")} disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
+              <UserPlus /> {t("footer.saveAnother")}
+            </Button>
+            <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-11 flex-1 sm:min-w-40 sm:flex-none">
+              <Check /> {t("footer.save")}
+            </Button>
+          </div>
         </div>
       </div>
     </form>

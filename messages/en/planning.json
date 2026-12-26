@@ -85,7 +85,12 @@
     "schemeHint": "The score sheet judges will use.",
     "schemePick": "Choose a scheme",
     "noSchemes": "This edition has no marking schemes yet.",
-    "createScheme": "Create one"
+    "createScheme": "Create one",
+    "heats": "Heats",
+    "heatCountShort": "How many",
+    "targetSizeShort": "Per heat",
+    "needScheme": "Choose a marking scheme to save",
+    "nextShort": "Seating"
   },
   "advancement": {
     "title": "Advancement",

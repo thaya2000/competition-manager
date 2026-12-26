@@ -1,11 +1,10 @@
 "use client";
 
-import { Users } from "lucide-react";
+import { ArrowRight, Layers, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AdvancementPanel } from "@/components/planning/advancement-panel";
-import { NextHint } from "@/components/planning/next-hint";
 import { RoundPlanner } from "@/components/planning/round-planner";
 import { PageHeader } from "@/components/page-header";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
@@ -25,8 +24,10 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
   const final = rounds.find((r) => r.stage === "FINAL") ?? null;
   const advance = c.advancePerHeat ?? 2;
 
+  const chip = "flex min-h-9 items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 text-sm font-semibold shadow-[var(--shadow-md)]";
+
   return (
-    <>
+    <div data-fill className="flex min-h-0 flex-1 flex-col [&>header]:mb-3 [&>header]:shrink-0 [&>header_nav]:mb-0.5">
       <PageHeader
         title={c.name}
         description={t("planner.description", { category: c.category.name, count: participants.length })}
@@ -35,46 +36,60 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
           { label: c.category.name },
           { label: c.name },
         ]}
+        actions={
+          <>
+            <span className={chip}><Layers className="size-4 text-primary" aria-hidden />{c.category.name}</span>
+            <span className={chip}><Users className="size-4 text-primary" aria-hidden />{t("planner.size", { count: participants.length })}</span>
+          </>
+        }
       />
-      {participants.length === 0 ? (
-        <EmptyState
-          icon={<Users />}
-          title={t("planner.emptyTitle")}
-          description={t("planner.emptyDesc")}
-          actions={
-            <>
-              <Button asChild><Link href="/registration/register">{t("planner.emptyAction")}</Link></Button>
-              <Button asChild variant="secondary"><Link href="/competition/planning">{t("planner.backToCounts")}</Link></Button>
-            </>
-          }
-        />
-      ) : (
-        <RoundPlanner
-          // remount when the saved plan changes so the client state follows the server
-          key={rounds.map((r) => `${r.id}:${r.participationIds.length}:${r.advanceCount}`).join("|") + c.format}
-          competitionId={c.id}
-          initialScheme={data.schemeId}
-          schemes={data.schemes}
-          participants={participants}
-          threshold={threshold}
-          initialFormat={format}
-          initialAdvance={advance}
-          initialHeats={planned.map((r) => r.participationIds)}
-          initialHeatAdvance={planned.map((r) => r.advanceCount)}
-          lock={lock}
-        />
-      )}
-      {c.format === "HEATS_FINAL" && heats.length > 0 && (
-        <AdvancementPanel
-          competitionId={c.id}
-          heats={heats}
-          defaultAdvance={advance}
-          finalStatus={final?.status ?? null}
-          canConfirm={can({ role }, "advancement.confirm")}
-        />
-      )}
-      {rounds.length > 0 && <NextHint href="/competition/seating" label={t("planner.next")} />}
-    </>
+      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2">
+        {participants.length === 0 ? (
+          <EmptyState
+            icon={<Users />}
+            title={t("planner.emptyTitle")}
+            description={t("planner.emptyDesc")}
+            actions={
+              <>
+                <Button asChild><Link href="/registration/register">{t("planner.emptyAction")}</Link></Button>
+                <Button asChild variant="secondary"><Link href="/competition/planning">{t("planner.backToCounts")}</Link></Button>
+              </>
+            }
+          />
+        ) : (
+          <RoundPlanner
+            // remount when the saved plan changes so the client state follows the server
+            key={rounds.map((r) => `${r.id}:${r.participationIds.length}:${r.advanceCount}`).join("|") + c.format}
+            competitionId={c.id}
+            initialScheme={data.schemeId}
+            schemes={data.schemes}
+            participants={participants}
+            threshold={threshold}
+            initialFormat={format}
+            initialAdvance={advance}
+            initialHeats={planned.map((r) => r.participationIds)}
+            initialHeatAdvance={planned.map((r) => r.advanceCount)}
+            lock={lock}
+            next={
+              rounds.length > 0 && (
+                <Button asChild variant="secondary" className="min-h-11 rounded-full px-4">
+                  <Link href="/competition/seating">{t("planner.nextShort")}<ArrowRight aria-hidden /></Link>
+                </Button>
+              )
+            }
+          />
+        )}
+        {c.format === "HEATS_FINAL" && heats.length > 0 && (
+          <AdvancementPanel
+            competitionId={c.id}
+            heats={heats}
+            defaultAdvance={advance}
+            finalStatus={final?.status ?? null}
+            canConfirm={can({ role }, "advancement.confirm")}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { heatLabel } from "@/domain";
 import { Input } from "@/components/ui/input";
@@ -25,11 +26,11 @@ export function schoolMix(members: readonly PlannerParticipant[]) {
 
 export function ChipView({ p, className }: { p: PlannerParticipant; className?: string }) {
   return (
-    <div className={cn("flex min-h-11 items-center gap-2.5 rounded-[8px] border border-border bg-card px-3 py-1.5 text-sm shadow-sm", className)}>
+    <div className={cn("flex min-h-11 shrink-0 items-center gap-2.5 rounded-[12px] border border-border bg-card px-3 py-1.5 text-sm shadow-sm", className)}>
       <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: hue(norm(p.school)) }} />
       <span className="min-w-0 flex-1">
         <span className="block break-words font-medium leading-tight">{p.name}</span>
-        <span className="block break-words text-xs leading-tight text-muted">
+        <span className="block truncate text-xs leading-tight text-muted" title={p.school}>
           <span className="nums">{p.indexNumber}</span>, {p.school}
         </span>
       </span>
@@ -75,40 +76,45 @@ export function HeatColumn({
     <section
       aria-label={title}
       className={cn(
-        "flex w-[272px] shrink-0 snap-start flex-col rounded-[12px] border bg-background/60 sm:w-[288px]",
-        single && "w-full max-w-xl sm:w-full",
+        "flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[14rem] sm:flex-1 lg:min-h-0",
+        single && "w-full sm:w-full",
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
-      <header className="space-y-2 border-b border-border px-3 py-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-base font-semibold">{title}</h3>
-          <span className="nums text-sm font-medium text-muted">{t("planner.size", { count: members.length })}</span>
+      <header className="shrink-0 space-y-2 bg-gradient-to-b from-[#5d63ee] to-[#4338ca] px-3 py-2.5 text-white">
+        <div className="flex items-center gap-2">
+          {!single && <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#4338ca]">{letter}</span>}
+          <h3 className="min-w-0 flex-1 whitespace-nowrap text-base font-semibold">{title}</h3>
+          <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold" title={t("planner.size", { count: members.length })}>
+            <Users className="size-3.5" aria-hidden />
+            {members.length}
+            <span className="sr-only">{t("planner.size", { count: members.length })}</span>
+          </span>
         </div>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-border" aria-hidden>
+        <p className="truncate text-xs text-white/85" title={t("planner.mix", { schools: mix.schools, top: mix.top })}>{t("planner.mix", { schools: mix.schools, top: mix.top })}</p>
+        <div className="flex h-1.5 overflow-hidden rounded-full bg-white/25" aria-hidden>
           {mix.parts.map(([key, n]) => (
             <span key={key} style={{ width: `${(n / Math.max(members.length, 1)) * 100}%`, background: hue(key) }} />
           ))}
         </div>
-        <p className="text-xs text-muted">{t("planner.mix", { schools: mix.schools, top: mix.top })}</p>
-        {showAdvance && (
-          <div className="flex items-center gap-2">
-            <label htmlFor={inputId} className="text-xs text-muted">{t("planner.advanceHeat")}</label>
-            <Input
-              id={inputId}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              disabled={disabled}
-              placeholder={String(defaultAdvance)}
-              value={advanceOverride ?? ""}
-              onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}
-              className="h-11 w-20 text-center"
-            />
-          </div>
-        )}
       </header>
-      <div ref={setNodeRef} className="flex max-h-[26rem] min-h-24 flex-col gap-2 overflow-y-auto p-2.5">
+      {showAdvance && (
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-primary-soft px-3 py-1">
+          <label htmlFor={inputId} className="text-xs font-semibold">{t("planner.advanceHeat")}</label>
+          <Input
+            id={inputId}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            disabled={disabled}
+            placeholder={String(defaultAdvance)}
+            value={advanceOverride ?? ""}
+            onChange={(e) => onAdvance(e.target.value === "" ? null : Math.max(1, Math.floor(Number(e.target.value)) || 1))}
+            className="h-9 w-16 text-center pointer-coarse:h-11"
+          />
+        </div>
+      )}
+      <div ref={setNodeRef} className={cn("mac-scroll min-h-24 max-h-[26rem] gap-2 overflow-y-auto p-2.5 lg:max-h-none lg:flex-1", single ? "grid content-start sm:grid-cols-2 xl:grid-cols-3" : "flex flex-col")}>
         {members.map((p) => (
           <Chip key={p.id} p={p} disabled={disabled} />
         ))}

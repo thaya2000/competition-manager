@@ -73,7 +73,14 @@
       "forbidden": "You do not have access to import.",
       "noEdition": "No edition is selected."
     },
-    "columns": "Columns your file needs"
+    "example": "Your file should look like this",
+    "sample": {
+      "firstName": "Kavin",
+      "lastName": "Kumar",
+      "dateOfBirth": "15/03/2015",
+      "school": "Hartley College",
+      "grade": "Grade 5"
+    }
   },
   "map": {
     "alreadyImported": "This exact file was imported before.",

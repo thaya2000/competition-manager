@@ -5,22 +5,25 @@ import { apiPost } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Columns3, Download, FileSpreadsheet, UploadCloud } from "lucide-react";
-import { REQUIRED_FIELDS } from "@/domain/import/types";
+import { REQUIRED_FIELDS, type ImportField } from "@/domain/import/types";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { ErrorState } from "@/components/states";
 import { cn } from "@/lib/utils";
-import type { ParsedUpload } from "./types";
+import type { ImportLookups, ParsedUpload } from "./types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export function UploadStep({ onParsed, aside }: { onParsed: (p: ParsedUpload) => void; aside: React.ReactNode }) {
+export function UploadStep({ onParsed, aside, lookups }: { onParsed: (p: ParsedUpload) => void; aside: React.ReactNode; lookups: ImportLookups }) {
   const t = useTranslations("import.upload");
   const tf = useTranslations("import.fields");
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const category = lookups.categories.find((c) => c.competitions.some((p) => p.code)) ?? lookups.categories[0];
+  const sample = (f: ImportField) =>
+    f === "category" ? category?.code : f === "competitions" ? category?.competitions.find((p) => p.code)?.code : t(`sample.${f}`);
 
   async function handle(file: File | undefined) {
     if (!file) return;
@@ -55,7 +58,7 @@ export function UploadStep({ onParsed, aside }: { onParsed: (p: ParsedUpload) =>
           className="flex flex-1 flex-col rounded-[24px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]"
         >
           <div className={cn(
-            "flex min-h-72 flex-1 flex-col items-center justify-center rounded-[18px] border-2 border-dashed bg-gradient-to-b px-6 py-6 text-center transition-colors",
+            "flex min-h-56 flex-1 flex-col items-center justify-center rounded-[18px] border-2 border-dashed bg-gradient-to-b px-6 py-6 text-center transition-colors",
             drag ? "border-primary from-primary-soft to-primary-soft" : "border-primary/30 from-primary-soft/70 to-transparent",
           )}>
             <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-[0_14px_28px_-10px_rgb(67_56_202/0.7)]">
@@ -83,10 +86,19 @@ export function UploadStep({ onParsed, aside }: { onParsed: (p: ParsedUpload) =>
           </div>
         </div>
 
-        {/* what the file has to contain, so it is right the first time */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-[20px] border border-border/60 bg-card px-4 py-3 shadow-[var(--shadow-md)]">
-          <p className="mr-1 flex items-center gap-2 text-sm font-semibold"><Columns3 className="size-4 text-primary" aria-hidden />{t("columns")}</p>
-          {REQUIRED_FIELDS.map((f) => <span key={f} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{tf(f)}</span>)}
+        {/* what a good file looks like, using this edition's own codes */}
+        <div className="overflow-hidden rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)]">
+          <p className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold"><Columns3 className="size-4 text-primary" aria-hidden />{t("example")}</p>
+          <div className="mac-scroll overflow-x-auto" tabIndex={0} role="region" aria-label={t("example")}>
+            <table className="w-full whitespace-nowrap text-left text-xs">
+              <thead className="bg-primary-soft text-primary">
+                <tr>{REQUIRED_FIELDS.map((f) => <th key={f} className="px-3 py-2 font-semibold first:pl-4">{tf(f)}</th>)}</tr>
+              </thead>
+              <tbody>
+                <tr>{REQUIRED_FIELDS.map((f) => <td key={f} className="nums px-3 py-2.5 text-muted first:pl-4">{sample(f)}</td>)}</tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {error && (

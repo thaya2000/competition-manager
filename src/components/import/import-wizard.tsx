@@ -149,6 +149,7 @@ export function ImportWizard({ lookups, history }: { lookups: ImportLookups; his
       {step === "upload" && (
         <UploadStep
           aside={history}
+          lookups={lookups}
           onParsed={(p) => {
             setParsed(p);
             setMapping(p.mapping);

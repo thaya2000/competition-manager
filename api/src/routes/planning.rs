@@ -664,10 +664,47 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
 async fn counts_matrix(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
+    ensure_rounds(&s.db, edition_id, &user).await?;
     Ok(match counts_of(&s.db, edition_id, locale_of(&q, &jar)).await? {
         Some(v) => Json(v).into_response(),
         None => not_found(),
     })
+}
+
+/// An event nobody planned is run as one single round, so it is never missing from seating or the timetable.
+/// Its competition keeps no `format`, which marks the round as the automatic one.
+pub(super) async fn ensure_rounds(db: &sqlx::PgPool, edition_id: &str, user: &AuthUser) -> Result<(), sqlx::Error> {
+    if !user.require(Action::PlanningManage).is_ok() {
+        return Ok(());
+    }
+    let missing: Vec<String> = sqlx::query_scalar(
+        r#"SELECT c.id FROM "Competition" c JOIN "AgeCategory" a ON a.id = c."ageCategoryId" JOIN "Edition" d ON d.id = a."editionId"
+           WHERE d.id = $1 AND d.status::text NOT IN ('RESULTS', 'ARCHIVED')
+             AND NOT EXISTS (SELECT 1 FROM "Round" r WHERE r."competitionId" = c.id)
+             AND EXISTS (SELECT 1 FROM "Participation" p JOIN "Entry" e ON e.id = p."entryId"
+                          WHERE p."competitionId" = c.id AND NOT p.withdrawn AND e.status::text = 'REGISTERED')"#,
+    )
+    .bind(edition_id)
+    .fetch_all(db)
+    .await?;
+    if missing.is_empty() {
+        return Ok(());
+    }
+    let mut tx = db.begin().await?;
+    for competition in &missing {
+        let id = new_id();
+        // another request may have just made it: (competitionId, sequence) is unique
+        let done = sqlx::query(r#"INSERT INTO "Round" (id, "competitionId", stage, label, sequence) VALUES ($1, $2, 'SINGLE', 'Single', 1) ON CONFLICT DO NOTHING"#)
+            .bind(&id)
+            .bind(competition)
+            .execute(&mut *tx)
+            .await?;
+        if done.rows_affected() == 1 {
+            let after = json!({ "competitionId": competition, "stage": "SINGLE" });
+            audit::write(&mut tx, AuditEntry { actor: actor(user), action: "round.auto", entity_type: "Round", entity_id: &id, edition_id: Some(edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
+        }
+    }
+    tx.commit().await
 }
 
 /// Participants per category and competition; `None` when the edition does not exist.
@@ -683,9 +720,7 @@ pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str)
         r#"SELECT a.id AS cat_id, a.code AS cat_code, a.name AS cat_name, a."nameTa" AS cat_ta,
                   c.id AS comp_id, c.code, c.name, c."nameTa", c.format::text AS format,
                   (SELECT COUNT(*) FROM "Round" r WHERE r."competitionId" = c.id) AS rounds,
-                  -- the round furthest behind says where the event stands; finished heats still await their final
-                  (SELECT CASE WHEN c.format::text = 'HEATS_FINAL' AND NOT bool_or(r.stage::text = 'FINAL') AND MIN(r.status) >= 'LOCKED' THEN 'MARKING' ELSE MIN(r.status)::text END
-                     FROM "Round" r WHERE r."competitionId" = c.id) AS status,
+                  (SELECT COUNT(*) FROM "Round" r WHERE r."competitionId" = c.id AND r.stage::text = 'HEAT') AS heats,
                   (SELECT COUNT(*) FROM "Participation" p JOIN "Entry" e ON e.id = p."entryId"
                     WHERE p."competitionId" = c.id AND NOT p.withdrawn AND e."editionId" = $1 AND e.status::text = 'REGISTERED') AS n
            FROM "AgeCategory" a LEFT JOIN "Competition" c ON c."ageCategoryId" = a.id
@@ -721,7 +756,7 @@ pub(super) async fn counts_of(db: &sqlx::PgPool, edition_id: &str, locale: &str)
             "format": r.get::<Option<String>, _>("format"),
             "suggested": if count > i64::from(threshold) { "HEATS_FINAL" } else { "SINGLE" },
             "roundCount": r.get::<i64, _>("rounds"),
-            "status": r.get::<Option<String>, _>("status"),
+            "heatCount": r.get::<i64, _>("heats"),
         });
         grand += count;
         max = max.max(count);
@@ -846,6 +881,7 @@ async fn heat_blocks(State(s): State<AppState>, user: AuthUser, jar: CookieJar, 
 async fn round_rows(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
+    ensure_rounds(&s.db, edition_id, &user).await?;
     let locale = locale_of(&q, &jar);
     let items: Vec<Value> = sqlx::query(
         r#"SELECT r.id, r."competitionId", c.name, c."nameTa", a.name AS cat_name, a."nameTa" AS cat_ta, r.stage::text AS stage, r.sequence,

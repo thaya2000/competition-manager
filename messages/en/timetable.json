@@ -119,6 +119,5 @@
     "saveCount": "Save {count, plural, one {# event} other {# events}}",
     "saved": "Event times saved.",
     "failed": "Could not save. Try again."
-  },
-  "unplanned": "{count, plural, one {# event is} other {# events are}} not planned yet"
+  }
 }

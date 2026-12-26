@@ -18,9 +18,13 @@ import { withQueryId } from "@/components/with-query-id";
 function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[]; role: Role }) {
   const t = useTranslations("planning");
   const { competition: c, rounds, participants, threshold } = data;
-  const format = c.format ?? suggestFormat(participants.length, threshold);
+  // without a chosen format the rounds are the automatic single one
+  const format = c.format ?? (rounds.length ? "SINGLE" : suggestFormat(participants.length, threshold));
   const lock = planLockState(rounds);
-  const planned = rounds.filter((r) => r.stage !== "FINAL").sort((a, b) => a.sequence - b.sequence);
+  // an automatic round nobody was seated in holds no list of its own: the planner fills it with everyone
+  const planned = rounds
+    .filter((r) => r.stage !== "FINAL" && (c.format || r.status !== "DRAFT" || r.participationIds.length > 0))
+    .sort((a, b) => a.sequence - b.sequence);
   const final = rounds.find((r) => r.stage === "FINAL") ?? null;
   const advance = c.advancePerHeat ?? DEFAULT_ADVANCE;
 

@@ -272,6 +272,7 @@ async fn mark_seated(State(s): State<AppState>, user: AuthUser, jar: CookieJar, 
 async fn seating_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     user.require(Action::PlanningManage)?;
     let Some(edition_id) = q.get("editionId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
+    super::planning::ensure_rounds(&s.db, edition_id, &user).await?;
     let locale = locale_of(&q, &jar);
     let rounds: Vec<Value> = sqlx::query(
         r#"SELECT r.id, r.stage::text AS stage, r.sequence, r.status::text AS status, c.name, c."nameTa", a.name AS cat_name, a."nameTa" AS cat_ta,

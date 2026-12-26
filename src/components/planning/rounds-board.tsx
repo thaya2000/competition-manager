@@ -6,13 +6,16 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Armchair, ChevronRight, Clock, DoorOpen, Flag } from "lucide-react";
 import { categoryColour } from "@/components/category-colours";
 import { Pill, ROUND_STATUS_TONE } from "@/components/status-badge";
-import { ROUND_STEPS, stepOf, type RoundStep } from "@/domain/roundStep";
 import type { RoundRow } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 
 
 const chip = (on: boolean) => cn("press flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold shadow-sm",
   on ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white" : "border-border bg-card");
+
+/** How an event is run: one round, or heats and then a final. */
+type Kind = "single" | "heats";
+const kindOf = (r: RoundRow): Kind => (r.stage === "SINGLE" ? "single" : "heats");
 
 /** One event: its rounds in order, and the final still to come. */
 function EventCard({ rounds, colour }: { rounds: RoundRow[]; colour: string }) {
@@ -36,7 +39,8 @@ function EventCard({ rounds, colour }: { rounds: RoundRow[]; colour: string }) {
                 <span className="truncate text-sm font-semibold">{r.label}</span>
                 <span className="flex shrink-0 gap-1">
                   {r.needsReview && <Pill tone="warning">{t("needsReview")}</Pill>}
-                  <Pill tone={ROUND_STATUS_TONE[r.status] ?? "neutral"}>{t(`step.${stepOf(r.status)}`)}</Pill>
+                  {/* seats are the Seating page's business; only marking changes what can be done here */}
+                  {["MARKING", "LOCKED", "PUBLISHED"].includes(r.status) && <Pill tone={ROUND_STATUS_TONE[r.status]}>{t(r.status === "MARKING" ? "marking" : "done")}</Pill>}
                 </span>
               </span>
               <span className="nums mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted">
@@ -57,20 +61,19 @@ function EventCard({ rounds, colour }: { rounds: RoundRow[]; colour: string }) {
   );
 }
 
-/** Every round, grouped by age group and then by event, filtered by where it stands. */
+/** Every round, grouped by age group and then by event. */
 export function RoundsBoard({ rows }: { rows: RoundRow[] }) {
   const t = useTranslations("planning.rounds");
-  const [step, setStep] = useState<RoundStep | null>(null);
+  const [step, setStep] = useState<Kind | null>(null);
   const [group, setGroup] = useState<string | null>(null);
   const groups = [...new Set(rows.map((r) => r.categoryName))];
-  const shown = rows.filter((r) => (!group || r.categoryName === group) && (!step || stepOf(r.status) === step));
-  const count = (k: RoundStep) => rows.filter((r) => (!group || r.categoryName === group) && stepOf(r.status) === k).length;
+  const shown = rows.filter((r) => (!group || r.categoryName === group) && (!step || kindOf(r) === step));
+  const events = (k: Kind | null) => new Set(rows.filter((r) => (!group || r.categoryName === group) && (!k || kindOf(r) === k)).map((r) => r.competitionId)).size;
   return (
     <div className="space-y-3">
-      <div role="group" aria-label={t("byStatus")} className="mac-scroll flex gap-2 overflow-x-auto pb-1">
-        <button type="button" aria-pressed={!step} onClick={() => setStep(null)} className={chip(!step)}>{t("all")}<span className="nums">{rows.filter((r) => !group || r.categoryName === group).length}</span></button>
-        {ROUND_STEPS.map((k) => (
-          <button key={k} type="button" aria-pressed={step === k} onClick={() => setStep(step === k ? null : k)} className={chip(step === k)}>{t(`step.${k}`)}<span className="nums">{count(k)}</span></button>
+      <div role="group" aria-label={t("byKind")} className="mac-scroll flex gap-2 overflow-x-auto pb-1">
+        {([null, "single", "heats"] as const).map((k) => (
+          <button key={k ?? "all"} type="button" aria-pressed={step === k} onClick={() => setStep(k)} className={chip(step === k)}>{t(`kind.${k ?? "all"}`)}<span className="nums">{events(k)}</span></button>
         ))}
       </div>
       {groups.length > 1 && (

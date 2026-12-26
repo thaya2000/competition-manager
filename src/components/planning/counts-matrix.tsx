@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CircleAlert, Flag, Layers, Split } from "lucide-react";
+import { ArrowRight, Flag, Layers, Split } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { stepOf, type RoundStep } from "@/domain/roundStep";
 import { cn } from "@/lib/utils";
 import type { CountsMatrix } from "@/lib/api/planning-types";
 
@@ -14,21 +13,15 @@ function tint(count: number, max: number) {
 
 const DOTS = ["bg-[#ee8a3c]", "bg-[#a8a29e]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#2dd4bf]"];
 
-const TAG: Record<RoundStep | "notPlanned", string> = {
-  notPlanned: "border-warning bg-warning-soft text-foreground",
-  notSeated: "border-muted/50 bg-card text-foreground",
-  seated: "border-transparent bg-info text-white",
-  marking: "border-transparent bg-primary text-primary-fg",
-  done: "border-transparent bg-success text-white",
-};
-
-/** Where an event stands: the same words as the Rounds page. */
-export function ProgressTag({ step }: { step: RoundStep | "notPlanned" }) {
+/** How an event is run. Dashed while it is the automatic single round nobody chose. */
+export function RoundsTag({ heats, chosen }: { heats: number; chosen: boolean }) {
   const t = useTranslations("planning");
+  const Icon = heats > 0 ? Split : Flag;
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold leading-tight", TAG[step])}>
-      {step === "notPlanned" && <CircleAlert className="size-3 text-warning" aria-hidden />}
-      {step === "notPlanned" ? t("counts.notPlanned") : t(`rounds.step.${step}`)}
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold leading-tight",
+      chosen ? "border-transparent bg-primary text-primary-fg" : "border-dashed border-primary/60 bg-card text-primary")}>
+      <Icon className="size-3" aria-hidden />
+      {heats > 0 ? t("counts.heats", { count: heats }) : t("format.SINGLE")}
     </span>
   );
 }
@@ -71,18 +64,11 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
                       href={`/competition/planning/competition?id=${cell.competitionId}`}
                       style={tint(cell.count, m.max)}
                       aria-label={t("counts.open", { count: cell.count, category: r.name, competition: c.name })}
-                      className={cn("press group relative flex items-center justify-center rounded-[14px] border px-2", cell.roundCount ? "border-primary/15" : "border-2 border-dashed border-warning/70",
-                        " shadow-sm transition-[box-shadow,border-color,translate] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", cellHeight, dense ? "gap-2 py-1" : "flex-col gap-1 py-2")}
+                      className={cn("press group relative flex items-center justify-center rounded-[14px] border border-primary/15 px-2 shadow-sm transition-[box-shadow,border-color,translate] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", cellHeight, dense ? "gap-2 py-1" : "flex-col gap-1 py-2")}
                     >
                       <ArrowRight className={cn("absolute right-2 ", dense ? "top-1/2 -translate-y-1/2" : "top-2", "size-3.5 text-primary opacity-0 transition-opacity [@media(hover:hover)]:group-hover:opacity-100")} aria-hidden />
                       <span className={cn("nums font-bold leading-none", dense ? "text-lg" : "text-2xl")}>{cell.count}</span>
-                      {cell.roundCount > 0 && cell.format && (
-                        <span className="flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted" title={t(`format.${cell.format}`)}>
-                          {cell.format === "HEATS_FINAL" ? <Split className="size-3" aria-hidden /> : <Flag className="size-3" aria-hidden />}
-                          <span className={dense ? "sr-only" : undefined}>{t(`format.${cell.format}`)}</span>
-                        </span>
-                      )}
-                      <ProgressTag step={cell.roundCount ? stepOf(cell.status ?? "DRAFT") : "notPlanned"} />
+                      {cell.roundCount > 0 && <RoundsTag heats={cell.heatCount} chosen={!!cell.format} />}
                     </Link>
                   </td>
                 );

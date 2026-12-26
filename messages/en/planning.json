@@ -39,8 +39,9 @@
     "emptyAction": "Set up categories",
     "next": "Review all rounds",
     "keyDarker": "Darker means more people",
-    "notPlanned": "Not planned",
-    "unplanned": "{count, plural, one {# event} other {# events}} not planned"
+    "heats": "{count, plural, one {# heat} other {# heats}} + final",
+    "keyAuto": "set automatically",
+    "keyYours": "you planned it"
   },
   "planner": {
     "emptyTitle": "No participants to plan",
@@ -145,18 +146,18 @@
     "single": "Single round",
     "final": "Final",
     "needsReview": "Needs review",
-    "step": {
-      "notSeated": "Not seated",
-      "seated": "Seated",
-      "marking": "Marking",
-      "done": "Done"
-    },
-    "all": "All",
     "allGroups": "All age groups",
-    "byStatus": "By progress",
     "byGroup": "By age group",
     "noTime": "No time yet",
     "finalLater": "Final, after the heats",
-    "nothing": "No rounds match."
+    "nothing": "No rounds match.",
+    "marking": "Marking",
+    "done": "Done",
+    "byKind": "By round type",
+    "kind": {
+      "all": "All events",
+      "single": "Single round",
+      "heats": "Heats + final"
+    }
   }
 }

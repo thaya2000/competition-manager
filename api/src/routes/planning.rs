@@ -604,7 +604,7 @@ async fn planner_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
     let edition_id: String = c.get("editionId");
 
     let participants: Vec<Value> = sqlx::query(
-        r#"SELECT p.id, e."indexNumber", e."indexSeq", e.school, pe."firstName", pe."lastName", pe."firstNameTa", pe."lastNameTa"
+        r#"SELECT p.id, e."indexNumber", e."indexSeq", e.school, e.grade, pe."personCode", pe."firstName", pe."lastName", pe."firstNameTa", pe."lastNameTa"
            FROM "Participation" p JOIN "Entry" e ON e.id = p."entryId" JOIN "Person" pe ON pe.id = e."personId"
            WHERE p."competitionId" = $1 AND NOT p.withdrawn AND e."editionId" = $2 AND e.status::text = 'REGISTERED'
            ORDER BY e."indexSeq", e."indexNumber""#,
@@ -616,7 +616,8 @@ async fn planner_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
     .iter()
     .map(|r| {
         let name = format!("{} {}", localized(locale, r.get("firstName"), r.get("firstNameTa")), localized(locale, r.get("lastName"), r.get("lastNameTa")));
-        json!({ "id": r.get::<String, _>("id"), "indexNumber": r.get::<String, _>("indexNumber"), "indexSeq": r.get::<i32, _>("indexSeq"), "school": r.get::<String, _>("school"), "name": name.trim() })
+        json!({ "id": r.get::<String, _>("id"), "indexNumber": r.get::<String, _>("indexNumber"), "indexSeq": r.get::<i32, _>("indexSeq"), "school": r.get::<String, _>("school"), "name": name.trim(),
+            "grade": r.get::<String, _>("grade"), "personCode": r.get::<String, _>("personCode") })
     })
     .collect();
 

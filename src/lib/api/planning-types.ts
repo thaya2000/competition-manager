@@ -21,6 +21,9 @@ export type PlannerParticipant = {
   indexSeq: number;
   school: string;
   name: string;
+  /** Sent for the planner list only, not for heat blocks. */
+  grade?: string;
+  personCode?: string;
 };
 export type PlannerRound = {
   id: string;

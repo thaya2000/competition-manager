@@ -88,12 +88,15 @@
     "more": "More: {name}",
     "mixSchools": "Mix schools",
     "top": "Top",
-    "find": "Find a name",
+    "find": "Search name, ID, index number or school",
     "allSchools": "All schools",
     "noMatch": "No one matches.",
     "saveRound": "Save round",
     "school": "School",
-    "schoolSearch": "Search schools"
+    "schoolSearch": "Search schools",
+    "grade": "Grade",
+    "allGrades": "All grades",
+    "clearFilters": "Clear search and filters"
   },
   "advancement": {
     "title": "Advancement",

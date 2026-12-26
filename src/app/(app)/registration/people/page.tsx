@@ -4,7 +4,7 @@ import { Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, ArrowUpDown, Cake, CalendarDays, Hash, Phone, School, Search, UserPlus, UserRound, Users, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, School, Search, UserPlus, UserRound, Users, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 type Data = { items: PersonRow[]; total: number; pageCount: number; options: { schools: string[]; years: number[] } };
 const COLUMNS = ["name", "personCode", "dob", "phone", "lastSchool", "years"] as const;
 const BASE = "/registration/people";
-const COLUMN_ICONS = { name: UserRound, personCode: Hash, dob: Cake, phone: Phone, lastSchool: School, years: CalendarDays };
 const TINTS = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#f472b6] to-[#be185d]"];
 
 function Avatar({ name }: { name: string }) {
@@ -135,12 +134,12 @@ function People() {
                           {COLUMNS.map((c) => {
                             const on = c === sort;
                             const Icon = !on ? ArrowUpDown : desc ? ArrowDown : ArrowUp;
-                            const Kind = COLUMN_ICONS[c];
                             return (
-                              <th key={c} aria-sort={on ? (desc ? "descending" : "ascending") : undefined} className="px-1.5 py-1.5">
+                              <th key={c} aria-sort={on ? (desc ? "descending" : "ascending") : undefined} className="px-1 py-1.5">
                                 <button type="button" onClick={() => sortBy(c)}
                                   className={cn("press flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[12px] px-2 font-semibold tracking-wide transition-colors focus-visible:outline-white", on ? "bg-white text-[#4338ca] shadow-md" : "text-white [@media(hover:hover)]:hover:bg-white/15")}>
-                                  <Kind className={cn("size-4", !on && "opacity-80")} aria-hidden />
+                                  {/* sits over the initials, so "Name" starts where the names do */}
+                                  {c === "name" && <span className="mr-1 flex w-9 justify-center"><UserRound className="size-4" aria-hidden /></span>}
                                   {t(c)}
                                   <Icon className={cn("size-3.5", !on && "opacity-60")} aria-hidden />
                                 </button>

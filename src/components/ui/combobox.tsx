@@ -57,7 +57,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="start" sideOffset={6} collisionPadding={8}
-          className={cn("animate-in z-50 rounded-[16px] border border-border/70 bg-card p-2 shadow-[var(--shadow-lg)]", columns === 3 ? "w-[min(23rem,calc(100vw-1rem))]" : "w-[var(--radix-popover-trigger-width)] min-w-[min(22rem,calc(100vw-1rem))]")}>
+          className={cn("animate-in z-50 rounded-[16px] border border-border/70 bg-card p-2 shadow-[var(--shadow-lg)]", columns === 3 ? "w-[min(23rem,calc(100vw-1rem))]" : "w-[var(--radix-popover-trigger-width)] min-w-64")}>
           {search && (
             <div className="relative mb-1.5">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
@@ -77,7 +77,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                 }} />
             </div>
           )}
-          <div className={cn("max-h-64 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-0.5 pr-0.5")}>
+          <div className={cn("max-h-52 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-0.5 pr-0.5")}>
             {shown.map((o, i) => {
               const on = o.value === value;
               return (
@@ -89,7 +89,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                       : cn("px-1.5 text-left font-medium [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && i === active && "bg-primary-soft/60"),
                   )}>
                   {columns === 1 && (
-                    <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br text-xs font-bold uppercase text-white shadow-sm", badge(o.label))}>
+                    <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br text-xs font-bold uppercase text-white shadow-sm", badge(o.label))}>
                       {Array.from(o.label.trim())[0]}
                     </span>
                   )}
@@ -125,8 +125,8 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                 </div>
               ) : (
                 <button type="button" onClick={() => setAdding(true)}
-                  className="press flex min-h-12 w-full items-center gap-2 rounded-[12px] border border-dashed border-primary/40 px-1.5 text-left text-sm font-semibold text-primary transition-colors [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
-                  <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-sm"><Plus className="size-4" /></span>
+                  className="press flex min-h-11 w-full items-center gap-2 rounded-[12px] border border-dashed border-primary/40 px-1.5 text-left text-sm font-semibold text-primary transition-colors [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-sm"><Plus className="size-4" /></span>
                   {adder.open}
                 </button>
               )}

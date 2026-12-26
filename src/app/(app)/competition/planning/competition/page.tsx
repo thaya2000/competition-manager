@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { planLockState, suggestFormat } from "@/domain/planning";
+import { DEFAULT_ADVANCE, planLockState, suggestFormat } from "@/domain/planning";
 import { can, type Role } from "@/lib/auth/permissions";
 import type { HeatBlock, PlannerData } from "@/lib/api/planning-types";
 import { withQueryId } from "@/components/with-query-id";
@@ -22,7 +22,7 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
   const lock = planLockState(rounds);
   const planned = rounds.filter((r) => r.stage !== "FINAL").sort((a, b) => a.sequence - b.sequence);
   const final = rounds.find((r) => r.stage === "FINAL") ?? null;
-  const advance = c.advancePerHeat ?? 2;
+  const advance = c.advancePerHeat ?? DEFAULT_ADVANCE;
 
   const header = (actions?: React.ReactNode) => (
     <PageHeader

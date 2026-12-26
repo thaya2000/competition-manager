@@ -16,3 +16,6 @@ export function suggestFormat(count: number, threshold: number): Format {
 export function heatsAllLocked(heats: readonly { status: string }[]): boolean {
   return heats.length > 0 && heats.every((h) => h.status === "LOCKED" || h.status === "PUBLISHED");
 }
+
+/** How many go through from each heat until the event has its own number. */
+export const DEFAULT_ADVANCE = 5;

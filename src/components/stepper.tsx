@@ -30,7 +30,7 @@ export function Stepper({
     <nav aria-label={t("stepper.label")} className={className}>
       <div className="relative h-24 sm:h-32">
         <svg className="absolute inset-x-0 top-0 h-28 w-full" viewBox="0 0 1000 112" preserveAspectRatio="none" aria-hidden>
-          {steps.slice(1).map((s, i) => <path key={s.key} d={leg(i)} className="mac-trail" data-done={i < current} />)}
+          {steps.slice(1).map((s, i) => <path key={s.key} d={leg(i)} className="mac-trail" data-done={i < current} data-next={i === current} />)}
         </svg>
         <ol>
           {steps.map((s, i) => {

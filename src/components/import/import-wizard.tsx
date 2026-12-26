@@ -145,7 +145,7 @@ export function ImportWizard({ lookups, history }: { lookups: ImportLookups; his
 
   return (
     <div>
-      <Stepper className="mb-4" steps={steps} current={STEP_ORDER.indexOf(step)} />
+      <Stepper className="mac-dotted mb-4" steps={steps} current={STEP_ORDER.indexOf(step)} />
       {step === "upload" && (
         <UploadStep
           aside={history}

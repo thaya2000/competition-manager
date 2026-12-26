@@ -82,6 +82,12 @@
 /* A wizard as a journey: stops joined by a faint trail that darkens once travelled. */
 .mac-trail { fill: none; stroke: color-mix(in oklab, var(--primary) 20%, transparent); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .mac-trail[data-done="true"] { stroke: var(--primary); }
+/* Dotted journey: round dots, and the dots ahead of "you are here" walk towards the next stop. */
+.mac-dotted .mac-trail { stroke-width: 6; stroke-dasharray: 0.1 14; stroke: color-mix(in oklab, var(--primary) 38%, transparent); }
+.mac-dotted .mac-trail[data-done="true"] { stroke: var(--primary); }
+.mac-dotted .mac-trail[data-next="true"] { stroke: #e0a526; animation: mac-walk 1s linear infinite; }
+@keyframes mac-walk { to { stroke-dashoffset: -14.1; } }
+@media (prefers-reduced-motion: reduce) { .mac-dotted .mac-trail[data-next="true"] { animation: none; } }
 .mac-stop { display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 14%, transparent), 0 10px 20px -10px rgb(40 30 120 / 0.5); transition: scale 300ms var(--ease-out), background-color 200ms; }
 .mac-stop[data-state="done"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
 .mac-stop[data-state="active"] { scale: 1.16; color: #4a2f05; background: linear-gradient(135deg, #ffe39a, #f5c451); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 7px rgb(245 196 81 / 0.28), 0 14px 22px -10px rgb(180 120 10 / 0.65); }

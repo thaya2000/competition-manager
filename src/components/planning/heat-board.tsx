@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { Users } from "lucide-react";
+import { Users, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { heatLabel } from "@/domain";
 import { Input } from "@/components/ui/input";
@@ -67,6 +67,7 @@ export function HeatColumn({
   members,
   disabled,
   advanceLocked,
+  onDrop,
   showAdvance,
   advanceOverride,
   defaultAdvance,
@@ -78,6 +79,7 @@ export function HeatColumn({
   showAdvance: boolean;
   advanceOverride: number | null;
   advanceLocked: boolean;
+  onDrop?: () => void;
   defaultAdvance: number;
   onAdvance: (v: number | null) => void;
 }) {
@@ -127,6 +129,13 @@ export function HeatColumn({
         ))}
         {members.length === 0 && <p className="px-2 py-6 text-center text-sm text-muted">{t("planner.dropHere")}</p>}
       </div>
+      {onDrop && (
+        <button type="button" onClick={onDrop}
+          className="press flex min-h-11 shrink-0 items-center justify-center gap-1.5 border-t border-border/60 text-sm font-semibold text-muted [@media(hover:hover)]:hover:bg-danger/5 [@media(hover:hover)]:hover:text-danger">
+          <Trash2 className="size-4" aria-hidden />
+          {t("planner.dropHeat")}
+        </button>
+      )}
     </section>
   );
 }

@@ -19,6 +19,7 @@ use crate::{
     audit::{self, Actor, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
     domain::{
+        share_out::share_out,
         advancement::{AdvEntry, AdvHeat, compute_advancement},
         heats::heat_label,
         round_label::{RoundLabelParts, round_label_parts},
@@ -33,6 +34,7 @@ pub fn routes() -> Router<AppState> {
             .route("/api/planning/save-plan", post(save_plan))
             .route("/api/rounds/clear-plan", post(clear_plan))
         .route("/api/planning/set-advance", post(set_advance))
+        .route("/api/planning/drop-heat", post(drop_heat))
             .route("/api/advancement/confirm-advancement", post(confirm_advancement))
             .route("/api/planning/get-counts-matrix", get(counts_matrix))
             .route("/api/planning/get-planner-data", get(planner_data))
@@ -446,6 +448,93 @@ async fn set_advance(State(s): State<AppState>, user: AuthUser, Json(body): Json
             before: Some(json!({ "advancePerHeat": comp.advance_per_heat, "heatAdvance": heats.iter().map(|h| h.advance_count).collect::<Vec<_>>() })),
             after: Some(json!({ "advancePerHeat": per_heat, "heatAdvance": list })),
             reason: None,
+            ip: None,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(ok().into_response())
+}
+
+// ───────────────────────── drop-heat ─────────────────────────
+
+/// Competition day: one heat is dropped and its people join the heats not yet marked.
+/// Everyone else keeps their heat and seat; moved seats keep their attendance.
+async fn drop_heat(State(s): State<AppState>, user: AuthUser, Json(body): Json<Value>) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let (Some(id), Some(round_id), Ok(reason)) = (str_id(&body, "competitionId"), str_id(&body, "roundId"), opt_reason(&body)) else { return Ok(invalid()) };
+    let mut tx = s.db.begin().await?;
+    let Some(comp) = load_comp(&mut tx, id).await? else { return Ok(not_found()) };
+    if comp.format.as_deref() != Some("HEATS_FINAL") {
+        return Ok(conflict("notHeats"));
+    }
+    let rounds = rounds_of(&mut tx, id).await?;
+    if rounds.iter().any(|r| r.stage == "FINAL" && r.status != "DRAFT") {
+        return Ok(conflict("finalSeated"));
+    }
+    let heats: Vec<&RoundState> = rounds.iter().filter(|r| r.stage == "HEAT").collect();
+    if heats.len() < 3 {
+        return Ok(conflict("twoHeats"));
+    }
+    let open = |r: &RoundState| matches!(r.status.as_str(), "DRAFT" | "SEATED");
+    let Some(dropped) = heats.iter().find(|h| h.id == round_id) else { return Ok(not_found()) };
+    let others: Vec<&&RoundState> = heats.iter().filter(|h| h.id != round_id && open(h)).collect();
+    if !open(dropped) || others.is_empty() {
+        return Ok(conflict("frozen"));
+    }
+    let seated = dropped.status == "SEATED" || others.iter().any(|h| h.status == "SEATED");
+    if seated && reason.is_none() {
+        return Ok(key_err(StatusCode::UNPROCESSABLE_ENTITY, "reasonRequired"));
+    }
+
+    let rows = sqlx::query(
+        r#"SELECT s.id, s."roundId", s."seatNumber", e.school FROM "RoundSeat" s
+           JOIN "Participation" p ON p.id = s."participationId" JOIN "Entry" e ON e.id = p."entryId"
+           WHERE s."roundId" = ANY($1) ORDER BY e."indexSeq", e."indexNumber""#,
+    )
+    .bind(heats.iter().map(|h| h.id.clone()).collect::<Vec<_>>())
+    .fetch_all(&mut *tx)
+    .await?;
+    let mut by_heat: HashMap<String, Vec<_>> = HashMap::new();
+    for r in &rows {
+        by_heat.entry(r.get("roundId")).or_default().push(r);
+    }
+    let none = Vec::new();
+    let of = |round: &str| by_heat.get(round).unwrap_or(&none).clone();
+    let schools: Vec<Vec<String>> = others.iter().map(|h| of(&h.id).iter().map(|r| r.get("school")).collect()).collect();
+    let moving: Vec<(String, String)> = of(&dropped.id).iter().map(|r| (r.get("id"), r.get("school"))).collect();
+    let targets = share_out(&schools, &moving.iter().map(|m| m.1.clone()).collect::<Vec<_>>());
+    let mut next: Vec<i32> = others.iter().map(|h| of(&h.id).iter().map(|r| r.get::<i32, _>("seatNumber")).max().unwrap_or(0)).collect();
+    for ((seat, _), to) in moving.iter().zip(&targets) {
+        next[*to] += 1;
+        sqlx::query(r#"UPDATE "RoundSeat" SET "roundId" = $2, "seatNumber" = $3 WHERE id = $1"#)
+            .bind(seat)
+            .bind(&others[*to].id)
+            .bind(next[*to])
+            .execute(&mut *tx)
+            .await?;
+    }
+    sqlx::query(r#"DELETE FROM "Round" WHERE id = $1"#).bind(&dropped.id).execute(&mut *tx).await?;
+    // heats are lettered by position, so later ones move up
+    for heat in heats.iter().filter(|h| h.sequence > dropped.sequence) {
+        sqlx::query(r#"UPDATE "Round" SET sequence = $2, label = $3 WHERE id = $1"#)
+            .bind(&heat.id)
+            .bind(heat.sequence - 1)
+            .bind(format!("Heat {}", heat_label((heat.sequence - 2).max(0) as usize)))
+            .execute(&mut *tx)
+            .await?;
+    }
+    audit::write(
+        &mut tx,
+        AuditEntry {
+            actor: actor(&user),
+            action: "plan.dropHeat",
+            entity_type: "Competition",
+            entity_id: id,
+            edition_id: Some(&comp.edition_id),
+            before: Some(json!({ "heat": dropped.label, "seats": dropped.seats })),
+            after: Some(json!({ "movedTo": others.iter().enumerate().map(|(i, h)| json!({ "heat": h.label, "added": targets.iter().filter(|&&t| t == i).count() })).collect::<Vec<_>>() })),
+            reason: reason.as_deref(),
             ip: None,
         },
     )

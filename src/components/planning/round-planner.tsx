@@ -21,7 +21,8 @@ import { distributeHeats } from "@/domain";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Input, Select } from "@/components/ui/input";
-import { clearPlan, savePlan, confirmAdvancement, setAdvanceCounts } from "@/lib/api/planning";
+import { clearPlan, savePlan, confirmAdvancement, setAdvanceCounts, dropHeat } from "@/lib/api/planning";
+import { heatLabel } from "@/domain";
 import { advanceStillOpen, type Format, type PlanLock } from "@/domain/planning";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ import { SingleRoundList } from "./single-round-list";
 
 type Order = "INDEX" | "SHUFFLE";
 type Mode = "count" | "size";
-const ERROR_KEYS = ["invalid", "finalSeated", "notHeats", "heatsNotLocked", "nobodyAdvances", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged", "noScheme"];
+const ERROR_KEYS = ["invalid", "finalSeated", "notHeats", "heatsNotLocked", "nobodyAdvances", "twoHeats", "emptyHeat", "notFound", "frozen", "reasonRequired", "participantsChanged", "noScheme"];
 
 export function RoundPlanner(props: {
   competitionId: string;
@@ -43,6 +44,7 @@ export function RoundPlanner(props: {
   initialHeatAdvance: (number | null)[];
   lock: PlanLock;
   finalStatus: string | null;
+  savedHeats: { id: string; status: string }[];
   canConfirm: boolean;
   initialScheme: string | null;
   schemes: { id: string; name: string }[];
@@ -156,6 +158,18 @@ export function RoundPlanner(props: {
       if (r.ok && props.finalStatus === "DRAFT" && props.canConfirm) return confirmAdvancement({ competitionId });
       return r;
     }, t("planner.saved"));
+
+  // competition day: a saved heat that is not being marked can be dropped, while two or more remain
+  const openHeat = (h?: { status: string }) => h?.status === "DRAFT" || h?.status === "SEATED";
+  const canDrop = (i: number) => !dirty && !pending && props.savedHeats.length > 2 && advanceStillOpen(props.finalStatus)
+    && openHeat(props.savedHeats[i]) && props.savedHeats.some((h, k) => k !== i && openHeat(h));
+  const drop = (i: number, name: string) => {
+    if (!window.confirm(t("planner.dropConfirm", { name }))) return;
+    let why = reason.trim();
+    if (!why && props.savedHeats.some((h) => h.status === "SEATED")) why = window.prompt(t("planner.reason"))?.trim() ?? "";
+    if (!why && props.savedHeats.some((h) => h.status === "SEATED")) return;
+    run(() => dropHeat({ competitionId, roundId: props.savedHeats[i].id, reason: why || undefined }), t("planner.dropped", { name }));
+  };
 
   const needReason = lock === "seated" && !reason.trim();
 
@@ -329,6 +343,7 @@ export function RoundPlanner(props: {
                   members={ids.map((id) => byId.get(id)).filter((p): p is PlannerParticipant => !!p)}
                   disabled={locked}
                   advanceLocked={advanceLocked}
+                  onDrop={canDrop(i) ? () => drop(i, t("advancement.heatName", { letter: heatLabel(i) })) : undefined}
                   showAdvance={heatsMode}
                   advanceOverride={heatAdvance[i] ?? null}
                   defaultAdvance={advance}

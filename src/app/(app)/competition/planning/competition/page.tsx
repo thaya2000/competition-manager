@@ -68,6 +68,7 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
           initialHeatAdvance={planned.map((r) => r.advanceCount)}
           lock={lock}
           finalStatus={final?.status ?? null}
+          savedHeats={c.format === "HEATS_FINAL" ? planned.map((r) => ({ id: r.id, status: r.status })) : []}
           canConfirm={can({ role }, "advancement.confirm")}
           header={header}
           next={

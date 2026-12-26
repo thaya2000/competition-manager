@@ -18,7 +18,8 @@
     "finalSeated": "The final has already started, so this can no longer change.",
     "notHeats": "This event has no heats.",
     "heatsNotLocked": "Lock every heat first.",
-    "nobodyAdvances": "Nobody would go through."
+    "nobodyAdvances": "Nobody would go through.",
+    "twoHeats": "At least two heats are needed."
   },
   "counts": {
     "title": "Counts & planning",
@@ -98,7 +99,10 @@
     "grade": "Grade",
     "allGrades": "All grades",
     "clearFilters": "Clear search and filters",
-    "frozenAdvance": "Marking has started. You can still change how many go through."
+    "frozenAdvance": "Marking has started. You can still change how many go through.",
+    "dropHeat": "Drop heat",
+    "dropConfirm": "Drop {name}? Its people move to the other heats. Everyone else stays where they are.",
+    "dropped": "{name} dropped"
   },
   "advancement": {
     "title": "Advancement",

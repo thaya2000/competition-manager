@@ -300,7 +300,7 @@ export function RoundPlanner(props: {
             onDragEnd={onDragEnd}
             onDragCancel={() => setActiveId(null)}
           >
-            <div className="mac-scroll flex snap-x gap-3 overflow-x-auto pb-1 lg:min-h-0 lg:flex-1">
+            <div className="mac-scroll relative flex min-w-0 snap-x gap-3 overflow-x-auto pb-1 lg:min-h-0 lg:flex-1">
               {heats.map((ids, i) => (
                 <HeatColumn
                   key={i}

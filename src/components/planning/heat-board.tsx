@@ -76,7 +76,7 @@ export function HeatColumn({
     <section
       aria-label={title}
       className={cn(
-        "flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[17rem] sm:flex-1 lg:min-h-0",
+        "relative flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[17rem] sm:flex-1 lg:min-h-0",
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >

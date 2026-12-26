@@ -20,7 +20,7 @@ function Counts({ m }: { m: CountsMatrix }) {
     </span>
   );
   return (
-    <div className="[&>header]:mb-4">
+    <div data-fill className="flex min-h-0 flex-1 flex-col [&>header]:mb-3 [&>header]:shrink-0">
       <PageHeader
         title={t("counts.title")}
         description={`${t("counts.description", { threshold: m.threshold })} ${t("counts.legend", { threshold: m.threshold })}`}
@@ -48,10 +48,10 @@ function Counts({ m }: { m: CountsMatrix }) {
           actions={<Button asChild><Link href="/setup/categories">{t("counts.emptyAction")}</Link></Button>}
         />
       ) : (
-        <div className="space-y-3">
+        <div className="mac-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           {m.grandTotal === 0 && <p className="rounded-[12px] border border-dashed border-border px-5 py-3 text-sm text-muted">{t("counts.noEntries")}</p>}
           <CountsMatrixView m={m} />
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 pb-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
               <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL" chosen={false}>{t("counts.keySuggested")}</FormatTag></span>
               <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL" chosen>{t("counts.keyChosen")}</FormatTag></span>

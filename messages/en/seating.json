@@ -77,7 +77,8 @@
   "progress": "{done} of {total} seated",
   "readyCount": "{count} ready to seat",
   "holds": "Holds {capacity}",
-  "noTime": "No time yet",
-  "freeRooms": "Free rooms:",
-  "seatAllConfirm": "Mark all {count} ready rounds as seated?"
+  "seatAllConfirm": "Mark all {count} ready rounds as seated?",
+  "day": "Day",
+  "free": "Free",
+  "notPlaced": "Not placed yet ({count})"
 }

@@ -115,6 +115,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
           </>
         }
       />
+      {view === "list" && (
       <section className="flex flex-wrap items-center gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]">
         <div className="w-full px-2 sm:w-40">
           <p className="nums text-sm font-semibold">{t("progress", { done, total: rounds.length })}</p>
@@ -122,8 +123,6 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
             <div className="h-full rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#b4470f] transition-[width] duration-500" style={{ width: `${(done / rounds.length) * 100}%` }} />
           </div>
         </div>
-        {view === "list" && (
-          <>
             <div className="relative min-w-48 flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-primary" aria-hidden />
               <Input type="search" aria-label={t("search")} placeholder={t("search")} value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 rounded-full pl-11" />
@@ -137,9 +136,8 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
                 </button>
               ))}
             </div>
-          </>
-        )}
       </section>
+      )}
 
       {rooms.length === 0 && (
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-muted">
@@ -149,7 +147,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
       )}
 
       {view === "rooms" ? (
-        <RoomPlan rounds={rounds} rooms={rooms} tz={tz} titleOf={titleOf} clashes={new Set(conflicts.keys())} />
+        <RoomPlan rounds={rounds} rooms={rooms} tz={tz} titleOf={titleOf} clashes={new Set(conflicts.keys())} onOpen={(r) => { setQuery(titleOf(r)); setFilter("all"); setView("list"); }} />
       ) : shown.length === 0 ? (
         <p className="rounded-[20px] border border-dashed border-border px-5 py-8 text-center text-sm text-muted">{t("noMatch")}</p>
       ) : (

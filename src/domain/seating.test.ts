@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectConflicts, generateSeatOrder, peakLoad } from "./seating";
+import { assignLanes, detectConflicts, generateSeatOrder, peakLoad } from "./seating";
 
 const H = 3600_000;
 const rooms = [{ id: "A", capacity: 30 }, { id: "B", capacity: 10 }];
@@ -39,5 +39,12 @@ describe("generateSeatOrder", () => {
     const a = generateSeatOrder(items, "RANDOM", 7);
     expect(generateSeatOrder(items, "RANDOM", 7)).toEqual(a);
     expect([...a].sort()).toEqual(["p0", "p1", "p2"]);
+  });
+});
+
+describe("assignLanes", () => {
+  it("reuses a lane once it is free and opens another on overlap", () => {
+    const lanes = assignLanes([{ id: "a", start: 0, end: 60 }, { id: "b", start: 30, end: 90 }, { id: "c", start: 60, end: 120 }]);
+    expect([lanes.get("a"), lanes.get("b"), lanes.get("c")]).toEqual([0, 1, 0]);
   });
 });

@@ -66,3 +66,16 @@ export function generateSeatOrder(items: { id: string; indexNumber: string }[], 
   return (mode === "RANDOM" ? seededShuffle(byIndex, seed) : byIndex).map((i) => i.id);
 }
 
+
+/** Row within a room for each booking, so that bookings overlapping in time never sit on top of each other. */
+export function assignLanes(items: readonly { id: string; start: number; end: number }[]): Map<string, number> {
+  const ends: number[] = [];
+  const out = new Map<string, number>();
+  for (const item of [...items].sort((a, b) => a.start - b.start || a.id.localeCompare(b.id))) {
+    const free = ends.findIndex((end) => end <= item.start);
+    const lane = free < 0 ? ends.length : free;
+    ends[lane] = item.end;
+    out.set(item.id, lane);
+  }
+  return out;
+}

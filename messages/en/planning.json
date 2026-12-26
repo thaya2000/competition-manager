@@ -24,7 +24,6 @@
     "total": "Total",
     "notOffered": "Not offered",
     "open": "{count} participants, {category}, {competition}. Open the round planner.",
-    "suggested": "suggest {format}",
     "export": "Export to Excel",
     "sheet": "Counts",
     "participations": "Participations",
@@ -34,7 +33,10 @@
     "emptyTitle": "No categories yet",
     "emptyDesc": "Add age categories and events before planning rounds.",
     "emptyAction": "Set up categories",
-    "next": "Review all rounds"
+    "next": "Review all rounds",
+    "keySuggested": "Suggested",
+    "keyChosen": "Your choice",
+    "keyDarker": "Darker means more people"
   },
   "planner": {
     "description": "{category}, {count} participants",

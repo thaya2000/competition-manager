@@ -13,7 +13,7 @@ function Seating({ editionId }: { editionId: string }) {
   const data = useApi<{ rounds: SeatingRound[]; rooms: SeatingRoom[]; timeZone: string }>(`/api/seating/get-seating-data?editionId=${editionId}`);
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader title={t("title")} />
       <Loaded query={data}>{(d) => <SeatingBoard rounds={d!.rounds} rooms={d!.rooms} tz={d!.timeZone} />}</Loaded>
     </>
   );

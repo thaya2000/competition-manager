@@ -30,7 +30,10 @@
     "noRoom": "Choose a room",
     "time": "Start time",
     "select": "Select {name}",
-    "capacityShort": "{seats} seats, room holds {capacity}"
+    "capacityShort": "{seats} seats, room holds {capacity}",
+    "event": "Event",
+    "minutes": "Minutes",
+    "status": "Status"
   },
   "order": {
     "title": "Seat order",
@@ -64,5 +67,16 @@
     "generic": "Something went wrong. Please try again."
   },
   "next": "Next: assign judges to these rounds",
-  "nextAction": "Go to judges"
+  "nextAction": "Go to judges",
+  "view": {
+    "label": "View",
+    "list": "Rounds",
+    "rooms": "By room"
+  },
+  "search": "Search event or age group",
+  "progress": "{done} of {total} seated",
+  "readyCount": "{count} ready to seat",
+  "holds": "Holds {capacity}",
+  "noTime": "No time yet",
+  "freeRooms": "Free rooms:"
 }

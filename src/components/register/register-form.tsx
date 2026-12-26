@@ -319,7 +319,7 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
         <div className="grid gap-x-3 gap-y-2 grid-cols-2 sm:grid-cols-[minmax(0,1fr)_7.5rem_11rem]">
           <div className="col-span-2 sm:col-span-1">
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
-            <Combobox id="f-school" value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
+            <Combobox id="f-school" slide value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
               placeholder={t("fields.schoolPick")} search={t("fields.schoolSearch")} addLabel={(name) => t("fields.addSchool", { name })}
               adder={{ open: t("fields.newSchool"), name: t("fields.newSchoolName"), add: t("fields.add") }}
               aria-describedby="f-school-error" aria-invalid={!!errors.school} />

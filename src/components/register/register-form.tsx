@@ -266,9 +266,9 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
       data-fill
       className="flex min-h-0 flex-1 flex-col gap-2"
     >
-      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-3">
+      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-5">
       {header}
-      <div className="grid gap-3 xl:grid-cols-2">
+      <div className="grid gap-x-3 gap-y-2.5 xl:grid-cols-2">
       <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")} aside={<PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />}>
         {person && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-1">
@@ -330,7 +330,11 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
               placeholder={t("fields.gradePick")} aria-describedby="f-grade-error" aria-invalid={!!errors.grade} />
           </Field>
           <Field label={t("fields.category")} htmlFor="f-categoryId" error={errors.categoryId}>
-            <Combobox id="f-categoryId" value={form.categoryId} options={categories.map((c) => ({ value: c.id, label: catName(c) }))}
+            <Combobox id="f-categoryId" columns={3} value={form.categoryId} options={categories.map((c) => {
+              // "Senior (Grades 10 to 13)" reads better on two lines
+              const [, label, detail] = /^(.*?)\s*\((.*)\)$/.exec(catName(c)) ?? [null, catName(c), undefined];
+              return { value: c.id, label: label ?? catName(c), detail };
+            })}
               onChange={(id) => { if (id !== form.categoryId) { set("categoryId", id); set("competitionIds", []); } }}
               placeholder={t("fields.gradePick")} aria-describedby="f-categoryId-error" aria-invalid={!!errors.categoryId} />
           </Field>
@@ -391,14 +395,14 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
       </div>
       </div>
 
-      <div className="mb-2 shrink-0">
+      <div className="mb-1 shrink-0">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}
         <div className={cn("overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-lg)] transition-colors", missing.length ? "border-border" : "border-success")}>
           {/* how far through the required fields */}
           <div className="h-1 bg-primary-soft" aria-hidden>
             <div className={cn("h-full transition-[width] duration-300", missing.length ? "bg-primary" : "bg-success")} style={{ width: `${((REQUIRED - missing.length) / REQUIRED) * 100}%` }} />
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2 p-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 p-2">
             <div className="mr-auto hidden min-w-0 flex-1 items-center gap-1.5 overflow-hidden pl-1 text-sm md:flex">
               {person?.registered ? null : missing.length ? (
                 <>
@@ -421,10 +425,12 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
                 </span>
               )}
             </div>
-            <Button type="button" variant="secondary" size="lg" title={t("footer.shortcut")} disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)} className="min-h-11 flex-1 sm:flex-none">
+            <Button type="button" variant="secondary" size="lg" title={t("footer.shortcut")} disabled={!!person?.registered} loading={pending && anotherMode} onClick={() => submit(true)}
+              className="min-h-11 flex-1 rounded-full border border-primary/30 bg-primary-soft px-5 font-semibold text-primary shadow-sm sm:flex-none [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
               <UserPlus /> {t("footer.saveAnother")}
             </Button>
-            <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode} className="min-h-11 flex-1 sm:min-w-40 sm:flex-none">
+            <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode}
+              className="min-h-11 flex-1 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-7 font-semibold text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)] sm:min-w-44 sm:flex-none [@media(hover:hover)]:hover:brightness-110">
               <Check /> {t("footer.save")}
             </Button>
           </div>

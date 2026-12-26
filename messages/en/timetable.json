@@ -1,6 +1,5 @@
 {
   "title": "Timetable",
-  "description": "Place every round in a room and time. Drag a card, or tap it to move it.",
   "noEdition": "No edition selected",
   "days": "Event days",
   "capacity": "Holds {count}",
@@ -20,7 +19,7 @@
   },
   "tray": {
     "title": "Not scheduled ({count})",
-    "empty": "Every round has a room and time."
+    "drop": "Drop here to take it off the timetable"
   },
   "place": {
     "description": "Choose the room and start time.",
@@ -76,11 +75,21 @@
     "roomClash": "{name} and {other}: same room at the same time.",
     "childClash": "{name} and {other}: {count, plural, one {# child is} other {# children are}} in both at once.",
     "judgeClash": "{name} and {other}: a judge is in both at once.",
-    "beforeHeats": "{name} starts before {other} ends."
+    "beforeHeats": "{name} starts before {other} ends.",
+    "kind": {
+      "capacity": "Room too small",
+      "blocked": "In a blocked time",
+      "outsideHours": "Outside opening hours",
+      "roomClash": "Room used twice",
+      "childClash": "Child in two places",
+      "judgeClash": "Judge in two places",
+      "beforeHeats": "Final before heats"
+    }
   },
   "waiting": {
     "title": "Waiting between a child's events",
     "summary": "{minutes} minutes in total, {count, plural, one {# child waits} other {# children wait}}.",
-    "group": "average {average} min, longest {longest} min"
+    "group": "average {average} min, longest {longest} min",
+    "button": "Waiting"
   }
 }

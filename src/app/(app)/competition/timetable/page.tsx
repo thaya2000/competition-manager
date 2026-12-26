@@ -21,10 +21,12 @@ export default function TimetablePage() {
   return (
     <StaffPage need="planning.manage">
       {({ edition }) => (
-        <>
-          <PageHeader title={t("title")} description={t("description")} />
-          {edition ? <Load edition={edition} /> : <EmptyState icon={<CalendarClock />} title={t("noEdition")} />}
-        </>
+        edition ? <Load edition={edition} /> : (
+          <>
+            <PageHeader title={t("title")} />
+            <EmptyState icon={<CalendarClock />} title={t("noEdition")} />
+          </>
+        )
       )}
     </StaffPage>
   );

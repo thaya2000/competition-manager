@@ -3,14 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
+import * as P from "@radix-ui/react-popover";
 import { useFormatter, useTimeZone, useTranslations } from "next-intl";
-import { AlertTriangle, Ban, CalendarClock, Lock, Sparkles } from "lucide-react";
+import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, Hourglass, Lock, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { categoryColour } from "@/components/category-colours";
 import { datesBetween, dropStart, hourRange, lanes } from "@/domain/timetableView";
 import { setRoundSchedule } from "@/lib/api/planning";
 import { deleteRoomBlock, type Timetable, type TimetableRoom, type TimetableRound, type TimetableWarning } from "@/lib/api/timetable";
@@ -27,15 +29,43 @@ const minutesOf = (local: string) => Number(local.slice(11, 13)) * 60 + Number(l
 
 type Placed = { round: TimetableRound; start: number; end: number };
 
-function RoundCard({ round, time, warned, onOpen, style }: {
+function CardFace({ round, time, warned, colour }: { round: TimetableRound; time?: string; warned: boolean; colour: string }) {
+  const t = useTranslations("timetable");
+  return (
+    <>
+      <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: colour }} />
+      <span className="flex w-full items-center gap-1 text-[13px] font-bold leading-tight">
+        {warned && <AlertTriangle className="size-3.5 shrink-0 text-danger" aria-label={t("warnings.title")} />}
+        {!round.movable && <Lock className="size-3 shrink-0 text-muted" aria-label={t("place.locked")} />}
+        <span className="truncate">{round.competition}</span>
+      </span>
+      <span className="w-full truncate text-[11px] font-semibold" style={{ color: `color-mix(in srgb, ${colour} 75%, var(--foreground))` }}>{round.category}{round.label ? ` · ${round.label}` : ""}</span>
+      <span className="nums flex w-full items-center gap-1 text-[11px] text-muted">
+        <Users className="size-3 shrink-0" aria-hidden />
+        <span className="sr-only">{t("card.people", { count: round.participants })}</span>
+        <span aria-hidden>{round.participants}</span>
+        {time && <span className="truncate">· {time}</span>}
+      </span>
+    </>
+  );
+}
+
+const face = (colour: string, warned: boolean) => ({
+  style: { background: `color-mix(in srgb, ${colour} 13%, var(--card))`, borderColor: warned ? "var(--danger)" : `color-mix(in srgb, ${colour} 35%, transparent)` },
+  className: "relative flex min-h-11 touch-manipulation select-none flex-col justify-center overflow-hidden rounded-[12px] border pl-3.5 pr-2 py-1 text-left shadow-sm",
+});
+
+function RoundCard({ round, time, warned, focused, colour, onOpen, style }: {
   round: TimetableRound;
   time?: string;
   warned: boolean;
+  focused: boolean;
+  colour: string;
   onOpen: () => void;
   style?: React.CSSProperties;
 }) {
-  const t = useTranslations("timetable");
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: round.id, disabled: !round.movable });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: round.id, disabled: !round.movable });
+  const look = face(colour, warned);
   return (
     <button
       ref={setNodeRef}
@@ -45,33 +75,24 @@ function RoundCard({ round, time, warned, onOpen, style }: {
       aria-disabled={undefined}
       data-round={round.id}
       onClick={onOpen}
-      style={{ ...style, ...(transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : {}) }}
-      className={cn(
-        "flex min-h-11 touch-manipulation flex-col overflow-hidden rounded-[10px] border bg-card px-2 py-1 text-left text-xs shadow-sm select-none",
-        round.movable ? "cursor-grab" : "bg-background text-muted",
-        warned ? "border-danger bg-danger-soft" : "border-border [@media(hover:hover)]:hover:border-primary",
-        isDragging && "z-30 cursor-grabbing shadow-lg",
-      )}
+      title={`${round.competition} · ${round.category}${round.label ? ` · ${round.label}` : ""}`}
+      style={{ ...style, ...look.style }}
+      className={cn(look.className, "transition-shadow [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", round.movable && "cursor-grab",
+        warned && "ring-1 ring-danger", focused && "z-20 ring-[3px] ring-primary shadow-[var(--shadow-lg)]", isDragging && "opacity-30")}
     >
-      <span className="flex w-full items-center gap-1 font-semibold">
-        {warned && <AlertTriangle className="size-3.5 shrink-0 text-danger" aria-label={t("warnings.title")} />}
-        {!round.movable && <Lock className="size-3 shrink-0" aria-label={t("place.locked")} />}
-        <span className="truncate">{round.competition}, {round.label}</span>
-      </span>
-      <span className="w-full truncate text-muted">{round.category}, {t("card.people", { count: round.participants })}</span>
-      {time && <span className="nums w-full truncate text-muted">{time}</span>}
+      <CardFace round={round} time={time} warned={warned} colour={colour} />
     </button>
   );
 }
 
-function RoomColumn({ room, range, day, blocks, items, warned, onOpen, onBlock }: {
+type CardProps = { warned: Set<string>; focused: string[]; colourOf: (r: TimetableRound) => string; onOpen: (r: TimetableRound) => void };
+
+function RoomColumn({ room, range, day, blocks, items, warned, focused, colourOf, onOpen, onBlock }: CardProps & {
   room: TimetableRoom;
   range: { start: number; end: number };
   day: string;
   blocks: { id: string; start: number; end: number; note: string | null }[];
   items: Placed[];
-  warned: Set<string>;
-  onOpen: (r: TimetableRound) => void;
   onBlock: (id: string) => void;
 }) {
   const t = useTranslations("timetable");
@@ -80,24 +101,26 @@ function RoomColumn({ room, range, day, blocks, items, warned, onOpen, onBlock }
   const side = lanes([...blocks, ...items.map((i) => ({ id: i.round.id, start: i.start, end: i.end }))]);
   const column = (id: string) => {
     const at = side.get(id)!;
-    return { left: `${(at.lane / at.of) * 100}%`, width: `${100 / at.of}%` };
+    return { left: `calc(${(at.lane / at.of) * 100}% + 2px)`, width: `calc(${100 / at.of}% - 4px)` };
   };
+  // a room with clashing rounds gets wider so each card stays readable
+  const wide = Math.max(1, ...[...side.values()].map((v) => v.of));
   return (
-    <div className="w-52 shrink-0">
-      <div className="mb-2 h-11">
-        <p className="truncate text-sm font-semibold">{room.name}</p>
-        <p className="truncate text-xs text-muted">{t("capacity", { count: room.capacity })}{room.building ? `, ${room.building}` : ""}</p>
+    <div className="flex flex-col border-l border-border/60" style={{ flex: `${wide} 1 0%`, minWidth: `${wide * 7.5}rem` }}>
+      <div className="sticky top-0 z-30 h-14 border-b border-border bg-primary-soft px-2.5 py-2">
+        <p className="truncate text-sm font-bold">{room.name}</p>
+        <p className="truncate text-[11px] text-muted" title={room.building ?? undefined}>{t("capacity", { count: room.capacity })}{room.building ? ` · ${room.building}` : ""}</p>
       </div>
       <div
         ref={setNodeRef}
         data-room={room.id}
         aria-label={room.name}
         role="group"
-        className={cn("relative rounded-[12px] border border-border bg-card/60", isOver && "border-primary bg-primary-soft")}
+        className={cn("relative", isOver && "bg-primary-soft")}
         style={{ height: (range.end - range.start) * PX }}
       >
-        {Array.from({ length: (range.end - range.start) / 60 }, (_, i) => (
-          <div key={i} aria-hidden className="absolute inset-x-0 border-t border-border/60" style={{ top: i * 60 * PX }} />
+        {Array.from({ length: (range.end - range.start) / 30 }, (_, i) => (
+          <div key={i} aria-hidden className={cn("absolute inset-x-0 border-t", i % 2 ? "border-dashed border-border/40" : "border-border/70")} style={{ top: i * 30 * PX }} />
         ))}
         {blocks.map((b) => (
           <button
@@ -105,58 +128,83 @@ function RoomColumn({ room, range, day, blocks, items, warned, onOpen, onBlock }
             type="button"
             onClick={() => onBlock(b.id)}
             aria-label={t("block.remove", { time: `${clock(b.start)}–${clock(b.end)}`, room: room.name })}
-            className="absolute flex items-start gap-1 overflow-hidden bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--border)_6px,var(--border)_12px)] px-2 py-1 text-xs font-medium text-muted"
+            className="absolute flex items-start gap-1 overflow-hidden rounded-[10px] bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--border)_6px,var(--border)_12px)] px-2 py-1 text-xs font-medium text-muted"
             style={{ top: (b.start - range.start) * PX, height: (b.end - b.start) * PX, ...column(b.id) }}
           >
             <Ban className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate rounded bg-card px-1">{b.note || t("block.blocked")}</span>
           </button>
         ))}
-        {items.map((i) => {
-          return (
-            <RoundCard
-              key={`${day}:${i.round.id}`}
-              round={i.round}
-              time={`${clock(i.start)}–${clock(i.end % 1440)}`}
-              warned={warned.has(i.round.id)}
-              onOpen={() => onOpen(i.round)}
-              style={{ position: "absolute", top: (i.start - range.start) * PX, height: (i.end - i.start) * PX, ...column(i.round.id) }}
-            />
-          );
-        })}
+        {items.map((i) => (
+          <RoundCard
+            key={`${day}:${i.round.id}`}
+            round={i.round}
+            time={clock(i.start)}
+            warned={warned.has(i.round.id)}
+            focused={focused.includes(i.round.id)}
+            colour={colourOf(i.round)}
+            onOpen={() => onOpen(i.round)}
+            style={{ position: "absolute", top: (i.start - range.start) * PX + 2, height: (i.end - i.start) * PX - 4, ...column(i.round.id) }}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-function Tray({ rounds, warned, onOpen }: { rounds: TimetableRound[]; warned: Set<string>; onOpen: (r: TimetableRound) => void }) {
+/** Rounds with no room or time. Also where a card is dropped to take it off the timetable. */
+function Tray({ rounds, dragging, warned, focused, colourOf, onOpen }: CardProps & { rounds: TimetableRound[]; dragging: boolean }) {
   const t = useTranslations("timetable.tray");
   const { setNodeRef, isOver } = useDroppable({ id: TRAY });
+  const hidden = rounds.length === 0 && !dragging;
   return (
-    <section aria-labelledby="tray-h">
-      <h2 id="tray-h" className="mb-2 text-sm font-semibold">{t("title", { count: rounds.length })}</h2>
-      <div ref={setNodeRef} className={cn("flex min-h-20 flex-wrap gap-2 rounded-[12px] border border-dashed border-border p-2", isOver && "border-primary bg-primary-soft")}>
-        {rounds.length === 0 && <p className="self-center px-2 text-sm text-muted">{t("empty")}</p>}
+    <section ref={setNodeRef} aria-label={t("title", { count: rounds.length })}
+      className={cn("shrink-0 rounded-[20px] border border-dashed border-warning/60 bg-warning-soft p-2", isOver && "border-primary bg-primary-soft", hidden && "hidden")}>
+      <h2 className="px-1 pb-1 text-xs font-bold">{rounds.length ? t("title", { count: rounds.length }) : t("drop")}</h2>
+      <div className="mac-scroll flex max-h-32 flex-wrap gap-2 overflow-y-auto">
         {rounds.map((r) => (
-          <RoundCard key={r.id} round={r} warned={warned.has(r.id)} onOpen={() => onOpen(r)} style={{ width: "12rem" }} />
+          <RoundCard key={r.id} round={r} warned={warned.has(r.id)} focused={focused.includes(r.id)} colour={colourOf(r)} onOpen={() => onOpen(r)} style={{ width: "11rem" }} />
         ))}
       </div>
     </section>
   );
 }
 
-function Warnings({ warnings, name }: { warnings: TimetableWarning[]; name: (id?: string) => string }) {
+const panel = "z-50 max-h-[min(28rem,70vh)] w-[min(26rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[20px] border border-border bg-card p-3 shadow-[var(--shadow-lg)]";
+
+/** All clashes behind one button, grouped by kind; choosing one lights up its rounds. */
+function Warnings({ warnings, name, onJump }: { warnings: TimetableWarning[]; name: (id?: string) => string; onJump: (w: TimetableWarning) => void }) {
   const t = useTranslations("timetable.warnings");
-  if (warnings.length === 0) return <p role="status" className="rounded-[12px] border border-border bg-card px-4 py-3 text-sm text-muted">{t("none")}</p>;
+  const [open, setOpen] = useState(false);
+  if (warnings.length === 0)
+    return <p role="status" className="flex min-h-11 items-center gap-1.5 rounded-full border border-success/30 bg-success-soft px-4 text-sm font-semibold text-success"><CheckCircle2 className="size-4" aria-hidden />{t("none")}</p>;
+  const kinds = [...new Set(warnings.map((w) => w.type))];
   return (
-    <section aria-labelledby="warn-h" className="rounded-[12px] border border-danger/40 bg-danger-soft p-4">
-      <h2 id="warn-h" className="mb-2 flex items-center gap-2 text-sm font-semibold text-danger"><AlertTriangle className="size-4" aria-hidden />{t("count", { count: warnings.length })}</h2>
-      <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
-        {warnings.map((w, i) => (
-          <li key={i} className="break-words">{t(w.type, { name: name(w.roundId), other: name(w.otherRoundId), count: w.children ?? 0 })}</li>
-        ))}
-      </ul>
-    </section>
+    <P.Root open={open} onOpenChange={setOpen}>
+      <P.Trigger asChild>
+        <button type="button" className="press flex min-h-11 items-center gap-2 rounded-full border border-danger/40 bg-danger-soft px-4 text-sm font-bold text-danger shadow-sm">
+          <AlertTriangle className="size-4" aria-hidden />{t("count", { count: warnings.length })}<ChevronDown className="size-4" aria-hidden />
+        </button>
+      </P.Trigger>
+      <P.Portal>
+        <P.Content align="end" sideOffset={8} collisionPadding={12} className={panel}>
+          {kinds.map((kind) => (
+            <section key={kind} className="mb-2 last:mb-0">
+              <h3 className="flex items-center justify-between px-2 py-1 text-xs font-bold text-danger">{t(`kind.${kind}`)}<span className="nums rounded-full bg-danger-soft px-2">{warnings.filter((w) => w.type === kind).length}</span></h3>
+              <ul>
+                {warnings.filter((w) => w.type === kind).map((w, i) => (
+                  <li key={i}>
+                    <button type="button" onClick={() => { setOpen(false); onJump(w); }} className="press w-full rounded-[10px] px-2 py-2 text-left text-sm break-words [@media(hover:hover)]:hover:bg-primary-soft">
+                      {t(w.type, { name: name(w.roundId), other: name(w.otherRoundId), count: w.children ?? 0 })}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </P.Content>
+      </P.Portal>
+    </P.Root>
   );
 }
 
@@ -164,18 +212,27 @@ function Waiting({ waiting }: { waiting: Timetable["waiting"] }) {
   const t = useTranslations("timetable.waiting");
   const groups = waiting.byCategory.filter((c) => c.children > 0);
   return (
-    <Card className="p-4">
-      <h2 className="text-sm font-semibold">{t("title")}</h2>
-      <p className="mb-3 text-sm text-muted">{t("summary", { minutes: waiting.totalMinutes, count: waiting.childrenWaiting })}</p>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {groups.map((c) => (
-          <li key={c.id} className="rounded-[10px] bg-background px-3 py-2 text-sm">
-            <p className="truncate font-medium">{c.name}</p>
-            <p className="nums text-muted">{t("group", { average: c.averageMinutes, longest: c.longestMinutes })}</p>
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <P.Root>
+      <P.Trigger asChild>
+        <button type="button" className="press flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold shadow-sm">
+          <Hourglass className="size-4 text-primary" aria-hidden />{t("button")}
+        </button>
+      </P.Trigger>
+      <P.Portal>
+        <P.Content align="end" sideOffset={8} collisionPadding={12} className={panel}>
+          <h2 className="text-sm font-bold">{t("title")}</h2>
+          <p className="mb-2 text-sm text-muted">{t("summary", { minutes: waiting.totalMinutes, count: waiting.childrenWaiting })}</p>
+          <ul className="space-y-1.5">
+            {groups.map((c) => (
+              <li key={c.id} className="rounded-[10px] bg-background px-3 py-2 text-sm">
+                <p className="truncate font-semibold">{c.name}</p>
+                <p className="nums text-muted">{t("group", { average: c.averageMinutes, longest: c.longestMinutes })}</p>
+              </li>
+            ))}
+          </ul>
+        </P.Content>
+      </P.Portal>
+    </P.Root>
   );
 }
 
@@ -189,6 +246,8 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
   const [open, setOpen] = useState<TimetableRound | null>(null);
   const [dialog, setDialog] = useState<"generate" | "block" | null>(null);
   const [blockId, setBlock] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string[]>([]);
+  const [dragId, setDrag] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -241,7 +300,21 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
     client.setQueryData([queryKey], before);
   }
 
+  const groups = [...new Set(data.rounds.map((r) => r.category))];
+  const colourOf = (r: TimetableRound) => categoryColour(groups, r.category);
+  const dragged = data.rounds.find((r) => r.id === dragId);
+
+  /** Go to the day of a warned round, light up the rounds involved and scroll to the first. */
+  function jump(w: TimetableWarning) {
+    const round = data.rounds.find((r) => r.id === w.roundId);
+    if (round?.startsAt) setDay(local(round.startsAt).slice(0, 10));
+    setFocused([w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])]);
+    setTimeout(() => document.querySelector(`[data-round="${w.roundId}"]`)?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" }), 80);
+    setTimeout(() => setFocused([]), 5000);
+  }
+
   function onDragEnd({ active, over }: DragEndEvent) {
+    setDrag(null);
     const round = data.rounds.find((r) => r.id === active.id);
     const rect = active.rect.current.translated;
     if (!round || !over || !rect) return;
@@ -255,43 +328,63 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
     void move(round, String(over.id), at);
   }
 
+  const header = (actions?: React.ReactNode) => <PageHeader title={t("title")} description={t("dragHint")} actions={actions} />;
   if (data.rounds.length === 0)
-    return <EmptyState icon={<CalendarClock />} title={t("empty.title")} description={t("empty.description")} actions={<Button asChild><Link href="/competition/planning">{t("empty.action")}</Link></Button>} />;
+    return <>{header()}<EmptyState icon={<CalendarClock />} title={t("empty.title")} description={t("empty.description")} actions={<Button asChild><Link href="/competition/planning">{t("empty.action")}</Link></Button>} /></>;
   if (data.rooms.length === 0)
-    return <EmptyState icon={<CalendarClock />} title={t("noRooms.title")} description={t("noRooms.description")} actions={<Button asChild><Link href="/setup/rooms">{t("noRooms.action")}</Link></Button>} />;
+    return <>{header()}<EmptyState icon={<CalendarClock />} title={t("noRooms.title")} description={t("noRooms.description")} actions={<Button asChild><Link href="/setup/rooms">{t("noRooms.action")}</Link></Button>} /></>;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={t("days")} className="mr-auto flex flex-wrap gap-2">
+    <div data-fill className="flex min-h-0 flex-1 flex-col gap-3 [&>header]:mb-0 [&>header]:shrink-0">
+      {header(
+        <>
+          <Warnings warnings={data.warnings} name={name} onJump={jump} />
+          <Waiting waiting={data.waiting} />
+          <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("block")}><Ban aria-hidden />{t("block.add")}</Button>
+          <Button className="min-h-11 rounded-full px-5" onClick={() => setDialog("generate")}><Sparkles aria-hidden />{t("generate.open")}</Button>
+        </>,
+      )}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label={t("days")} className="flex flex-wrap gap-2">
           {days.map((d) => (
             <button key={d} type="button" aria-pressed={d === day} onClick={() => setDay(d)}
-              className={cn("press min-h-11 rounded-full border px-4 text-sm font-medium", d === day ? "border-primary bg-primary-soft text-primary" : "border-border bg-card")}>
+              className={cn("press min-h-11 rounded-full border px-4 text-sm font-bold shadow-sm", d === day ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white" : "border-border bg-card text-muted")}>
               {format.dateTime(new Date(`${d}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}
             </button>
           ))}
         </div>
-        <Button variant="secondary" className="min-h-11" onClick={() => setDialog("block")}><Ban aria-hidden />{t("block.add")}</Button>
-        <Button className="min-h-11" onClick={() => setDialog("generate")}><Sparkles aria-hidden />{t("generate.open")}</Button>
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted">
+          {groups.map((g) => (
+            <li key={g} className="flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full" style={{ background: categoryColour(groups, g) }} />{g}</li>
+          ))}
+        </ul>
       </div>
-      <Warnings warnings={data.warnings} name={name} />
-      <p className="text-xs text-muted">{t("dragHint")}</p>
-      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-        <Tray rounds={unscheduled} warned={warned} onOpen={setOpen} />
-        <div className="overflow-x-auto pb-2">
-          <div className="flex w-max gap-3">
-            <div aria-hidden className="relative mt-13 w-11 shrink-0 text-xs text-muted" style={{ height: (range.end - range.start) * PX }}>
-              {Array.from({ length: (range.end - range.start) / 60 }, (_, i) => (
-                <span key={i} className="nums absolute right-0" style={{ top: i * 60 * PX }}>{clock(range.start + i * 60)}</span>
-              ))}
+      <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setDrag(String(e.active.id))} onDragEnd={onDragEnd} onDragCancel={() => setDrag(null)}>
+        <Tray rounds={unscheduled} dragging={!!dragId} warned={warned} focused={focused} colourOf={colourOf} onOpen={setOpen} />
+        <div className="mac-scroll relative h-[70vh] min-h-80 overflow-auto rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] lg:h-auto lg:flex-1">
+          <div className="flex min-w-full w-max">
+            <div aria-hidden className="sticky left-0 z-40 w-14 shrink-0 bg-card">
+              <div className="sticky top-0 h-14 border-b border-border bg-primary-soft" />
+              <div className="relative text-[11px] font-bold text-primary" style={{ height: (range.end - range.start) * PX }}>
+                {Array.from({ length: (range.end - range.start) / 60 }, (_, i) => (
+                  <span key={i} className="nums absolute right-2 pt-0.5" style={{ top: i * 60 * PX }}>{clock(range.start + i * 60)}</span>
+                ))}
+              </div>
             </div>
             {data.rooms.map((room) => (
-              <RoomColumn key={room.id} room={room} day={day} range={range} blocks={blocksOf(room)} items={placed.filter((p) => p.roomId === room.id)} warned={warned} onOpen={setOpen} onBlock={setBlock} />
+              <RoomColumn key={room.id} room={room} day={day} range={range} blocks={blocksOf(room)} items={placed.filter((p) => p.roomId === room.id)}
+                warned={warned} focused={focused} colourOf={colourOf} onOpen={setOpen} onBlock={setBlock} />
             ))}
           </div>
         </div>
+        <DragOverlay dropAnimation={null}>
+          {dragged && (
+            <div className={cn(face(colourOf(dragged), false).className, "h-full w-full ring-2 ring-primary shadow-[var(--shadow-lg)]")} style={face(colourOf(dragged), false).style}>
+              <CardFace round={dragged} warned={warned.has(dragged.id)} colour={colourOf(dragged)} />
+            </div>
+          )}
+        </DragOverlay>
       </DndContext>
-      <Waiting waiting={data.waiting} />
 
       {open && (
         <PlaceDialog

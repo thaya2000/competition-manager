@@ -3,14 +3,13 @@
 import { AlertTriangle, DoorOpen, Users } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { CATEGORY_COLOURS, categoryColour } from "@/components/category-colours";
 import { assignLanes } from "@/domain/seating";
 import { utcToZonedInput } from "@/lib/judge/window";
 import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
 import type { SeatingRound, SeatingRoom } from "@/lib/api/planning-types";
 
-// one warm colour per age group, in the order the groups appear
-const COLOURS = ["#c2571a", "#0f8a7e", "#6f861c", "#b23a2a", "#c4850c", "#2a8f4c", "#8a5a3c", "#0f625a", "#9a6310", "#6b625a"];
 const HOUR_PX = 168;
 const LANE_PX = 54;
 
@@ -44,7 +43,7 @@ export function RoomPlan({ rounds, rooms, tz, titleOf, clashes, onOpen }: {
   const clock = (minutes: number) => fmt.dateTime(new Date(Date.UTC(2000, 0, 1, 0, minutes)), { timeZone: "UTC", hour: "numeric", minute: "2-digit" });
 
   const groups = [...new Set(rounds.map((r) => localized(locale, r.category.name, r.category.nameTa)))];
-  const colourOf = (r: SeatingRound) => COLOURS[groups.indexOf(localized(locale, r.category.name, r.category.nameTa)) % COLOURS.length];
+  const colourOf = (r: SeatingRound) => categoryColour(groups, localized(locale, r.category.name, r.category.nameTa));
 
   return (
     <div className="space-y-3">
@@ -59,7 +58,7 @@ export function RoomPlan({ rounds, rooms, tz, titleOf, clashes, onOpen }: {
         </div>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted">
           {groups.map((g, i) => (
-            <li key={g} className="flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full" style={{ background: COLOURS[i % COLOURS.length] }} />{g}</li>
+            <li key={g} className="flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full" style={{ background: CATEGORY_COLOURS[i % CATEGORY_COLOURS.length] }} />{g}</li>
           ))}
         </ul>
       </div>

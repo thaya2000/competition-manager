@@ -24,17 +24,17 @@ export function SingleRoundList({ members }: { members: PlannerParticipant[] }) 
   return (
     <section aria-label={t("allParticipants")} className="flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] lg:min-h-0 lg:flex-1">
       <div className="flex shrink-0 flex-col gap-2 border-b border-border bg-primary-soft/60 p-3 md:flex-row md:items-center">
-        <div className="relative md:min-w-0 md:flex-[3]">
+        <div className="relative md:min-w-0 md:flex-1">
           <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-primary" aria-hidden />
           <Input type="search" aria-label={t("find")} placeholder={t("find")} value={query} onChange={(e) => setQuery(e.target.value)} className="h-11 rounded-full pl-12" />
         </div>
-        <div className="md:min-w-0 md:flex-[2]">
+        <div className="md:w-60 md:shrink-0">
           <Combobox id="single-school" slide icon={<School />} active={school !== null} aria-label={t("school")} placeholder={t("allSchools")} search={t("schoolSearch")}
             value={school ?? ""} onChange={(v) => setSchool(v || null)}
             options={[{ value: "", label: t("allSchools"), detail: String(members.length) }, ...schoolMix(members).parts.map(([key, count]) => ({ value: key, label: names.get(key) ?? key, detail: String(count) }))]} />
         </div>
         {grades.length > 1 && (
-          <div className="md:w-44 md:shrink-0">
+          <div className="md:w-36 md:shrink-0">
             <Combobox id="single-grade" icon={<GraduationCap />} active={!!grade} aria-label={t("grade")} placeholder={t("allGrades")} value={grade} onChange={setGrade}
               options={[{ value: "", label: t("allGrades") }, ...grades.map((g) => ({ value: g, label: g, detail: String(members.filter((p) => p.grade === g).length) }))]} />
           </div>

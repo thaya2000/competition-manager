@@ -33,8 +33,9 @@ export function InfoHint({ children, className }: { children: React.ReactNode; c
         </button>
       </P.Trigger>
       <P.Portal>
-        <P.Content side="top" sideOffset={8} collisionPadding={8} onPointerEnter={hover(true)} onPointerLeave={hover(false)} onOpenAutoFocus={(e) => e.preventDefault()} className="ov-menu ov-glass z-[60] max-w-[18rem] px-3.5 py-3 text-sm font-normal normal-case leading-relaxed tracking-normal text-foreground">
-          <span className="flex gap-2.5"><Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden /><span>{children}</span></span>
+        <P.Content side="top" sideOffset={6} collisionPadding={10} onPointerEnter={hover(true)} onPointerLeave={hover(false)} onOpenAutoFocus={(e) => e.preventDefault()} className="ov-menu z-[60] max-w-[15rem] rounded-2xl bg-gradient-to-br from-[#4f46e5] to-[#312e81] px-3.5 py-2.5 text-[13px] font-medium normal-case leading-snug tracking-normal text-white shadow-[0_14px_30px_-10px_rgb(49_46_129/0.65)]">
+          {children}
+          <P.Arrow width={14} height={7} className="fill-[#3f38ad]" />
         </P.Content>
       </P.Portal>
     </P.Root>

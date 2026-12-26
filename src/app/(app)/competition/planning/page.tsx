@@ -23,7 +23,7 @@ function Counts({ m }: { m: CountsMatrix }) {
     <div data-fill className="flex min-h-0 flex-1 flex-col [&>header]:mb-3 [&>header]:shrink-0">
       <PageHeader
         title={t("counts.title")}
-        description={`${t("counts.description", { threshold: m.threshold })} ${t("counts.legend", { threshold: m.threshold })}`}
+        description={t("counts.description")}
         actions={
           m.rows.length > 0 && (
             <>

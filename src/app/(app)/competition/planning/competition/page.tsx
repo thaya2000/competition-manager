@@ -27,7 +27,6 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
   const header = (actions?: React.ReactNode) => (
     <PageHeader
       title={c.name}
-      description={t("planner.description", { category: c.category.name, count: participants.length })}
       crumbs={[
         { label: t("counts.title"), href: "/competition/planning" },
         { label: c.category.name },

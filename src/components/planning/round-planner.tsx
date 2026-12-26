@@ -225,7 +225,6 @@ export function RoundPlanner(props: {
             {group(
               <>
                 <label htmlFor="plan-scheme">{t("planner.scheme")}</label>
-                <InfoHint>{props.schemes.length === 0 ? `${t("planner.schemeHint")} ${t("planner.noSchemes")}` : t("planner.schemeHint")}</InfoHint>
               </>,
               <Select id="plan-scheme" aria-required className="h-11 rounded-full" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
                 <option value="" disabled>{t("planner.schemePick")}</option>
@@ -236,7 +235,7 @@ export function RoundPlanner(props: {
             {group(
               <>
                 {t("planner.format")}
-                <InfoHint>{t("planner.suggestion", { threshold, format: t(`format.${n > threshold ? "HEATS_FINAL" : "SINGLE"}`) })}</InfoHint>
+                <InfoHint>{t("planner.suggestion", { threshold })}</InfoHint>
               </>,
               <div role="radiogroup" aria-label={t("planner.format")} className="flex h-11 gap-1 rounded-full bg-background p-1">
                 {(["SINGLE", "HEATS_FINAL"] as const).map((f) => (

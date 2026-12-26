@@ -214,10 +214,10 @@ export function RoundPlanner(props: {
         </button>
       )}
       {props.next}
-      <Button type="button" onClick={advanceOnly ? saveAdvance : save} loading={pending} disabled={advanceOnly ? !dirty : readOnly || needReason || !scheme || heats.length === 0}
+      <Button type="button" onClick={advanceOnly ? saveAdvance : save} loading={pending} disabled={advanceOnly ? !dirty : readOnly || needReason || heats.length === 0}
         className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-6 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]">
         <Save aria-hidden /> {t(heatsMode ? "planner.save" : "planner.saveRound")}
-        {dirty && !pending && scheme && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
+        {dirty && !pending && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
       </Button>
     </>
   );
@@ -248,7 +248,7 @@ export function RoundPlanner(props: {
               <>
                 <label htmlFor="plan-scheme">{t("planner.scheme")}</label>
               </>,
-              <Select id="plan-scheme" aria-required className="h-11 rounded-full" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
+              <Select id="plan-scheme" className="h-11 rounded-full" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }}>
                 <option value="" disabled>{t("planner.schemePick")}</option>
                 {props.schemes.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Select>,

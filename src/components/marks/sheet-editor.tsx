@@ -54,7 +54,7 @@ export function SheetEditor({
 
   const err = (res: Result) => {
     const code = res.error ?? "UNKNOWN";
-    const known = ["ABOVE_MAX", "NEGATIVE", "NOT_MULTIPLE_OF_STEP", "NOT_A_NUMBER", "DIGITAL_ROUND", "ROUND_CLOSED", "NOT_ASSIGNED", "ABSENT", "SHEET_LOCKED", "INCOMPLETE", "ATTENDANCE_UNSET", "NO_PRESENT", "REASON_REQUIRED", "NO_SUBMITTED", "NOT_SUBMITTED", "NOT_FOUND"];
+    const known = ["ABOVE_MAX", "NEGATIVE", "NOT_MULTIPLE_OF_STEP", "NOT_A_NUMBER", "DIGITAL_ROUND", "ROUND_CLOSED", "NOT_ASSIGNED", "ABSENT", "SHEET_LOCKED", "INCOMPLETE", "ATTENDANCE_UNSET", "NO_PRESENT", "NO_SCHEME", "REASON_REQUIRED", "NO_SUBMITTED", "NOT_SUBMITTED", "NOT_FOUND"];
     return known.includes(code) ? t(`errors.${code}`, { count: Number(res.detail ?? 0), max: Number(res.detail ?? 0) }) : t("errors.UNKNOWN");
   };
   const guard = async <T extends Result>(fn: () => Promise<T>): Promise<T | null> => {

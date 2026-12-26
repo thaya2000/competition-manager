@@ -321,6 +321,9 @@ async fn submit_sheet(State(s): State<AppState>, user: AuthUser, Json(b): Json<V
         return Ok(fail("SHEET_LOCKED", None));
     }
     let criteria: Vec<String> = round_criteria(&mut tx, round_id).await?.into_iter().map(|c| c.id).collect();
+    if criteria.is_empty() {
+        return Ok(fail("NO_SCHEME", None));
+    }
     let seats = seats_of(&mut tx, round_id).await?;
     let undecided = seats.iter().filter(|x| x.1 == "UNKNOWN").count();
     if undecided > 0 {

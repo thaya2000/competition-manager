@@ -84,7 +84,7 @@
     "schemePick": "Choose a scheme",
     "noSchemes": "This edition has no marking schemes yet.",
     "createScheme": "Create one",
-    "needScheme": "Pick a marking scheme to save",
+    "needScheme": "Add a marking scheme before marking",
     "nextShort": "Seating",
     "less": "Less: {name}",
     "more": "More: {name}",

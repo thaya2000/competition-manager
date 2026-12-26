@@ -122,19 +122,18 @@ struct Comp {
     format: Option<String>,
     advance_per_heat: Option<i32>,
     edition_id: String,
-    has_scheme: bool,
 }
 
 /// Locks the competition row so two planners cannot interleave.
 async fn load_comp(c: &mut PgConnection, id: &str) -> Result<Option<Comp>, sqlx::Error> {
     let row = sqlx::query(
-        r#"SELECT c.format::text AS format, c."advancePerHeat", c."markingSchemeId" IS NOT NULL AS has_scheme, a."editionId" FROM "Competition" c
+        r#"SELECT c.format::text AS format, c."advancePerHeat", a."editionId" FROM "Competition" c
            JOIN "AgeCategory" a ON a.id = c."ageCategoryId" WHERE c.id = $1 FOR UPDATE OF c"#,
     )
     .bind(id)
     .fetch_optional(c)
     .await?;
-    Ok(row.map(|r| Comp { format: r.get("format"), advance_per_heat: r.get("advancePerHeat"), edition_id: r.get("editionId"), has_scheme: r.get("has_scheme") }))
+    Ok(row.map(|r| Comp { format: r.get("format"), advance_per_heat: r.get("advancePerHeat"), edition_id: r.get("editionId") }))
 }
 
 struct RoundState {
@@ -248,9 +247,6 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
 
     let mut tx = s.db.begin().await?;
     let Some(comp) = load_comp(&mut tx, &d.competition_id).await? else { return Ok(not_found()) };
-    if !comp.has_scheme && d.scheme_id.is_none() {
-        return Ok(conflict("noScheme"));
-    }
     let rounds = rounds_of(&mut tx, &d.competition_id).await?;
     let lock = plan_lock(&rounds);
     if lock == Some("frozen") {
@@ -314,7 +310,6 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
                     .bind(advance)
                     .execute(&mut *tx)
                     .await?;
-                sqlx::query(r#"DELETE FROM "RoundSeat" WHERE "roundId" = $1"#).bind(&r.id).execute(&mut *tx).await?;
                 r.id.clone()
             }
             None => {
@@ -331,7 +326,12 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
                 id
             }
         };
-        insert_seats(&mut tx, &round_id, ids).await?;
+        // Same people in the round (say only the scheme was added): keep their seats and attendance.
+        let seated: Vec<String> = sqlx::query_scalar(r#"SELECT "participationId" FROM "RoundSeat" WHERE "roundId" = $1"#).bind(&round_id).fetch_all(&mut *tx).await?;
+        if seated.len() != ids.len() || !ids.iter().all(|p| seated.contains(p)) {
+            sqlx::query(r#"DELETE FROM "RoundSeat" WHERE "roundId" = $1"#).bind(&round_id).execute(&mut *tx).await?;
+            insert_seats(&mut tx, &round_id, ids).await?;
+        }
     }
 
     sqlx::query(r#"UPDATE "Competition" SET format = $2::"CompetitionFormat", "advancePerHeat" = $3 WHERE id = $1"#)

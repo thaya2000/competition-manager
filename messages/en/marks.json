@@ -112,6 +112,7 @@
     "REASON_REQUIRED": "A reason is required to lock with missing judges.",
     "NO_SUBMITTED": "At least one sheet must be submitted first.",
     "NOT_SUBMITTED": "This sheet is not submitted.",
-    "NOT_FOUND": "Not found. Refresh the page and try again."
+    "NOT_FOUND": "Not found. Refresh the page and try again.",
+    "NO_SCHEME": "Choose a marking scheme for this event first."
   }
 }

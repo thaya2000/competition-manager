@@ -21,9 +21,10 @@ export function UploadStep({ onParsed, aside, lookups }: { onParsed: (p: ParsedU
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const category = lookups.categories.find((c) => c.competitions.some((p) => p.code)) ?? lookups.categories[0];
+  const coded = (c: ImportLookups["categories"][number]) => c.competitions.flatMap((p) => (p.code ? [p.code] : []));
+  const category = lookups.categories.find((c) => coded(c).length > 1) ?? lookups.categories[0];
   const sample = (f: ImportField) =>
-    f === "category" ? category?.code : f === "competitions" ? category?.competitions.find((p) => p.code)?.code : t(`sample.${f}`);
+    f === "category" ? category?.code : f === "competitions" ? category && coded(category).slice(0, 2).join("; ") : t(`sample.${f}`);
 
   async function handle(file: File | undefined) {
     if (!file) return;

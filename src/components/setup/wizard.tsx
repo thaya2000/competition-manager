@@ -138,7 +138,7 @@ function Steps({ sources, locale, defaultYear, previous, editions, draft, onStar
 
   return (
     <div ref={top} className="scroll-mt-24">
-      <Stepper current={idx} onStepClick={step === "done" ? undefined : (i) => setStep(STEPS[i])} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
+      <Stepper className="mac-dotted" current={idx} onStepClick={step === "done" ? undefined : (i) => setStep(STEPS[i])} steps={STEPS.map((key) => ({ key, label: t(`step.${key}`), icon: ICONS[key] }))} />
       {idx > 0 && step !== "done" && (
         <Button type="button" variant="ghost" size="lg" className="mt-1" onClick={() => setStep(STEPS[idx - 1])}>
           <ArrowLeft /> {t("back")}

@@ -63,7 +63,7 @@ function Section({ icon: Icon, done, title, hint, note, aside, className, childr
     <section className={cn("min-w-0 space-y-3 rounded-[20px] border border-border/60 bg-card p-3.5 shadow-[var(--shadow-md)]", className)} aria-labelledby={id}>
       <div className="flex flex-wrap items-center gap-2.5 border-b border-border/70 pb-3">
         {/* turns into a tick once everything required here is filled in */}
-        <span className={cn("flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-white/25 to-black/10 text-primary-fg shadow-[0_6px_14px_-6px_rgb(67_56_202/0.6)] transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
+        <span className={cn("flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-white/25 to-black/10 text-primary-fg shadow-[0_6px_14px_-6px_rgb(29_78_216/0.6)] transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
           {done ? <Check className="size-4" /> : <Icon className="size-4" />}
         </span>
         <h2 id={id} className="text-base font-semibold">{title}</h2>
@@ -430,7 +430,7 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
               <UserPlus /> {t("footer.saveAnother")}
             </Button>
             <Button type="submit" size="lg" disabled={!!person?.registered} loading={pending && !anotherMode}
-              className="min-h-11 flex-1 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-7 font-semibold text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)] sm:min-w-44 sm:flex-none [@media(hover:hover)]:hover:brightness-110">
+              className="min-h-11 flex-1 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-7 font-semibold text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)] sm:min-w-44 sm:flex-none [@media(hover:hover)]:hover:brightness-110">
               <Check /> {t("footer.save")}
             </Button>
           </div>

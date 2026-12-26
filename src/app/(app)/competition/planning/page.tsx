@@ -14,7 +14,7 @@ function Counts({ m }: { m: CountsMatrix }) {
   const t = useTranslations("planning");
   const chip = (icon: React.ReactNode, value: number, label: string) => (
     <span className="flex min-h-11 items-center gap-2 rounded-full border border-border/60 bg-card pl-1.5 pr-4 shadow-[var(--shadow-md)]">
-      <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white [&>svg]:size-4">{icon}</span>
+      <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white [&>svg]:size-4">{icon}</span>
       <span className="nums text-lg font-bold">{value}</span>
       <span className="text-sm text-muted">{label}</span>
     </span>
@@ -57,7 +57,7 @@ function Counts({ m }: { m: CountsMatrix }) {
               <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL" chosen>{t("counts.keyChosen")}</FormatTag></span>
               <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-10 rounded-full bg-gradient-to-r from-primary-soft to-primary/50" />{t("counts.keyDarker")}</span>
             </div>
-            <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-5 text-white shadow-[0_10px_22px_-8px_rgb(67_56_202/0.7)]">
+            <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-5 text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)]">
               <Link href="/competition/rounds">{t("counts.next")}<ArrowRight aria-hidden /></Link>
             </Button>
           </div>

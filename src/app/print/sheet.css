@@ -33,7 +33,7 @@
 .pr-table { width: 100%; border-collapse: collapse; table-layout: auto; border: 1.25pt solid #151833; }
 .pr-table th, .pr-table td { border: .6pt solid #9096ab; padding: 3pt 5pt; text-align: left; vertical-align: middle; overflow-wrap: break-word; }
 .pr-table thead { display: table-header-group; }
-.pr-table th { background: #eef0ff; font-size: 8pt; font-weight: 700; line-height: 1.2; }
+.pr-table th { background: #eaf2ff; font-size: 8pt; font-weight: 700; line-height: 1.2; }
 .pr-table th small { display: block; font-weight: 500; color: #5e6382; margin-top: 1pt; }
 .pr-table tr { break-inside: avoid; page-break-inside: avoid; }
 .pr-table td.num, .pr-table th.num { text-align: center; }
@@ -69,7 +69,7 @@
 .pr-slip-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
 .pr-slip-ed { font-family: var(--print-serif); font-size: 10pt; font-weight: 700; color: #151833; }
 .pr-slip-cat { font-size: 7.5pt; font-weight: 600; color: #5e6382; text-align: right; }
-.pr-slip-idx { font-size: 17pt; font-weight: 700; letter-spacing: .01em; color: #4338ca; line-height: 1.1; }
+.pr-slip-idx { font-size: 17pt; font-weight: 700; letter-spacing: .01em; color: #1d4ed8; line-height: 1.1; }
 .pr-slip-name { font-size: 11pt; font-weight: 600; line-height: 1.25; }
 .pr-slip-sub { font-size: 8pt; color: #5e6382; }
 .pr-slip ul { list-style: none; margin: 1mm 0 0; padding: 0; display: grid; gap: 1.2mm; font-size: 8pt; }

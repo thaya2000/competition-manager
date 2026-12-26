@@ -67,7 +67,7 @@ export function ApprovalPanel({
   const celebrate = async () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const confetti = (await import("canvas-confetti")).default;
-    const colors = ["#c8912e", "#e3b45c", "#4338ca", "#ffffff"];
+    const colors = ["#c8912e", "#e3b45c", "#1d4ed8", "#ffffff"];
     confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 }, colors });
     window.setTimeout(() => confetti({ particleCount: 60, spread: 100, origin: { y: 0.6 }, colors }), 250);
   };

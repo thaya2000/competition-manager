@@ -23,7 +23,7 @@
   font-size: 13px; color: #5e6382;
 }
 .pr-toolbar button {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #4338ca; color: #fff;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff;
   font: inherit; font-weight: 600; cursor: pointer;
 }
 .pr-toolbar button:active { transform: scale(.97); }

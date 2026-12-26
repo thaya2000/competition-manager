@@ -107,7 +107,7 @@ export function AppShell({ user, locale, editions, currentEditionId, children }:
 
   const brand = (compact: boolean) => (
     <div className={cn("flex h-16 shrink-0 items-center gap-3 px-5", compact && "justify-center px-0")}>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md"><Trophy className="size-[18px]" aria-hidden /></span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-md"><Trophy className="size-[18px]" aria-hidden /></span>
       {!compact && <span className="text-[0.9375rem] font-semibold leading-tight">{t("appName")}</span>}
     </div>
   );

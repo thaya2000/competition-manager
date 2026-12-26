@@ -20,15 +20,15 @@ const BOARD_VARS = {
   "--card": "#161a2e",
   "--foreground": "#eceef8",
   "--muted-foreground": "#a3a8c3",
-  "--border": "#272c47",
-  "--primary": "#818cf8",
-  "--primary-soft": "#23264a",
+  "--border": "#22304a",
+  "--primary": "#60a5fa",
+  "--primary-soft": "#172a4a",
   "--accent": "#e3b45c",
   "--accent-soft": "#3a2f1a",
   "--glass": "rgb(22 26 46 / 0.72)",
   colorScheme: "dark",
   background:
-    "radial-gradient(70rem 36rem at 50% -12%, rgb(227 180 92 / 0.16), transparent 70%), radial-gradient(50rem 30rem at 100% 110%, rgb(129 140 248 / 0.12), transparent 70%), #0e1020",
+    "radial-gradient(70rem 36rem at 50% -12%, rgb(227 180 92 / 0.16), transparent 70%), radial-gradient(50rem 30rem at 100% 110%, rgb(96 165 250 / 0.12), transparent 70%), #0e1020",
 } as React.CSSProperties;
 
 async function fetchBoard(): Promise<BoardSnapshot> {

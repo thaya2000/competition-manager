@@ -10,11 +10,13 @@ import type { PlannerParticipant } from "@/lib/api/planning-types";
 
 export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
-/** Stable, non-semantic hue per school; always paired with text so colour is never the only signal. */
+/** Stable, non-semantic colour per school (no pinks or reds); always paired with text so colour is never the only signal. */
+const SCHOOL_COLOURS = ["#4f46e5", "#0ea5e9", "#0d9488", "#16a34a", "#65a30d", "#ca8a04", "#ea580c", "#475569", "#1e40af", "#78350f"];
+
 export function hue(key: string) {
   let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 360;
-  return `hsl(${h} 55% 50%)`;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 9973;
+  return SCHOOL_COLOURS[h % SCHOOL_COLOURS.length];
 }
 
 export function schoolMix(members: readonly PlannerParticipant[]) {

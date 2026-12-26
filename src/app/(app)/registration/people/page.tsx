@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 type Data = { items: PersonRow[]; total: number; pageCount: number; options: { schools: string[]; years: number[] } };
 const COLUMNS = ["name", "personCode", "dob", "phone", "lastSchool", "years"] as const;
 const BASE = "/registration/people";
-const TINTS = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#f472b6] to-[#be185d]"];
+const TINTS = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
 
 function Avatar({ name }: { name: string }) {
   const tint = TINTS[[...name].reduce((n, c) => n + c.codePointAt(0)!, 0) % TINTS.length];

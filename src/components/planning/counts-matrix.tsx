@@ -11,7 +11,7 @@ function tint(count: number, max: number) {
   return { background: `linear-gradient(160deg, color-mix(in srgb, var(--primary) ${Math.round(pct / 2)}%, var(--card)), color-mix(in srgb, var(--primary) ${pct}%, var(--card)))` };
 }
 
-const DOTS = ["bg-[#6d75f6]", "bg-[#38bdf8]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#f472b6]"];
+const DOTS = ["bg-[#6d75f6]", "bg-[#38bdf8]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#2dd4bf]"];
 
 /** Solid once a format is chosen for the event; dashed while it is only a suggestion. */
 export function FormatTag({ format, chosen, children }: { format: "SINGLE" | "HEATS_FINAL"; chosen: boolean; children: React.ReactNode }) {

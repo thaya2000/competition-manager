@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export type ComboOption = { value: string; label: string; detail?: string };
 
-const BADGES = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#f472b6] to-[#be185d]"];
+const BADGES = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
 const badge = (label: string) => BADGES[[...label].reduce((n, c) => n + c.codePointAt(0)!, 0) % BADGES.length];
 
 type Props = {

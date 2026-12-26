@@ -392,3 +392,22 @@ mod tests {
         assert_eq!(check(&p, &vec![Some((0, 8 * 60)), None]), vec![Warning::OutsideHours { item: 0 }]);
     }
 }
+
+/// Length of one round from the event's time, rounded up to five minutes (mirrors `roundMinutes`).
+pub fn round_minutes(minutes: i64, per_child: bool, children: i64) -> i64 {
+    let raw = if per_child { minutes * children.max(1) } else { minutes };
+    ((raw + 4) / 5 * 5).clamp(5, DAY)
+}
+
+#[cfg(test)]
+mod round_minutes_tests {
+    use super::round_minutes;
+
+    #[test]
+    fn per_child_rounds_up_to_five() {
+        assert_eq!(round_minutes(3, true, 17), 55);
+        assert_eq!(round_minutes(45, false, 90), 45);
+        assert_eq!(round_minutes(1, true, 0), 5);
+        assert_eq!(round_minutes(10, true, 500), 1440);
+    }
+}

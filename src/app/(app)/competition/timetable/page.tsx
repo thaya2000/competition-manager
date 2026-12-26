@@ -13,7 +13,7 @@ function Load({ edition }: { edition: EditionRow }) {
   const locale = useLocale();
   const path = `/api/timetable/get?editionId=${edition.id}&locale=${locale}`;
   const query = useApi<Timetable>(path);
-  return <Loaded query={query}>{(data) => <TimetableBoard data={data!} queryKey={path} eventDates={{ from: edition.startDate, to: edition.endDate }} />}</Loaded>;
+  return <Loaded query={query}>{(data) => <TimetableBoard data={data!} queryKey={path} editionId={edition.id} eventDates={{ from: edition.startDate, to: edition.endDate }} />}</Loaded>;
 }
 
 export default function TimetablePage() {

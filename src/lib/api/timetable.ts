@@ -37,6 +37,9 @@ export type Timetable = {
   };
 };
 
+export type EventTime = { id: string; name: string; category: string; minutes: number | null; perChild: boolean; children: number };
+export const saveEventTimes = (items: { competitionId: string; minutes: number | null; perChild: boolean }[]) => apiPost("/api/timetable/set-event-times", { items });
+
 export type GenerateInput = { days: { date: string; start: string; end: string }[]; priorityCategoryIds: string[]; gapMinutes: number; apply: boolean };
 
 /** Times are wall-clock "YYYY-MM-DDTHH:mm" in the event's time zone. */

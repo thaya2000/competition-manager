@@ -27,7 +27,7 @@ use super::{
 use crate::{
     audit::{self, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
-    domain::timetable::{Item, Problem, Room, Schedule, Warning, check, generate, waiting},
+    domain::timetable::{Item, Problem, Room, Schedule, Warning, check, generate, round_minutes, waiting},
     error::ApiError,
     http::{new_id, ok_id},
 };
@@ -41,7 +41,9 @@ pub fn routes() -> Router<AppState> {
             .route("/api/timetable/get", get(timetable))
             .route("/api/timetable/add-room-block", post(add_block))
             .route("/api/timetable/delete-room-block", post(delete_block))
-            .route("/api/timetable/generate", post(generate_draft)),
+            .route("/api/timetable/generate", post(generate_draft))
+            .route("/api/timetable/event-times", get(event_times))
+            .route("/api/timetable/set-event-times", post(set_event_times)),
     )
 }
 
@@ -58,6 +60,7 @@ fn utc_of(minutes: i64) -> Option<NaiveDateTime> {
 
 struct RoundMeta {
     id: String,
+    competition_id: String,
     competition: String,
     category: String,
     label: String,
@@ -211,6 +214,7 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
             entry.1 = entry.1.zip(advance).map(|(total, n)| total + i64::from(n));
         }
         let next = competition_index.len();
+        let competition_id = competition.clone();
         let group = *competition_index.entry(competition).or_insert(next);
         let start: Option<NaiveDateTime> = r.get("scheduledAt");
         let room = r.get::<Option<String>, _>("roomId").and_then(|room| room_ids.iter().position(|x| *x == room));
@@ -226,6 +230,7 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
         });
         rounds.push(RoundMeta {
             id,
+            competition_id,
             competition: localized(locale, r.get("name"), r.get("nameTa")),
             category: localized(locale, r.get("category"), r.get("category_ta")),
             label: round_label(locale, &stage, r.get("sequence")),
@@ -357,6 +362,111 @@ async fn delete_block(user: AuthUser, State(s): State<AppState>, jar: CookieJar,
     Ok(Json(json!({ "ok": true })).into_response())
 }
 
+/// Writes the length of every not-yet-started round of an event that has a time set.
+async fn apply_times(c: &mut PgConnection, edition: &str) -> Result<(), sqlx::Error> {
+    let times: HashMap<String, (i32, bool)> = sqlx::query_as::<_, (String, i32, bool)>(
+        r#"SELECT k.id, k."timeMinutes", k."timePerChild" FROM "Competition" k JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
+           WHERE a."editionId" = $1 AND k."timeMinutes" IS NOT NULL"#,
+    )
+    .bind(edition)
+    .fetch_all(&mut *c)
+    .await?
+    .into_iter()
+    .map(|(id, minutes, per_child)| (id, (minutes, per_child)))
+    .collect();
+    if times.is_empty() {
+        return Ok(());
+    }
+    let l = load(c, edition, "en").await?;
+    for (round, item) in l.rounds.iter().zip(&l.problem.items) {
+        if let (true, Some(&(minutes, per_child))) = (round.movable(), times.get(&round.competition_id)) {
+            sqlx::query(r#"UPDATE "Round" SET "durationMinutes" = $2 WHERE id = $1"#)
+                .bind(&round.id)
+                .bind(round_minutes(minutes.into(), per_child, item.size) as i32)
+                .execute(&mut *c)
+                .await?;
+        }
+    }
+    Ok(())
+}
+
+/// Every event with its time and the size of its largest round (all entrants when no round is planned).
+async fn event_times(_user: AuthUser, State(s): State<AppState>, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
+    let mut c = s.db.acquire().await?;
+    let edition = match q.get("editionId") {
+        Some(id) => id.clone(),
+        None => current_edition(&mut c, &jar).await?.unwrap_or_default(),
+    };
+    let locale = locale_of(&q, &jar);
+    let l = load(&mut c, &edition, locale).await?;
+    let rows = sqlx::query(
+        r#"SELECT k.id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta, k."timeMinutes", k."timePerChild",
+                  (SELECT COUNT(*) FROM "Participation" q JOIN "Entry" n ON n.id = q."entryId"
+                    WHERE q."competitionId" = k.id AND n.status::text = 'REGISTERED' AND NOT q.withdrawn) AS entrants
+           FROM "Competition" k JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
+           WHERE a."editionId" = $1 ORDER BY a."sortOrder", k."sortOrder", k.id"#,
+    )
+    .bind(&edition)
+    .fetch_all(&mut *c)
+    .await?;
+    let events: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            let id: String = r.get("id");
+            let largest = l.rounds.iter().zip(&l.problem.items).filter(|(x, _)| x.competition_id == id).map(|(_, i)| i.size).max();
+            json!({
+                "id": id, "name": localized(locale, r.get("name"), r.get("nameTa")), "category": localized(locale, r.get("category"), r.get("category_ta")),
+                "minutes": r.get::<Option<i32>, _>("timeMinutes"), "perChild": r.get::<bool, _>("timePerChild"),
+                "children": largest.unwrap_or_else(|| r.get("entrants")),
+            })
+        })
+        .collect();
+    Ok(Json(json!({ "events": events })).into_response())
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TimeItem {
+    competition_id: String,
+    minutes: Option<i32>,
+    per_child: bool,
+}
+
+#[derive(Deserialize)]
+struct Times {
+    items: Vec<TimeItem>,
+}
+
+async fn set_event_times(user: AuthUser, State(s): State<AppState>, jar: CookieJar, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Ok(t) = serde_json::from_slice::<Times>(&body) else { return Ok(invalid()) };
+    if t.items.is_empty() || t.items.len() > 500 || t.items.iter().any(|i| i.minutes.is_some_and(|m| !(1..=480).contains(&m))) {
+        return Ok(invalid());
+    }
+    let mut tx = s.db.begin().await?;
+    let Some(edition) = current_edition(&mut tx, &jar).await? else { return Ok(not_found()) };
+    for i in &t.items {
+        let done = sqlx::query(
+            r#"UPDATE "Competition" k SET "timeMinutes" = $3, "timePerChild" = $4 FROM "AgeCategory" a
+               WHERE a.id = k."ageCategoryId" AND k.id = $1 AND a."editionId" = $2"#,
+        )
+        .bind(&i.competition_id)
+        .bind(&edition)
+        .bind(i.minutes)
+        .bind(i.per_child)
+        .execute(&mut *tx)
+        .await?;
+        if done.rows_affected() == 0 {
+            return Ok(not_found());
+        }
+        let after = json!({ "timeMinutes": i.minutes, "timePerChild": i.per_child });
+        audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.time", entity_type: "Competition", entity_id: &i.competition_id, edition_id: Some(&edition), before: None, after: Some(after), reason: None, ip: None }).await?;
+    }
+    apply_times(&mut tx, &edition).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "ok": true })).into_response())
+}
+
 #[derive(Deserialize)]
 struct Day {
     date: String,
@@ -398,6 +508,10 @@ async fn generate_draft(user: AuthUser, State(s): State<AppState>, jar: CookieJa
     let (edition, mut l) = {
         let mut c = s.db.acquire().await?;
         let Some(edition) = current_edition(&mut c, &jar).await? else { return Ok(not_found()) };
+        // children may have registered since the times were set
+        if g.apply {
+            apply_times(&mut c, &edition).await?;
+        }
         let l = load(&mut c, &edition, locale).await?;
         (edition, l)
     };

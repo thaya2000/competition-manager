@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import * as P from "@radix-ui/react-popover";
-import { useFormatter, useTimeZone, useTranslations } from "next-intl";
-import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, Hourglass, Lock, Sparkles, Users } from "lucide-react";
+import { useFormatter, useLocale, useTimeZone, useTranslations } from "next-intl";
+import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, Hourglass, Lock, Sparkles, Timer, Users } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/states";
@@ -19,6 +19,7 @@ import { deleteRoomBlock, type Timetable, type TimetableRoom, type TimetableRoun
 import { utcToZonedInput, zonedInputToUtc } from "@/lib/judge/window";
 import { cn } from "@/lib/utils";
 import { BlockDialog, GenerateDialog, PlaceDialog } from "./dialogs";
+import { EventTimesDialog } from "./event-times";
 
 /** Pixels per minute: an hour-long round is a comfortable touch target. */
 const PX = 1.4;
@@ -280,15 +281,16 @@ function Waiting({ waiting }: { waiting: Timetable["waiting"] }) {
   );
 }
 
-export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable; queryKey: string; eventDates: { from: string | null; to: string | null } }) {
+export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data: Timetable; queryKey: string; editionId: string; eventDates: { from: string | null; to: string | null } }) {
   const t = useTranslations("timetable");
   const errors = useTranslations("seating.errors");
   const format = useFormatter();
+  const locale = useLocale();
   const tz = useTimeZone() ?? "Asia/Colombo";
   const client = useQueryClient();
   const [picked, setDay] = useState<string | null>(null);
   const [open, setOpen] = useState<TimetableRound | null>(null);
-  const [dialog, setDialog] = useState<"generate" | "block" | null>(null);
+  const [dialog, setDialog] = useState<"generate" | "block" | "times" | null>(null);
   const [blockId, setBlock] = useState<string | null>(null);
   const [focused, setFocused] = useState<string[]>([]);
   const [dragId, setDrag] = useState<string | null>(null);
@@ -389,6 +391,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
         <>
           <Warnings warnings={data.warnings} name={name} onJump={jump} onPoint={(w) => setFocused(w ? [w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])] : [])} />
           <Waiting waiting={data.waiting} />
+          <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("times")}><Timer aria-hidden />{t("times.open")}</Button>
           <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("block")}><Ban aria-hidden />{t("block.add")}</Button>
           <Button className="min-h-11 rounded-full px-5" onClick={() => setDialog("generate")}><Sparkles aria-hidden />{t("generate.open")}</Button>
         </>,
@@ -445,6 +448,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
           onSave={(roomId, at) => { setOpen(null); void move(open, roomId, at); }}
         />
       )}
+      {dialog === "times" && <EventTimesDialog editionId={editionId} locale={locale} timetableKey={queryKey} onClose={() => setDialog(null)} />}
       {dialog === "block" && <BlockDialog rooms={data.rooms} day={day} onClose={() => setDialog(null)} />}
       {dialog === "generate" && <GenerateDialog categories={data.waiting.byCategory} days={planned.length ? planned : [day]} onClose={() => setDialog(null)} />}
       {blockId && (

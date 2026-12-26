@@ -100,5 +100,24 @@
     "summary": "{minutes} minutes in total, {count, plural, one {# child waits} other {# children wait}}.",
     "group": "average {average} min, longest {longest} min",
     "button": "Waiting"
+  },
+  "times": {
+    "open": "Event times",
+    "title": "How long does each event take?",
+    "hint": "Per child: children take turns, so the round grows with the number of children. Whole round: everyone works together, like writing or drawing. Lengths are rounded up to 5 minutes. Rounds already marked do not change.",
+    "perChild": "Per child",
+    "whole": "Whole round",
+    "unit": "min",
+    "minutesFor": "Minutes for {name}",
+    "children": "{count, plural, one {# child} other {# children}} in a round",
+    "length": "{hours, plural, =0 {} other {# h }}{minutes} min",
+    "copy": "Use for this event in all age groups",
+    "copied": "{name}: same time for every age group",
+    "groups": "Age groups",
+    "all": "All",
+    "none": "Add events first.",
+    "saveCount": "Save {count, plural, one {# event} other {# events}}",
+    "saved": "Event times saved.",
+    "failed": "Could not save. Try again."
   }
 }

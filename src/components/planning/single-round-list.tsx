@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { hue, norm, schoolMix } from "./heat-board";
 

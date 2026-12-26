@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,25 @@ type Props = {
   "aria-required"?: boolean;
 };
 
+/** One line of text; if it is too long, it slides along while the pointer is on it. Touch screens wrap it instead. */
+function RunName({ text, className }: { text: string; className?: string }) {
+  const inner = useRef<HTMLSpanElement>(null);
+  const [run, setRun] = useState(0);
+  return (
+    <span className={cn("min-w-0 flex-1 overflow-hidden whitespace-nowrap pointer-coarse:whitespace-normal", className)}
+      onPointerEnter={(e) => {
+        const el = inner.current;
+        if (e.pointerType === "mouse" && el && !matchMedia("(prefers-reduced-motion: reduce)").matches) setRun(Math.max(0, el.scrollWidth - el.clientWidth));
+      }}
+      onPointerLeave={() => setRun(0)}>
+      <span ref={inner} className={run ? "inline-block" : "block truncate pointer-coarse:whitespace-normal"}
+        style={run ? ({ "--run": `-${run}px`, animation: `run-name ${Math.max(2.5, run / 20)}s linear infinite alternate` } as React.CSSProperties) : undefined}>
+        {text}
+      </span>
+    </span>
+  );
+}
+
 /** A dropdown that looks like the other fields, with optional search and "add new". */
 export function Combobox({ id, value, onChange, options, placeholder, columns = 1, icon, active: tinted, search, addLabel, adder, ...aria }: Props) {
   const [open, setOpen] = useState(false);
@@ -50,10 +69,10 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
   return (
     <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setTyped(""); setActive(0); setAdding(false); setName(""); }}>
       <Popover.Trigger asChild>
-        <button id={id} type="button" {...aria}
+        <button id={id} type="button" {...aria} title={chosen || undefined}
           className={cn("flex h-11 w-full items-center justify-between gap-2 group rounded-[10px] border border-border bg-card px-3 text-left text-base shadow-sm transition-[border-color,box-shadow] focus-visible:border-primary aria-[invalid=true]:border-danger data-[state=open]:border-primary data-[state=open]:shadow-[0_0_0_3px_var(--color-primary-soft)] [@media(hover:hover)]:hover:border-primary/50", !!icon && "gap-1.5 px-2.5 text-sm", tinted && "border-primary/50 bg-primary-soft font-semibold text-primary")}>
           {icon && <span aria-hidden className={cn("shrink-0 [&>svg]:size-4", tinted ? "text-primary" : "text-muted")}>{icon}</span>}
-          <span className={cn("min-w-0 flex-1 truncate", !chosen && "text-muted/70")}>{chosen || placeholder}</span>
+          <RunName text={chosen || placeholder} className={cn(!chosen && "text-muted/70")} />
           <ChevronDown className="size-4 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]:rotate-180 group-data-[state=open]:text-primary" aria-hidden />
         </button>
       </Popover.Trigger>
@@ -79,7 +98,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                 }} />
             </div>
           )}
-          <div className={cn("max-h-52 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-0.5 pr-0.5")}>
+          <div className={cn("max-h-52 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-1.5 p-0.5 pr-1")}>
             {shown.map((o, i) => {
               const on = o.value === value;
               return (
@@ -88,9 +107,9 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                     "press flex min-h-11 w-full items-center gap-2 rounded-[10px] text-sm transition-colors",
                     columns === 3
                       ? cn("min-h-12 flex-col justify-center gap-0 border px-1 font-semibold leading-tight", on ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : "border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft")
-                      : cn("px-3 text-left [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && typed && i === active && "bg-primary-soft/60"),
+                      : cn("border px-3 text-left font-medium", on ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] font-semibold text-white shadow-md" : cn("border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft", search && typed && i === active && "border-primary/60 bg-primary-soft")),
                   )}>
-                  <span className={cn("max-w-full", columns === 1 ? "min-w-0 flex-1 py-1.5 leading-snug [overflow-wrap:anywhere]" : "truncate")}>{o.label}</span>
+                  {columns === 1 ? <RunName text={o.label} className="py-1.5 leading-snug" /> : <span className="max-w-full truncate">{o.label}</span>}
                   {o.detail && <span className={cn("text-[10px] font-medium", on && columns === 3 ? "opacity-85" : "text-muted")}>{o.detail}</span>}
                   {columns === 1 && on && <Check className="size-4 shrink-0" aria-hidden />}
                 </button>

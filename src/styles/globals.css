@@ -167,6 +167,7 @@ h1, h2, h3, .display { letter-spacing: -0.02em; line-height: 1.2; }
 .press { transition: transform 120ms var(--ease-out), background-color 150ms, box-shadow 150ms; }
 .press:active { transform: scale(0.97); }
 
+@keyframes run-name { 0%, 15% { transform: translateX(0); } 85%, 100% { transform: translateX(var(--run)); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-in { animation: fade-up 250ms var(--ease-out) both; }
 @keyframes shimmer { 100% { transform: translateX(100%); } }

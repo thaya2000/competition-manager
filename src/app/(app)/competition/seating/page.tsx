@@ -8,7 +8,6 @@ import { EmptyState } from "@/components/states";
 import type { SeatingRoom, SeatingRound } from "@/lib/api/planning-types";
 
 function Seating({ editionId }: { editionId: string }) {
-  const t = useTranslations("seating");
   const data = useApi<{ rounds: SeatingRound[]; rooms: SeatingRoom[]; timeZone: string }>(`/api/seating/get-seating-data?editionId=${editionId}`);
   return (
     <>

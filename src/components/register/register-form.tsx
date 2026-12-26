@@ -57,11 +57,11 @@ function fromPerson(p: PersonMatch): Form {
 }
 
 
-function Section({ icon: Icon, done, title, hint, note, className, children }: { icon: LucideIcon; done?: boolean; title: string; hint?: string; note?: string; className?: string; children: React.ReactNode }) {
+function Section({ icon: Icon, done, title, hint, note, aside, className, children }: { aside?: React.ReactNode; icon: LucideIcon; done?: boolean; title: string; hint?: string; note?: string; className?: string; children: React.ReactNode }) {
   const id = useId();
   return (
     <section className={cn("min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm", className)} aria-labelledby={id}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {/* turns into a tick once everything required here is filled in */}
         <span className={cn("flex size-8 items-center justify-center rounded-[10px] text-primary-fg shadow-sm transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
           {done ? <Check className="size-4" /> : <Icon className="size-4" />}
@@ -69,6 +69,7 @@ function Section({ icon: Icon, done, title, hint, note, className, children }: {
         <h2 id={id} className="text-base font-semibold">{title}</h2>
         {note && <span className="text-xs text-muted">{note}</span>}
         {hint && <InfoHint>{hint}</InfoHint>}
+        {aside && <div className="min-w-52 flex-1">{aside}</div>}
       </div>
       {children}
     </section>
@@ -265,13 +266,12 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
       data-fill
       className="flex min-h-0 flex-1 flex-col gap-2"
     >
-      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-2">
       {header}
       <div className="grid gap-2 xl:grid-cols-2">
-      <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
-        <PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />
+      <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")} aside={<PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />}>
         {person && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-1">
             <p className="text-sm">
               <span className="font-medium">{person.firstName} {person.lastName}</span>{" "}
               <span className="nums text-muted">{person.personCode}</span>
@@ -281,32 +281,32 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
           </div>
         )}
         {person?.registered && (
-          <div role="alert" className="rounded-[12px] border border-info/40 bg-info-soft p-4 text-sm">
-            <p className="flex items-center gap-2 font-medium text-info"><Info className="size-4" aria-hidden /> {t("find.alreadyTitle")}</p>
-            <p className="mt-1 text-muted">{t("find.alreadyBody", { index: person.registered.indexNumber })}</p>
-            <Link href={`/registration/slip?id=${person.registered.entryId}`} className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-primary">
+          <div role="alert" className="flex flex-wrap items-center gap-x-2 rounded-[12px] border border-info/40 bg-info-soft px-3 text-sm">
+            <Info className="size-4 text-info" aria-hidden />
+            <p className="font-medium text-info">{t("find.alreadyTitle")}</p>
+            <InfoHint>{t("find.alreadyBody", { index: person.registered.indexNumber })}</InfoHint>
+            <span className="nums min-w-0 truncate font-semibold">{person.registered.indexNumber}</span>
+            <Link href={`/registration/slip?id=${person.registered.entryId}`} className="ml-auto inline-flex min-h-11 items-center gap-1.5 font-medium text-primary">
               <Printer className="size-4" aria-hidden /> {t("toast.printSlip")}
             </Link>
           </div>
         )}
-        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-2">
+        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-3">
           <Field label={t("fields.firstName")} htmlFor="f-firstName" required error={errors.firstName}>
             <Input ref={firstNameRef} id="f-firstName" className="text-base" autoComplete="off" aria-describedby="f-firstName-error" aria-invalid={!!errors.firstName} value={form.firstName} onChange={(e) => set("firstName", e.target.value)} />
           </Field>
           <Field label={t("fields.lastName")} htmlFor="f-lastName" required error={errors.lastName}>
             <Input id="f-lastName" className="text-base" autoComplete="off" aria-describedby="f-lastName-error" aria-invalid={!!errors.lastName} value={form.lastName} onChange={(e) => set("lastName", e.target.value)} />
           </Field>
-          <Field label={t("fields.firstNameTa")} htmlFor="f-firstNameTa" hint={t("fields.optional")}>
+          <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" required error={errors.dateOfBirth}>
+            <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
+          </Field>
+          <Field label={t("fields.firstNameTa")} htmlFor="f-firstNameTa">
             <Input id="f-firstNameTa" lang="ta" className="text-base" value={form.firstNameTa} onChange={(e) => set("firstNameTa", e.target.value)} />
           </Field>
-          <Field label={t("fields.lastNameTa")} htmlFor="f-lastNameTa" hint={t("fields.optional")}>
+          <Field label={t("fields.lastNameTa")} htmlFor="f-lastNameTa">
             <Input id="f-lastNameTa" lang="ta" className="text-base" value={form.lastNameTa} onChange={(e) => set("lastNameTa", e.target.value)} />
           </Field>
-          <div className="sm:col-span-2">
-            <Field label={t("fields.dob")} htmlFor="f-dateOfBirth" required error={errors.dateOfBirth}>
-              <DateField id="f-dateOfBirth" max={todayIso()} aria-describedby="f-dateOfBirth-error" aria-invalid={!!errors.dateOfBirth} value={form.dateOfBirth} onValueChange={(v) => set("dateOfBirth", v)} />
-            </Field>
-          </div>
         </div>
         {!person && (
           <div>
@@ -316,44 +316,29 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
       </Section>
 
       <Section icon={Trophy} done={!missing.some((m) => !PERSON_KEYS.includes(m.key))} title={t("sections.thisYear")}>
-        <div className="grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_11rem]">
+        <div className="grid gap-x-3 gap-y-2 grid-cols-2 sm:grid-cols-[minmax(0,1fr)_7.5rem_11rem]">
+          <div className="col-span-2 sm:col-span-1">
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
             <Combobox id="f-school" value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
               placeholder={t("fields.schoolPick")} search={t("fields.schoolSearch")} addLabel={(name) => t("fields.addSchool", { name })}
               aria-describedby="f-school-error" aria-invalid={!!errors.school} />
           </Field>
+          </div>
           <Field label={t("fields.grade")} htmlFor="f-grade" required error={errors.grade} hint={suggested && form.grade !== suggested ? t("fields.gradeSuggested", { grade: suggested }) : undefined}>
             <Combobox id="f-grade" columns={3} value={form.grade} onChange={chooseGrade} options={GRADE_OPTIONS.map((g) => ({ value: g, label: gradeLabel(g) }))}
               placeholder={t("fields.gradePick")} aria-describedby="f-grade-error" aria-invalid={!!errors.grade} />
           </Field>
+          <Field label={t("fields.category")} htmlFor="f-categoryId" error={errors.categoryId}>
+            <Combobox id="f-categoryId" value={form.categoryId} options={categories.map((c) => ({ value: c.id, label: catName(c) }))}
+              onChange={(id) => { if (id !== form.categoryId) { set("categoryId", id); set("competitionIds", []); } }}
+              placeholder={t("fields.gradePick")} aria-describedby="f-categoryId-error" aria-invalid={!!errors.categoryId} />
+          </Field>
         </div>
-        <div>
-          <p id="cat-label" className="mb-1.5 text-sm font-medium">{t("fields.category")}</p>
-          <div id="f-categoryId" tabIndex={-1} role="radiogroup" aria-labelledby="cat-label" aria-describedby="f-categoryId-error" className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 xl:grid-cols-6">
-            {categories.map((c) => {
-              const on = c.id === form.categoryId;
-              // "Senior (Grades 10 to 13)" reads better on two lines
-              const [, name, detail] = /^(.*?)\s*\((.*)\)$/.exec(catName(c)) ?? [null, catName(c), ""];
-              return (
-                <button
-                  key={c.id} type="button" role="radio" aria-checked={on} title={catName(c)}
-                  onClick={() => { if (!on) { set("categoryId", c.id); set("competitionIds", []); } }}
-                  className={cn(
-                    "press flex min-h-12 flex-col items-center justify-center rounded-[12px] border px-1 text-sm font-semibold leading-tight transition-colors",
-                    on ? "border-primary bg-primary text-primary-fg shadow-md" : "border-border bg-card text-foreground [@media(hover:hover)]:hover:border-primary/50 [@media(hover:hover)]:hover:bg-primary-soft",
-                  )}
-                >
-                  <span>{name}</span>
-                  {detail && <span className={cn("text-[10px] font-medium", on ? "opacity-85" : "text-muted")}>{detail}</span>}
-                </button>
-              );
-            })}
-          </div>
-          {errors.categoryId && <p id="f-categoryId-error" role="alert" className="mt-1 text-xs text-danger">{errors.categoryId}</p>}
-        </div>
-
         <div id="f-competitionIds" tabIndex={-1}>
-          <p className="mb-1.5 text-sm font-medium">{t("fields.competitions")}</p>
+          <div className="mb-1.5 flex items-center gap-2">
+            <p className="text-sm font-medium">{t("fields.competitions")}</p>
+            {errors.competitionIds && <p role="alert" className="ml-auto text-xs text-danger">{errors.competitionIds}</p>}
+          </div>
           {!category ? (
             <p className="flex min-h-11 items-center rounded-[10px] border border-dashed border-border px-3 text-sm text-muted">{t("fields.pickCategoryFirst")}</p>
           ) : category.competitions.length === 0 ? (
@@ -379,7 +364,6 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
               })}
             </div>
           )}
-          {errors.competitionIds && <p role="alert" className="mt-1 text-xs text-danger">{errors.competitionIds}</p>}
         </div>
 
       </Section>
@@ -414,16 +398,20 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
             <div className={cn("h-full transition-[width] duration-300", missing.length ? "bg-primary" : "bg-success")} style={{ width: `${((REQUIRED - missing.length) / REQUIRED) * 100}%` }} />
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 p-1.5">
-            <div className="mr-auto hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 pl-1 text-sm md:flex">
+            <div className="mr-auto hidden min-w-0 flex-1 items-center gap-1.5 overflow-hidden pl-1 text-sm md:flex">
               {person?.registered ? null : missing.length ? (
                 <>
-                  <span className="mr-1 font-medium text-muted">{t("footer.missing")}</span>
-                  {missing.map((m) => (
+                  <span className="mr-1 shrink-0 font-medium text-muted">{t("footer.missing")}</span>
+                  {missing.slice(0, 3).map((m) => (
                     <button key={m.key} type="button" onClick={() => document.getElementById(`f-${m.key}`)?.focus()}
-                      className="press min-h-9 rounded-full border border-border bg-card px-3 text-xs font-semibold pointer-coarse:min-h-11 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                      className="press min-h-9 shrink-0 whitespace-nowrap rounded-full border border-border bg-card px-3 text-xs font-semibold pointer-coarse:min-h-11 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
                       {m.label}
                     </button>
                   ))}
+                  {missing.length > 3 && (
+                    <button type="button" onClick={() => document.getElementById(`f-${missing[3].key}`)?.focus()}
+                      className="press nums min-h-9 shrink-0 rounded-full px-2 text-xs font-semibold text-muted pointer-coarse:min-h-11">+{missing.length - 3}</button>
+                  )}
                 </>
               ) : (
                 <span className="flex items-center gap-2 font-semibold text-success">

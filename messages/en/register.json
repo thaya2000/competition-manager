@@ -10,7 +10,7 @@
   },
   "find": {
     "label": "Find person",
-    "placeholder": "Name, date of birth, phone or person code",
+    "placeholder": "Search name, phone or code",
     "hint": "Type at least 2 characters. Use the arrow keys and Enter to pick a match.",
     "results": "Matching people",
     "noMatch": "No one found. Add them as a new person.",

@@ -32,7 +32,7 @@ export function Pager({ page, pageCount, params, base, className }: { page: numb
           <span key={`gap${i}`} className="hidden w-6 text-center text-muted sm:block" aria-hidden>…</span>
         ) : (
           <Link key={n} href={href(n)} aria-label={t("page", { page: n, pages: pageCount })} aria-current={n === page ? "page" : undefined}
-            className={cn(cls, "hidden sm:inline-flex", n === page ? "border-transparent bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-md" : plain)}>
+            className={cn(cls, "hidden sm:inline-flex", n === page ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : plain)}>
             {n}
           </Link>
         ),

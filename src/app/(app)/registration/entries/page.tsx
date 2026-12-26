@@ -46,7 +46,7 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
     <>
       <Button variant="secondary" asChild className="min-h-11 rounded-full px-4"><a href={`/api/export/entries?format=xlsx${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.xlsx")}</a></Button>
       <Button variant="secondary" asChild className="min-h-11 rounded-full px-4"><a href={`/api/export/entries?format=csv${exportQs ? `&${exportQs}` : ""}`}><Download aria-hidden />{t("export.csv")}</a></Button>
-      <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-5 text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)]"><Link href="/registration/register"><UserPlus aria-hidden />{t("register")}</Link></Button>
+      <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-5 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]"><Link href="/registration/register"><UserPlus aria-hidden />{t("register")}</Link></Button>
     </>
   );
 

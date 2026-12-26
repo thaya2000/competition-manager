@@ -186,7 +186,7 @@ export function RoundPlanner(props: {
       )}
       {props.next}
       <Button type="button" onClick={save} loading={pending} disabled={readOnly || needReason || !scheme || heats.length === 0}
-        className="min-h-11 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-6 text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)]">
+        className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-6 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]">
         <Save aria-hidden /> {t(heatsMode ? "planner.save" : "planner.saveRound")}
         {dirty && !pending && scheme && <span className="size-2 rounded-full bg-[#fbbf24]" title={t("planner.unsaved")}><span className="sr-only">{t("planner.unsaved")}</span></span>}
       </Button>
@@ -232,7 +232,7 @@ export function RoundPlanner(props: {
               <div role="radiogroup" aria-label={t("planner.format")} className="flex h-11 gap-1 rounded-full bg-background p-1">
                 {(["SINGLE", "HEATS_FINAL"] as const).map((f) => (
                   <button key={f} type="button" role="radio" aria-checked={format === f} disabled={f === "HEATS_FINAL" && n < 2} onClick={() => pickFormat(f)}
-                    className={cn("press flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold disabled:opacity-40", format === f ? "bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-[var(--shadow-md)]" : "text-muted")}>
+                    className={cn("press flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-sm font-semibold disabled:opacity-40", format === f ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-[var(--shadow-md)]" : "text-muted")}>
                     {f === "SINGLE" ? <Flag className="size-4" aria-hidden /> : <Split className="size-4" aria-hidden />}
                     {t(`format.${f}`)}
                   </button>

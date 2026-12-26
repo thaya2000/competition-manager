@@ -11,7 +11,7 @@ import type { PlannerParticipant } from "@/lib/api/planning-types";
 export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** Stable, non-semantic colour per school (no pinks or reds); always paired with text so colour is never the only signal. */
-const SCHOOL_COLOURS = ["#2563eb", "#0ea5e9", "#0d9488", "#16a34a", "#65a30d", "#ca8a04", "#ea580c", "#475569", "#1e40af", "#78350f"];
+const SCHOOL_COLOURS = ["#b4470f", "#0d9488", "#16a34a", "#65a30d", "#ca8a04", "#ea580c", "#57534e", "#78350f", "#115e59", "#3f6212"];
 
 export function hue(key: string) {
   let h = 0;
@@ -80,8 +80,8 @@ export function HeatColumn({
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
-      <header className="flex min-h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-[#2f74ee] to-[#1d4ed8] px-3 py-1.5 text-white">
-        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#1d4ed8]">{letter}</span>
+      <header className="flex min-h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-[#d0611c] to-[#b4470f] px-3 py-1.5 text-white">
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#b4470f]">{letter}</span>
         <h3 className="shrink-0 whitespace-nowrap text-base font-semibold">{title}</h3>
         <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">
           <Users className="size-3.5" aria-hidden />

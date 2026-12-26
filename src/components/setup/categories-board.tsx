@@ -145,7 +145,7 @@ export function CategoriesBoard({
     <section data-full-width className="space-y-3">
       {/* "clip", not "hidden": a hidden box would stop the heading row from sticking. */}
       <div role="table" aria-label={t("title")} className="overflow-clip rounded-[22px] border border-border bg-card shadow-[var(--shadow-lg)]">
-        <div role="row" className={`${COLS} sticky top-0 z-20 hidden min-h-12 border-b border-border bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] py-2 text-xs font-semibold uppercase tracking-wide text-muted shadow-[0_8px_16px_-12px_rgb(25_30_80/0.45)] sm:!grid`}>
+        <div role="row" className={`${COLS} sticky top-0 z-20 hidden min-h-12 border-b border-border bg-[color-mix(in_oklab,var(--primary)_8%,var(--card))] py-2 text-xs font-semibold uppercase tracking-wide text-muted shadow-[0_8px_16px_-12px_rgb(60_36_20/0.45)] sm:!grid`}>
           <span role="columnheader" />
           <span role="columnheader">{t("code")}</span>
           <span role="columnheader">{t("colName")}</span>

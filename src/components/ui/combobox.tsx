@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export type ComboOption = { value: string; label: string; detail?: string };
 
-const BADGES = ["from-[#3b82f6] to-[#1d4ed8]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
+const BADGES = ["from-[#ee8a3c] to-[#b4470f]", "from-[#a8a29e] to-[#57534e]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
 const badge = (label: string) => BADGES[[...label].reduce((n, c) => n + c.codePointAt(0)!, 0) % BADGES.length];
 
 type Props = {
@@ -112,7 +112,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                   className={cn(
                     "press flex min-h-11 w-full items-center gap-2 rounded-[10px] text-sm transition-colors",
                     columns === 3
-                      ? cn("min-h-12 flex-col justify-center gap-0 border px-1 font-semibold leading-tight", on ? "border-transparent bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-md" : "border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft")
+                      ? cn("min-h-12 flex-col justify-center gap-0 border px-1 font-semibold leading-tight", on ? "border-transparent bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft")
                       : cn("px-1.5 text-left font-medium [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && i === active && "bg-primary-soft/60"),
                   )}>
                   {columns === 1 && (
@@ -145,7 +145,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                       onChange={(e) => setName(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (name.trim()) pick(name.trim()); } }} />
                     <button type="button" disabled={!name.trim()} onClick={() => pick(name.trim())}
-                      className="press flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-4 text-sm font-semibold text-white shadow-md disabled:opacity-50">
+                      className="press flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-4 text-sm font-semibold text-white shadow-md disabled:opacity-50">
                       <Check className="size-4" aria-hidden /> {adder.add}
                     </button>
                   </div>
@@ -153,7 +153,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
               ) : (
                 <button type="button" onClick={() => setAdding(true)}
                   className="press flex min-h-11 w-full items-center gap-2 rounded-[12px] border border-dashed border-primary/40 px-1.5 text-left text-sm font-semibold text-primary transition-colors [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
-                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-sm"><Plus className="size-4" /></span>
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-sm"><Plus className="size-4" /></span>
                   {adder.open}
                 </button>
               )}

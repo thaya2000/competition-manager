@@ -16,19 +16,19 @@ const POLL_MS = 15_000;
 
 /** The board is always dark: a venue TV in a bright hall reads best, and gold glows on it. */
 const BOARD_VARS = {
-  "--background": "#0e1020",
-  "--card": "#161a2e",
+  "--background": "#171310",
+  "--card": "#211c18",
   "--foreground": "#eceef8",
   "--muted-foreground": "#a3a8c3",
-  "--border": "#22304a",
-  "--primary": "#60a5fa",
-  "--primary-soft": "#172a4a",
+  "--border": "#352c25",
+  "--primary": "#ee8a3c",
+  "--primary-soft": "#3a2415",
   "--accent": "#e3b45c",
   "--accent-soft": "#3a2f1a",
-  "--glass": "rgb(22 26 46 / 0.72)",
+  "--glass": "rgb(33 28 24 / 0.72)",
   colorScheme: "dark",
   background:
-    "radial-gradient(70rem 36rem at 50% -12%, rgb(227 180 92 / 0.16), transparent 70%), radial-gradient(50rem 30rem at 100% 110%, rgb(96 165 250 / 0.12), transparent 70%), #0e1020",
+    "radial-gradient(70rem 36rem at 50% -12%, rgb(227 180 92 / 0.16), transparent 70%), radial-gradient(50rem 30rem at 100% 110%, rgb(238 138 60 / 0.12), transparent 70%), #171310",
 } as React.CSSProperties;
 
 async function fetchBoard(): Promise<BoardSnapshot> {

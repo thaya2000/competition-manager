@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 type Data = { items: PersonRow[]; total: number; pageCount: number; options: { schools: string[]; years: number[] } };
 const COLUMNS = ["name", "personCode", "dob", "phone", "lastSchool", "years"] as const;
 const BASE = "/registration/people";
-const TINTS = ["from-[#3b82f6] to-[#1d4ed8]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
+const TINTS = ["from-[#ee8a3c] to-[#b4470f]", "from-[#a8a29e] to-[#57534e]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#2dd4bf] to-[#0f766e]"];
 
 function Avatar({ name }: { name: string }) {
   const tint = TINTS[[...name].reduce((n, c) => n + c.codePointAt(0)!, 0) % TINTS.length];
@@ -77,7 +77,7 @@ function People() {
   const sortBy = (c: (typeof COLUMNS)[number]) => push({ sort: c === "name" ? "" : c, dir: c === sort && !desc ? "desc" : "" });
   const filtered = !!(params.q || school || year);
   const clear = () => { clearTimeout(timer.current); setQ(""); push({ q: "", school: "", year: "" }); };
-  const register = <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-5 text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)]"><Link href="/registration/register"><UserPlus aria-hidden />{t("empty.action")}</Link></Button>;
+  const register = <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-5 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]"><Link href="/registration/register"><UserPlus aria-hidden />{t("empty.action")}</Link></Button>;
 
   return (
     <Loaded query={list}>
@@ -129,7 +129,7 @@ function People() {
                 <>
                   <div data-table className="hidden overflow-x-auto rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] md:block xl:overflow-visible">
                     <table className="w-full text-left text-sm">
-                      <thead className="text-[13px] text-white [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-gradient-to-b [&_th]:from-[#2f74ee] [&_th]:to-[#1d4ed8] [&_th]:shadow-[0_8px_16px_-10px_rgb(29_78_216/0.8)] [&_th:first-child]:rounded-tl-[20px] [&_th:last-child]:rounded-tr-[20px]">
+                      <thead className="text-[13px] text-white [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-gradient-to-b [&_th]:from-[#d0611c] [&_th]:to-[#b4470f] [&_th]:shadow-[0_8px_16px_-10px_rgb(180_71_15/0.8)] [&_th:first-child]:rounded-tl-[20px] [&_th:last-child]:rounded-tr-[20px]">
                         <tr>
                           {COLUMNS.map((c) => {
                             const on = c === sort;
@@ -137,7 +137,7 @@ function People() {
                             return (
                               <th key={c} aria-sort={on ? (desc ? "descending" : "ascending") : undefined} className="px-1 py-1.5">
                                 <button type="button" onClick={() => sortBy(c)}
-                                  className={cn("press flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[12px] px-2 font-semibold tracking-wide transition-colors focus-visible:outline-white", on ? "bg-white text-[#1d4ed8] shadow-md" : "text-white [@media(hover:hover)]:hover:bg-white/15")}>
+                                  className={cn("press flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[12px] px-2 font-semibold tracking-wide transition-colors focus-visible:outline-white", on ? "bg-white text-[#b4470f] shadow-md" : "text-white [@media(hover:hover)]:hover:bg-white/15")}>
                                   {/* sits over the initials, so "Name" starts where the names do */}
                                   {c === "name" && <span className="mr-1 flex w-9 justify-center"><UserRound className="size-4" aria-hidden /></span>}
                                   {t(c)}

@@ -11,7 +11,7 @@ function tint(count: number, max: number) {
   return { background: `linear-gradient(160deg, color-mix(in srgb, var(--primary) ${Math.round(pct / 2)}%, var(--card)), color-mix(in srgb, var(--primary) ${pct}%, var(--card)))` };
 }
 
-const DOTS = ["bg-[#3b82f6]", "bg-[#38bdf8]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#2dd4bf]"];
+const DOTS = ["bg-[#ee8a3c]", "bg-[#a8a29e]", "bg-[#34d399]", "bg-[#fbbf24]", "bg-[#2dd4bf]"];
 
 /** Solid once a format is chosen for the event; dashed while it is only a suggestion. */
 export function FormatTag({ format, chosen, children }: { format: "SINGLE" | "HEATS_FINAL"; chosen: boolean; children: React.ReactNode }) {
@@ -28,7 +28,7 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
   const t = useTranslations("planning");
   // Many categories: one-line cells, so more rows show before the grid scrolls.
   const dense = m.rows.length > 5;
-  const head = cn("sticky top-0 bg-gradient-to-b from-[#2f74ee] to-[#1d4ed8] font-semibold text-white", dense ? "py-2.5" : "py-3.5");
+  const head = cn("sticky top-0 bg-gradient-to-b from-[#d0611c] to-[#b4470f] font-semibold text-white", dense ? "py-2.5" : "py-3.5");
   const cellPad = dense ? "p-1" : "p-1.5";
   const cellHeight = dense ? "min-h-11" : "min-h-20";
   const foot = cn("sticky bottom-0 bg-primary-soft", dense ? "py-2" : "py-3");

@@ -62,7 +62,7 @@ export function UploadStep({ onParsed, aside, lookups }: { onParsed: (p: ParsedU
             "flex min-h-56 flex-1 flex-col items-center justify-center rounded-[18px] border-2 border-dashed bg-gradient-to-b px-6 py-3 text-center transition-colors",
             drag ? "border-primary from-primary-soft to-primary-soft" : "border-primary/30 from-primary-soft/70 to-transparent",
           )}>
-            <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] text-white shadow-[0_14px_28px_-10px_rgb(29_78_216/0.7)]">
+            <div className="mb-4 flex size-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-[0_14px_28px_-10px_rgb(180_71_15/0.7)]">
               {busy ? <Dots /> : <UploadCloud className="size-7" aria-hidden />}
             </div>
             <div className="flex items-center gap-1">
@@ -77,7 +77,7 @@ export function UploadStep({ onParsed, aside, lookups }: { onParsed: (p: ParsedU
               className="sr-only"
               onChange={(e) => void handle(e.target.files?.[0])}
             />
-            <Button className="mt-4 min-h-11 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] px-6 text-white shadow-[0_10px_22px_-8px_rgb(29_78_216/0.7)]" onClick={() => inputRef.current?.click()} disabled={busy}>
+            <Button className="mt-4 min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-6 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]" onClick={() => inputRef.current?.click()} disabled={busy}>
               <FileSpreadsheet aria-hidden />{t("choose")}
             </Button>
             <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-muted">

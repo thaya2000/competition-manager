@@ -1,14 +1,14 @@
 /* Staff shell: Mac-style glass. A still wash of colour sits behind, so the glass has something to show. */
 .mac-shell {
-  --wash-1: rgb(59 130 246 / 0.22); --wash-2: rgb(59 130 246 / 0.13); --wash-3: rgb(14 165 233 / 0.14); --wash-4: rgb(232 180 90 / 0.14);
-  --pane: rgb(255 255 255 / 0.62); --pane-edge: rgb(255 255 255 / 0.85); --pane-line: rgb(30 35 80 / 0.08);
-  --field: rgb(255 255 255 / 0.7); --hover: rgb(29 78 216 / 0.08);
-  --pane-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 18px 40px -24px rgb(25 30 80 / 0.35);
+  --wash-1: rgb(238 138 60 / 0.22); --wash-2: rgb(238 138 60 / 0.13); --wash-3: rgb(232 180 90 / 0.14); --wash-4: rgb(232 180 90 / 0.14);
+  --pane: rgb(255 255 255 / 0.62); --pane-edge: rgb(255 255 255 / 0.85); --pane-line: rgb(60 36 20 / 0.08);
+  --field: rgb(255 255 255 / 0.7); --hover: rgb(180 71 15 / 0.08);
+  --pane-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 18px 40px -24px rgb(60 36 20 / 0.35);
   position: relative; isolation: isolate;
 }
 :root[data-theme="dark"] .mac-shell {
-  --wash-1: rgb(59 130 246 / 0.34); --wash-2: rgb(37 99 235 / 0.22); --wash-3: rgb(14 165 233 / 0.18); --wash-4: rgb(232 160 60 / 0.12);
-  --pane: rgb(34 39 70 / 0.5); --pane-edge: rgb(255 255 255 / 0.14); --pane-line: rgb(255 255 255 / 0.07);
+  --wash-1: rgb(238 138 60 / 0.34); --wash-2: rgb(190 90 30 / 0.22); --wash-3: rgb(232 180 90 / 0.18); --wash-4: rgb(232 160 60 / 0.12);
+  --pane: rgb(60 40 25 / 0.5); --pane-edge: rgb(255 255 255 / 0.14); --pane-line: rgb(255 255 255 / 0.07);
   --field: rgb(10 12 28 / 0.45); --hover: rgb(255 255 255 / 0.07);
   --pane-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 24px 48px -24px rgb(0 0 0 / 0.7);
 }
@@ -27,15 +27,15 @@
 .mac-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent; }
 
 /* Sidebar rows: a small coloured tile per section, as in macOS settings. */
-.mac-group { --tile: #3b82f6; }
-.mac-group[data-group="setup"] { --tile: #0e7fa8; }
+.mac-group { --tile: #ee8a3c; }
+.mac-group[data-group="setup"] { --tile: #8a5a44; }
 .mac-group[data-group="registration"] { --tile: #16a37f; }
 .mac-group[data-group="competition"] { --tile: #e8772e; }
 .mac-group[data-group="results"] { --tile: #c8912e; }
 .mac-group[data-group="admin"] { --tile: #6b7390; }
 .mac-tile { display: flex; width: 1.75rem; height: 1.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 8px; color: #fff; background: linear-gradient(165deg, color-mix(in oklab, var(--tile) 78%, #fff), var(--tile)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 3px 8px -3px color-mix(in oklab, var(--tile) 80%, transparent); }
 .mac-row { color: var(--foreground); border-radius: 12px; }
-.mac-row[aria-current="page"] { color: #fff; background: linear-gradient(135deg, #2f74f0, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(29 78 216 / 0.9); }
+.mac-row[aria-current="page"] { color: #fff; background: linear-gradient(135deg, #d0611c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(180 71 15 / 0.9); }
 @media (hover: hover) { .mac-row:not([aria-current="page"]):hover { background: var(--hover); } }
 
 /* Top bar controls: glass capsules. */
@@ -45,7 +45,7 @@
 /* On wider screens the top bar has no slab: each group of controls floats on its own glass. */
 @media (min-width: 768px) {
   header.mac-pane.mac-bar { background: none; backdrop-filter: none; box-shadow: none; }
-  .mac-shell .mac-bar .mac-control { border: 0; background: var(--pane); backdrop-filter: blur(32px) saturate(180%); box-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 10px 24px -18px rgb(25 30 80 / 0.55); transition: box-shadow 200ms; }
+  .mac-shell .mac-bar .mac-control { border: 0; background: var(--pane); backdrop-filter: blur(32px) saturate(180%); box-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px var(--pane-line), 0 10px 24px -18px rgb(60 36 20 / 0.55); transition: box-shadow 200ms; }
 }
 @media (min-width: 768px) and (hover: hover) {
   .mac-shell .mac-bar .mac-control:hover { box-shadow: inset 0 1px 0 var(--pane-edge), 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent), 0 14px 28px -16px color-mix(in oklab, var(--primary) 55%, transparent); }
@@ -53,13 +53,13 @@
 /* A dropdown sitting inside a capsule, which already draws the edge. */
 .mac-shell select.mac-bare { border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
 .mac-crest { color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1.5px color-mix(in oklab, #e0b257 70%, transparent); }
-.mac-add { color: #fff; background: linear-gradient(135deg, #2f74f0, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(29 78 216 / 0.9); }
-.mac-badge { display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; color: #fff; background: linear-gradient(150deg, #22b8d6, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px color-mix(in oklab, #e0b257 75%, transparent); }
+.mac-add { color: #fff; background: linear-gradient(135deg, #d0611c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 20px -10px rgb(180 71 15 / 0.9); }
+.mac-badge { display: flex; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; color: #fff; background: linear-gradient(150deg, #f2a45c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 0 0 1.5px color-mix(in oklab, #e0b257 75%, transparent); }
 .mac-turn { animation: mac-turn 350ms var(--ease-out); }
 @keyframes mac-turn { from { opacity: 0; rotate: -70deg; scale: 0.6; } }
 @media (prefers-reduced-motion: reduce) { .mac-turn { animation: none; } }
 .mac-seg { border-radius: 999px; color: var(--muted-foreground); transition: background-color 150ms, color 150ms; }
-.mac-seg[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #2f74f0, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 12px -8px rgb(29 78 216 / 0.9); }
+.mac-seg[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #d0611c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 6px 12px -8px rgb(180 71 15 / 0.9); }
 
 /* Content panels and fields on glass pages (the edition screens, and their edit dialog). */
 .mac-page .ui-card { border: 0; border-radius: 24px; background: var(--pane); backdrop-filter: blur(32px) saturate(180%); box-shadow: var(--pane-shadow); }
@@ -88,7 +88,7 @@
 .mac-dotted .mac-trail[data-next="true"] { stroke: #e0a526; animation: mac-walk 0.6s linear infinite; }
 @keyframes mac-walk { to { stroke-dashoffset: -7.1; } }
 @media (prefers-reduced-motion: reduce) { .mac-dotted .mac-trail[data-next="true"] { animation: none; } }
-.mac-stop { display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 14%, transparent), 0 10px 20px -10px rgb(20 45 110 / 0.5); transition: scale 300ms var(--ease-out), background-color 200ms; }
+.mac-stop { display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 14%, transparent), 0 10px 20px -10px rgb(90 45 15 / 0.5); transition: scale 300ms var(--ease-out), background-color 200ms; }
 .mac-stop[data-state="done"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
 .mac-stop[data-state="active"] { scale: 1.16; color: #4a2f05; background: linear-gradient(135deg, #ffe39a, #f5c451); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 7px rgb(245 196 81 / 0.28), 0 14px 22px -10px rgb(180 120 10 / 0.65); }
 /* A slow ripple says "you are here"; it rests while a field is being filled, and for reduced motion. */
@@ -101,13 +101,13 @@ body:has(input:focus, textarea:focus, select:focus) .mac-stop::after { animation
 /* The journey's later steps match the first: the heading names them, the way on sits bottom right. */
 .mac-journey h2[id^="sec-"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .mac-journey .mac-form-end { justify-content: flex-end; }
-.mac-journey .press.bg-primary { color: #fff; border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(29 78 216 / 0.9); }
+.mac-journey .press.bg-primary { color: #fff; border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #ee8a3c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(180 71 15 / 0.9); }
 
 /* Optional fields, closed until wanted. */
-.mac-compact { padding: 1rem; border-radius: 28px; background: color-mix(in oklab, var(--card) 82%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 12%, transparent), 0 30px 50px -34px rgb(20 45 110 / 0.55); }
+.mac-compact { padding: 1rem; border-radius: 28px; background: color-mix(in oklab, var(--card) 82%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 12%, transparent), 0 30px 50px -34px rgb(90 45 15 / 0.55); }
 .mac-compact .mac-section { border: 0; background: transparent; box-shadow: none; padding: 0.25rem 0.25rem 0.5rem; }
 .mac-compact .mac-actions { position: static; padding: 0; background: transparent; box-shadow: none; }
-.mac-compact .mac-actions .press.bg-primary { color: #fff; border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(29 78 216 / 0.9); }
+.mac-compact .mac-actions .press.bg-primary { color: #fff; border-radius: 999px; padding-inline: 2rem; background: linear-gradient(135deg, #ee8a3c, #b4470f); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 22px -12px rgb(180 71 15 / 0.9); }
 .mac-more > summary { display: flex; min-height: 2.75rem; cursor: pointer; list-style: none; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; font-weight: 600; }
 .mac-more > summary::-webkit-details-marker { display: none; }
 .mac-more[open] > summary svg { rotate: 180deg; }

@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1020" },
+    { media: "(prefers-color-scheme: dark)", color: "#171310" },
   ],
   colorScheme: "light dark",
 };

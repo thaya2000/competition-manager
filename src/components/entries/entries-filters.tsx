@@ -82,7 +82,7 @@ export function EntriesFilters({ options }: { options: FilterOptions }) {
           options={[{ value: "", label: t("filters.anySource") }, ...(["MANUAL", "IMPORT", "ONLINE"] as const).map((x) => ({ value: x, label: t(`source.${x}`) }))]} />
       </div>
       {active && (
-        <Button variant="ghost" size="sm" className="min-h-11 rounded-full" aria-label={t("filters.clear")} title={t("filters.clear")} onClick={() => { clearTimeout(timer.current); setQ(""); start(() => router.replace(pathname, { scroll: false })); }}>
+        <Button variant="ghost" size="sm" className="min-h-11 rounded-full" aria-label={t("filters.clear")} title={t("filters.clear")} onClick={() => { clearTimeout(timer.current); setQ(""); const size = sp.get("size"); start(() => router.replace(size ? `${pathname}?size=${size}` : pathname, { scroll: false })); }}>
           <X aria-hidden />
         </Button>
       )}

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { pageNumbers } from "@/domain/page-numbers";
 import { cn } from "@/lib/utils";
 
 /** Link-based pagination that keeps the other query params. */
-export function Pager({ page, pageCount, params, base, className }: { className?: string; page: number; pageCount: number; params: Record<string, string>; base: string }) {
+export function Pager({ page, pageCount, params, base, className }: { page: number; pageCount: number; params: Record<string, string>; base: string; className?: string }) {
   const t = useTranslations("entries");
   if (pageCount <= 1) return null;
   const href = (p: number) => {
@@ -15,12 +16,27 @@ export function Pager({ page, pageCount, params, base, className }: { className?
     const s = sp.toString();
     return s ? `${base}?${s}` : base;
   };
-  const cls = "press inline-flex min-h-11 items-center gap-1 rounded-full border border-border bg-card px-4 text-sm font-medium shadow-sm [@media(hover:hover)]:hover:bg-primary-soft";
+  const cls = "press nums inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] border text-sm font-semibold transition-colors";
+  const idle = "border-border bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft";
+  const arrow = (to: number, on: boolean, label: string, icon: React.ReactNode) =>
+    on
+      ? <Link href={href(to)} className={cn(cls, idle)} aria-label={label} title={label}>{icon}</Link>
+      : <span className={cn(cls, "border-border bg-card opacity-40")} aria-label={label} aria-disabled>{icon}</span>;
   return (
-    <nav aria-label="Pagination" className={cn("mt-4 flex items-center justify-between gap-3", className)}>
-      {page > 1 ? <Link href={href(page - 1)} className={cls}><ChevronLeft className="size-4" aria-hidden />{t("prev")}</Link> : <span className={cn(cls, "pointer-events-none opacity-40")} aria-disabled><ChevronLeft className="size-4" aria-hidden />{t("prev")}</span>}
-      <span className="nums text-sm text-muted">{t("page", { page, pages: pageCount })}</span>
-      {page < pageCount ? <Link href={href(page + 1)} className={cls}>{t("next")}<ChevronRight className="size-4" aria-hidden /></Link> : <span className={cn(cls, "pointer-events-none opacity-40")} aria-disabled>{t("next")}<ChevronRight className="size-4" aria-hidden /></span>}
+    <nav aria-label={t("pagination")} className={cn("mt-4 flex items-center gap-1.5", className)}>
+      {arrow(page - 1, page > 1, t("prev"), <ChevronLeft className="size-4" aria-hidden />)}
+      {pageNumbers(page, pageCount).map((n, i) =>
+        n === null ? (
+          <span key={`gap${i}`} className="hidden w-6 text-center text-muted sm:block" aria-hidden>…</span>
+        ) : (
+          <Link key={n} href={href(n)} aria-label={t("page", { page: n, pages: pageCount })} aria-current={n === page ? "page" : undefined}
+            className={cn(cls, "hidden sm:inline-flex", n === page ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : idle)}>
+            {n}
+          </Link>
+        ),
+      )}
+      <span className="nums px-2 text-sm text-muted sm:hidden">{t("page", { page, pages: pageCount })}</span>
+      {arrow(page + 1, page < pageCount, t("next"), <ChevronRight className="size-4" aria-hidden />)}
     </nav>
   );
 }

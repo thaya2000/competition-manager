@@ -2,7 +2,6 @@
 
 import { Check, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
 
 /**
  * USAGE: <Stepper steps={[{ key: "person", label: t("person"), icon: User }, ...]} current={1} />
@@ -10,10 +9,8 @@ import { cn } from "@/lib/utils";
  * `current` is the zero-based active index. On phones only the current stop is named, under the path.
  */
 export function Stepper({
-  steps, current, onStepClick, className, compact,
+  steps, current, onStepClick, className,
 }: {
-  /** One slim row, for pages that should fit on one screen. */
-  compact?: boolean;
   steps: { key: string; label: string; icon?: LucideIcon }[];
   current: number;
   /** Makes finished stops buttons that lead back to them. */
@@ -29,29 +26,6 @@ export function Stepper({
     const mid = (x(i) + x(i + 1)) / 2;
     return `M${x(i)} ${y(i)}C${mid} ${y(i)} ${mid} ${y(i + 1)} ${x(i + 1)} ${y(i + 1)}`;
   };
-  if (compact)
-    return (
-      <nav aria-label={t("stepper.label")} className={className}>
-        <ol className="flex items-center gap-1.5 rounded-full border border-border/60 bg-card p-1.5 shadow-[var(--shadow-md)] sm:gap-2">
-          {steps.map((s, i) => {
-            const done = i < current;
-            const active = i === current;
-            return (
-              <li key={s.key} aria-current={active ? "step" : undefined} className="flex flex-1 items-center gap-1.5 last:flex-none sm:gap-2">
-                <span className={cn("flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-1 pr-1 text-sm sm:pr-3", active ? "bg-gradient-to-br from-[#6d75f6] to-[#4338ca] font-semibold text-white shadow-md" : done ? "font-medium text-primary" : "text-muted")}>
-                  <span aria-hidden className={cn("nums flex size-7 items-center justify-center rounded-full text-xs font-bold", active ? "bg-white text-[#4338ca]" : done ? "bg-primary-soft text-primary" : "border border-border bg-background")}>
-                    {done ? <Check className="size-4" /> : i + 1}
-                  </span>
-                  <span className={active ? "pr-2 sm:pr-0" : "sr-only sm:not-sr-only"}>{s.label}</span>
-                  <span className="sr-only">{done ? t("stepper.done") : active ? t("stepper.current") : t("stepper.upcoming")}</span>
-                </span>
-                {i < total - 1 && <span aria-hidden className={cn("h-0.5 min-w-2 flex-1 rounded-full", done ? "bg-primary" : "bg-border")} />}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-    );
   return (
     <nav aria-label={t("stepper.label")} className={className}>
       <div className="relative h-24 sm:h-32">

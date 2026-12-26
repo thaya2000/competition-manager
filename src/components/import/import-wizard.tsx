@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Columns3, FileText, ListChecks, ShieldCheck, UploadCloud } from "lucide-react";
 import {
   IMPORT_FIELDS,
   defaultDecision,
@@ -22,6 +23,7 @@ import { Stepper } from "@/components/stepper";
 
 const STEP_ORDER = ["upload", "map", "review", "confirm", "report"] as const;
 type StepKey = (typeof STEP_ORDER)[number];
+const ICONS = { upload: UploadCloud, map: Columns3, review: ListChecks, confirm: ShieldCheck, report: FileText };
 import { MapStep } from "./map-step";
 import { ReviewStep } from "./review-step";
 import type { ImportLookups, Mapping, ParsedUpload } from "./types";
@@ -44,7 +46,7 @@ export function ImportWizard({ lookups, history }: { lookups: ImportLookups; his
   const [report, setReport] = useState<ReportRow[]>([]);
   const [previouslyDone, setPreviouslyDone] = useState(false);
 
-  const steps = useMemo(() => STEP_ORDER.map((k) => ({ key: k, label: t(`steps.${k}`) })), [t]);
+  const steps = useMemo(() => STEP_ORDER.map((k) => ({ key: k, label: t(`steps.${k}`), icon: ICONS[k] })), [t]);
   const lineOf = useCallback((index: number) => index, []);
   const summary = useMemo(() => summarizeImport(results, decisions), [results, decisions]);
 
@@ -143,7 +145,7 @@ export function ImportWizard({ lookups, history }: { lookups: ImportLookups; his
 
   return (
     <div>
-      <Stepper compact className="mb-4" steps={steps} current={STEP_ORDER.indexOf(step)} />
+      <Stepper className="mb-4" steps={steps} current={STEP_ORDER.indexOf(step)} />
       {step === "upload" && (
         <UploadStep
           aside={history}

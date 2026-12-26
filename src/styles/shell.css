@@ -83,10 +83,10 @@
 .mac-trail { fill: none; stroke: color-mix(in oklab, var(--primary) 20%, transparent); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .mac-trail[data-done="true"] { stroke: var(--primary); }
 /* Dotted journey: round dots, and the dots ahead of "you are here" walk towards the next stop. */
-.mac-dotted .mac-trail { stroke-width: 6; stroke-dasharray: 0.1 14; stroke: color-mix(in oklab, var(--primary) 38%, transparent); }
+.mac-dotted .mac-trail { stroke-width: 3; stroke-dasharray: 0.1 7; stroke: color-mix(in oklab, var(--primary) 55%, transparent); }
 .mac-dotted .mac-trail[data-done="true"] { stroke: var(--primary); }
-.mac-dotted .mac-trail[data-next="true"] { stroke: #e0a526; animation: mac-walk 1s linear infinite; }
-@keyframes mac-walk { to { stroke-dashoffset: -14.1; } }
+.mac-dotted .mac-trail[data-next="true"] { stroke: #e0a526; animation: mac-walk 0.6s linear infinite; }
+@keyframes mac-walk { to { stroke-dashoffset: -7.1; } }
 @media (prefers-reduced-motion: reduce) { .mac-dotted .mac-trail[data-next="true"] { animation: none; } }
 .mac-stop { display: flex; width: 3.25rem; height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 14%, transparent), 0 10px 20px -10px rgb(40 30 120 / 0.5); transition: scale 300ms var(--ease-out), background-color 200ms; }
 .mac-stop[data-state="done"] { color: var(--primary); background: color-mix(in oklab, var(--primary) 14%, var(--card)); }

@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** Stable, non-semantic hue per school; always paired with text so colour is never the only signal. */
-function hue(key: string) {
+export function hue(key: string) {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 360;
   return `hsl(${h} 55% 50%)`;
@@ -55,7 +55,6 @@ export function HeatColumn({
   advanceOverride,
   defaultAdvance,
   onAdvance,
-  single,
 }: {
   index: number;
   members: PlannerParticipant[];
@@ -64,25 +63,23 @@ export function HeatColumn({
   advanceOverride: number | null;
   defaultAdvance: number;
   onAdvance: (v: number | null) => void;
-  single: boolean;
 }) {
   const t = useTranslations("planning");
   const { setNodeRef, isOver } = useDroppable({ id: `heat-${index}`, disabled });
   const mix = schoolMix(members);
   const letter = heatLabel(index);
-  const title = single ? t("planner.allParticipants") : t("planner.heatName", { letter });
+  const title = t("planner.heatName", { letter });
   const inputId = `adv-${index}`;
   return (
     <section
       aria-label={title}
       className={cn(
         "flex w-[272px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-md)] sm:w-auto sm:min-w-[17rem] sm:flex-1 lg:min-h-0",
-        single && "w-full sm:w-full",
         isOver ? "border-primary ring-2 ring-primary/30" : "border-border",
       )}
     >
       <header className="flex min-h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-[#5d63ee] to-[#4338ca] px-3 py-1.5 text-white">
-        {!single && <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#4338ca]">{letter}</span>}
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white font-bold text-[#4338ca]">{letter}</span>
         <h3 className="shrink-0 whitespace-nowrap text-base font-semibold">{title}</h3>
         <span className="nums flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold">
           <Users className="size-3.5" aria-hidden />

@@ -87,7 +87,10 @@
     "less": "Less: {name}",
     "more": "More: {name}",
     "mixSchools": "Mix schools",
-    "top": "Top"
+    "top": "Top",
+    "find": "Find a name",
+    "allSchools": "All schools",
+    "noMatch": "No one matches."
   },
   "advancement": {
     "title": "Advancement",

@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { Check, Flag, Lock, Minus, Plus, Save, School, Shuffle, Split, Trash2, Users, Wand2 } from "lucide-react";
+import { Check, Flag, Lock, Minus, Plus, Save, School, Shuffle, Split, Trash2, TriangleAlert, Users, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
@@ -26,6 +26,7 @@ import type { Format, PlanLock } from "@/domain/planning";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 import { ChipView, HeatColumn } from "./heat-board";
+import { SingleRoundList } from "./single-round-list";
 
 type Order = "INDEX" | "SHUFFLE";
 type Mode = "count" | "size";
@@ -225,7 +226,6 @@ export function RoundPlanner(props: {
               <>
                 <label htmlFor="plan-scheme">{t("planner.scheme")}</label>
                 <InfoHint>{props.schemes.length === 0 ? `${t("planner.schemeHint")} ${t("planner.noSchemes")}` : t("planner.schemeHint")}</InfoHint>
-                {props.schemes.length === 0 && <Link href="/setup/schemes" className="ml-1 font-semibold text-primary underline">{t("planner.createScheme")}</Link>}
               </>,
               <Select id="plan-scheme" aria-required className="h-11 rounded-full" value={scheme} onChange={(e) => { setScheme(e.target.value); setDirty(true); }} aria-invalid={!scheme}>
                 <option value="" disabled>{t("planner.schemePick")}</option>
@@ -289,14 +289,20 @@ export function RoundPlanner(props: {
                 )}
               </>
             )}
+            {((!scheme && !readOnly) || unbalanced) && (
+              <div role="status" className="ml-auto flex min-h-11 flex-wrap items-center gap-2 rounded-full border border-warning/30 bg-warning-soft py-1 pl-3 pr-1.5 text-sm font-medium">
+                <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden />
+                <span className="pr-1.5">{[!scheme && !readOnly ? t("planner.needScheme") : null, unbalanced ? t("planner.unbalanced") : null].filter(Boolean).join(" · ")}</span>
+                {!scheme && props.schemes.length === 0 && (
+                  <Link href="/setup/schemes" className="press flex min-h-9 items-center rounded-full bg-card px-3 font-semibold text-primary shadow-sm pointer-coarse:min-h-11">{t("planner.createScheme")}</Link>
+                )}
+              </div>
+            )}
           </fieldset>
 
-          {(!scheme && !readOnly) || unbalanced ? (
-            <p role="status" className="-my-1 shrink-0 px-2 text-sm font-medium text-warning">
-              {[!scheme && !readOnly ? t("planner.needScheme") : null, unbalanced ? t("planner.unbalanced") : null].filter(Boolean).join(" · ")}
-            </p>
-          ) : null}
-
+          {!heatsMode ? (
+            <SingleRoundList members={participants} />
+          ) : (
           <DndContext
             sensors={sensors}
             onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
@@ -309,17 +315,17 @@ export function RoundPlanner(props: {
                   key={i}
                   index={i}
                   members={ids.map((id) => byId.get(id)).filter((p): p is PlannerParticipant => !!p)}
-                  disabled={locked || format === "SINGLE"}
+                  disabled={locked}
                   showAdvance={heatsMode}
                   advanceOverride={heatAdvance[i] ?? null}
                   defaultAdvance={advance}
                   onAdvance={(v) => { setHeatAdvance((prev) => { const c = heats.map((_, k) => prev[k] ?? null); c[i] = v; return c; }); setDirty(true); }}
-                  single={format === "SINGLE"}
                 />
               ))}
             </div>
             <DragOverlay>{activeId && byId.get(activeId) ? <ChipView p={byId.get(activeId)!} className="shadow-lg ring-2 ring-primary" /> : null}</DragOverlay>
           </DndContext>
+          )}
         </div>
         {props.children}
       </div>

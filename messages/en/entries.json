@@ -13,7 +13,14 @@
     "source": "Source",
     "all": "All",
     "clear": "Clear filters",
-    "title": "Filters"
+    "title": "Filters",
+    "anyCategory": "All categories",
+    "anyEvent": "All events",
+    "anySchool": "All schools",
+    "anyStatus": "Any status",
+    "anySource": "Any source",
+    "schoolSearch": "Search school",
+    "searchShort": "Search name"
   },
   "source": {
     "MANUAL": "Manual",

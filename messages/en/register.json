@@ -49,7 +49,10 @@
     "schoolSearch": "Search or type a new school",
     "addSchool": "Add “{name}”",
     "gradePick": "Choose",
-    "email": "Email"
+    "email": "Email",
+    "newSchool": "Add new school",
+    "newSchoolName": "New school name",
+    "add": "Add"
   },
   "grade": {
     "lkg": "LKG",

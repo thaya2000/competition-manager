@@ -321,6 +321,7 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
           <Field label={t("fields.school")} htmlFor="f-school" required error={errors.school}>
             <Combobox id="f-school" value={form.school} onChange={(v) => set("school", v)} options={schools.map((x) => ({ value: x, label: x }))}
               placeholder={t("fields.schoolPick")} search={t("fields.schoolSearch")} addLabel={(name) => t("fields.addSchool", { name })}
+              adder={{ open: t("fields.newSchool"), name: t("fields.newSchoolName"), add: t("fields.add") }}
               aria-describedby="f-school-error" aria-invalid={!!errors.school} />
           </Field>
           </div>

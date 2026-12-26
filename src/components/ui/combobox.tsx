@@ -18,16 +18,20 @@ type Props = {
   /** Give both to let people search and add a value that is not listed. */
   search?: string;
   addLabel?: (typed: string) => string;
+  /** Shows an always-visible "add new" button that opens a name box. */
+  adder?: { open: string; name: string; add: string };
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
   "aria-required"?: boolean;
 };
 
 /** A dropdown that looks like the other fields, with optional search and "add new". */
-export function Combobox({ id, value, onChange, options, placeholder, columns = 1, search, addLabel, ...aria }: Props) {
+export function Combobox({ id, value, onChange, options, placeholder, columns = 1, search, addLabel, adder, ...aria }: Props) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [active, setActive] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
   const term = typed.trim().toLowerCase();
   const shown = options.filter((o) => o.label.toLowerCase().includes(term));
   const canAdd = !!addLabel && !!term && !options.some((o) => o.value.toLowerCase() === term);
@@ -40,7 +44,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
   }
 
   return (
-    <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setTyped(""); setActive(0); }}>
+    <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setTyped(""); setActive(0); setAdding(false); setName(""); }}>
       <Popover.Trigger asChild>
         <button id={id} type="button" {...aria}
           className="flex h-11 w-full items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-3 text-left text-base shadow-sm focus-visible:border-primary aria-[invalid=true]:border-danger data-[state=open]:border-primary">
@@ -89,6 +93,25 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
               <Plus className="size-4 shrink-0" aria-hidden />
               <span className="min-w-0 truncate">{addLabel(typed.trim())}</span>
             </button>
+          )}
+          {adder && !canAdd && (
+            <div className="mt-1.5 border-t border-border pt-1.5">
+              {adding ? (
+                <div className="flex gap-1.5">
+                  <input autoFocus aria-label={adder.name} placeholder={adder.name} value={name} autoComplete="off" maxLength={200}
+                    className="h-11 min-w-0 flex-1 rounded-[8px] border border-border bg-card px-3 text-base focus-visible:border-primary"
+                    onChange={(e) => setName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (name.trim()) pick(name.trim()); } }} />
+                  <button type="button" disabled={!name.trim()} onClick={() => pick(name.trim())}
+                    className="press h-11 rounded-[8px] bg-primary px-4 text-sm font-semibold text-primary-fg disabled:opacity-50">{adder.add}</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setAdding(true)}
+                  className="press flex min-h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-primary-soft text-sm font-semibold text-primary">
+                  <Plus className="size-4" aria-hidden /> {adder.open}
+                </button>
+              )}
+            </div>
           )}
         </Popover.Content>
       </Popover.Portal>

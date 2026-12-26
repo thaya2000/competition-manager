@@ -78,7 +78,7 @@ function Section({ icon: Icon, done, title, hint, note, className, children }: {
 const REQUIRED = 7;
 const PERSON_KEYS = ["firstName", "lastName", "dateOfBirth"];
 
-export function RegisterForm({ categories, initialPerson }: { categories: CategoryOption[]; initialPerson: PersonMatch | null }) {
+export function RegisterForm({ header, categories, initialPerson }: { header?: React.ReactNode; categories: CategoryOption[]; initialPerson: PersonMatch | null }) {
   const t = useTranslations("register");
   const locale = useLocale();
   const router = useRouter();
@@ -266,6 +266,7 @@ export function RegisterForm({ categories, initialPerson }: { categories: Catego
       className="flex min-h-0 flex-1 flex-col gap-2"
     >
       <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+      {header}
       <div className="grid gap-2 xl:grid-cols-2">
       <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")}>
         <PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />

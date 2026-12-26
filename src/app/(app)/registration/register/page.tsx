@@ -14,7 +14,7 @@ import { localized } from "@/lib/i18n/localized";
 import type { EditionRow } from "@/lib/api/setup-types";
 import type { FilterOptions, PersonMatch } from "@/lib/api/registration-types";
 
-function Form({ edition }: { edition: EditionRow }) {
+function Form({ edition, header }: { edition: EditionRow; header: React.ReactNode }) {
   const t = useTranslations("register");
   const wanted = useSearchParams().get("person");
   // Fixed on arrival: a refetch after saving must not reset the form.
@@ -30,6 +30,7 @@ function Form({ edition }: { edition: EditionRow }) {
         ) : (
           <RegisterForm
             key={initialPerson?.id ?? "new"}
+            header={header}
             initialPerson={initialPerson}
             categories={o.categories.map((c) => ({ ...c, competitions: c.competitions.map((p) => ({ ...p, code: p.code ?? "" })) }))}
           />
@@ -45,18 +46,22 @@ export default function RegisterPage() {
   const locale = useLocale();
   return (
     <StaffPage need="registration.write">
-      {({ edition }) => (
+      {({ edition }) => {
+        // the form takes the title with it, so it scrolls away and only the action bar stays
+        const header = <PageHeader title={t("title")} description={edition ? t("description", { edition: localized(locale, edition.name, edition.nameTa) }) : undefined} />;
+        return (
         <>
-          <PageHeader title={t("title")} description={edition ? t("description", { edition: localized(locale, edition.name, edition.nameTa) }) : undefined} />
+          {(!edition || edition.status === "ARCHIVED") && header}
           {!edition ? (
             <EmptyState icon={<Layers />} title={t("noEdition.title")} description={t("noEdition.body")} actions={<Button asChild><Link href="/setup/edition">{t("noEdition.action")}</Link></Button>} />
           ) : edition.status === "ARCHIVED" ? (
             <EmptyState icon={<Layers />} title={t("archived.title")} description={t("archived.body")} />
           ) : (
-            <Suspense><Form edition={edition} /></Suspense>
+            <Suspense><Form edition={edition} header={header} /></Suspense>
           )}
         </>
-      )}
+        );
+      }}
     </StaffPage>
   );
 }

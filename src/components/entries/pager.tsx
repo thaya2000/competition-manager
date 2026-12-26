@@ -18,19 +18,21 @@ export function Pager({ page, pageCount, params, base, className }: { page: numb
   };
   const cls = "press nums inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] border text-sm font-semibold transition-colors";
   const idle = "border-border bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft";
+  // numbers are plain; only the arrows and the current page are boxed
+  const plain = "border-transparent [@media(hover:hover)]:hover:bg-primary-soft";
   const arrow = (to: number, on: boolean, label: string, icon: React.ReactNode) =>
     on
       ? <Link href={href(to)} className={cn(cls, idle)} aria-label={label} title={label}>{icon}</Link>
       : <span className={cn(cls, "border-border bg-card opacity-40")} aria-label={label} aria-disabled>{icon}</span>;
   return (
-    <nav aria-label={t("pagination")} className={cn("mt-4 flex items-center gap-1.5", className)}>
+    <nav aria-label={t("pagination")} className={cn("mt-4 flex items-center gap-1", className)}>
       {arrow(page - 1, page > 1, t("prev"), <ChevronLeft className="size-4" aria-hidden />)}
       {pageNumbers(page, pageCount).map((n, i) =>
         n === null ? (
           <span key={`gap${i}`} className="hidden w-6 text-center text-muted sm:block" aria-hidden>…</span>
         ) : (
           <Link key={n} href={href(n)} aria-label={t("page", { page: n, pages: pageCount })} aria-current={n === page ? "page" : undefined}
-            className={cn(cls, "hidden sm:inline-flex", n === page ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : idle)}>
+            className={cn(cls, "hidden sm:inline-flex", n === page ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : plain)}>
             {n}
           </Link>
         ),

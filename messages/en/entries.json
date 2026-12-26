@@ -232,7 +232,7 @@
     "next": "Next: review the entries on the kept profile."
   },
   "export_hint": "Date of birth is not included in exports.",
-  "showing": "Showing {from} to {to} of {total}",
-  "perPage": "Rows",
+  "showing": "<b>{from}–{to}</b> of <b>{total}</b> entries",
+  "perPage": "Rows per page",
   "pagination": "Pages"
 }

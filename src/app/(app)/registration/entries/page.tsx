@@ -9,13 +9,13 @@ import { PageHeader } from "@/components/page-header";
 import { InfoHint } from "@/components/ui/info-hint";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 import { EntriesFilters } from "@/components/entries/entries-filters";
 import { EntriesTable, type EntryListRow } from "@/components/entries/entries-table";
 import { Pager } from "@/components/entries/pager";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { can, type Role } from "@/lib/auth/permissions";
 import { localized } from "@/lib/i18n/localized";
-import { cn } from "@/lib/utils";
 import type { EditionRow } from "@/lib/api/setup-types";
 import type { EntryItem, FilterOptions } from "@/lib/api/registration-types";
 
@@ -98,23 +98,20 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
             )}
             </div>
             {rows.length > 0 && (
-              <div className="mb-1 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[20px] border border-border bg-card p-2 pl-4 shadow-[var(--shadow-lg)]">
-                <div role="group" aria-label={t("perPage")} className="flex items-center gap-2">
-                  <span className="text-sm text-muted">{t("perPage")}</span>
-                  <div className="flex gap-0.5 rounded-[14px] border border-border bg-background p-0.5">
-                    {PAGE_SIZES.map((n) => (
-                      <button key={n} type="button" aria-pressed={n === size} onClick={() => resize(n)}
-                        className={cn("press nums min-h-11 min-w-11 rounded-[12px] px-2 text-sm font-semibold transition-colors", n === size ? "bg-card text-primary shadow-[var(--shadow-md)]" : "text-muted [@media(hover:hover)]:hover:text-foreground")}>
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="mb-1 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[18px] border border-border bg-card p-2 pl-4 shadow-[var(--shadow-lg)]">
                 <p className="flex items-center gap-2 text-sm text-muted">
-                  <span className="nums font-medium text-foreground">{t("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total })}</span>
+                  <span className="nums">{t.rich("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total, b: (c) => <b className="font-semibold text-foreground">{c}</b> })}</span>
                   <InfoHint>{t("export_hint")}</InfoHint>
                 </p>
-                <Pager page={page} pageCount={pages} params={pagerParams} base="/registration/entries" className="mt-0" />
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <label className="flex items-center gap-2 text-sm text-muted">
+                    {t("perPage")}
+                    <Select className="nums h-11 w-20 rounded-[12px] text-sm text-foreground" value={size} onChange={(e) => resize(Number(e.target.value))}>
+                      {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+                    </Select>
+                  </label>
+                  <Pager page={page} pageCount={pages} params={pagerParams} base="/registration/entries" className="mt-0" />
+                </div>
               </div>
             )}
           </div>

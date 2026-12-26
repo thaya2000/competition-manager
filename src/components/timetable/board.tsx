@@ -405,6 +405,11 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
             </button>
           ))}
         </div>
+        {data.unplanned > 0 && (
+          <Link href="/competition/planning" className="press mr-auto flex min-h-11 items-center gap-2 rounded-full border border-warning/50 bg-warning-soft px-4 text-sm font-bold">
+            <AlertTriangle className="size-4 text-warning" aria-hidden />{t("unplanned", { count: data.unplanned })}<ChevronRight className="size-4" aria-hidden />
+          </Link>
+        )}
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-muted">
           {groups.map((g) => (
             <li key={g} className="flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full" style={{ background: categoryColour(groups, g) }} />{g}</li>

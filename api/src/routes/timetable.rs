@@ -80,6 +80,8 @@ struct Loaded {
     rounds: Vec<RoundMeta>,
     /// current (room index, start)
     current: Schedule,
+    /// events with children but no rounds yet, so nothing to place
+    unplanned: usize,
     rooms: Vec<Value>,
     room_ids: Vec<String>,
     /// age category per child
@@ -238,9 +240,11 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
             estimated,
         });
     }
+    let planned: HashSet<String> = rows.iter().map(|r| r.get("competition_id")).collect();
+    let unplanned = in_competition.keys().filter(|k| !planned.contains(**k)).count();
     let weights = vec![1.0; child_category.len()];
     let problem = Problem { rooms: domain_rooms, items, weights, days: vec![], gap: 0 };
-    Ok(Loaded { problem, rounds, current, rooms, room_ids, child_category, categories })
+    Ok(Loaded { problem, rounds, current, unplanned, rooms, room_ids, child_category, categories })
 }
 
 fn warning_json(w: &Warning, rounds: &[RoundMeta]) -> Value {
@@ -284,6 +288,7 @@ fn view(l: &Loaded, schedule: &Schedule) -> Value {
     json!({
         "rooms": l.rooms,
         "rounds": rounds,
+        "unplanned": l.unplanned,
         "warnings": check(&l.problem, schedule).iter().map(|x| warning_json(x, &l.rounds)).collect::<Vec<_>>(),
         "waiting": { "totalMinutes": w.per_child.iter().sum::<i64>(), "childrenWaiting": w.per_child.iter().filter(|m| **m > 0).count(), "byCategory": by_category },
     })

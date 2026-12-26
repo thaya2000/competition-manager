@@ -30,6 +30,7 @@ export type Timetable = {
   rooms: TimetableRoom[];
   rounds: TimetableRound[];
   warnings: TimetableWarning[];
+  unplanned: number;
   waiting: {
     totalMinutes: number;
     childrenWaiting: number;

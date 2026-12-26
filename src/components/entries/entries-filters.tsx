@@ -71,7 +71,7 @@ export function EntriesFilters({ options }: { options: FilterOptions }) {
         <Combobox id="filter-event" icon={<Trophy />} active={!!sp.get("competition")} aria-label={t("filters.competition")} placeholder={t("filters.anyEvent")} value={sp.get("competition") ?? ""}
           onChange={(v) => push({ competition: v })}
           options={[{ value: "", label: t("filters.anyEvent") }, ...comps.map((c) => ({ value: c.id, label: localized(locale, c.name, c.nameTa) }))]} />
-        <Combobox id="filter-school" icon={<School />} active={!!sp.get("school")} aria-label={t("filters.school")} placeholder={t("filters.anySchool")} search={t("filters.schoolSearch")} value={sp.get("school") ?? ""}
+        <Combobox id="filter-school" slide icon={<School />} active={!!sp.get("school")} aria-label={t("filters.school")} placeholder={t("filters.anySchool")} search={t("filters.schoolSearch")} value={sp.get("school") ?? ""}
           onChange={(v) => push({ school: v })}
           options={[{ value: "", label: t("filters.anySchool") }, ...options.schools.map((x) => ({ value: x, label: x }))]} />
         <Combobox id="filter-status" icon={<CircleCheck />} active={!!sp.get("status")} aria-label={t("filters.status")} placeholder={t("filters.anyStatus")} value={sp.get("status") ?? ""}

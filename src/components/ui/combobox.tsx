@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 
 export type ComboOption = { value: string; label: string; detail?: string };
 
+const BADGES = ["from-[#6d75f6] to-[#4338ca]", "from-[#38bdf8] to-[#0369a1]", "from-[#34d399] to-[#047857]", "from-[#fbbf24] to-[#b45309]", "from-[#f472b6] to-[#be185d]"];
+const badge = (label: string) => BADGES[[...label].reduce((n, c) => n + c.codePointAt(0)!, 0) % BADGES.length];
+
 type Props = {
   id: string;
   value: string;
@@ -18,6 +21,8 @@ type Props = {
   /** Small picture in front of the value, and a tint while a filter is applied. */
   icon?: React.ReactNode;
   active?: boolean;
+  /** Long names stay on one line and slide along under the pointer, instead of wrapping. */
+  slide?: boolean;
   "aria-label"?: string;
   /** Give both to let people search and add a value that is not listed. */
   search?: string;
@@ -49,7 +54,7 @@ function RunName({ text, className }: { text: string; className?: string }) {
 }
 
 /** A dropdown that looks like the other fields, with optional search and "add new". */
-export function Combobox({ id, value, onChange, options, placeholder, columns = 1, icon, active: tinted, search, addLabel, adder, ...aria }: Props) {
+export function Combobox({ id, value, onChange, options, placeholder, columns = 1, icon, active: tinted, slide, search, addLabel, adder, ...aria }: Props) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [active, setActive] = useState(0);
@@ -69,10 +74,11 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
   return (
     <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); setTyped(""); setActive(0); setAdding(false); setName(""); }}>
       <Popover.Trigger asChild>
-        <button id={id} type="button" {...aria} title={chosen || undefined}
+        <button id={id} type="button" {...aria}
           className={cn("flex h-11 w-full items-center justify-between gap-2 group rounded-[10px] border border-border bg-card px-3 text-left text-base shadow-sm transition-[border-color,box-shadow] focus-visible:border-primary aria-[invalid=true]:border-danger data-[state=open]:border-primary data-[state=open]:shadow-[0_0_0_3px_var(--color-primary-soft)] [@media(hover:hover)]:hover:border-primary/50", !!icon && "gap-1.5 px-2.5 text-sm", tinted && "border-primary/50 bg-primary-soft font-semibold text-primary")}>
           {icon && <span aria-hidden className={cn("shrink-0 [&>svg]:size-4", tinted ? "text-primary" : "text-muted")}>{icon}</span>}
-          <RunName text={chosen || placeholder} className={cn(!chosen && "text-muted/70")} />
+          {slide ? <RunName text={chosen || placeholder} className={cn(!chosen && "text-muted/70")} />
+            : <span className={cn("min-w-0 truncate flex-1", !chosen && "text-muted/70")}>{chosen || placeholder}</span>}
           <ChevronDown className="size-4 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]:rotate-180 group-data-[state=open]:text-primary" aria-hidden />
         </button>
       </Popover.Trigger>
@@ -98,7 +104,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                 }} />
             </div>
           )}
-          <div className={cn("max-h-52 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-1.5 p-0.5 pr-1")}>
+          <div className={cn("max-h-52 overflow-y-auto overscroll-contain [scrollbar-color:color-mix(in_oklab,var(--muted-foreground)_35%,transparent)_transparent] [scrollbar-width:thin]", columns === 3 ? "grid grid-cols-3 gap-1.5 p-0.5" : "space-y-0.5 pr-0.5")}>
             {shown.map((o, i) => {
               const on = o.value === value;
               return (
@@ -107,11 +113,16 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                     "press flex min-h-11 w-full items-center gap-2 rounded-[10px] text-sm transition-colors",
                     columns === 3
                       ? cn("min-h-12 flex-col justify-center gap-0 border px-1 font-semibold leading-tight", on ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-md" : "border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft")
-                      : cn("border px-3 text-left font-medium", on ? "border-transparent bg-gradient-to-br from-[#6d75f6] to-[#4338ca] font-semibold text-white shadow-md" : cn("border-border/70 bg-card shadow-sm [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-primary-soft", search && typed && i === active && "border-primary/60 bg-primary-soft")),
+                      : cn("px-1.5 text-left font-medium [@media(hover:hover)]:hover:bg-primary-soft", on ? "bg-primary-soft font-semibold text-primary" : search && i === active && "bg-primary-soft/60"),
                   )}>
-                  {columns === 1 ? <RunName text={o.label} className="py-1.5 leading-snug" /> : <span className="max-w-full truncate">{o.label}</span>}
+                  {columns === 1 && (
+                    <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br text-xs font-bold uppercase text-white shadow-sm", badge(o.label))}>
+                      {Array.from(o.label.trim())[0]}
+                    </span>
+                  )}
+                  {slide && columns === 1 ? <RunName text={o.label} className="py-1.5" /> : <span className={cn("max-w-full truncate", columns === 1 && "flex-1")}>{o.label}</span>}
                   {o.detail && <span className={cn("text-[10px] font-medium", on && columns === 3 ? "opacity-85" : "text-muted")}>{o.detail}</span>}
-                  {columns === 1 && on && <Check className="size-4 shrink-0" aria-hidden />}
+                  {columns === 1 && on && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg"><Check className="size-3" aria-hidden /></span>}
                 </button>
               );
             })}
@@ -126,23 +137,23 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
           {adder && !canAdd && (
             <div className="mt-2 border-t border-border/70 pt-2">
               {adding ? (
-                <div className="p-1">
-                  <p className="mb-1.5 text-xs font-medium text-muted">{adder.open}</p>
+                <div className="animate-in rounded-[12px] border border-primary/30 bg-primary-soft p-2">
+                  <p className="mb-1.5 flex items-center gap-1.5 px-0.5 text-xs font-semibold text-primary"><Plus className="size-3.5" aria-hidden /> {adder.open}</p>
                   <div className="flex gap-1.5">
                     <input autoFocus aria-label={adder.name} placeholder={adder.name} value={name} autoComplete="off" maxLength={200}
                       className="h-11 min-w-0 flex-1 rounded-[10px] border border-border bg-card px-3 text-base shadow-sm focus-visible:border-primary"
                       onChange={(e) => setName(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (name.trim()) pick(name.trim()); } }} />
                     <button type="button" disabled={!name.trim()} onClick={() => pick(name.trim())}
-                      className="press h-11 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-fg disabled:opacity-50">
-                      {adder.add}
+                      className="press flex h-11 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#6d75f6] to-[#4338ca] px-4 text-sm font-semibold text-white shadow-md disabled:opacity-50">
+                      <Check className="size-4" aria-hidden /> {adder.add}
                     </button>
                   </div>
                 </div>
               ) : (
                 <button type="button" onClick={() => setAdding(true)}
-                  className="press flex min-h-11 w-full items-center gap-2 rounded-[10px] px-3 text-left text-sm font-semibold text-primary [@media(hover:hover)]:hover:bg-primary-soft">
-                  <Plus className="size-4 shrink-0" aria-hidden />
+                  className="press flex min-h-11 w-full items-center gap-2 rounded-[12px] border border-dashed border-primary/40 px-1.5 text-left text-sm font-semibold text-primary transition-colors [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:bg-primary-soft">
+                  <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-gradient-to-br from-[#6d75f6] to-[#4338ca] text-white shadow-sm"><Plus className="size-4" /></span>
                   {adder.open}
                 </button>
               )}

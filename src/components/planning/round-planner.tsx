@@ -12,7 +12,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { Check, Flag, Lock, Minus, Plus, Save, School, Shuffle, Split, Trash2, TriangleAlert, Users, Wand2 } from "lucide-react";
+import { Check, Flag, Lock, Save, School, Shuffle, Split, Trash2, TriangleAlert, Users, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
@@ -26,6 +26,7 @@ import type { Format, PlanLock } from "@/domain/planning";
 import type { PlannerParticipant } from "@/lib/api/planning-types";
 import { cn } from "@/lib/utils";
 import { ChipView, HeatColumn } from "./heat-board";
+import { NumberStepper } from "./number-stepper";
 import { SingleRoundList } from "./single-round-list";
 
 type Order = "INDEX" | "SHUFFLE";
@@ -166,16 +167,7 @@ export function RoundPlanner(props: {
     </div>
   );
   const stepper = (id: string, name: string, value: number, min: number, onChange: (v: number) => void) => (
-    <div className="flex h-11 items-center rounded-full border border-border bg-card shadow-sm">
-      <button type="button" aria-label={t("planner.less", { name })} disabled={value <= min} onClick={() => onChange(value - 1)} className="press flex size-11 items-center justify-center rounded-full text-primary disabled:opacity-30">
-        <Minus className="size-4" aria-hidden />
-      </button>
-      <input id={id} aria-label={name} type="number" inputMode="numeric" min={min} value={value} onChange={(e) => onChange(Number(e.target.value))}
-        className="nums w-10 bg-transparent text-center text-lg font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
-      <button type="button" aria-label={t("planner.more", { name })} onClick={() => onChange(value + 1)} className="press flex size-11 items-center justify-center rounded-full text-primary">
-        <Plus className="size-4" aria-hidden />
-      </button>
-    </div>
+    <NumberStepper key={`${id}-${mode}`} id={id} name={name} value={value} min={min} onChange={onChange} less={t("planner.less", { name })} more={t("planner.more", { name })} />
   );
   const round = "press flex size-11 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm";
 

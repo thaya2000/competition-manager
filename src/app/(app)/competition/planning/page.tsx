@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, Download, Layers, Users } from "lucide-react";
+import { ArrowRight, CircleAlert, Download, Layers, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CountsMatrixView, FormatTag } from "@/components/planning/counts-matrix";
+import { CountsMatrixView, FormatTag, NotPlannedTag } from "@/components/planning/counts-matrix";
 import { PageHeader } from "@/components/page-header";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { EmptyState } from "@/components/states";
@@ -19,6 +19,7 @@ function Counts({ m }: { m: CountsMatrix }) {
       <span className="text-sm text-muted">{label}</span>
     </span>
   );
+  const unplanned = m.rows.reduce((n, r) => n + Object.values(r.cells).filter((c) => c && c.count > 0 && !c.format).length, 0);
   return (
     <div data-fill className="flex min-h-0 flex-1 flex-col [&>header]:mb-3 [&>header]:shrink-0">
       <PageHeader
@@ -27,6 +28,11 @@ function Counts({ m }: { m: CountsMatrix }) {
         actions={
           m.rows.length > 0 && (
             <>
+              {unplanned > 0 && (
+                <span className="flex min-h-11 items-center gap-2 rounded-full border border-warning/50 bg-warning-soft px-4 text-sm font-bold">
+                  <CircleAlert className="size-4 text-warning" aria-hidden />{t("counts.unplanned", { count: unplanned })}
+                </span>
+              )}
               {chip(<Users />, m.grandTotal, t("counts.participations"))}
               {chip(<Layers />, m.columns.length, t("counts.competitions"))}
               {m.grandTotal > 0 && (
@@ -53,8 +59,8 @@ function Counts({ m }: { m: CountsMatrix }) {
           <CountsMatrixView m={m} />
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 pb-2">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-              <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL" chosen={false}>{t("counts.keySuggested")}</FormatTag></span>
-              <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL" chosen>{t("counts.keyChosen")}</FormatTag></span>
+              <span className="flex items-center gap-1.5"><NotPlannedTag>{t("counts.notPlanned")}</NotPlannedTag></span>
+              <span className="flex items-center gap-1.5"><FormatTag format="HEATS_FINAL">{t("counts.keyChosen")}</FormatTag></span>
               <span className="flex items-center gap-1.5"><span aria-hidden className="h-3 w-10 rounded-full bg-gradient-to-r from-primary-soft to-primary/50" />{t("counts.keyDarker")}</span>
             </div>
             <Button asChild className="min-h-11 rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] px-5 text-white shadow-[0_10px_22px_-8px_rgb(180_71_15/0.7)]">

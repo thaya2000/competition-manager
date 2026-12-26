@@ -38,9 +38,10 @@
     "emptyDesc": "Add age categories and events before planning rounds.",
     "emptyAction": "Set up categories",
     "next": "Review all rounds",
-    "keySuggested": "Suggested",
-    "keyChosen": "Your choice",
-    "keyDarker": "Darker means more people"
+    "keyChosen": "Planned",
+    "keyDarker": "Darker means more people",
+    "notPlanned": "Not planned",
+    "unplanned": "{count, plural, one {# event} other {# events}} not planned"
   },
   "planner": {
     "emptyTitle": "No participants to plan",
@@ -145,6 +146,18 @@
     "single": "Single round",
     "final": "Final",
     "needsReview": "Needs review",
-    "next": "Seat the rounds"
+    "step": {
+      "notSeated": "Not seated",
+      "seated": "Seated",
+      "marking": "Marking",
+      "done": "Done"
+    },
+    "all": "All",
+    "allGroups": "All age groups",
+    "byStatus": "By progress",
+    "byGroup": "By age group",
+    "noTime": "No time yet",
+    "finalLater": "Final, after the heats",
+    "nothing": "No rounds match."
   }
 }

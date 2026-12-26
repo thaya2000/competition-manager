@@ -30,6 +30,15 @@ function Avatar({ name }: { name: string }) {
   );
 }
 
+/** Once the header sticks, cut the table off at it, so nothing shows behind its rounded corners. */
+function trimAtHeader(scroller: HTMLElement) {
+  const card = scroller.querySelector<HTMLElement>("[data-table]");
+  const th = card?.querySelector("th");
+  if (!card || !th) return;
+  const cut = th.getBoundingClientRect().top - card.getBoundingClientRect().top;
+  card.style.clipPath = cut > 1 ? `inset(${cut}px 0 0 0 round 20px 20px 0 0)` : "";
+}
+
 const Years = ({ years }: { years: number[] }) =>
   years.length ? (
     <span className="flex flex-wrap gap-1">{years.map((y) => <span key={y} className="nums rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{y}</span>)}</span>
@@ -84,7 +93,7 @@ function People() {
         return (
           // the list scrolls; the paging bar stays at the bottom
           <div data-fill className="flex min-h-0 flex-1 flex-col gap-2">
-            <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-3">
+            <div onScroll={(e) => trimAtHeader(e.currentTarget)} className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-3">
               <PageHeader title={t("title")} description={`${t("count", { count: data.total })}. ${t("description")}`} actions={register} />
 
               <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]">
@@ -119,7 +128,7 @@ function People() {
                 )
               ) : (
                 <>
-                  <div className="hidden overflow-x-auto rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] md:block xl:overflow-visible">
+                  <div data-table className="hidden overflow-x-auto rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] md:block xl:overflow-visible">
                     <table className="w-full text-left text-sm">
                       <thead className="text-[13px] text-white [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-gradient-to-b [&_th]:from-[#5d63ee] [&_th]:to-[#4338ca] [&_th]:shadow-[0_8px_16px_-10px_rgb(67_56_202/0.8)] [&_th:first-child]:rounded-tl-[20px] [&_th:last-child]:rounded-tr-[20px]">
                         <tr>

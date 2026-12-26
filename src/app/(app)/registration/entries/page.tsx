@@ -6,21 +6,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ClipboardList, Download, FileUp, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { InfoHint } from "@/components/ui/info-hint";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
 import { EntriesFilters } from "@/components/entries/entries-filters";
 import { EntriesTable, type EntryListRow } from "@/components/entries/entries-table";
-import { Pager } from "@/components/entries/pager";
+import { DEFAULT_SIZE, PagingBar, readSize } from "@/components/entries/paging-bar";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { can, type Role } from "@/lib/auth/permissions";
 import { localized } from "@/lib/i18n/localized";
 import type { EditionRow } from "@/lib/api/setup-types";
 import type { EntryItem, FilterOptions } from "@/lib/api/registration-types";
 
-const PAGE_SIZES = [10, 25, 50, 100];
-const DEFAULT_SIZE = 25;
 const FILTERS = ["q", "category", "competition", "school", "status", "source"];
 
 function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
@@ -28,8 +24,7 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
   const locale = useLocale();
   const sp = useSearchParams();
   const page = Math.max(1, parseInt(sp.get("page") ?? "1", 10) || 1);
-  const asked = Number(sp.get("size"));
-  const size = PAGE_SIZES.includes(asked) ? asked : DEFAULT_SIZE;
+  const size = readSize(sp.get("size"));
   const router = useRouter();
   const params = Object.fromEntries(FILTERS.map((k) => [k, sp.get(k) ?? ""]));
   const exportQs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
@@ -98,21 +93,8 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
             )}
             </div>
             {rows.length > 0 && (
-              <div className="mb-1 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[18px] border border-border bg-card p-2 pl-4 shadow-[var(--shadow-lg)]">
-                <p className="flex items-center gap-2 text-sm text-muted">
-                  <span className="nums">{t.rich("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total, b: (c) => <b className="font-semibold text-foreground">{c}</b> })}</span>
-                  <InfoHint>{t("export_hint")}</InfoHint>
-                </p>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                  <label className="flex items-center gap-2 text-sm text-muted">
-                    {t("perPage")}
-                    <Select className="nums h-11 w-20 rounded-[12px] text-sm text-foreground" value={size} onChange={(e) => resize(Number(e.target.value))}>
-                      {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
-                    </Select>
-                  </label>
-                  <Pager page={page} pageCount={pages} params={pagerParams} base="/registration/entries" className="mt-0" />
-                </div>
-              </div>
+              <PagingBar size={size} onSize={resize} hint={t("export_hint")} page={page} pageCount={pages} params={pagerParams} base="/registration/entries"
+                summary={t.rich("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total, b: (c) => <b className="font-semibold text-foreground">{c}</b> })} />
             )}
           </div>
         );

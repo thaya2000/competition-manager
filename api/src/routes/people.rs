@@ -20,6 +20,7 @@ use crate::{
     domain::{
         duplicates::normalize_name,
         entry_rules::{MergeEntryLike, fill_blanks, merge_conflicts},
+        people_order::{LAST_SCHOOL, order_by},
         people_rank::{RankablePerson, parse_query, score_person},
         round_label::{RoundLabelParts, round_label_parts},
     },
@@ -287,15 +288,25 @@ async fn list_people(State(st): State<AppState>, user: AuthUser, Query(q): Q) ->
     let page = int_param(&q, "page", 1, 1, 1_000_000)?;
     let size = int_param(&q, "pageSize", PAGE_FALLBACK, 1, 200)?;
     let f = person_filter(q.get("q").map(String::as_str).unwrap_or(""));
-    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(r#"SELECT count(*) FROM "Person" p WHERE {PERSON_WHERE}"#)))
-        .bind(f.on).bind(&f.pat).bind(&f.phone).bind(&f.words).bind(f.dob)
+    let school = q.get("school").map(|s| s.trim()).filter(|s| !s.is_empty());
+    let year = q.get("year").and_then(|s| s.parse::<i32>().ok());
+    let order = order_by(q.get("sort").map(String::as_str).unwrap_or(""), q.get("dir").is_some_and(|d| d == "desc"));
+    // $6 last school, $7 year taken part; both off when null.
+    let wanted = format!(
+        r#"{PERSON_WHERE} AND ($6::text IS NULL OR {LAST_SCHOOL} = $6)
+           AND ($7::int IS NULL OR EXISTS (SELECT 1 FROM "Entry" e JOIN "Edition" ed ON ed.id = e."editionId"
+                WHERE e."personId" = p.id AND e.status::text = 'REGISTERED' AND ed.year = $7))"#
+    );
+    let total: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(r#"SELECT count(*) FROM "Person" p WHERE {wanted}"#)))
+        .bind(f.on).bind(&f.pat).bind(&f.phone).bind(&f.words).bind(f.dob).bind(school).bind(year)
         .fetch_one(&st.db).await?;
     let sql = format!(
         r#"SELECT p.id, p."personCode", p."firstName", p."lastName", p."firstNameTa", p."lastNameTa", p."dateOfBirth"::text AS dob, p.phone
-           FROM "Person" p WHERE {PERSON_WHERE}
-           ORDER BY p."lastNameNorm" ASC, p."firstNameNorm" ASC, p.id ASC LIMIT $6 OFFSET $7"#
+           FROM "Person" p WHERE {wanted} ORDER BY {order} LIMIT $8 OFFSET $9"#
     );
-    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(f.on).bind(&f.pat).bind(&f.phone).bind(&f.words).bind(f.dob).bind(size).bind((page - 1) * size).fetch_all(&st.db).await?;
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(f.on).bind(&f.pat).bind(&f.phone).bind(&f.words).bind(f.dob).bind(school).bind(year).bind(size).bind((page - 1) * size).fetch_all(&st.db).await?;
+    let schools: Vec<String> = sqlx::query_scalar(r#"SELECT DISTINCT school FROM "Entry" ORDER BY school"#).fetch_all(&st.db).await?;
+    let all_years: Vec<i32> = sqlx::query_scalar(r#"SELECT DISTINCT ed.year FROM "Entry" e JOIN "Edition" ed ON ed.id = e."editionId" ORDER BY ed.year DESC"#).fetch_all(&st.db).await?;
     let ids: Vec<String> = rows.iter().map(|r| r.get("id")).collect();
     let ents = sqlx::query(
         r#"SELECT e."personId", e.school, e.status::text AS status, ed.year FROM "Entry" e JOIN "Edition" ed ON ed.id = e."editionId"
@@ -323,7 +334,7 @@ async fn list_people(State(st): State<AppState>, user: AuthUser, Query(q): Q) ->
             })
         })
         .collect();
-    Ok(Json(json!({ "items": items, "total": total, "pageCount": ((total + size - 1) / size).max(1) })))
+    Ok(Json(json!({ "items": items, "total": total, "pageCount": ((total + size - 1) / size).max(1), "options": { "schools": schools, "years": all_years } })))
 }
 
 async fn person_brief(State(st): State<AppState>, user: AuthUser, Query(q): Q) -> Result<Json<Value>, ApiError> {

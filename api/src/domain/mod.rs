@@ -15,6 +15,7 @@ pub mod heats;
 pub mod import;
 pub mod index_number;
 pub mod mark_cells;
+pub mod people_order;
 pub mod people_rank;
 pub mod ranking;
 pub mod round_label;

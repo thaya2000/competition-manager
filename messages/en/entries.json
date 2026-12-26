@@ -153,7 +153,11 @@
       "title": "Could not load people",
       "desc": "Please try again."
     },
-    "private": "Date of birth and phone are visible to staff only."
+    "private": "Date of birth and phone are visible to staff only.",
+    "searchShort": "Search name, code or phone",
+    "anyYear": "All years",
+    "sortBy": "Sort by",
+    "showing": "<b>{from}–{to}</b> of <b>{total}</b> people"
   },
   "profile": {
     "back": "People",

@@ -69,22 +69,27 @@
     "title": "Warnings",
     "none": "No clashes.",
     "count": "{count, plural, one {# warning} other {# warnings}}",
-    "capacity": "{name}: more children than the room holds.",
-    "blocked": "{name}: in a blocked time.",
-    "outsideHours": "{name}: outside opening hours.",
-    "roomClash": "{name} and {other}: same room at the same time.",
-    "childClash": "{name} and {other}: {count, plural, one {# child is} other {# children are}} in both at once.",
-    "judgeClash": "{name} and {other}: a judge is in both at once.",
-    "beforeHeats": "{name} starts before {other} ends.",
     "kind": {
-      "capacity": "Room too small",
-      "blocked": "In a blocked time",
+      "capacity": "Room is too small",
+      "blocked": "Room is blocked then",
       "outsideHours": "Outside opening hours",
-      "roomClash": "Room used twice",
-      "childClash": "Child in two places",
-      "judgeClash": "Judge in two places",
-      "beforeHeats": "Final before heats"
-    }
+      "roomClash": "Two rounds in one room",
+      "childClash": "A child is needed in two places",
+      "judgeClash": "A judge is needed in two places",
+      "beforeHeats": "Final is before its heats"
+    },
+    "fix": {
+      "capacity": "Pick a bigger room.",
+      "blocked": "Move it to another time or room.",
+      "outsideHours": "Move it inside opening hours.",
+      "roomClash": "Move one to another room or time.",
+      "childClash": "Move one to another time.",
+      "judgeClash": "Move one to another time, or change the judge.",
+      "beforeHeats": "Move the final later."
+    },
+    "with": "With {other}",
+    "pair": "{name} and {other}",
+    "children": "{count, plural, one {# child} other {# children}}"
   },
   "waiting": {
     "title": "Waiting between a child's events",

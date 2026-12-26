@@ -11,8 +11,9 @@ import { addRoomBlock, generateTimetable, type Timetable, type TimetableRoom, ty
 import { cn } from "@/lib/utils";
 
 /** Move a round without dragging (keyboard and phones). */
-export function PlaceDialog({ round, rooms, time, onClose, onSave }: {
+export function PlaceDialog({ round, rooms, time, problems, onClose, onSave }: {
   round: TimetableRound;
+  problems: React.ReactNode;
   rooms: TimetableRoom[];
   time: string;
   onClose: () => void;
@@ -40,6 +41,7 @@ export function PlaceDialog({ round, rooms, time, onClose, onSave }: {
         </>
       }
     >
+      <div className="mb-3 empty:hidden [&>ul:empty]:hidden">{problems}</div>
       <p className="mb-4 text-sm text-muted">{round.category}, {t("size", { count: round.participants, minutes: round.durationMinutes })}</p>
       {!round.movable && <p className="text-sm">{t("locked")}</p>}
       {round.movable && (

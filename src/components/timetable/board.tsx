@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import * as P from "@radix-ui/react-popover";
 import { useFormatter, useTimeZone, useTranslations } from "next-intl";
-import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, Hourglass, Lock, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, Hourglass, Lock, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/states";
@@ -28,6 +28,27 @@ const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${S
 const minutesOf = (local: string) => Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
 
 type Placed = { round: TimetableRound; start: number; end: number };
+
+/** One clash as it affects a round: what is wrong, with whom, and how to fix it. */
+export type Problem = { type: TimetableWarning["type"]; other: string; children: number };
+
+export function ProblemList({ problems }: { problems: Problem[] }) {
+  const t = useTranslations("timetable.warnings");
+  return (
+    <ul className="space-y-2">
+      {problems.map((x, i) => (
+        <li key={i} className="flex items-start gap-2 text-sm">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+          <span className="min-w-0 break-words">
+            <span className="block font-bold">{t(`kind.${x.type}`)}</span>
+            {x.other && <span className="block">{t("with", { other: x.other })}{x.type === "childClash" && x.children ? ` (${t("children", { count: x.children })})` : ""}</span>}
+            <span className="block text-muted">{t(`fix.${x.type}`)}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function CardFace({ round, time, warned, colour }: { round: TimetableRound; time?: string; warned: boolean; colour: string }) {
   const t = useTranslations("timetable");
@@ -55,39 +76,56 @@ const face = (colour: string, warned: boolean) => ({
   className: "relative flex min-h-11 touch-manipulation select-none flex-col justify-center overflow-hidden rounded-[12px] border pl-3.5 pr-2 py-1 text-left shadow-sm",
 });
 
-function RoundCard({ round, time, warned, focused, colour, onOpen, style }: {
+function RoundCard({ round, time, problems, focused, colour, onOpen, style }: {
   round: TimetableRound;
   time?: string;
-  warned: boolean;
+  problems: Problem[];
   focused: boolean;
   colour: string;
   onOpen: () => void;
   style?: React.CSSProperties;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: round.id, disabled: !round.movable });
+  const [hover, setHover] = useState(false);
+  const warned = problems.length > 0;
   const look = face(colour, warned);
   return (
-    <button
-      ref={setNodeRef}
-      type="button"
-      {...attributes}
-      {...listeners}
-      aria-disabled={undefined}
-      data-round={round.id}
-      onClick={onOpen}
-      title={`${round.competition} · ${round.category}${round.label ? ` · ${round.label}` : ""}`}
-      style={{ ...style, ...look.style }}
-      className={cn(look.className, "transition-shadow [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", round.movable && "cursor-grab",
-        warned && "ring-1 ring-danger", focused && "z-20 ring-[3px] ring-primary shadow-[var(--shadow-lg)]", isDragging && "opacity-30")}
-    >
-      <CardFace round={round} time={time} warned={warned} colour={colour} />
-    </button>
+    <P.Root open={hover && warned && !isDragging}>
+      <P.Anchor asChild>
+        <button
+          ref={setNodeRef}
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-disabled={undefined}
+          data-round={round.id}
+          onClick={() => { setHover(false); onOpen(); }}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+          onPointerLeave={() => setHover(false)}
+          onFocus={(e) => e.target.matches(":focus-visible") && setHover(true)}
+          onBlur={() => setHover(false)}
+          title={warned ? undefined : `${round.competition} · ${round.category}${round.label ? ` · ${round.label}` : ""}`}
+          style={{ ...style, ...look.style }}
+          className={cn(look.className, "transition-shadow [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", round.movable && "cursor-grab",
+            warned && "ring-1 ring-danger", focused && "z-20 ring-[3px] ring-primary shadow-[var(--shadow-lg)]", isDragging && "opacity-30")}
+        >
+          <CardFace round={round} time={time} warned={warned} colour={colour} />
+        </button>
+      </P.Anchor>
+      <P.Portal>
+        <P.Content side="right" align="start" sideOffset={8} collisionPadding={12} onOpenAutoFocus={(e) => e.preventDefault()}
+          className="pointer-events-none z-50 w-72 rounded-[16px] border border-danger/30 bg-card p-3 shadow-[var(--shadow-lg)]">
+          <p className="mb-2 text-xs font-semibold text-muted">{round.competition} · {round.category}</p>
+          <ProblemList problems={problems} />
+        </P.Content>
+      </P.Portal>
+    </P.Root>
   );
 }
 
-type CardProps = { warned: Set<string>; focused: string[]; colourOf: (r: TimetableRound) => string; onOpen: (r: TimetableRound) => void };
+type CardProps = { problemsOf: (id: string) => Problem[]; focused: string[]; colourOf: (r: TimetableRound) => string; onOpen: (r: TimetableRound) => void };
 
-function RoomColumn({ room, range, day, blocks, items, warned, focused, colourOf, onOpen, onBlock }: CardProps & {
+function RoomColumn({ room, range, day, blocks, items, problemsOf, focused, colourOf, onOpen, onBlock }: CardProps & {
   room: TimetableRoom;
   range: { start: number; end: number };
   day: string;
@@ -140,7 +178,7 @@ function RoomColumn({ room, range, day, blocks, items, warned, focused, colourOf
             key={`${day}:${i.round.id}`}
             round={i.round}
             time={clock(i.start)}
-            warned={warned.has(i.round.id)}
+            problems={problemsOf(i.round.id)}
             focused={focused.includes(i.round.id)}
             colour={colourOf(i.round)}
             onOpen={() => onOpen(i.round)}
@@ -153,7 +191,7 @@ function RoomColumn({ room, range, day, blocks, items, warned, focused, colourOf
 }
 
 /** Rounds with no room or time. Also where a card is dropped to take it off the timetable. */
-function Tray({ rounds, dragging, warned, focused, colourOf, onOpen }: CardProps & { rounds: TimetableRound[]; dragging: boolean }) {
+function Tray({ rounds, dragging, problemsOf, focused, colourOf, onOpen }: CardProps & { rounds: TimetableRound[]; dragging: boolean }) {
   const t = useTranslations("timetable.tray");
   const { setNodeRef, isOver } = useDroppable({ id: TRAY });
   const hidden = rounds.length === 0 && !dragging;
@@ -163,7 +201,7 @@ function Tray({ rounds, dragging, warned, focused, colourOf, onOpen }: CardProps
       <h2 className="px-1 pb-1 text-xs font-bold">{rounds.length ? t("title", { count: rounds.length }) : t("drop")}</h2>
       <div className="mac-scroll flex max-h-32 flex-wrap gap-2 overflow-y-auto">
         {rounds.map((r) => (
-          <RoundCard key={r.id} round={r} warned={warned.has(r.id)} focused={focused.includes(r.id)} colour={colourOf(r)} onOpen={() => onOpen(r)} style={{ width: "11rem" }} />
+          <RoundCard key={r.id} round={r} problems={problemsOf(r.id)} focused={focused.includes(r.id)} colour={colourOf(r)} onOpen={() => onOpen(r)} style={{ width: "11rem" }} />
         ))}
       </div>
     </section>
@@ -172,8 +210,8 @@ function Tray({ rounds, dragging, warned, focused, colourOf, onOpen }: CardProps
 
 const panel = "z-50 max-h-[min(28rem,70vh)] w-[min(26rem,calc(100vw-1.5rem))] overflow-y-auto rounded-[20px] border border-border bg-card p-3 shadow-[var(--shadow-lg)]";
 
-/** All clashes behind one button, grouped by kind; choosing one lights up its rounds. */
-function Warnings({ warnings, name, onJump }: { warnings: TimetableWarning[]; name: (id?: string) => string; onJump: (w: TimetableWarning) => void }) {
+/** All clashes behind one button, grouped by kind; pointing at one lights up its rounds, choosing it goes there. */
+function Warnings({ warnings, name, onJump, onPoint }: { warnings: TimetableWarning[]; name: (id?: string) => string; onJump: (w: TimetableWarning) => void; onPoint: (w: TimetableWarning | null) => void }) {
   const t = useTranslations("timetable.warnings");
   const [open, setOpen] = useState(false);
   if (warnings.length === 0)
@@ -188,20 +226,26 @@ function Warnings({ warnings, name, onJump }: { warnings: TimetableWarning[]; na
       </P.Trigger>
       <P.Portal>
         <P.Content align="end" sideOffset={8} collisionPadding={12} className={panel}>
-          {kinds.map((kind) => (
-            <section key={kind} className="mb-2 last:mb-0">
-              <h3 className="flex items-center justify-between px-2 py-1 text-xs font-bold text-danger">{t(`kind.${kind}`)}<span className="nums rounded-full bg-danger-soft px-2">{warnings.filter((w) => w.type === kind).length}</span></h3>
-              <ul>
-                {warnings.filter((w) => w.type === kind).map((w, i) => (
-                  <li key={i}>
-                    <button type="button" onClick={() => { setOpen(false); onJump(w); }} className="press w-full rounded-[10px] px-2 py-2 text-left text-sm break-words [@media(hover:hover)]:hover:bg-primary-soft">
-                      {t(w.type, { name: name(w.roundId), other: name(w.otherRoundId), count: w.children ?? 0 })}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {kinds.map((kind) => {
+            const list = warnings.filter((w) => w.type === kind);
+            return (
+              <section key={kind} className="mb-3 last:mb-0">
+                <h3 className="flex items-center gap-2 px-2 text-sm font-bold"><AlertTriangle className="size-4 text-danger" aria-hidden />{t(`kind.${kind}`)}<span className="nums ml-auto rounded-full bg-danger-soft px-2 text-xs text-danger">{list.length}</span></h3>
+                <p className="px-2 pb-1 pl-8 text-xs text-muted">{t(`fix.${kind}`)}</p>
+                <ul>
+                  {list.map((w, i) => (
+                    <li key={i}>
+                      <button type="button" onClick={() => { setOpen(false); onJump(w); }} onPointerEnter={(e) => e.pointerType === "mouse" && onPoint(w)} onPointerLeave={() => onPoint(null)}
+                        className="press flex w-full items-center gap-2 rounded-[10px] py-2 pl-8 pr-2 text-left text-sm font-medium break-words [@media(hover:hover)]:hover:bg-primary-soft">
+                        <span className="min-w-0 flex-1">{w.otherRoundId ? t("pair", { name: name(w.roundId), other: name(w.otherRoundId) }) : name(w.roundId)}</span>
+                        <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </P.Content>
       </P.Portal>
     </P.Root>
@@ -279,11 +323,16 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
     });
   const range = hourRange([...placed, ...data.rooms.flatMap(blocksOf)]);
   const unscheduled = data.rounds.filter((r) => !r.roomId || !r.startsAt);
-  const warned = new Set(data.warnings.flatMap((w) => [w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])]));
   const name = (id?: string) => {
     const r = data.rounds.find((x) => x.id === id);
-    return r ? `${r.competition} (${r.category}), ${r.label}` : "";
+    if (!r) return "";
+    // the round's own label only matters when the event has more than one
+    const many = data.rounds.filter((x) => x.competition === r.competition && x.category === r.category).length > 1;
+    return `${r.competition} (${r.category}${many ? `, ${r.label}` : ""})`;
   };
+  const problemsOf = (id: string): Problem[] =>
+    data.warnings.flatMap((w) => (w.roundId === id ? [{ type: w.type, other: name(w.otherRoundId), children: w.children ?? 0 }]
+      : w.otherRoundId === id ? [{ type: w.type, other: name(w.roundId), children: w.children ?? 0 }] : []));
 
   /** Shows the move at once; the server's answer (with fresh warnings) follows. */
   async function move(round: TimetableRound, roomId: string | null, at: string | null) {
@@ -338,7 +387,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
     <div data-fill className="flex min-h-0 flex-1 flex-col gap-3 [&>header]:mb-0 [&>header]:shrink-0">
       {header(
         <>
-          <Warnings warnings={data.warnings} name={name} onJump={jump} />
+          <Warnings warnings={data.warnings} name={name} onJump={jump} onPoint={(w) => setFocused(w ? [w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])] : [])} />
           <Waiting waiting={data.waiting} />
           <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("block")}><Ban aria-hidden />{t("block.add")}</Button>
           <Button className="min-h-11 rounded-full px-5" onClick={() => setDialog("generate")}><Sparkles aria-hidden />{t("generate.open")}</Button>
@@ -360,7 +409,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
         </ul>
       </div>
       <DndContext sensors={sensors} onDragStart={(e: DragStartEvent) => setDrag(String(e.active.id))} onDragEnd={onDragEnd} onDragCancel={() => setDrag(null)}>
-        <Tray rounds={unscheduled} dragging={!!dragId} warned={warned} focused={focused} colourOf={colourOf} onOpen={setOpen} />
+        <Tray rounds={unscheduled} dragging={!!dragId} problemsOf={problemsOf} focused={focused} colourOf={colourOf} onOpen={setOpen} />
         <div className="mac-scroll relative h-[70vh] min-h-80 overflow-auto rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)] lg:h-auto lg:flex-1">
           <div className="flex min-w-full w-max">
             <div aria-hidden className="sticky left-0 z-40 w-14 shrink-0 bg-card">
@@ -373,14 +422,14 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
             </div>
             {data.rooms.map((room) => (
               <RoomColumn key={room.id} room={room} day={day} range={range} blocks={blocksOf(room)} items={placed.filter((p) => p.roomId === room.id)}
-                warned={warned} focused={focused} colourOf={colourOf} onOpen={setOpen} onBlock={setBlock} />
+                problemsOf={problemsOf} focused={focused} colourOf={colourOf} onOpen={setOpen} onBlock={setBlock} />
             ))}
           </div>
         </div>
         <DragOverlay dropAnimation={null}>
           {dragged && (
             <div className={cn(face(colourOf(dragged), false).className, "h-full w-full ring-2 ring-primary shadow-[var(--shadow-lg)]")} style={face(colourOf(dragged), false).style}>
-              <CardFace round={dragged} warned={warned.has(dragged.id)} colour={colourOf(dragged)} />
+              <CardFace round={dragged} warned={problemsOf(dragged.id).length > 0} colour={colourOf(dragged)} />
             </div>
           )}
         </DragOverlay>
@@ -389,6 +438,7 @@ export function TimetableBoard({ data, queryKey, eventDates }: { data: Timetable
       {open && (
         <PlaceDialog
           round={open}
+          problems={<ProblemList problems={problemsOf(open.id)} />}
           rooms={data.rooms}
           time={open.startsAt ? local(open.startsAt) : `${day}T${clock(range.start)}`}
           onClose={() => setOpen(null)}

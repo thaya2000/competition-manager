@@ -60,10 +60,10 @@ function fromPerson(p: PersonMatch): Form {
 function Section({ icon: Icon, done, title, hint, note, aside, className, children }: { aside?: React.ReactNode; icon: LucideIcon; done?: boolean; title: string; hint?: string; note?: string; className?: string; children: React.ReactNode }) {
   const id = useId();
   return (
-    <section className={cn("min-w-0 space-y-2 rounded-[16px] border border-border bg-card p-3 shadow-sm", className)} aria-labelledby={id}>
-      <div className="flex flex-wrap items-center gap-2">
+    <section className={cn("min-w-0 space-y-3 rounded-[20px] border border-border/60 bg-card p-3.5 shadow-[var(--shadow-md)]", className)} aria-labelledby={id}>
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-border/70 pb-3">
         {/* turns into a tick once everything required here is filled in */}
-        <span className={cn("flex size-8 items-center justify-center rounded-[10px] text-primary-fg shadow-sm transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
+        <span className={cn("flex size-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-white/25 to-black/10 text-primary-fg shadow-[0_6px_14px_-6px_rgb(67_56_202/0.6)] transition-colors", done ? "bg-success" : "bg-primary")} aria-hidden>
           {done ? <Check className="size-4" /> : <Icon className="size-4" />}
         </span>
         <h2 id={id} className="text-base font-semibold">{title}</h2>
@@ -266,9 +266,9 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
       data-fill
       className="flex min-h-0 flex-1 flex-col gap-2"
     >
-      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-2">
+      <div className="mac-scroll -mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1 [&>header]:mb-3">
       {header}
-      <div className="grid gap-2 xl:grid-cols-2">
+      <div className="grid gap-3 xl:grid-cols-2">
       <Section icon={UserRound} done={!missing.some((m) => PERSON_KEYS.includes(m.key))} title={person ? t("sections.details") : t("sections.newDetails")} hint={t("find.hint")} aside={<PersonFinder inputRef={finderRef} onSelect={selectPerson} onNew={newPerson} />}>
         {person && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-primary-soft px-3 py-1">
@@ -392,7 +392,7 @@ export function RegisterForm({ header, categories, initialPerson }: { header?: R
 
       <div className="mb-2 shrink-0">
         {serverError && <p role="alert" className="mb-2 text-sm text-danger">{serverError}</p>}
-        <div className={cn("overflow-hidden rounded-[18px] border bg-card shadow-[var(--shadow-lg)] transition-colors", missing.length ? "border-border" : "border-success")}>
+        <div className={cn("overflow-hidden rounded-[20px] border bg-card shadow-[var(--shadow-lg)] transition-colors", missing.length ? "border-border" : "border-success")}>
           {/* how far through the required fields */}
           <div className="h-1 bg-primary-soft" aria-hidden>
             <div className={cn("h-full transition-[width] duration-300", missing.length ? "bg-primary" : "bg-success")} style={{ width: `${((REQUIRED - missing.length) / REQUIRED) * 100}%` }} />

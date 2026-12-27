@@ -110,5 +110,10 @@
     "heat": "Heat {letter}"
   },
   "anyRoom": "Any room",
-  "notForEvent": "not for this event"
+  "notForEvent": "not for this event",
+  "duration": {
+    "h": "{h} h",
+    "m": "{m} min",
+    "hm": "{h} h {m} min"
+  }
 }

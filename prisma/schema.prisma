@@ -171,8 +171,8 @@ model Competition {
   markingScheme   MarkingScheme?     @relation(fields: [markingSchemeId], references: [id], onDelete: Restrict)
   winnerPlaces    Int                @default(3)
   advancePerHeat  Int?
-  /// Length of this event: minutes per child (timePerChild) or for a whole round; null = set round by round.
-  timeMinutes     Int?
+  /// Length of this event: minutes per child (timePerChild) or for a whole round.
+  timeMinutes     Int                @default(120)
   timePerChild    Boolean            @default(false)
   /// Rooms this event may use; empty = any room.
   roomIds         String[]           @default([])

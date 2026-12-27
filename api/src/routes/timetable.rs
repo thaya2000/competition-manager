@@ -455,7 +455,7 @@ async fn set_event_times(user: AuthUser, State(s): State<AppState>, jar: CookieJ
     let Some(edition) = current_edition(&mut tx, &jar).await? else { return Ok(not_found()) };
     for i in &t.items {
         let done = sqlx::query(
-            r#"UPDATE "Competition" k SET "timeMinutes" = $3, "timePerChild" = $4 FROM "AgeCategory" a
+            r#"UPDATE "Competition" k SET "timeMinutes" = COALESCE($3, 120), "timePerChild" = $4 FROM "AgeCategory" a
                WHERE a.id = k."ageCategoryId" AND k.id = $1 AND a."editionId" = $2"#,
         )
         .bind(&i.competition_id)

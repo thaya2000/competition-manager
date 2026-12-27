@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ageMode, ageProblem, formatAge, parseAge, type AgeMode, type AgeRange } from "@/domain/age-range";
 import { createCategory, updateCategory } from "@/lib/api/setup";
-import { guessPerChild, TimeMode } from "@/components/time-mode";
+import { DEFAULT_MINUTES, TimeField } from "@/components/time-field";
 import { RoomPicker } from "@/components/room-picker";
 import { useApi } from "@/components/setup/staff-page";
 import { createCompetition, updateCompetition } from "@/lib/api/setup";
@@ -116,7 +116,7 @@ export function CompetitionDialog({
   like?: { code: string; name: string; nameTa: string | null };
   schemes: SchemeOption[];
   locale: string;
-  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number | null; timePerChild: boolean; roomIds: string[] };
+  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number; timePerChild: boolean; roomIds: string[] };
   onSaved: () => void;
 }) {
   const t = useTranslations("setup.competitions");
@@ -131,10 +131,7 @@ export function CompetitionDialog({
     description: competition?.description ?? "",
     markingSchemeId: competition?.markingSchemeId ?? "",
   });
-  const tt = useTranslations("timetable.times");
-  const [minutes, setMinutes] = useState(competition?.timeMinutes ? String(competition.timeMinutes) : "");
-  const [perChild, setPerChild] = useState<boolean | null>(competition?.timeMinutes ? competition.timePerChild : null);
-  const each = perChild ?? guessPerChild(minutes);
+  const [time, setTime] = useState({ minutes: competition?.timeMinutes ?? DEFAULT_MINUTES, perChild: competition?.timePerChild ?? false });
   const [roomIds, setRoomIds] = useState(competition?.roomIds ?? []);
   const rooms = useApi<{ items: { id: string; name: string; capacity: number }[] }>(`/api/setup/list-rooms?editionId=${editionId}`).data?.items ?? [];
   const text = (k: keyof Names | "description") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
@@ -159,7 +156,7 @@ export function CompetitionDialog({
           setErrors({});
           run(
             () => {
-              const body = { ...v, timeMinutes: minutes === "" ? null : Number(minutes), timePerChild: each, roomIds };
+              const body = { ...v, timeMinutes: time.minutes, timePerChild: time.perChild, roomIds };
               return competition ? updateCompetition(competition.id, body) : createCompetition(categoryId, body);
             },
             () => {
@@ -183,13 +180,7 @@ export function CompetitionDialog({
           <Input id="comp-nameTa" lang="ta" className="h-11" value={v.nameTa} onChange={text("nameTa")} maxLength={120} />
         </Field>
         <Field label={t("time")} htmlFor="comp-time" hint={t("timeHint")} error={fe(errors.timeMinutes)}>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 text-sm text-muted">
-              <Input id="comp-time" type="number" inputMode="numeric" min={1} max={480} placeholder="–" className="nums h-11 w-20 text-center text-base font-bold" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-              {tt("unit")}
-            </label>
-            <TimeMode perChild={each} label={t("time")} onPick={setPerChild} />
-          </div>
+          <div id="comp-time"><TimeField presets minutes={time.minutes} perChild={time.perChild} label={t("time")} onChange={(minutes, perChild) => setTime({ minutes, perChild })} /></div>
         </Field>
         {rooms.length > 0 && (
           <Field label={t("rooms")} htmlFor="comp-rooms" hint={t("roomsHint")}>

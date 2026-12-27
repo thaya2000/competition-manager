@@ -39,7 +39,7 @@ export type Timetable = {
   };
 };
 
-export type EventTime = { id: string; name: string; category: string; minutes: number | null; perChild: boolean; children: number; roomIds: string[] };
+export type EventTime = { id: string; name: string; category: string; minutes: number; perChild: boolean; children: number; roomIds: string[] };
 export const saveEventTimes = (items: { competitionId: string; minutes: number | null; perChild: boolean; roomIds: string[] }[]) => apiPost("/api/timetable/set-event-times", { items });
 
 export type GenerateInput = { days: { date: string; start: string; end: string }[]; priorityCategoryIds: string[]; gapMinutes: number; apply: boolean };

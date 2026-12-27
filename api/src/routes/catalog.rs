@@ -355,7 +355,7 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let id = new_id();
     let after: Value = sqlx::query_scalar(
         r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild","roomIds")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13))) RETURNING *) SELECT to_jsonb(c) FROM c"#,
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,COALESCE($10,120),$11,ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13))) RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&category_id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id)
     .bind(p.winner_places.unwrap_or(3)).bind(max.unwrap_or(-1) + 1)
@@ -408,7 +408,7 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
         return Err(code_taken());
     }
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces"),"timeMinutes"=CASE WHEN $8 THEN $9 ELSE "timeMinutes" END,"timePerChild"=CASE WHEN $8 THEN $10 ELSE "timePerChild" END,"roomIds"=CASE WHEN $11 THEN ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13)) ELSE "roomIds" END WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces"),"timeMinutes"=CASE WHEN $8 THEN COALESCE($9,120) ELSE "timeMinutes" END,"timePerChild"=CASE WHEN $8 THEN $10 ELSE "timePerChild" END,"roomIds"=CASE WHEN $11 THEN ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13)) ELSE "roomIds" END WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id).bind(p.winner_places)
     .bind(p.time.is_some()).bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))

@@ -124,6 +124,8 @@
     "saved": "Event times saved.",
     "failed": "Could not save. Try again.",
     "roomsFor": "Rooms for {name}",
-    "roomCount": "{count, plural, one {# room} other {# rooms}}"
+    "roomCount": "{count, plural, one {# room} other {# rooms}}",
+    "less": "Less time",
+    "more": "More time"
   }
 }

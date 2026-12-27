@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useDuration } from "@/components/time-field";
 import { Layers, Medal, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,6 +32,7 @@ function EventRow({
 }) {
   const t = useTranslations("setup.competitions");
   const common = useTranslations("common");
+  const duration = useDuration();
   const title = name(locale, comp.name, comp.nameTa);
   const suggestHeats = !comp.format && comp.participants > threshold;
   return (
@@ -40,6 +42,7 @@ function EventRow({
         <h3 className="break-words text-base font-semibold leading-snug">{title}</h3>
         <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted">
           <span className={cn(!comp.markingScheme && "text-warning")}>{comp.markingScheme ? name(locale, comp.markingScheme.name, comp.markingScheme.nameTa) : t("schemeNone")}</span>
+          <span className="nums font-semibold text-foreground">{duration(comp.timeMinutes)}{comp.timePerChild ? ` · ${t("each")}` : ""}</span>
           {comp.format && <span>{t(`format.${comp.format}`)}</span>}
           {suggestHeats && <span className="font-medium text-warning">{t("suggestHeats", { threshold })}</span>}
         </p>

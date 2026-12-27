@@ -388,6 +388,7 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
         },
     )
     .await?;
+    super::timetable::apply_times(&mut tx, &comp.edition_id).await?;
     tx.commit().await?;
     Ok(ok().into_response())
 }
@@ -678,6 +679,7 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
         },
     )
     .await?;
+    super::timetable::apply_times(&mut tx, &comp.edition_id).await?;
     tx.commit().await?;
     Ok(ok().into_response())
 }
@@ -736,6 +738,9 @@ pub(super) async fn ensure_rounds(db: &sqlx::PgPool, edition_id: &str, user: &Au
     .await?;
     for (competition, sequence) in &finals {
         insert_final(&mut tx, competition, *sequence).await?;
+    }
+    if !missing.is_empty() || !finals.is_empty() {
+        super::timetable::apply_times(&mut tx, edition_id).await?;
     }
     tx.commit().await
 }

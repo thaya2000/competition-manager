@@ -3,6 +3,7 @@
 import { Flag, Pencil, Plus, Split, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { categoryColour } from "@/components/category-colours";
+import { useDuration } from "@/components/time-field";
 import type { CategoryNode, CompetitionNode } from "@/lib/api/setup-types";
 
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
@@ -18,6 +19,7 @@ export function EventsOverview({
   onAdd: (categoryId: string, like?: CompetitionNode) => void;
 }) {
   const t = useTranslations("setup.competitions");
+  const duration = useDuration();
   const groups = categories.map((c) => c.id);
   // one column per event name, in the order first seen
   const columns = [...new Map(categories.flatMap((c) => c.competitions).map((e) => [e.name.trim().toLowerCase(), e])).entries()];
@@ -54,6 +56,7 @@ export function EventsOverview({
                           title={e.markingScheme ? name(locale, e.markingScheme.name, e.markingScheme.nameTa) : t("schemeNone")}
                           className="press group flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-primary/15 bg-primary-soft/60 px-2 [@media(hover:hover)]:hover:border-primary">
                           <span className="nums flex items-center gap-1 font-bold"><Users className="size-3.5 text-muted" aria-hidden />{e.participants}</span>
+                          <span className="nums text-xs text-muted">{duration(e.timeMinutes)}{e.timePerChild ? ` · ${t("each")}` : ""}</span>
                           {e.format && (e.format === "SINGLE" ? <Flag className="size-3.5 text-primary" aria-label={t("format.SINGLE")} /> : <Split className="size-3.5 text-primary" aria-label={t("format.HEATS_FINAL")} />)}
                           {!e.markingScheme && noScheme}
                           <Pencil className="hidden size-3.5 text-primary opacity-0 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100" aria-hidden />

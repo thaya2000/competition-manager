@@ -8,22 +8,22 @@ import { toast } from "sonner";
 import { categoryColour } from "@/components/category-colours";
 import { RoomPicker } from "@/components/room-picker";
 import { Loaded, useApi } from "@/components/setup/staff-page";
-import { guessPerChild, TimeMode } from "@/components/time-mode";
+import { TimeField, useDuration } from "@/components/time-field";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { InfoHint } from "@/components/ui/info-hint";
-import { Input } from "@/components/ui/input";
 import { roundMinutes } from "@/domain/eventTime";
 import { saveEventTimes, type EventTime, type TimetableRoom } from "@/lib/api/timetable";
 import { cn } from "@/lib/utils";
 
-type Draft = { minutes: string; perChild: boolean; chosen: boolean; rooms: string[] };
+type Draft = { minutes: number; perChild: boolean; rooms: string[] };
 
 const sameRooms = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
 function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; events: EventTime[]; onClose: () => void; queryKey: string }) {
   const t = useTranslations("timetable.times");
   const c = useTranslations("common");
+  const duration = useDuration();
   const client = useQueryClient();
   const [edits, setEdits] = useState<Record<string, Draft>>({});
   const [open, setOpen] = useState<string | null>(null);
@@ -31,19 +31,12 @@ function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; 
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   const groups = [...new Set(events.map((e) => e.category))];
-  const saved = (e: EventTime): Draft => e.minutes
-    ? { minutes: String(e.minutes), perChild: e.perChild, chosen: true, rooms: e.roomIds }
-    : { minutes: "", perChild: true, chosen: false, rooms: e.roomIds };
+  const saved = (e: EventTime): Draft => ({ minutes: e.minutes, perChild: e.perChild, rooms: e.roomIds });
   const draft = (e: EventTime) => edits[e.id] ?? saved(e);
-  const set = (e: EventTime, patch: Partial<Draft>) => setEdits((all) => {
-    const next = { ...(all[e.id] ?? saved(e)), ...patch };
-    if (!next.chosen) next.perChild = guessPerChild(next.minutes);
-    return { ...all, [e.id]: next };
-  });
-  const valid = (d: Draft) => d.minutes === "" || (Number.isInteger(Number(d.minutes)) && Number(d.minutes) >= 1 && Number(d.minutes) <= 480);
+  const set = (e: EventTime, patch: Partial<Draft>) => setEdits((all) => ({ ...all, [e.id]: { ...(all[e.id] ?? saved(e)), ...patch } }));
   const changed = events.filter((e) => {
     const d = edits[e.id];
-    return d && (d.minutes !== saved(e).minutes || (d.minutes !== "" && d.perChild !== e.perChild) || !sameRooms(d.rooms, e.roomIds));
+    return d && (d.minutes !== e.minutes || d.perChild !== e.perChild || !sameRooms(d.rooms, e.roomIds));
   });
   /** The same event in every other age group gets this time too. */
   const copy = (from: EventTime) => {
@@ -54,7 +47,7 @@ function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; 
   const save = () =>
     start(async () => {
       setFailed(false);
-      const res = await saveEventTimes(changed.map((e) => ({ competitionId: e.id, minutes: draft(e).minutes === "" ? null : Number(draft(e).minutes), perChild: draft(e).perChild, roomIds: draft(e).rooms })));
+      const res = await saveEventTimes(changed.map((e) => ({ competitionId: e.id, minutes: draft(e).minutes, perChild: draft(e).perChild, roomIds: draft(e).rooms })));
       if (!res.ok) return setFailed(true);
       await client.invalidateQueries({ queryKey: [queryKey] });
       toast.success(t("saved"));
@@ -70,7 +63,7 @@ function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; 
       footer={
         <>
           <Button variant="secondary" className="min-h-11" disabled={pending} onClick={onClose}>{c("cancel")}</Button>
-          <Button className="min-h-11" loading={pending} disabled={!changed.length || !changed.every((e) => valid(draft(e)))} onClick={save}>
+          <Button className="min-h-11" loading={pending} disabled={!changed.length} onClick={save}>
             {changed.length ? t("saveCount", { count: changed.length }) : c("save")}
           </Button>
         </>
@@ -94,14 +87,14 @@ function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; 
             <ul className="space-y-2">
               {events.filter((e) => e.category === g).map((e) => {
                 const d = draft(e);
-                const length = d.minutes && valid(d) ? roundMinutes(Number(d.minutes), d.perChild, e.children) : null;
+                const length = d.perChild ? roundMinutes(d.minutes, true, e.children) : null;
                 return (
                   <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[16px] border border-border bg-card p-2.5 shadow-sm">
-                    <div className="min-w-0 basis-full sm:basis-0 sm:grow">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold">{e.name}</p>
                       <p className="nums text-xs text-muted">
                         {t("children", { count: e.children })}
-                        {length ? <span className="font-bold text-primary"> → {t("length", { hours: Math.floor(length / 60), minutes: length % 60 })}</span> : null}
+                        {length ? <span className="font-bold text-primary"> → {duration(length)}</span> : null}
                       </p>
                     </div>
                     <Button variant="ghost" className={cn("min-h-11 rounded-full px-3 text-xs font-semibold", d.rooms.length > 0 && "bg-primary-soft text-primary")}
@@ -109,14 +102,9 @@ function Editor({ events, rooms, onClose, queryKey }: { rooms: TimetableRoom[]; 
                       <DoorOpen className="size-4" aria-hidden />
                       {d.rooms.length ? t("roomCount", { count: d.rooms.length }) : c("anyRoom")}
                     </Button>
-                    <TimeMode perChild={d.perChild} label={e.name} onPick={(perChild) => set(e, { perChild, chosen: true })} />
-                    <label className="flex items-center gap-1.5 text-xs text-muted">
-                      <Input type="number" inputMode="numeric" min={1} max={480} placeholder="–" aria-label={t("minutesFor", { name: e.name })} aria-invalid={!valid(d)}
-                        className="nums h-11 w-16 text-center text-base font-bold [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" value={d.minutes} onChange={(ev) => set(e, { minutes: ev.target.value })} />
-                      {t("unit")}
-                    </label>
+                    <div className="order-last basis-full"><TimeField minutes={d.minutes} perChild={d.perChild} label={t("minutesFor", { name: e.name })} onChange={(minutes, perChild) => set(e, { minutes, perChild })} /></div>
                     {events.some((x) => x.id !== e.id && x.name === e.name) && (
-                      <Button variant="ghost" size="icon" className="size-11" disabled={(!d.minutes && !d.rooms.length) || !valid(d)} aria-label={t("copy")} title={t("copy")} onClick={() => copy(e)}><CopyCheck aria-hidden /></Button>
+                      <Button variant="ghost" size="icon" className="size-11" aria-label={t("copy")} title={t("copy")} onClick={() => copy(e)}><CopyCheck aria-hidden /></Button>
                     )}
                     {open === e.id && <div className="basis-full"><RoomPicker rooms={rooms} value={d.rooms} label={t("roomsFor", { name: e.name })} onChange={(ids) => set(e, { rooms: ids })} /></div>}
                   </li>

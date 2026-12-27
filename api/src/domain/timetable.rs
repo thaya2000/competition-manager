@@ -22,6 +22,8 @@ pub struct Item {
     pub judges: Vec<usize>,
     /// heats of one competition share this: a child is in only one of them
     pub heats_of: Option<usize>,
+    /// rooms it may use (indices into `Problem::rooms`); empty = any
+    pub rooms: Vec<usize>,
     /// items that must finish before this one starts (the heats of a final)
     pub after: Vec<usize>,
     /// (room, start) already decided; never moved by the generator
@@ -40,12 +42,19 @@ pub struct Problem {
     pub gap: i64,
 }
 
+impl Item {
+    pub fn may_use(&self, room: usize) -> bool {
+        self.rooms.is_empty() || self.rooms.contains(&room)
+    }
+}
+
 /// (room, start) per item; `None` when it has no place.
 pub type Schedule = Vec<Option<(usize, i64)>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Warning {
     Capacity { item: usize },
+    WrongRoom { item: usize },
     Blocked { item: usize },
     OutsideHours { item: usize },
     RoomClash { a: usize, b: usize },
@@ -99,6 +108,9 @@ pub fn check(p: &Problem, s: &Schedule) -> Vec<Warning> {
     for (i, item) in p.items.iter().enumerate() {
         let Some((room, start)) = s[i] else { continue };
         let span = (start, start + item.duration);
+        if !item.may_use(room) {
+            out.push(Warning::WrongRoom { item: i });
+        }
         if let Some(r) = p.rooms.get(room) {
             if item.size > r.capacity {
                 out.push(Warning::Capacity { item: i });
@@ -224,7 +236,7 @@ fn build(p: &Problem, link: &Links, order: &[usize]) -> Schedule {
         }
         let day_cost = p.days.iter().map(|d| d.1 - d.0).max().unwrap_or(0);
         let mut best: Option<(f64, i64, usize)> = None;
-        for room in (0..p.rooms.len()).filter(|&r| p.rooms[r].capacity >= p.items[i].size) {
+        for room in (0..p.rooms.len()).filter(|&r| p.items[i].may_use(r) && p.rooms[r].capacity >= p.items[i].size) {
             let mut starts: Vec<i64> = earliest(p, link, &s, i, room).into_iter().collect();
             starts.extend(next_to_others(p, link, &s, i, room));
             for start in starts {
@@ -390,6 +402,15 @@ mod tests {
         let w = check(&p, &vec![Some((0, NINE)), Some((0, NINE + 30))]);
         assert_eq!(w, vec![Warning::RoomClash { a: 0, b: 1 }, Warning::ChildClash { a: 0, b: 1, children: 1 }, Warning::JudgeClash { a: 0, b: 1 }]);
         assert_eq!(check(&p, &vec![Some((0, 8 * 60)), None]), vec![Warning::OutsideHours { item: 0 }]);
+    }
+
+    #[test]
+    fn an_event_stays_in_its_allowed_rooms() {
+        let mut only_second = item(&[0]);
+        only_second.rooms = vec![1];
+        let p = problem(vec![room(10), room(10)], vec![only_second], 1);
+        assert_eq!(generate(&p, 1, |_| false), vec![Some((1, NINE))]);
+        assert_eq!(check(&p, &vec![Some((0, NINE))]), vec![Warning::WrongRoom { item: 0 }]);
     }
 }
 

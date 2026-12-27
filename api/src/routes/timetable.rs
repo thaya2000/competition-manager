@@ -146,7 +146,7 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
     .await?;
     let rows = sqlx::query(
         r#"SELECT r.id, r.stage::text AS stage, r.sequence, r.status::text AS status, r."roomId", r."scheduledAt", r."durationMinutes",
-                  r."advanceCount", k."advancePerHeat", k.id AS competition_id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta
+                  r."advanceCount", k."advancePerHeat", k."roomIds", k.id AS competition_id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta
            FROM "Round" r JOIN "Competition" k ON k.id = r."competitionId" JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
            WHERE a."editionId" = $1 ORDER BY a."sortOrder", k."sortOrder", k.id, r.sequence"#,
     )
@@ -226,6 +226,7 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
             judges: panel.get(id.as_str()).cloned().unwrap_or_default(),
             heats_of: (stage == "HEAT").then_some(group),
             after,
+            rooms: r.get::<Vec<String>, _>("roomIds").iter().filter_map(|x| room_ids.iter().position(|id| id == x)).collect(),
             fixed: None,
         });
         rounds.push(RoundMeta {
@@ -247,6 +248,7 @@ fn warning_json(w: &Warning, rounds: &[RoundMeta]) -> Value {
     let id = |i: &usize| rounds[*i].id.clone();
     match w {
         Warning::Capacity { item } => json!({ "type": "capacity", "roundId": id(item) }),
+        Warning::WrongRoom { item } => json!({ "type": "wrongRoom", "roundId": id(item) }),
         Warning::Blocked { item } => json!({ "type": "blocked", "roundId": id(item) }),
         Warning::OutsideHours { item } => json!({ "type": "outsideHours", "roundId": id(item) }),
         Warning::RoomClash { a, b } => json!({ "type": "roomClash", "roundId": id(a), "otherRoundId": id(b) }),
@@ -265,7 +267,8 @@ fn view(l: &Loaded, schedule: &Schedule) -> Value {
         .map(|((r, item), place)| {
             json!({
                 "id": r.id, "competition": r.competition, "category": r.category, "label": r.label, "status": r.status,
-                "movable": r.movable(), "estimated": r.estimated, "participants": item.size, "durationMinutes": item.duration,
+                "movable": r.movable(), "estimated": r.estimated,
+                "allowedRoomIds": item.rooms.iter().map(|&i| &l.room_ids[i]).collect::<Vec<_>>(), "participants": item.size, "durationMinutes": item.duration,
                 "roomId": place.map(|p| &l.room_ids[p.0]),
                 "startsAt": place.and_then(|p| utc_of(p.1)).map(iso),
             })
@@ -401,7 +404,7 @@ async fn event_times(_user: AuthUser, State(s): State<AppState>, jar: CookieJar,
     let locale = locale_of(&q, &jar);
     let l = load(&mut c, &edition, locale).await?;
     let rows = sqlx::query(
-        r#"SELECT k.id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta, k."timeMinutes", k."timePerChild",
+        r#"SELECT k.id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta, k."timeMinutes", k."timePerChild", k."roomIds",
                   (SELECT COUNT(*) FROM "Participation" q JOIN "Entry" n ON n.id = q."entryId"
                     WHERE q."competitionId" = k.id AND n.status::text = 'REGISTERED' AND NOT q.withdrawn) AS entrants
            FROM "Competition" k JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
@@ -419,10 +422,11 @@ async fn event_times(_user: AuthUser, State(s): State<AppState>, jar: CookieJar,
                 "id": id, "name": localized(locale, r.get("name"), r.get("nameTa")), "category": localized(locale, r.get("category"), r.get("category_ta")),
                 "minutes": r.get::<Option<i32>, _>("timeMinutes"), "perChild": r.get::<bool, _>("timePerChild"),
                 "children": largest.unwrap_or_else(|| r.get("entrants")),
+                "roomIds": r.get::<Vec<String>, _>("roomIds"),
             })
         })
         .collect();
-    Ok(Json(json!({ "events": events })).into_response())
+    Ok(Json(json!({ "events": events, "rooms": l.rooms })).into_response())
 }
 
 #[derive(Deserialize)]
@@ -431,6 +435,8 @@ struct TimeItem {
     competition_id: String,
     minutes: Option<i32>,
     per_child: bool,
+    /// absent = leave the rooms as they are
+    room_ids: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -460,7 +466,16 @@ async fn set_event_times(user: AuthUser, State(s): State<AppState>, jar: CookieJ
         if done.rows_affected() == 0 {
             return Ok(not_found());
         }
-        let after = json!({ "timeMinutes": i.minutes, "timePerChild": i.per_child });
+        if let Some(rooms) = &i.room_ids {
+            // only rooms of this edition are kept
+            sqlx::query(r#"UPDATE "Competition" SET "roomIds" = ARRAY(SELECT id FROM "Room" WHERE "editionId" = $2 AND id = ANY($3)) WHERE id = $1"#)
+                .bind(&i.competition_id)
+                .bind(&edition)
+                .bind(rooms)
+                .execute(&mut *tx)
+                .await?;
+        }
+        let after = json!({ "timeMinutes": i.minutes, "timePerChild": i.per_child, "roomIds": i.room_ids });
         audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.time", entity_type: "Competition", entity_id: &i.competition_id, edition_id: Some(&edition), before: None, after: Some(after), reason: None, ip: None }).await?;
     }
     apply_times(&mut tx, &edition).await?;

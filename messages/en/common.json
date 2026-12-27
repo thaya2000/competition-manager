@@ -108,5 +108,7 @@
     "single": "Direct final",
     "final": "Final",
     "heat": "Heat {letter}"
-  }
+  },
+  "anyRoom": "Any room",
+  "notForEvent": "not for this event"
 }

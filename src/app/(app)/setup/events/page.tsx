@@ -21,7 +21,7 @@ function Board({ edition }: { edition: EditionRow }) {
       <Loaded query={tree}>
         {(c) => (
           <Loaded query={schemes}>
-            {(s) => <EventsBoard key={edition.id} categories={c?.items ?? []} schemes={s?.items ?? []} locale={locale} threshold={edition.formatThreshold} initialId={initialId} />}
+            {(s) => <EventsBoard key={edition.id} editionId={edition.id} categories={c?.items ?? []} schemes={s?.items ?? []} locale={locale} threshold={edition.formatThreshold} initialId={initialId} />}
           </Loaded>
         )}
       </Loaded>

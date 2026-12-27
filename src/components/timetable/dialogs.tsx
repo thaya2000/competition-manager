@@ -50,7 +50,7 @@ export function PlaceDialog({ round, rooms, time, problems, onClose, onSave }: {
           <Field label={t("room")} htmlFor="place-room" required>
             <Select id="place-room" className="h-11 text-base" value={roomId} onChange={(e) => setRoom(e.target.value)}>
               <option value="">{t("choose")}</option>
-              {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
+              {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity}){round.allowedRoomIds.length && !round.allowedRoomIds.includes(r.id) ? ` · ${c("notForEvent")}` : ""}</option>)}
             </Select>
           </Field>
           <Field label={t("start")} htmlFor="place-at" required>

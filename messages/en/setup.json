@@ -295,7 +295,9 @@
     "schemeHint": "You can pick it later. It is needed before planning rounds.",
     "schemeNone": "No scheme yet",
     "time": "Time needed",
-    "timeHint": "Optional. Used to work out round lengths for the timetable. You can also set it later on the Timetable page."
+    "timeHint": "Optional. Used to work out round lengths for the timetable. You can also set it later on the Timetable page.",
+    "rooms": "Rooms",
+    "roomsHint": "The timetable only puts this event in the rooms you pick."
   },
   "rooms": {
     "title": "Rooms",

@@ -95,6 +95,8 @@ export type SeatingRound = {
   scheduledAt: string | null;
   seats: number;
   durationMinutes: number;
+  /** rooms the event may use; empty = any */
+  allowedRoomIds: string[];
 };
 export type SeatingRoom = { id: string; name: string; building: string | null; capacity: number };
 

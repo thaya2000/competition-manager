@@ -167,6 +167,7 @@ struct CompetitionIn {
     winner_places: Option<i32>,
     /// None leaves the time as it is; Some(None) removes it.
     time: Option<(Option<i32>, bool)>,
+    room_ids: Option<Vec<String>>,
 }
 
 fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
@@ -191,8 +192,10 @@ fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
         let minutes = (!m.is_null()).then(|| coerce_int(v, "timeMinutes", 1, 480, &mut f) as i32);
         (minutes, v["timePerChild"].as_bool().unwrap_or(false))
     });
+    // absent = leave as it is
+    let room_ids = v.get("roomIds").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect::<Vec<_>>());
     if f.is_empty() {
-        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, time })
+        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, time, room_ids })
     } else {
         Err(f)
     }
@@ -351,12 +354,13 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let max: Option<i32> = sqlx::query_scalar(r#"SELECT MAX("sortOrder") FROM "Competition" WHERE "ageCategoryId"=$1"#).bind(&category_id).fetch_one(&mut *tx).await?;
     let id = new_id();
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild","roomIds")
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13))) RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&category_id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id)
     .bind(p.winner_places.unwrap_or(3)).bind(max.unwrap_or(-1) + 1)
     .bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
+    .bind(&edition_id).bind(p.room_ids.unwrap_or_default())
     .fetch_one(&mut *tx).await?;
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.create", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
@@ -404,10 +408,11 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
         return Err(code_taken());
     }
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces"),"timeMinutes"=CASE WHEN $8 THEN $9 ELSE "timeMinutes" END,"timePerChild"=CASE WHEN $8 THEN $10 ELSE "timePerChild" END WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (UPDATE "Competition" SET code=$2,name=$3,"nameTa"=$4,description=$5,"markingSchemeId"=$6,"winnerPlaces"=COALESCE($7,"winnerPlaces"),"timeMinutes"=CASE WHEN $8 THEN $9 ELSE "timeMinutes" END,"timePerChild"=CASE WHEN $8 THEN $10 ELSE "timePerChild" END,"roomIds"=CASE WHEN $11 THEN ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13)) ELSE "roomIds" END WHERE id=$1 RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id).bind(p.winner_places)
     .bind(p.time.is_some()).bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
+    .bind(p.room_ids.is_some()).bind(&edition_id).bind(p.room_ids.clone().unwrap_or_default())
     .fetch_one(&mut *tx).await?;
     // rounds already planned take the new length
     if p.time.is_some() {

@@ -8,6 +8,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { ageMode, ageProblem, formatAge, parseAge, type AgeMode, type AgeRange } from "@/domain/age-range";
 import { createCategory, updateCategory } from "@/lib/api/setup";
 import { guessPerChild, TimeMode } from "@/components/time-mode";
+import { RoomPicker } from "@/components/room-picker";
+import { useApi } from "@/components/setup/staff-page";
 import { createCompetition, updateCompetition } from "@/lib/api/setup";
 import { AgeField } from "./age-field";
 import type { ActionResult } from "./schemas";
@@ -104,14 +106,15 @@ export function CategoryDialog({
 export type SchemeOption = { id: string; name: string; nameTa: string | null };
 
 export function CompetitionDialog({
-  open, onOpenChange, categoryId, schemes, locale, competition, onSaved,
+  open, onOpenChange, editionId, categoryId, schemes, locale, competition, onSaved,
 }: {
+  editionId: string;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   categoryId: string;
   schemes: SchemeOption[];
   locale: string;
-  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number | null; timePerChild: boolean };
+  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number | null; timePerChild: boolean; roomIds: string[] };
   onSaved: () => void;
 }) {
   const t = useTranslations("setup.competitions");
@@ -130,6 +133,8 @@ export function CompetitionDialog({
   const [minutes, setMinutes] = useState(competition?.timeMinutes ? String(competition.timeMinutes) : "");
   const [perChild, setPerChild] = useState<boolean | null>(competition?.timeMinutes ? competition.timePerChild : null);
   const each = perChild ?? guessPerChild(minutes);
+  const [roomIds, setRoomIds] = useState(competition?.roomIds ?? []);
+  const rooms = useApi<{ items: { id: string; name: string; capacity: number }[] }>(`/api/setup/list-rooms?editionId=${editionId}`).data?.items ?? [];
   const text = (k: keyof Names | "description") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
   return (
@@ -152,7 +157,7 @@ export function CompetitionDialog({
           setErrors({});
           run(
             () => {
-              const body = { ...v, timeMinutes: minutes === "" ? null : Number(minutes), timePerChild: each };
+              const body = { ...v, timeMinutes: minutes === "" ? null : Number(minutes), timePerChild: each, roomIds };
               return competition ? updateCompetition(competition.id, body) : createCompetition(categoryId, body);
             },
             () => {
@@ -184,6 +189,11 @@ export function CompetitionDialog({
             <TimeMode perChild={each} label={t("time")} onPick={setPerChild} />
           </div>
         </Field>
+        {rooms.length > 0 && (
+          <Field label={t("rooms")} htmlFor="comp-rooms" hint={t("roomsHint")}>
+            <div id="comp-rooms"><RoomPicker rooms={rooms} value={roomIds} label={t("rooms")} onChange={setRoomIds} /></div>
+          </Field>
+        )}
         {/* A new event only needs its name; the scheme is normally picked when its rounds are planned. */}
         {competition && (
           <Field label={t("scheme")} htmlFor="comp-scheme" hint={t("schemeHint")} error={fe(errors.markingSchemeId)}>

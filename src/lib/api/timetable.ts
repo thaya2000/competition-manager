@@ -9,6 +9,8 @@ export type TimetableRoom = {
 };
 export type TimetableRound = {
   id: string;
+  /** rooms the event may use; empty = any */
+  allowedRoomIds: string[];
   competition: string;
   category: string;
   label: string;
@@ -21,7 +23,7 @@ export type TimetableRound = {
   startsAt: string | null;
 };
 export type TimetableWarning = {
-  type: "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
+  type: "wrongRoom" | "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
   roundId: string;
   otherRoundId?: string;
   children?: number;
@@ -37,8 +39,8 @@ export type Timetable = {
   };
 };
 
-export type EventTime = { id: string; name: string; category: string; minutes: number | null; perChild: boolean; children: number };
-export const saveEventTimes = (items: { competitionId: string; minutes: number | null; perChild: boolean }[]) => apiPost("/api/timetable/set-event-times", { items });
+export type EventTime = { id: string; name: string; category: string; minutes: number | null; perChild: boolean; children: number; roomIds: string[] };
+export const saveEventTimes = (items: { competitionId: string; minutes: number | null; perChild: boolean; roomIds: string[] }[]) => apiPost("/api/timetable/set-event-times", { items });
 
 export type GenerateInput = { days: { date: string; start: string; end: string }[]; priorityCategoryIds: string[]; gapMinutes: number; apply: boolean };
 

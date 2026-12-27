@@ -58,8 +58,9 @@ function EventRow({
 
 /** The events of one age category at a time, picked from the row of categories. */
 export function EventsBoard({
-  categories, schemes, locale, threshold, initialId,
+  editionId, categories, schemes, locale, threshold, initialId,
 }: {
+  editionId: string;
   categories: CategoryNode[];
   schemes: SchemeOption[];
   locale: string;
@@ -114,6 +115,7 @@ export function EventsBoard({
           key={dialog.comp?.id ?? "new"}
           open
           onOpenChange={() => setDialog(null)}
+          editionId={editionId}
           categoryId={selected.id}
           schemes={schemes}
           locale={locale}

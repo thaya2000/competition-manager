@@ -34,6 +34,7 @@ export type CompetitionNode = {
   defaultJudges: number;
   timeMinutes: number | null;
   timePerChild: boolean;
+  roomIds: string[];
   markingScheme: { id: string; name: string; nameTa: string | null } | null;
   participants: number;
 };

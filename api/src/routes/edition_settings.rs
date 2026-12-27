@@ -662,6 +662,8 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
             n_scheme += 1;
         }
     }
+    // (new event, rooms it may use in the source edition)
+    let mut restricted: Vec<(String, Vec<String>)> = Vec::new();
     if o.competitions {
         #[derive(FromRow)]
         struct Comp {
@@ -676,11 +678,12 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
             sort_order: i32,
             time_minutes: Option<i32>,
             time_per_child: bool,
+            room_ids: Vec<String>,
         }
         let comps: Vec<Comp> = sqlx::query_as(
             r#"SELECT c."ageCategoryId" AS age_category_id, c.code, c.name, c."nameTa" AS name_ta, c.description,
                       c."markingSchemeId" AS marking_scheme_id, c."winnerPlaces" AS winner_places,
-                      c."defaultJudges" AS default_judges, c."sortOrder" AS sort_order, c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child
+                      c."defaultJudges" AS default_judges, c."sortOrder" AS sort_order, c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child, c."roomIds" AS room_ids
                FROM "Competition" c JOIN "AgeCategory" a ON a.id = c."ageCategoryId"
                WHERE a."editionId" = $1 ORDER BY c."sortOrder" ASC"#,
         )
@@ -691,24 +694,35 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
             let Some(cat) = cat_map.get(&c.age_category_id) else { continue };
             let scheme = c.marking_scheme_id.as_ref().and_then(|id| scheme_map.get(id));
             // Format and advancement depend on this year's counts, so they start undecided.
+            let new_competition = new_id();
+            if !c.room_ids.is_empty() {
+                restricted.push((new_competition.clone(), c.room_ids));
+            }
             sqlx::query(
                 r#"INSERT INTO "Competition" (id, "ageCategoryId", code, name, "nameTa", description, "markingSchemeId", "winnerPlaces", "defaultJudges", "sortOrder", "timeMinutes", "timePerChild")
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)"#,
             )
-            .bind(new_id()).bind(cat).bind(c.code).bind(c.name).bind(c.name_ta).bind(c.description)
+            .bind(new_competition).bind(cat).bind(c.code).bind(c.name).bind(c.name_ta).bind(c.description)
             .bind(scheme).bind(c.winner_places).bind(c.default_judges).bind(c.sort_order).bind(c.time_minutes).bind(c.time_per_child)
             .execute(&mut *tx).await?;
             n_comp += 1;
         }
     }
     if o.rooms {
-        let rooms: Vec<(String, Option<String>, i32, Option<String>)> =
-            sqlx::query_as(r#"SELECT name, building, capacity, notes FROM "Room" WHERE "editionId" = $1 ORDER BY id"#).bind(source_id).fetch_all(&mut *tx).await?;
-        for (name, building, capacity, notes) in rooms {
+        let mut room_map: std::collections::HashMap<String, String> = Default::default();
+        let rooms: Vec<(String, String, Option<String>, i32, Option<String>)> =
+            sqlx::query_as(r#"SELECT id, name, building, capacity, notes FROM "Room" WHERE "editionId" = $1 ORDER BY id"#).bind(source_id).fetch_all(&mut *tx).await?;
+        for (old, name, building, capacity, notes) in rooms {
+            let nid = new_id();
+            room_map.insert(old, nid.clone());
             sqlx::query(r#"INSERT INTO "Room" (id, "editionId", name, building, capacity, notes) VALUES ($1,$2,$3,$4,$5,$6)"#)
-                .bind(new_id()).bind(target_id).bind(name).bind(building).bind(capacity).bind(notes)
+                .bind(nid).bind(target_id).bind(name).bind(building).bind(capacity).bind(notes)
                 .execute(&mut *tx).await?;
             n_room += 1;
+        }
+        for (competition, old) in &restricted {
+            let new: Vec<&String> = old.iter().filter_map(|x| room_map.get(x)).collect();
+            sqlx::query(r#"UPDATE "Competition" SET "roomIds" = $2 WHERE id = $1"#).bind(competition).bind(new).execute(&mut *tx).await?;
         }
     }
     if o.templates {
@@ -952,6 +966,7 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
         default_judges: i32,
         time_minutes: Option<i32>,
         time_per_child: bool,
+        room_ids: Vec<String>,
         scheme_id: Option<String>,
         scheme_name: Option<String>,
         scheme_name_ta: Option<String>,
@@ -960,7 +975,7 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
     let comps: Vec<Comp> = sqlx::query_as(
         r#"SELECT c.id, c."ageCategoryId" AS age_category_id, c.code, c.name, c."nameTa" AS name_ta, c.description,
                   c.format::text AS format, c."winnerPlaces" AS winner_places, c."defaultJudges" AS default_judges,
-                  c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child,
+                  c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child, c."roomIds" AS room_ids,
                   m.id AS scheme_id, m.name AS scheme_name, m."nameTa" AS scheme_name_ta,
                   (SELECT COUNT(*) FROM "Participation" p JOIN "Entry" e ON e.id = p."entryId"
                     WHERE p."competitionId" = c.id AND p.withdrawn = false AND e.status = 'REGISTERED') AS participants
@@ -983,7 +998,7 @@ pub async fn get_category_tree(user: AuthUser, State(s): State<AppState>, Query(
                     json!({
                         "id": c.id, "code": c.code, "name": c.name, "nameTa": c.name_ta, "description": c.description,
                         "format": c.format, "winnerPlaces": c.winner_places, "defaultJudges": c.default_judges,
-                        "timeMinutes": c.time_minutes, "timePerChild": c.time_per_child,
+                        "timeMinutes": c.time_minutes, "timePerChild": c.time_per_child, "roomIds": c.room_ids,
                         "markingScheme": c.scheme_id.as_ref().map(|id| json!({ "id": id, "name": c.scheme_name, "nameTa": c.scheme_name_ta })),
                         "participants": c.participants,
                     })

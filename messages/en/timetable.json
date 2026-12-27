@@ -80,7 +80,8 @@
       "roomClash": "Two rounds in one room",
       "childClash": "A child is needed in two places",
       "judgeClash": "A judge is needed in two places",
-      "beforeHeats": "Final is before its heats"
+      "beforeHeats": "Final is before its heats",
+      "wrongRoom": "Not an allowed room"
     },
     "fix": {
       "capacity": "Pick a bigger room.",
@@ -89,7 +90,8 @@
       "roomClash": "Move one to another room or time.",
       "childClash": "Move one to another time.",
       "judgeClash": "Move one to another time, or change the judge.",
-      "beforeHeats": "Move the final later."
+      "beforeHeats": "Move the final later.",
+      "wrongRoom": "Move it to a room picked for this event."
     },
     "with": "With {other}",
     "pair": "{name} and {other}",
@@ -102,8 +104,8 @@
     "button": "Waiting"
   },
   "times": {
-    "open": "Event times",
-    "title": "How long does each event take?",
+    "open": "Times & rooms",
+    "title": "Time and rooms for each event",
     "hint": "Per child: children take turns, so the round grows with the number of children. Whole round: everyone works together, like writing or drawing. Lengths are rounded up to 5 minutes. Rounds already marked do not change.",
     "perChild": "Per child",
     "whole": "Whole round",
@@ -118,6 +120,8 @@
     "none": "Add events first.",
     "saveCount": "Save {count, plural, one {# event} other {# events}}",
     "saved": "Event times saved.",
-    "failed": "Could not save. Try again."
+    "failed": "Could not save. Try again.",
+    "roomsFor": "Rooms for {name}",
+    "roomCount": "{count, plural, one {# room} other {# rooms}}"
   }
 }

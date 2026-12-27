@@ -276,7 +276,7 @@ async fn seating_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
     let locale = locale_of(&q, &jar);
     let rounds: Vec<Value> = sqlx::query(
         r#"SELECT r.id, r.stage::text AS stage, r.sequence, r.status::text AS status, c.name, c."nameTa", a.name AS cat_name, a."nameTa" AS cat_ta,
-                  r."roomId", r."scheduledAt", r."durationMinutes", (SELECT COUNT(*) FROM "RoundSeat" s WHERE s."roundId" = r.id) AS seats
+                  r."roomId", r."scheduledAt", r."durationMinutes", c."roomIds", (SELECT COUNT(*) FROM "RoundSeat" s WHERE s."roundId" = r.id) AS seats
            FROM "Round" r JOIN "Competition" c ON c.id = r."competitionId" JOIN "AgeCategory" a ON a.id = c."ageCategoryId"
            WHERE a."editionId" = $1 ORDER BY a."sortOrder", c."sortOrder", r.sequence"#,
     )
@@ -292,6 +292,7 @@ async fn seating_data(State(s): State<AppState>, user: AuthUser, jar: CookieJar,
             "category": { "name": r.get::<String, _>("cat_name"), "nameTa": r.get::<Option<String>, _>("cat_ta") },
             "roomId": r.get::<Option<String>, _>("roomId"), "scheduledAt": r.get::<Option<NaiveDateTime>, _>("scheduledAt").map(iso),
             "seats": r.get::<i64, _>("seats"), "durationMinutes": r.get::<i32, _>("durationMinutes"),
+            "allowedRoomIds": r.get::<Vec<String>, _>("roomIds"),
         })
     })
     .collect();

@@ -25,6 +25,7 @@ export function RoundRow({
   onFail: (r: Extract<SeatingResult, { ok: false }>) => void;
 }) {
   const t = useTranslations("seating");
+  const tc = useTranslations("common");
   const uid = React.useId();
   const editable = round.status === "DRAFT" || round.status === "SEATED";
   const serverTime = round.scheduledAt ? utcToZonedInput(new Date(round.scheduledAt), tz) : "";
@@ -84,7 +85,7 @@ export function RoundRow({
         <Select aria-label={`${full}: ${t("round.room")}`} className={cn(field, missing(!round.roomId))} disabled={!editable || pending} value={round.roomId ?? ""}
           onChange={(e) => save(e.target.value || null, time)}>
           <option value="">{t("round.noRoom")}</option>
-          {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>)}
+          {rooms.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.capacity}){round.allowedRoomIds.length && !round.allowedRoomIds.includes(r.id) ? ` · ${tc("notForEvent")}` : ""}</option>)}
         </Select>
         </div>
         <div className="col-span-2 flex flex-col justify-center xl:col-span-1">

@@ -18,8 +18,8 @@ export function RoundsTag({ heats, chosen }: { heats: number; chosen: boolean })
   const t = useTranslations("planning");
   const Icon = heats > 0 ? Split : Flag;
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-1.5 text-[10px] font-semibold leading-4 text-primary",
-      chosen ? "border-primary/25 bg-card/80" : "border-dashed border-primary/50")}>
+    <span className={cn("inline-flex items-center gap-0.5 whitespace-nowrap rounded-full border px-1.5 text-[9.5px] font-semibold leading-[15px]",
+      chosen ? "border-transparent bg-primary text-primary-fg" : "border-dashed border-primary/60 bg-card text-primary")}>
       <Icon className="size-2.5" aria-hidden />
       {heats > 0 ? t("counts.heats", { count: heats }) : t("format.SINGLE")}
     </span>
@@ -28,14 +28,15 @@ export function RoundsTag({ heats, chosen }: { heats: number; chosen: boolean })
 
 export function CountsMatrixView({ m }: { m: CountsMatrix }) {
   const t = useTranslations("planning");
-  // one-line cells, so many categories fit without scrolling
-  const head = "sticky top-0 bg-gradient-to-b from-[#d0611c] to-[#b4470f] py-2 text-[13px] font-semibold text-white";
-  const cellPad = "px-1 py-0.5";
-  const cellHeight = "min-h-11 md:min-h-8"; // 44px touch target on phones
-  const foot = "sticky bottom-0 bg-primary-soft py-1.5";
+  // Many categories: one-line cells, so more rows show before the grid scrolls.
+  const dense = m.rows.length > 5;
+  const head = cn("sticky top-0 bg-gradient-to-b from-[#d0611c] to-[#b4470f] font-semibold text-white", dense ? "py-2.5" : "py-3.5");
+  const cellPad = dense ? "p-1" : "p-1.5";
+  const cellHeight = dense ? "min-h-11" : "min-h-20";
+  const foot = cn("sticky bottom-0 bg-primary-soft", dense ? "py-2" : "py-3");
   return (
-    <div className="min-h-24 shrink overflow-auto overscroll-contain rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)]">
-      <table className="w-full border-separate border-spacing-0 text-[13px]">
+    <div className="min-h-64 shrink overflow-auto overscroll-contain rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)]">
+      <table className="w-full border-separate border-spacing-0 text-sm">
         <caption className="sr-only">{t("counts.caption")}</caption>
         <thead>
           <tr className="text-left">
@@ -47,32 +48,32 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
         <tbody>
           {m.rows.map((r, row) => (
             <tr key={r.id} className="[&>*]:border-b [&>*]:border-border">
-              <th scope="row" className={cn("sticky left-0 z-10 bg-card px-4 text-left font-semibold", "py-0.5 text-[13px]")}>
+              <th scope="row" className={cn("sticky left-0 z-10 bg-card px-4 text-left font-semibold", dense ? "py-1" : "py-2")}>
                 <span className="flex items-center gap-2.5">
-                  <span aria-hidden className={cn("h-4 w-1 shrink-0 rounded-full", DOTS[row % DOTS.length])} />
+                  <span aria-hidden className={cn("w-1.5 shrink-0 rounded-full", dense ? "h-6" : "h-8", DOTS[row % DOTS.length])} />
                   {r.name}
                 </span>
               </th>
               {m.columns.map((c) => {
                 const cell = r.cells[c.code];
-                if (!cell) return <td key={c.code} className={cn(cellPad, "text-center text-muted")} aria-label={t("counts.notOffered")}><span className={cn("flex items-center justify-center rounded-[10px] border border-dashed border-border", cellHeight)}>–</span></td>;
-                if (cell.count === 0) return <td key={c.code} className={cn(cellPad, "text-center text-muted")}><span className={cn("nums flex items-center justify-center rounded-[10px] border border-dashed border-border", cellHeight)}>0</span></td>;
+                if (!cell) return <td key={c.code} className={cn(cellPad, "text-center text-muted")} aria-label={t("counts.notOffered")}><span className={cn("flex items-center justify-center rounded-[14px] border border-dashed border-border", cellHeight)}>–</span></td>;
+                if (cell.count === 0) return <td key={c.code} className={cn(cellPad, "text-center text-muted")}><span className={cn("nums flex items-center justify-center rounded-[14px] border border-dashed border-border", cellHeight)}>0</span></td>;
                 return (
                   <td key={c.code} className={cellPad}>
                     <Link
                       href={`/competition/planning/competition?id=${cell.competitionId}`}
                       style={tint(cell.count, m.max)}
                       aria-label={t("counts.open", { count: cell.count, category: r.name, competition: c.name })}
-                      className={cn("press group relative flex items-center justify-center rounded-[10px] border border-primary/15 px-2 shadow-sm transition-[box-shadow,border-color,translate] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", cellHeight, "gap-1.5")}
+                      className={cn("press group relative flex items-center justify-center rounded-[14px] border border-primary/15 px-2 shadow-sm transition-[box-shadow,border-color,translate] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-primary [@media(hover:hover)]:hover:shadow-[var(--shadow-md)]", cellHeight, dense ? "gap-2 py-1" : "flex-col gap-1 py-2")}
                     >
-                      <ArrowRight className={cn("absolute right-1 top-1/2 -translate-y-1/2 size-3 text-primary opacity-0 transition-opacity [@media(hover:hover)]:group-hover:opacity-100")} aria-hidden />
-                      <span className={"nums text-sm font-bold leading-none"}>{cell.count}</span>
+                      <ArrowRight className={cn("absolute right-2 ", dense ? "top-1/2 -translate-y-1/2" : "top-2", "size-3.5 text-primary opacity-0 transition-opacity [@media(hover:hover)]:group-hover:opacity-100")} aria-hidden />
+                      <span className={cn("nums font-bold leading-none", dense ? "text-lg" : "text-2xl")}>{cell.count}</span>
                       {cell.roundCount > 0 && <RoundsTag heats={cell.heatCount} chosen={!!cell.format} />}
                     </Link>
                   </td>
                 );
               })}
-              <td className={"nums px-4 py-0.5 text-right text-sm font-bold"}>{r.total}</td>
+              <td className={cn("nums px-4 text-right font-bold", dense ? "py-1 text-base" : "py-2 text-lg")}>{r.total}</td>
             </tr>
           ))}
         </tbody>
@@ -82,7 +83,7 @@ export function CountsMatrixView({ m }: { m: CountsMatrix }) {
               <span className="flex items-center gap-2"><Layers className="size-4 text-primary" aria-hidden />{t("counts.total")}</span>
             </th>
             {m.columns.map((c) => <td key={c.code} className={cn(foot, "nums z-20 px-3 text-center font-bold")}>{m.colTotals[c.code] ?? 0}</td>)}
-            <td className={cn(foot, "nums z-20 px-4 text-right text-base font-bold text-primary")}>{m.grandTotal}</td>
+            <td className={cn(foot, "nums z-20 px-4 text-right text-lg font-bold text-primary")}>{m.grandTotal}</td>
           </tr>
         </tfoot>
       </table>

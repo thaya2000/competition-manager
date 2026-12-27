@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ClipboardList, Lock, Keyboard } from "lucide-react";
+import { ArrowLeft, ClipboardList, Lock, Keyboard } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PageHeader } from "@/components/page-header";
 import { SheetEditor } from "@/components/marks/sheet-editor";
@@ -23,11 +23,18 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
   const { round } = data;
   return (
     <>
-      <PageHeader
-        title={`${round.competition}, ${round.category}, ${round.label}`}
-        crumbs={[{ label: t("crumb"), href: "/competition/marks" }, { label: round.label }]}
-        actions={<StatusBadge status={round.status} />}
-      />
+      <header className="mb-3 flex items-center gap-3">
+        <Link href="/competition/marks" aria-label={t("backToRounds")} title={t("backToRounds")}
+          className="press flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card shadow-sm [@media(hover:hover)]:hover:bg-primary-soft">
+          <ArrowLeft className="size-5" aria-hidden />
+        </Link>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+          <h1 className="mr-1 break-words text-xl font-bold tracking-tight sm:text-2xl">{round.competition}</h1>
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{round.category}</span>
+          <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-muted">{round.label}</span>
+        </div>
+        <StatusBadge status={round.status} />
+      </header>
       {data.slots.length === 0 ? (
         <EmptyState
           icon={<Lock />} title={t("noJudges")} description={t("noJudgesDesc")}
@@ -42,22 +49,19 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
             canLock={can({ role }, "planning.manage")}
             canSwitch={can({ role }, "planning.manage")}
             judges={
-          <nav aria-label={t("slots")} className="flex gap-2 overflow-x-auto pb-1">
+          <nav aria-label={t("slots")} className="flex max-w-full gap-2 overflow-x-auto">
             {data.slots.map((s) => (
               <Link
                 key={s.slot}
                 href={`/competition/marks?round=${round.id}&slot=${s.slot}`}
                 aria-current={s.slot === slot ? "page" : undefined}
                 className={cn(
-                  "press flex min-h-14 min-w-52 shrink-0 items-center gap-3 rounded-[16px] border bg-card py-2 pl-2 pr-4 shadow-sm transition-colors",
+                  "press flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-card py-1 pl-1.5 pr-4 transition-colors",
                   s.slot === slot ? "border-primary bg-primary-soft" : "border-border [@media(hover:hover)]:hover:border-primary/50",
                 )}
               >
-                <span aria-hidden className={cn("nums flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold", s.slot === slot ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "bg-primary-soft text-primary")}>J{s.slot}</span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-bold leading-5">{s.judgeName}</span>
-                  <span className="block text-xs text-muted">{t("slot", { slot: s.slot })}</span>
-                </span>
+                <span aria-hidden className={cn("nums flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", s.slot === slot ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "bg-primary-soft text-primary")}>J{s.slot}</span>
+                <span className="whitespace-nowrap text-sm font-semibold">{s.judgeName}</span>
                 {s.submitted && <Lock className="ml-auto size-4 text-success" aria-label={t("submittedShort")} />}
               </Link>
             ))}
@@ -75,7 +79,7 @@ function Rounds({ editionId }: { editionId: string }) {
   const query = useApi<{ items: MarkableRound[] }>(`/api/marks/list-markable-rounds?editionId=${editionId}`);
   return (
     <>
-      <PageHeader title={t("title")} description={t("subtitle")} crumbs={[{ label: t("crumb") }]} />
+      <PageHeader title={t("title")} description={t("subtitle")} />
       <Loaded query={query}>{(d) => <RoundList rounds={d!.items} />}</Loaded>
     </>
   );

@@ -180,7 +180,7 @@ export function SheetEditor({
         inputMode: "decimal" as const,
         getValue: (r: Row) => text[r.seatId]?.[c.id] ?? "",
         validate: (v: string) => markError(v, c),
-        className: "text-center font-semibold",
+        className: "mx-auto max-w-32 text-center font-semibold",
       }));
   const extraColumns: GridExtraColumn<Row>[] = [
     {
@@ -213,7 +213,7 @@ export function SheetEditor({
   const slotName = data.slots.find((s) => s.judgeId === judgeId)?.judgeName ?? "";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {digital && (
         <Banner tone="warning" icon={<AlertTriangle />} title={t("banner.digitalTitle")} body={t("banner.digitalBody")}>
           {canSwitch && <Button size="sm" variant="secondary" onClick={() => setDialog("paper")}>{t("banner.switchPaper")}</Button>}
@@ -238,63 +238,62 @@ export function SheetEditor({
       )}
 
       {criteria.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div role="radiogroup" aria-label={t("mode.label")} className="flex w-full gap-1 rounded-full bg-primary-soft/60 p-1 sm:w-auto">
-            {MODES.map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => pickMode(m)}
-                className={cn("press min-h-11 flex-1 rounded-full px-4 text-sm font-semibold transition-colors sm:flex-none",
-                  mode === m ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "text-muted [@media(hover:hover)]:hover:text-primary")}>
-                {t(`mode.${m}`)}
-              </button>
-            ))}
-          </div>
-          <InfoHint>{t("mode.hint")}</InfoHint>
-        </div>
-      )}
-      {mode !== "final" && judges}
-
-      {criteria.length > 0 && (
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-border bg-card p-3 pl-4 shadow-sm">
-        <div className="flex items-center gap-3" role="progressbar" aria-valuemin={0} aria-valuemax={active.length} aria-valuenow={doneRows} aria-label={t("progressLabel")}>
-          <span aria-hidden className="relative flex size-14 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${percent * 3.6}deg, var(--border) 0)` }}>
-            <span className="nums flex size-11 items-center justify-center rounded-full bg-card text-xs font-bold text-primary">{percent}%</span>
-          </span>
-          <div>
-            <p className="nums text-sm font-bold" aria-live="polite">{t("progress", { done: doneRows, total: active.length })}</p>
-            <p className="text-xs text-muted" aria-live="polite">{pendingSaves > 0 ? t("saving") : t("saved")}</p>
-          </div>
-        </div>
-        <dl className="flex flex-wrap gap-2 text-xs font-semibold">
-          {([["present", rows.filter((r) => attendance[r.seatId] === "PRESENT").length, "bg-success-soft text-success"],
-            ["absent", rows.length - active.length, "bg-danger-soft text-danger"],
-            ["unset", rows.filter((r) => attendance[r.seatId] === "UNKNOWN").length, "bg-primary-soft text-primary"]] as const).map(([key, n, tone]) => (
-            <div key={key} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5", tone)}>
-              <dt>{t(`stat.${key}`)}</dt>
-              <dd className="nums text-sm font-bold">{n}</dd>
+      <div className="divide-y divide-border/70 rounded-[18px] border border-border bg-card shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <div role="radiogroup" aria-label={t("mode.label")} className="flex flex-1 gap-1 rounded-full bg-primary-soft/60 p-1">
+              {MODES.map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => pickMode(m)}
+                  className={cn("press min-h-11 flex-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors sm:flex-none sm:px-4",
+                    mode === m ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "text-muted [@media(hover:hover)]:hover:text-primary")}>
+                  {t(`mode.${m}`)}
+                </button>
+              ))}
             </div>
-          ))}
-        </dl>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {submitted && mode !== "final" && (
-            <Button size="lg" variant={checkMode ? "primary" : "secondary"} aria-pressed={checkMode} onClick={() => setCheckMode((v) => !v)}>
-              <ScanEye />{t("check.toggle")}
-            </Button>
-          )}
-          {canLock && roundOpen && (mode === "final" ? completeness.complete && active.length > 0 && pendingSaves === 0 : data.roundSubmitted > 0) && (
-            <Button size="lg" variant={mode === "final" ? "primary" : "secondary"} onClick={() => setDialog("lock")}><Lock />{t("lock.cta")}</Button>
-          )}
-          {!readOnly && criteria.length > 0 && mode !== "final" && (
-            <Button ref={submitRef} size="lg" className="rounded-full" disabled={!canSubmit} onClick={() => setDialog("submit")}><Send />{t("submit.cta")}</Button>
-          )}
+            <InfoHint>{t("mode.hint")}</InfoHint>
+          </div>
+          {mode !== "final" && judges}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 p-2 pl-3">
+          <div className="flex min-w-0 items-center gap-3" role="progressbar" aria-valuemin={0} aria-valuemax={active.length} aria-valuenow={doneRows} aria-label={t("progressLabel")}>
+            <span aria-hidden className="relative flex size-12 shrink-0 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${percent * 3.6}deg, var(--border) 0)` }}>
+              <span className="nums flex size-9 items-center justify-center rounded-full bg-card text-[11px] font-bold text-primary">{percent}%</span>
+            </span>
+            <div className="min-w-0">
+              <p className="nums text-sm font-bold" aria-live="polite">{t("progress", { done: doneRows, total: active.length })}</p>
+              <p className="text-xs text-muted" aria-live="polite">{pendingSaves > 0 ? t("saving") : t("saved")}</p>
+            </div>
+          </div>
+          <dl className="flex flex-wrap gap-2 text-xs font-semibold">
+            {([["present", rows.filter((r) => attendance[r.seatId] === "PRESENT").length, "bg-success-soft text-success"],
+              ["absent", rows.length - active.length, "bg-danger-soft text-danger"],
+              ["unset", rows.filter((r) => attendance[r.seatId] === "UNKNOWN").length, "bg-primary-soft text-primary"]] as const).map(([key, n, tone]) => (
+              <div key={key} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5", tone)}>
+                <dt>{t(`stat.${key}`)}</dt>
+                <dd className="nums text-sm font-bold">{n}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {!readOnly && !canSubmit && mode !== "final" && (completeness.missing.length > 0 || undecided > 0 || hasInvalid) && (
+              <InfoHint>{hasInvalid ? t("hint.invalid") : undecided > 0 ? t("hint.undecided", { count: undecided }) : t("hint.missing", { count: incompleteRows.size })}</InfoHint>
+            )}
+            {submitted && mode !== "final" && (
+              <Button variant={checkMode ? "primary" : "secondary"} className="min-h-11 rounded-full" aria-pressed={checkMode} onClick={() => setCheckMode((v) => !v)}>
+                <ScanEye />{t("check.toggle")}
+              </Button>
+            )}
+            {canLock && roundOpen && (mode === "final" ? completeness.complete && active.length > 0 && pendingSaves === 0 : data.roundSubmitted > 0) && (
+              <Button variant={mode === "final" ? "primary" : "secondary"} className="min-h-11 rounded-full" onClick={() => setDialog("lock")}><Lock />{t("lock.cta")}</Button>
+            )}
+            {!readOnly && mode !== "final" && (
+              <Button ref={submitRef} className="min-h-11 rounded-full" disabled={!canSubmit} onClick={() => setDialog("submit")}><Send />{t("submit.cta")}</Button>
+            )}
+          </div>
         </div>
       </div>
       )}
-
-      {!readOnly && criteria.length > 0 && !canSubmit && (completeness.missing.length > 0 || undecided > 0 || hasInvalid) && (
-        <p className="text-xs text-muted">
-          {hasInvalid ? t("hint.invalid") : undecided > 0 ? t("hint.undecided", { count: undecided }) : t("hint.missing", { count: incompleteRows.size })}
-        </p>
-      )}
+      {criteria.length === 0 && judges}
 
       {checkMode && <p className="rounded-[8px] bg-info-soft px-3 py-2 text-sm text-info">{t("check.help")}</p>}
 
@@ -308,7 +307,7 @@ export function SheetEditor({
           <span className="flex min-w-0 items-center gap-3 py-1 sm:min-w-44">
             <span className="nums hidden size-9 shrink-0 sm:flex items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm">{r.seatNumber}</span>
             <span>
-              <span className="block break-words font-bold leading-5">{r.name}</span>
+              <span className="block break-words font-bold leading-5 sm:whitespace-nowrap">{r.name}</span>
               <span className="nums block text-xs font-normal text-muted">{r.indexNumber}</span>
             </span>
           </span>

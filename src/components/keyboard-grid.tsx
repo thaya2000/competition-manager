@@ -102,14 +102,14 @@ export function KeyboardGrid<R>({
   };
   const before = extraColumns?.filter((x) => x.position === "before") ?? [];
   const after = extraColumns?.filter((x) => x.position !== "before") ?? [];
-  const thCls = "px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wide text-primary";
+  const thCls = "px-3 py-2.5 text-center text-[11px] font-bold uppercase tracking-wide text-primary";
 
   return (
     <div ref={root} className={cn("overflow-x-auto rounded-[18px] border border-border bg-card shadow-sm", className)}>
       <table className={cn("w-full border-collapse text-sm", tableClassName)} aria-label={label}>
         <thead className="bg-primary-soft">
           <tr>
-            <th scope="col" className="sticky left-0 z-10 bg-primary-soft px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wide text-primary">{rowHeaderLabel}</th>
+            <th scope="col" className="sticky left-0 z-10 w-full bg-primary-soft px-4 py-2.5 text-left text-[11px] font-bold uppercase tracking-wide text-primary">{rowHeaderLabel}</th>
             {before.map((x) => <th key={x.id} scope="col" className={cn(thCls, x.className)}>{x.header}</th>)}
             {columns.map((c) => (
               <th key={c.id} scope="col" className={thCls}>{c.header}</th>
@@ -123,7 +123,7 @@ export function KeyboardGrid<R>({
               <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-1.5 text-left font-medium">{rowHeader(row)}</th>
               {before.map((x) => <td key={x.id} className={cn("px-3 py-1 align-middle", x.className)}>{x.render(row)}</td>)}
               {columns.map((col, c) => (
-                <td key={col.id} className="px-1.5 py-2 align-middle">
+                <td key={col.id} className="min-w-24 px-1.5 py-1.5 align-middle">
                   <GridCell
                     row={row}
                     column={col}

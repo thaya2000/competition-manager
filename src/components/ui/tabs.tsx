@@ -29,7 +29,7 @@ export function Tabs({
             key={i.value}
             value={i.value}
             disabled={i.disabled}
-            className="press relative inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-sm font-medium text-muted transition-colors data-[state=active]:text-primary disabled:opacity-50 [@media(hover:hover)]:hover:text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100"
+            className="press relative inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-t-[12px] px-4 text-sm font-medium text-muted transition-colors focus-visible:!outline-none focus-visible:bg-primary-soft data-[state=active]:text-primary disabled:opacity-50 [@media(hover:hover)]:hover:text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity data-[state=active]:after:opacity-100"
           >
             {i.label}
             {typeof i.count === "number" && (

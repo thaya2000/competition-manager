@@ -14,6 +14,7 @@ import type { CategoryNode, CompetitionNode } from "@/lib/api/setup-types";
 import { cn } from "@/lib/utils";
 import { CompetitionDialog, type SchemeOption } from "./category-dialogs";
 import { ConfirmDelete } from "./confirm-delete";
+import { EventsOverview } from "./events-overview";
 import { useRun } from "./use-run";
 
 const name = (locale: string, en: string, ta: string | null) => (locale === "ta" && ta ? ta : en);
@@ -71,8 +72,10 @@ export function EventsBoard({
   const router = useRouter();
   const { run, pending } = useRun();
   const [selectedId, setSelectedId] = useState(initialId);
-  const [dialog, setDialog] = useState<{ comp?: CompetitionNode } | null>(null);
+  const [dialog, setDialog] = useState<{ comp?: CompetitionNode; like?: CompetitionNode; categoryId?: string } | null>(null);
   const [remove, setRemove] = useState<CompetitionNode | null>(null);
+  const all = selectedId === "all";
+  const total = categories.reduce((n, c) => n + c.competitions.length, 0);
   const selected = categories.find((c) => c.id === selectedId) ?? categories[0] ?? null;
 
   if (!selected) {
@@ -82,16 +85,24 @@ export function EventsBoard({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("pickCategory")}>
+        <button type="button" aria-pressed={all} onClick={() => setSelectedId("all")}
+          className={cn("press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold", all ? "border-primary bg-primary text-primary-fg" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft")}>
+          <Layers className="size-4" aria-hidden />{t("all")}
+          <span className={cn("nums rounded-full px-2 text-xs", all ? "bg-white/20" : "bg-primary-soft text-primary")}>{total}</span>
+        </button>
         {categories.map((c) => (
-          <button key={c.id} type="button" aria-pressed={c.id === selected.id} onClick={() => setSelectedId(c.id)}
-            className={cn("press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold", c.id === selected.id ? "border-primary bg-primary text-primary-fg" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft")}>
+          <button key={c.id} type="button" aria-pressed={!all && c.id === selected.id} onClick={() => setSelectedId(c.id)}
+            className={cn("press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold", !all && c.id === selected.id ? "border-primary bg-primary text-primary-fg" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft")}>
             {name(locale, c.name, c.nameTa)}
-            <span className={cn("nums rounded-full px-2 text-xs", c.id === selected.id ? "bg-white/20" : "bg-primary-soft text-primary")}>{c.competitions.length}</span>
+            <span className={cn("nums rounded-full px-2 text-xs", !all && c.id === selected.id ? "bg-white/20" : "bg-primary-soft text-primary")}>{c.competitions.length}</span>
           </button>
         ))}
       </div>
 
-      {selected.competitions.length === 0 ? (
+      {all && total > 0 ? (
+        <EventsOverview categories={categories} locale={locale} onPick={setSelectedId}
+          onEdit={(categoryId, comp) => setDialog({ categoryId, comp })} onAdd={(categoryId, like) => setDialog({ categoryId, like })} />
+      ) : selected.competitions.length === 0 ? (
         <EmptyState icon={<Medal />} title={t("emptyTitle")} description={t("emptyDesc")} actions={<Button size="lg" onClick={() => setDialog({})}><Plus /> {t("add")}</Button>} />
       ) : (
         <>
@@ -112,11 +123,12 @@ export function EventsBoard({
 
       {dialog && (
         <CompetitionDialog
-          key={dialog.comp?.id ?? "new"}
+          key={dialog.comp?.id ?? `new-${dialog.categoryId}-${dialog.like?.id}`}
           open
           onOpenChange={() => setDialog(null)}
           editionId={editionId}
-          categoryId={selected.id}
+          categoryId={dialog.categoryId ?? selected.id}
+          like={dialog.like}
           schemes={schemes}
           locale={locale}
           competition={dialog.comp ? { ...dialog.comp, markingSchemeId: dialog.comp.markingScheme?.id ?? "" } : undefined}

@@ -106,12 +106,14 @@ export function CategoryDialog({
 export type SchemeOption = { id: string; name: string; nameTa: string | null };
 
 export function CompetitionDialog({
-  open, onOpenChange, editionId, categoryId, schemes, locale, competition, onSaved,
+  open, onOpenChange, editionId, categoryId, schemes, locale, competition, like, onSaved,
 }: {
   editionId: string;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   categoryId: string;
+  /** a new event starts with the names of this one */
+  like?: { code: string; name: string; nameTa: string | null };
   schemes: SchemeOption[];
   locale: string;
   competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number | null; timePerChild: boolean; roomIds: string[] };
@@ -123,9 +125,9 @@ export function CompetitionDialog({
   const { run, pending, message } = useRun();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [v, setV] = useState({
-    code: competition?.code ?? "",
-    name: competition?.name ?? "",
-    nameTa: competition?.nameTa ?? "",
+    code: competition?.code ?? like?.code ?? "",
+    name: competition?.name ?? like?.name ?? "",
+    nameTa: competition?.nameTa ?? like?.nameTa ?? "",
     description: competition?.description ?? "",
     markingSchemeId: competition?.markingSchemeId ?? "",
   });

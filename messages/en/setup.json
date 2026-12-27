@@ -297,7 +297,10 @@
     "time": "Time needed",
     "timeHint": "Optional. Used to work out round lengths for the timetable. You can also set it later on the Timetable page.",
     "rooms": "Rooms",
-    "roomsHint": "The timetable only puts this event in the rooms you pick."
+    "roomsHint": "The timetable only puts this event in the rooms you pick.",
+    "all": "All age groups",
+    "overview": "Events by age group",
+    "notAdded": "Not in this age group — tap to add"
   },
   "rooms": {
     "title": "Rooms",

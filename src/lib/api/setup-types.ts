@@ -29,7 +29,7 @@ export type CompetitionNode = {
   name: string;
   nameTa: string | null;
   description: string | null;
-  format: "SINGLE_ROUND" | "HEATS_FINAL" | null;
+  format: "SINGLE" | "HEATS_FINAL" | null;
   winnerPlaces: number;
   defaultJudges: number;
   timeMinutes: number | null;

@@ -18,7 +18,11 @@
   },
   "detail": {
     "noRounds": "No rounds yet",
-    "noRoundsBody": "Plan the rounds for this event first. Results appear after marks are submitted."
+    "noRoundsBody": "Plan the rounds for this event first. Results appear after marks are submitted.",
+    "back": "Back to results",
+    "participants": "participants",
+    "enterMarks": "Enter marks",
+    "noJudges": "No judges yet"
   },
   "round": {
     "needsReview": "Needs review",

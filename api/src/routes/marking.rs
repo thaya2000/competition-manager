@@ -46,7 +46,7 @@ pub async fn seats_of(c: &mut PgConnection, round_id: &str) -> Result<Vec<(Strin
 /// seatId -> criterionId -> value for one sheet.
 pub async fn sheet_grid(c: &mut PgConnection, sheet_id: &str) -> Result<HashMap<String, HashMap<String, Option<f64>>>, sqlx::Error> {
     let rows: Vec<(String, String, f64)> =
-        sqlx::query_as(r#"SELECT "seatId", "criterionId", value::float8 FROM "Mark" WHERE "sheetId" = $1"#).bind(sheet_id).fetch_all(c).await?;
+        sqlx::query_as(r#"SELECT "seatId", COALESCE("criterionId", 'TOTAL'), value::float8 FROM "Mark" WHERE "sheetId" = $1"#).bind(sheet_id).fetch_all(c).await?;
     let mut grid: HashMap<String, HashMap<String, Option<f64>>> = HashMap::new();
     for (seat, criterion, value) in rows {
         grid.entry(seat).or_default().insert(criterion, Some(value));
@@ -82,12 +82,20 @@ pub async fn recompute_round(c: &mut PgConnection, round_id: &str) -> Result<(),
         totals.entry(seat).or_default().push(judge_total(&values));
     }
 
+    let finals: HashMap<String, f64> = sqlx::query_as(r#"SELECT id, "finalMark"::float8 FROM "RoundSeat" WHERE "roundId" = $1 AND "finalMark" IS NOT NULL"#)
+        .bind(round_id)
+        .fetch_all(&mut *c)
+        .await?
+        .into_iter()
+        .collect();
+
     let scored: Vec<(String, usize, Option<f64>, bool)> = seats
         .into_iter()
         .map(|(id, attendance)| {
             let present = attendance == "PRESENT";
             let t = totals.get(&id).filter(|_| present).map(Vec::as_slice).unwrap_or(&[]);
-            (id, t.len(), average_score(t), present)
+            let score = finals.get(&id).copied().filter(|_| present).or_else(|| average_score(t));
+            (id, t.len(), score, present)
         })
         .collect();
     let input: Vec<RankInput> = scored.iter().map(|s| RankInput { id: s.0.clone(), score: s.2, present: s.3 }).collect();

@@ -112,6 +112,9 @@ pub struct SheetCompleteness {
     pub missing: Vec<MissingCell>,
 }
 
+/// Cell id of a judge's total typed without the criteria.
+pub const TOTAL: &str = "TOTAL";
+
 /// marks: participantId -> criterionId -> value. Only present participants are required.
 pub fn sheet_completeness(
     present_participant_ids: &[String],
@@ -120,6 +123,10 @@ pub fn sheet_completeness(
 ) -> SheetCompleteness {
     let mut missing = Vec::new();
     for pid in present_participant_ids {
+        // a typed total stands in for every criterion
+        if marks.get(pid).and_then(|m| m.get(TOTAL)).copied().flatten().is_some_and(f64::is_finite) {
+            continue;
+        }
         for cid in criterion_ids {
             let v = marks.get(pid).and_then(|m| m.get(cid)).copied().flatten();
             if !matches!(v, Some(x) if x.is_finite()) {
@@ -133,6 +140,12 @@ pub fn sheet_completeness(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_typed_total_completes_a_row() {
+        let marks = HashMap::from([("a".to_string(), HashMap::from([(TOTAL.to_string(), Some(80.0))]))]);
+        assert!(sheet_completeness(&["a".into()], &["c1".into(), "c2".into()], &marks).complete);
+    }
 
     #[test]
     fn validate_mark_accepts_in_range_multiples_of_step() {

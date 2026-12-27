@@ -373,6 +373,8 @@ model RoundSeat {
   seatNumber      Int
   attendance      Attendance    @default(UNKNOWN)
   advanced        Boolean       @default(false)
+  /// One mark typed for all judges together; used instead of their sheets.
+  finalMark       Decimal?      @db.Decimal(6, 2)
   /// Free-text remark about this seat (e.g. "late arrival", "disqualified: overtime").
   remarks         String?
   marks           Mark[]
@@ -451,8 +453,9 @@ model Mark {
   sheet       MarkSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
   seatId      String
   seat        RoundSeat @relation(fields: [seatId], references: [id], onDelete: Cascade)
-  criterionId String
-  criterion   Criterion @relation(fields: [criterionId], references: [id])
+  /// Empty when only the judge's total was typed.
+  criterionId String?
+  criterion   Criterion? @relation(fields: [criterionId], references: [id], onDelete: Restrict)
   value       Decimal   @db.Decimal(6, 2)
   /// Optional judge comment for this participant/criterion.
   notes       String?

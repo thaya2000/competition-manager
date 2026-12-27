@@ -35,7 +35,14 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
         />
       ) : (
         <>
-          <nav aria-label={t("slots")} className="mb-4 flex gap-2 overflow-x-auto pb-1">
+          <SheetEditor
+            key={`${round.id}:${slot}`}
+            data={data}
+            canUnlock={can({ role }, "marksheet.unlock")}
+            canLock={can({ role }, "planning.manage")}
+            canSwitch={can({ role }, "planning.manage")}
+            judges={
+          <nav aria-label={t("slots")} className="flex gap-2 overflow-x-auto pb-1">
             {data.slots.map((s) => (
               <Link
                 key={s.slot}
@@ -55,12 +62,7 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
               </Link>
             ))}
           </nav>
-          <SheetEditor
-            key={`${round.id}:${slot}`}
-            data={data}
-            canUnlock={can({ role }, "marksheet.unlock")}
-            canLock={can({ role }, "planning.manage")}
-            canSwitch={can({ role }, "planning.manage")}
+            }
           />
         </>
       )}

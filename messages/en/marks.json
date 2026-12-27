@@ -134,5 +134,12 @@
     "title": "This event has no marking scheme",
     "body": "Choose one for the event, then type the marks.",
     "action": "Go to Events"
+  },
+  "mode": {
+    "label": "What to type",
+    "criteria": "Each part",
+    "total": "Judge total",
+    "final": "Final mark",
+    "hint": "Each part: every item on the judge's sheet. Judge total: only each judge's total. Final mark: one mark for all judges together, out of the same maximum; it is used instead of their sheets."
   }
 }

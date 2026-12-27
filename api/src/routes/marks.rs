@@ -16,13 +16,13 @@ use sqlx::{PgConnection, Row};
 use super::{
     AppState,
     guard::csrf_guarded,
-    marking::{recompute_round, round_criteria, seats_of, sheet_grid},
+    marking::{Criterion, recompute_round, round_criteria, seats_of, sheet_grid},
     planning::{actor, iso, locale_of, localized, not_found, round_label},
 };
 use crate::{
     audit::{self, AuditEntry},
     auth::{permissions::Action, session::AuthUser},
-    domain::scoring::{judge_total, sheet_completeness, validate_mark},
+    domain::scoring::{TOTAL, judge_total, sheet_completeness, validate_mark},
     error::ApiError,
     http::{new_id, ok},
 };
@@ -31,6 +31,7 @@ pub fn routes() -> Router<AppState> {
     csrf_guarded(
         Router::new()
             .route("/api/marks/save-mark", post(save_mark))
+            .route("/api/marks/save-final", post(save_final))
             .route("/api/marks/set-attendance", post(set_attendance))
             .route("/api/marks/submit-sheet", post(submit_sheet))
             .route("/api/marks/lock-round", post(lock_round))
@@ -181,12 +182,14 @@ async fn save_mark(State(s): State<AppState>, user: AuthUser, Json(b): Json<Valu
     if attendance == "ABSENT" {
         return Ok(fail("ABSENT", None));
     }
-    let Some(criterion) = round_criteria(&mut tx, round_id).await?.into_iter().find(|c| c.id == criterion_id) else { return Ok(fail("NOT_FOUND", None)) };
+    let criteria = round_criteria(&mut tx, round_id).await?;
+    let limit = if criterion_id == TOTAL { whole(&criteria) } else { criteria.iter().find(|c| c.id == criterion_id).map(|c| (c.max, c.step)) };
+    let Some((max, step)) = limit else { return Ok(fail("NOT_FOUND", None)) };
     if let Some(v) = value {
-        let check = validate_mark(v, criterion.max, criterion.step);
+        let check = validate_mark(v, max, step);
         if !check.ok {
             let key = check.error.and_then(|e| serde_json::to_value(e).ok()).and_then(|v| v.as_str().map(String::from)).unwrap_or_else(|| "INVALID".into());
-            return Ok(fail(&key, Some(criterion.max.to_string())));
+            return Ok(fail(&key, Some(max.to_string())));
         }
     }
 
@@ -205,7 +208,7 @@ async fn save_mark(State(s): State<AppState>, user: AuthUser, Json(b): Json<Valu
         }
     };
 
-    let before: Option<f64> = sqlx::query_scalar(r#"SELECT value::float8 FROM "Mark" WHERE "sheetId" = $1 AND "seatId" = $2 AND "criterionId" = $3"#)
+    let before: Option<f64> = sqlx::query_scalar(r#"SELECT value::float8 FROM "Mark" WHERE "sheetId" = $1 AND "seatId" = $2 AND COALESCE("criterionId", 'TOTAL') = $3"#)
         .bind(&sheet_id)
         .bind(seat_id)
         .bind(criterion_id)
@@ -242,11 +245,72 @@ async fn save_mark(State(s): State<AppState>, user: AuthUser, Json(b): Json<Valu
     Ok(Json(json!({ "ok": true, "total": judge_total(&row) })).into_response())
 }
 
+/// Highest total and finest step the scheme allows; None without a scheme.
+fn whole(criteria: &[Criterion]) -> Option<(f64, f64)> {
+    let step = criteria.iter().map(|c| c.step).reduce(f64::min)?;
+    Some((criteria.iter().map(|c| c.max).sum(), step))
+}
+
+/// One mark for all judges together, typed straight from the chief judge's paper.
+async fn save_final(State(s): State<AppState>, user: AuthUser, Json(b): Json<Value>) -> Result<Response, ApiError> {
+    let value = match b.get("value") {
+        Some(Value::Null) => Some(None),
+        Some(v) => v.as_f64().map(Some),
+        None => None,
+    };
+    let (Some(round_id), Some(seat_id), Some(value)) = (id_of(&b, "roundId"), id_of(&b, "seatId"), value) else { return Ok(fail("INVALID", None)) };
+    user.require(Action::MarksEnter)?;
+    let mut tx = s.db.begin().await?;
+    let Some(round) = load_round(&mut tx, round_id).await? else { return Ok(fail("NOT_FOUND", None)) };
+    if round.source == "DIGITAL" {
+        return Ok(fail("DIGITAL_ROUND", None));
+    }
+    if !round.open() {
+        return Ok(fail("ROUND_CLOSED", None));
+    }
+    let Some((_, attendance)) = seats_of(&mut tx, round_id).await?.into_iter().find(|x| x.0 == seat_id) else { return Ok(fail("NOT_FOUND", None)) };
+    if attendance == "ABSENT" {
+        return Ok(fail("ABSENT", None));
+    }
+    let Some((max, step)) = whole(&round_criteria(&mut tx, round_id).await?) else { return Ok(fail("NO_SCHEME", None)) };
+    if let Some(v) = value {
+        let check = validate_mark(v, max, step);
+        if !check.ok {
+            let key = check.error.and_then(|e| serde_json::to_value(e).ok()).and_then(|v| v.as_str().map(String::from)).unwrap_or_else(|| "INVALID".into());
+            return Ok(fail(&key, Some(max.to_string())));
+        }
+    }
+    let before: Option<f64> = sqlx::query_scalar(r#"SELECT "finalMark"::float8 FROM "RoundSeat" WHERE id = $1"#).bind(seat_id).fetch_one(&mut *tx).await?;
+    sqlx::query(r#"UPDATE "RoundSeat" SET "finalMark" = $2::float8::numeric, attendance = CASE WHEN $2::float8 IS NOT NULL AND attendance::text = 'UNKNOWN' THEN 'PRESENT'::"Attendance" ELSE attendance END WHERE id = $1"#)
+        .bind(seat_id)
+        .bind(value)
+        .execute(&mut *tx)
+        .await?;
+    if round.status == "SEATED" {
+        set_round_status(&mut tx, round_id, "MARKING").await?;
+    }
+    if before != value {
+        log(&mut tx, &user, &round.edition_id, "roundSeat.finalMark", ("RoundSeat", seat_id), json!({ "finalMark": before }), json!({ "finalMark": value }), None).await?;
+    }
+    tx.commit().await?;
+    Ok(ok().into_response())
+}
+
 /// `None` clears the cell.
 pub(super) async fn write_mark(c: &mut PgConnection, sheet_id: &str, seat_id: &str, criterion_id: &str, value: Option<f64>) -> Result<(), sqlx::Error> {
+    let total = criterion_id == TOTAL;
+    // a typed total and the criterion marks never stand side by side
+    if value.is_some() {
+        sqlx::query(r#"DELETE FROM "Mark" WHERE "sheetId" = $1 AND "seatId" = $2 AND ($3 OR "criterionId" IS NULL)"#)
+            .bind(sheet_id)
+            .bind(seat_id)
+            .bind(total)
+            .execute(&mut *c)
+            .await?;
+    }
     match value {
         None => {
-            sqlx::query(r#"DELETE FROM "Mark" WHERE "sheetId" = $1 AND "seatId" = $2 AND "criterionId" = $3"#)
+            sqlx::query(r#"DELETE FROM "Mark" WHERE "sheetId" = $1 AND "seatId" = $2 AND COALESCE("criterionId", 'TOTAL') = $3"#)
                 .bind(sheet_id)
                 .bind(seat_id)
                 .bind(criterion_id)
@@ -261,7 +325,7 @@ pub(super) async fn write_mark(c: &mut PgConnection, sheet_id: &str, seat_id: &s
             .bind(new_id())
             .bind(sheet_id)
             .bind(seat_id)
-            .bind(criterion_id)
+            .bind((!total).then_some(criterion_id))
             .bind(v)
             .bind(Utc::now().naive_utc())
             .execute(c)
@@ -295,7 +359,7 @@ async fn set_attendance(State(s): State<AppState>, user: AuthUser, Json(b): Json
             .execute(&mut *tx)
             .await?;
     }
-    sqlx::query(r#"UPDATE "RoundSeat" SET attendance = $2::"Attendance" WHERE id = $1"#).bind(seat_id).bind(attendance).execute(&mut *tx).await?;
+    sqlx::query(r#"UPDATE "RoundSeat" SET attendance = $2::"Attendance", "finalMark" = CASE WHEN $2 = 'ABSENT' THEN NULL ELSE "finalMark" END WHERE id = $1"#).bind(seat_id).bind(attendance).execute(&mut *tx).await?;
     if round.status == "SEATED" {
         set_round_status(&mut tx, round_id, "MARKING").await?;
     }
@@ -364,10 +428,24 @@ async fn lock_round(State(s): State<AppState>, user: AuthUser, Json(b): Json<Val
         return Ok(fail("ROUND_CLOSED", None));
     }
     let (assigned, done, submitted) = progress(&mut tx, round_id).await?;
-    if submitted == 0 {
-        return Ok(fail("NO_SUBMITTED", None));
+    // (final marks typed, attendance not set, present without a final mark)
+    let (finals, unset, open): (i64, i64, i64) = sqlx::query_as(
+        r#"SELECT COUNT("finalMark"), COUNT(*) FILTER (WHERE attendance::text = 'UNKNOWN'),
+                  COUNT(*) FILTER (WHERE attendance::text = 'PRESENT' AND "finalMark" IS NULL)
+           FROM "RoundSeat" WHERE "roundId" = $1"#,
+    )
+    .bind(round_id)
+    .fetch_one(&mut *tx)
+    .await?;
+    let all_final = finals > 0 && unset == 0 && open == 0;
+    if submitted == 0 && !all_final {
+        return Ok(match (finals, unset) {
+            (0, _) => fail("NO_SUBMITTED", None),
+            (_, 0) => fail("INCOMPLETE", Some(open.to_string())),
+            _ => fail("ATTENDANCE_UNSET", Some(unset.to_string())),
+        });
     }
-    let missing = assigned - done;
+    let missing = if all_final { 0 } else { assigned - done };
     if missing > 0 && reason.is_empty() {
         return Ok(fail("REASON_REQUIRED", Some(missing.to_string())));
     }
@@ -389,14 +467,22 @@ async fn unlock_sheet(State(s): State<AppState>, user: AuthUser, Json(b): Json<V
     user.require(Action::MarksheetUnlock)?;
     let mut tx = s.db.begin().await?;
     let Some(round) = load_round(&mut tx, round_id).await? else { return Ok(fail("NOT_FOUND", None)) };
-    let Some((sheet_id, _)) = sheet_of(&mut tx, round_id, judge_id).await?.filter(|x| x.1 == "SUBMITTED") else { return Ok(fail("NOT_SUBMITTED", None)) };
+    // "FINAL" reopens a round that was locked on final marks, where no sheet was submitted
+    let sheet_id = if judge_id == "FINAL" {
+        if round.open() || progress(&mut tx, round_id).await?.2 > 0 {
+            return Ok(fail("NOT_SUBMITTED", None));
+        }
+        None
+    } else {
+        let Some((id, _)) = sheet_of(&mut tx, round_id, judge_id).await?.filter(|x| x.1 == "SUBMITTED") else { return Ok(fail("NOT_SUBMITTED", None)) };
+        Some(id)
+    };
     let advanced: i64 = sqlx::query_scalar(r#"SELECT COUNT(*) FROM "RoundSeat" WHERE "roundId" = $1 AND advanced"#).bind(round_id).fetch_one(&mut *tx).await?;
     let downstream = round.approved || advanced > 0;
 
-    sqlx::query(r#"UPDATE "MarkSheet" SET status = 'DRAFT', "submittedAt" = NULL, "submittedByUserId" = NULL WHERE id = $1"#)
-        .bind(&sheet_id)
-        .execute(&mut *tx)
-        .await?;
+    if let Some(id) = &sheet_id {
+        sqlx::query(r#"UPDATE "MarkSheet" SET status = 'DRAFT', "submittedAt" = NULL, "submittedByUserId" = NULL WHERE id = $1"#).bind(id).execute(&mut *tx).await?;
+    }
     sqlx::query(r#"UPDATE "Round" SET status = 'MARKING', "lockReason" = 'Sheet unlocked by admin', "needsReview" = "needsReview" OR $2 WHERE id = $1"#)
         .bind(round_id)
         .bind(downstream)
@@ -418,7 +504,7 @@ async fn unlock_sheet(State(s): State<AppState>, user: AuthUser, Json(b): Json<V
         &user,
         &round.edition_id,
         "marksheet.unlock",
-        ("MarkSheet", &sheet_id),
+        match &sheet_id { Some(id) => ("MarkSheet", id.as_str()), None => ("Round", round_id) },
         json!({ "status": "SUBMITTED", "roundStatus": round.status, "needsReview": round.needs_review }),
         json!({ "status": "DRAFT", "roundStatus": "MARKING", "needsReview": downstream || round.needs_review }),
         Some(&reason),
@@ -514,6 +600,12 @@ async fn sheet_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, 
             .await?,
         None => None,
     };
+    let finals: HashMap<String, f64> = sqlx::query_as(r#"SELECT id, "finalMark"::float8 FROM "RoundSeat" WHERE "roundId" = $1 AND "finalMark" IS NOT NULL"#)
+        .bind(round_id)
+        .fetch_all(&mut *c)
+        .await?
+        .into_iter()
+        .collect();
     let grid = match &sheet {
         Some(x) => sheet_grid(&mut c, &x.0).await?,
         None => HashMap::new(),
@@ -540,7 +632,7 @@ async fn sheet_data(State(s): State<AppState>, _user: AuthUser, jar: CookieJar, 
             let name = format!("{} {}", localized(locale, x.get("firstName"), x.get("firstNameTa")), localized(locale, x.get("lastName"), x.get("lastNameTa")));
             json!({
                 "seatId": id, "seatNumber": x.get::<i32, _>("seatNumber"), "indexNumber": x.get::<String, _>("indexNumber"), "name": name.trim(),
-                "school": x.get::<String, _>("school"), "attendance": x.get::<String, _>("attendance"), "marks": grid.get(&id).cloned().unwrap_or_default(),
+                "school": x.get::<String, _>("school"), "attendance": x.get::<String, _>("attendance"), "marks": grid.get(&id).cloned().unwrap_or_default(), "finalMark": finals.get(&id),
             })
         })
         .collect();

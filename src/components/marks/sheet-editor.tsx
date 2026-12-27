@@ -13,7 +13,8 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { lockRound, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/lib/api/marks";
+import { InfoHint } from "@/components/ui/info-hint";
+import { lockRound, saveFinal, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/lib/api/marks";
 import type { SheetData } from "@/lib/api/marks";
 import { AttendanceToggle } from "./attendance-toggle";
 
@@ -22,17 +23,21 @@ type Row = SheetData["rows"][number];
 type Criterion = SheetData["criteria"][number];
 type Att = Row["attendance"];
 type Result = { ok: boolean; error?: string; detail?: string };
+/** What gets typed: every part, each judge's total, or one final mark for all judges. */
+const MODES = ["criteria", "total", "final"] as const;
+type Mode = (typeof MODES)[number];
+const storedMode = (): Mode => MODES.find((m) => m === window.localStorage.getItem("marks-mode")) ?? "criteria";
 
 export function SheetEditor({
-  data, canUnlock, canLock, canSwitch,
-}: { data: SheetData; canUnlock: boolean; canLock: boolean; canSwitch: boolean }) {
+  data, canUnlock, canLock, canSwitch, judges,
+}: { judges: React.ReactNode; data: SheetData; canUnlock: boolean; canLock: boolean; canSwitch: boolean }) {
   const t = useTranslations("marks");
   const router = useRouter();
   const { round, criteria, rows, judgeId } = data;
 
   const [text, setText] = React.useState<CellText>(() => {
     const o: CellText = {};
-    for (const r of rows) o[r.seatId] = Object.fromEntries(Object.entries(r.marks).map(([k, v]) => [k, String(v)]));
+    for (const r of rows) o[r.seatId] = Object.fromEntries([...Object.entries(r.marks), ...(r.finalMark == null ? [] : [["FINAL", r.finalMark] as const])].map(([k, v]) => [k, String(v)]));
     return o;
   });
   // Last text the server confirmed per cell: the rollback target and the "unchanged" check.
@@ -40,6 +45,12 @@ export function SheetEditor({
   const versions = React.useRef(new Map<string, number>());
   const [attendance, setAtt] = React.useState<Record<string, Att>>(() => Object.fromEntries(rows.map((r) => [r.seatId, r.attendance])));
   const [checkMode, setCheckMode] = React.useState(false);
+  const [mode, setMode] = React.useState<Mode>(() =>
+    rows.some((r) => r.finalMark != null) ? "final" : rows.some((r) => r.marks.TOTAL !== undefined) ? "total" : storedMode());
+  const pickMode = (m: Mode) => { setMode(m); setCheckMode(false); setInvalidCells(new Set()); window.localStorage.setItem("marks-mode", m); };
+  // a total stands for the whole scheme
+  const whole = (id: string): Criterion => ({ id, name: t(id === "FINAL" ? "mode.final" : "mode.total"), max: criteria.reduce((n, c) => n + c.max, 0), step: Math.min(...criteria.map((c) => c.step)) });
+  const typedColumns = mode === "criteria" ? criteria : [whole(mode === "final" ? "FINAL" : "TOTAL")];
   const [checkText, setCheckText] = React.useState<Record<string, string>>({});
   const [invalidCells, setInvalidCells] = React.useState<Set<string>>(() => new Set());
   const [pendingSaves, setPendingSaves] = React.useState(0);
@@ -50,7 +61,7 @@ export function SheetEditor({
   const submitted = data.sheet?.status === "SUBMITTED";
   const roundOpen = round.status === "SEATED" || round.status === "MARKING";
   const digital = round.markSource === "DIGITAL";
-  const readOnly = submitted || !roundOpen || digital || !judgeId;
+  const readOnly = !roundOpen || digital || (mode !== "final" && (submitted || !judgeId));
 
   const err = (res: Result) => {
     const code = res.error ?? "UNKNOWN";
@@ -67,7 +78,7 @@ export function SheetEditor({
   };
 
   const onCommit = async (row: Row, c: Criterion, raw: string): Promise<string | void> => {
-    if (!judgeId) return;
+    if (!judgeId && c.id !== "FINAL") return;
     const seatId = row.seatId;
     const criterionId = c.id;
     const value = raw.trim();
@@ -79,10 +90,18 @@ export function SheetEditor({
 
     // Optimistic: show the value as saved; roll back to the last confirmed text if the save fails.
     saved.current[seatId] = { ...saved.current[seatId], [criterionId]: value };
-    setText((p) => ({ ...p, [seatId]: { ...p[seatId], [criterionId]: value } }));
+    setText((p) => {
+      const row: Record<string, string> = { ...p[seatId], [criterionId]: value };
+      // as on the server: a total and the part marks never stand side by side
+      if (value !== "" && criterionId === "TOTAL") for (const x of criteria) delete row[x.id];
+      else if (value !== "" && criterionId !== "FINAL") delete row.TOTAL;
+      return { ...p, [seatId]: row };
+    });
     if (value !== "" && attendance[seatId] === "UNKNOWN") setAtt((p) => ({ ...p, [seatId]: "PRESENT" }));
     setPendingSaves((n) => n + 1);
-    const res = await guard(() => saveMark({ roundId: round.id, judgeId, seatId, criterionId, value: parseMarkText(value) }));
+    const res = await guard(() => criterionId === "FINAL"
+      ? saveFinal({ roundId: round.id, seatId, value: parseMarkText(value) })
+      : saveMark({ roundId: round.id, judgeId: judgeId!, seatId, criterionId, value: parseMarkText(value) }));
     setPendingSaves((n) => n - 1);
     if (res?.ok) return;
     if (versions.current.get(key) !== version) return; // a newer edit owns this cell now
@@ -109,23 +128,24 @@ export function SheetEditor({
 
   // Progress counts rows that must be filled (everyone not marked absent).
   const active = rows.filter((r) => attendance[r.seatId] !== "ABSENT");
-  const completeness = React.useMemo(() => {
-    const byRow: Record<string, Record<string, number | null>> = {};
-    for (const r of active) {
-      byRow[r.seatId] = Object.fromEntries(criteria.map((c) => {
-        const v = text[r.seatId]?.[c.id] ?? "";
-        return [c.id, markCellError(v, c) ? null : parseMarkText(v)];
-      }));
-    }
-    return sheetCompleteness(active.map((r) => r.seatId), criteria.map((c) => c.id), byRow);
-  }, [active, criteria, text]);
+  const valueOf = (seatId: string, c: Criterion) => {
+    const v = text[seatId]?.[c.id] ?? "";
+    return markCellError(v, c) ? null : parseMarkText(v);
+  };
+  // a judge's typed total also completes their row
+  const byRow: Record<string, Record<string, number | null>> = {};
+  for (const r of active) {
+    const total = mode === "final" ? null : valueOf(r.seatId, whole("TOTAL"));
+    byRow[r.seatId] = Object.fromEntries(typedColumns.map((c) => [c.id, total ?? valueOf(r.seatId, c)]));
+  }
+  const completeness = sheetCompleteness(active.map((r) => r.seatId), typedColumns.map((c) => c.id), byRow);
   const incompleteRows = new Set(completeness.missing.map((m) => m.participantId));
   const doneRows = active.length - incompleteRows.size;
   const undecided = rows.filter((r) => attendance[r.seatId] === "UNKNOWN" && incompleteRows.has(r.seatId)).length;
   const hasInvalid = invalidCells.size > 0;
   const percent = active.length ? Math.round((doneRows / active.length) * 100) : 0;
   const canSubmit = !readOnly && criteria.length > 0 && completeness.complete && active.length > 0 && !hasInvalid && pendingSaves === 0;
-  const savedTotals = Object.fromEntries(rows.map((r) => [r.seatId, rowTotalFromText(text[r.seatId], criteria)]));
+  const savedTotals = Object.fromEntries(rows.map((r) => [r.seatId, parseMarkText(text[r.seatId]?.TOTAL ?? "") ?? rowTotalFromText(text[r.seatId], criteria)]));
   const isAbsent = (r: Row) => attendance[r.seatId] === "ABSENT";
 
   const markError = (v: string, c: Criterion) => {
@@ -154,7 +174,7 @@ export function SheetEditor({
         },
         className: (r) => cn("w-24 text-center", checkMatch(r) && "border-success bg-success-soft"),
       }]
-    : criteria.map((c) => ({
+    : typedColumns.map((c) => ({
         id: c.id,
         header: <><span className="block">{c.name}</span><span className="nums mt-0.5 inline-block rounded-full bg-card px-2 text-[10px] font-semibold normal-case text-muted">{t("grid.max", { max: c.max })}</span></>,
         inputMode: "decimal" as const,
@@ -167,10 +187,10 @@ export function SheetEditor({
       id: "attendance", position: "before", header: t("grid.attendance"),
       render: (r) => <AttendanceToggle name={r.name} value={attendance[r.seatId]} disabled={readOnly} onChange={(next) => void onAttendance(r.seatId, next)} />,
     },
-    {
+    ...(mode !== "criteria" ? [] : [{
       id: "total", header: t("grid.total"), className: "nums w-24 text-right",
       render: (r) => {
-        const has = criteria.some((c) => (text[r.seatId]?.[c.id] ?? "").trim() !== "");
+        const has = [...criteria, { id: "TOTAL" }].some((c) => (text[r.seatId]?.[c.id] ?? "").trim() !== "");
         return (
           <>
             {isAbsent(r) || !has ? <span className="text-muted">–</span> : <span className="inline-block min-w-12 rounded-full bg-primary-soft px-2.5 py-1 text-center text-base font-bold text-primary">{savedTotals[r.seatId].toFixed(2).replace(/\.00$/, "")}</span>}
@@ -178,7 +198,7 @@ export function SheetEditor({
           </>
         );
       },
-    },
+    } satisfies GridExtraColumn<Row>]),
   ];
 
   const run = (fn: () => Promise<Result | null>, okMsg: string, after?: (r: Result) => void) =>
@@ -202,12 +222,12 @@ export function SheetEditor({
       {!digital && !roundOpen && (
         <Banner tone="info" icon={<Lock />} title={t("banner.roundLockedTitle")} body={round.lockReason ? t("banner.roundLockedReason", { reason: round.lockReason }) : t("banner.roundLockedBody")} />
       )}
-      {submitted && roundOpen && (
+      {submitted && roundOpen && mode !== "final" && (
         <Banner tone="success" icon={<Lock />} title={t("banner.submittedTitle")} body={t("banner.submittedBody", { judge: slotName })}>
           {canUnlock && <Button size="sm" variant="secondary" onClick={() => setDialog("unlock")}><LockOpen />{t("unlock.cta")}</Button>}
         </Banner>
       )}
-      {submitted && !roundOpen && canUnlock && (
+      {(submitted || (mode === "final" && data.roundSubmitted === 0)) && !roundOpen && canUnlock && (
         <div className="flex justify-end"><Button size="sm" variant="secondary" onClick={() => setDialog("unlock")}><LockOpen />{t("unlock.cta")}</Button></div>
       )}
 
@@ -216,6 +236,22 @@ export function SheetEditor({
           <Button asChild size="sm" variant="secondary" className="min-h-11"><Link href="/setup/events">{t("noScheme.action")}</Link></Button>
         </Banner>
       )}
+
+      {criteria.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div role="radiogroup" aria-label={t("mode.label")} className="flex w-full gap-1 rounded-full bg-primary-soft/60 p-1 sm:w-auto">
+            {MODES.map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => pickMode(m)}
+                className={cn("press min-h-11 flex-1 rounded-full px-4 text-sm font-semibold transition-colors sm:flex-none",
+                  mode === m ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "text-muted [@media(hover:hover)]:hover:text-primary")}>
+                {t(`mode.${m}`)}
+              </button>
+            ))}
+          </div>
+          <InfoHint>{t("mode.hint")}</InfoHint>
+        </div>
+      )}
+      {mode !== "final" && judges}
 
       {criteria.length > 0 && (
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-border bg-card p-3 pl-4 shadow-sm">
@@ -239,15 +275,15 @@ export function SheetEditor({
           ))}
         </dl>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {submitted && (
+          {submitted && mode !== "final" && (
             <Button size="lg" variant={checkMode ? "primary" : "secondary"} aria-pressed={checkMode} onClick={() => setCheckMode((v) => !v)}>
               <ScanEye />{t("check.toggle")}
             </Button>
           )}
-          {canLock && roundOpen && data.roundSubmitted > 0 && (
-            <Button size="lg" variant="secondary" onClick={() => setDialog("lock")}><Lock />{t("lock.cta")}</Button>
+          {canLock && roundOpen && (mode === "final" ? completeness.complete && active.length > 0 && pendingSaves === 0 : data.roundSubmitted > 0) && (
+            <Button size="lg" variant={mode === "final" ? "primary" : "secondary"} onClick={() => setDialog("lock")}><Lock />{t("lock.cta")}</Button>
           )}
-          {!readOnly && criteria.length > 0 && (
+          {!readOnly && criteria.length > 0 && mode !== "final" && (
             <Button ref={submitRef} size="lg" className="rounded-full" disabled={!canSubmit} onClick={() => setDialog("submit")}><Send />{t("submit.cta")}</Button>
           )}
         </div>
@@ -280,7 +316,7 @@ export function SheetEditor({
         rowClassName={(r) => (isAbsent(r) ? "bg-border/30 text-muted" : undefined)}
         extraColumns={extraColumns}
         isReadOnly={(r, col) => isAbsent(r) || (col.id !== "check" && readOnly)}
-        cellLabel={(r, col) => (checkMode ? t("grid.recheckFor", { name: r.name }) : t("grid.cellLabel", { name: r.name, criterion: criteria.find((c) => c.id === col.id)?.name ?? "" }))}
+        cellLabel={(r, col) => (checkMode ? t("grid.recheckFor", { name: r.name }) : t("grid.cellLabel", { name: r.name, criterion: typedColumns.find((c) => c.id === col.id)?.name ?? "" }))}
         enterMode="right-then-down"
         onFinished={() => submitRef.current?.focus()}
         onInvalidChange={(r, col, e) => col.id !== "check" && setInvalidCells((prev) => {
@@ -290,7 +326,7 @@ export function SheetEditor({
           return next;
         })}
         onCommit={(r, col, v) => {
-          if (col.id !== "check") return onCommit(r, criteria.find((c) => c.id === col.id)!, v);
+          if (col.id !== "check") return onCommit(r, typedColumns.find((c) => c.id === col.id)!, v);
           setCheckText((p) => ({ ...p, [r.seatId]: v }));
         }}
         tableClassName="min-w-[640px]"
@@ -317,7 +353,7 @@ export function SheetEditor({
                   <td className="nums px-3 py-2 text-muted">{r.seatNumber}</td>
                   <td className="px-3 py-2">{r.name}</td>
                   <td className="nums px-3 py-2 text-right font-semibold">
-                    {attendance[r.seatId] === "ABSENT" ? <span className="font-normal text-muted">{t("grid.absent")}</span> : rowTotalFromText(text[r.seatId], criteria)}
+                    {attendance[r.seatId] === "ABSENT" ? <span className="font-normal text-muted">{t("grid.absent")}</span> : (mode === "final" ? text[r.seatId]?.FINAL : savedTotals[r.seatId])}
                   </td>
                 </tr>
               ))}
@@ -330,10 +366,10 @@ export function SheetEditor({
         open={dialog === "unlock"} onOpenChange={(o) => !o && setDialog(null)} variant="danger"
         title={t("unlock.title")} confirmLabel={t("unlock.confirm")} minLength={3}
         description={<>{t("unlock.body")}{(round.approved || round.hasAdvancement) && <strong className="mt-2 block text-warning">{t("unlock.downstream")}</strong>}</>}
-        onSubmit={(reason) => judgeId ? run(() => guard(() => unlockSheet({ roundId: round.id, judgeId, reason })), t("unlock.done")) : Promise.resolve()}
+        onSubmit={(reason) => run(() => guard(() => unlockSheet({ roundId: round.id, judgeId: mode === "final" && data.roundSubmitted === 0 ? "FINAL" : judgeId!, reason })), t("unlock.done"))}
       />
 
-      {data.roundSubmitted < data.roundAssigned ? (
+      {mode !== "final" && data.roundSubmitted < data.roundAssigned ? (
         <ReasonDialog
           open={dialog === "lock"} onOpenChange={(o) => !o && setDialog(null)}
           title={t("lock.title")} confirmLabel={t("lock.confirm")}

@@ -33,7 +33,8 @@
     "capacityShort": "{seats} seats, room holds {capacity}",
     "event": "Event",
     "minutes": "Minutes",
-    "status": "Status"
+    "status": "Status",
+    "afterHeats": "Filled after the heats"
   },
   "order": {
     "title": "Seat order",

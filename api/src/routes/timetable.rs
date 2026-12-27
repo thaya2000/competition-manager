@@ -254,6 +254,7 @@ fn warning_json(w: &Warning, rounds: &[RoundMeta]) -> Value {
         Warning::RoomClash { a, b } => json!({ "type": "roomClash", "roundId": id(a), "otherRoundId": id(b) }),
         Warning::ChildClash { a, b, children } => json!({ "type": "childClash", "roundId": id(a), "otherRoundId": id(b), "children": children }),
         Warning::JudgeClash { a, b } => json!({ "type": "judgeClash", "roundId": id(a), "otherRoundId": id(b) }),
+        Warning::HeatsApart { a, b } => json!({ "type": "heatsApart", "roundId": id(a), "otherRoundId": id(b) }),
         Warning::BeforeHeats { item, heat } => json!({ "type": "beforeHeats", "roundId": id(item), "otherRoundId": id(heat) }),
     }
 }

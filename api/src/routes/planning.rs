@@ -288,10 +288,20 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
         }
     }
 
-    // The final is derived from heat results, so a re-plan always discards it.
-    sqlx::query(r#"DELETE FROM "Round" WHERE "competitionId" = $1 AND (stage::text = 'FINAL' OR sequence > $2)"#)
+    // Who is in the final comes from the heat results, so a re-plan empties it but keeps its room and time.
+    sqlx::query(r#"DELETE FROM "Round" WHERE "competitionId" = $1 AND CASE WHEN stage::text = 'FINAL' THEN $3 ELSE sequence > $2 END"#)
         .bind(&d.competition_id)
         .bind(d.heats.len() as i32)
+        .bind(single)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query(r#"DELETE FROM "RoundSeat" WHERE "roundId" IN (SELECT id FROM "Round" WHERE "competitionId" = $1 AND stage::text = 'FINAL')"#)
+        .bind(&d.competition_id)
+        .execute(&mut *tx)
+        .await?;
+    // out of the way of the heats' numbers
+    sqlx::query(r#"UPDATE "Round" SET sequence = 1000, status = 'DRAFT' WHERE "competitionId" = $1 AND stage::text = 'FINAL'"#)
+        .bind(&d.competition_id)
         .execute(&mut *tx)
         .await?;
 
@@ -331,6 +341,18 @@ async fn save_plan(State(s): State<AppState>, user: AuthUser, Json(body): Json<V
         if seated.len() != ids.len() || !ids.iter().all(|p| seated.contains(p)) {
             sqlx::query(r#"DELETE FROM "RoundSeat" WHERE "roundId" = $1"#).bind(&round_id).execute(&mut *tx).await?;
             insert_seats(&mut tx, &round_id, ids).await?;
+        }
+    }
+
+    if !single {
+        let after_heats = d.heats.len() as i32 + 1;
+        let moved = sqlx::query(r#"UPDATE "Round" SET sequence = $2 WHERE "competitionId" = $1 AND stage::text = 'FINAL'"#)
+            .bind(&d.competition_id)
+            .bind(after_heats)
+            .execute(&mut *tx)
+            .await?;
+        if moved.rows_affected() == 0 {
+            insert_final(&mut tx, &d.competition_id, after_heats).await?;
         }
     }
 
@@ -614,6 +636,7 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
     let final_id = match existing {
         Some(f) => {
             sqlx::query(r#"DELETE FROM "RoundSeat" WHERE "roundId" = $1"#).bind(&f.id).execute(&mut *tx).await?;
+            sqlx::query(r#"UPDATE "Round" SET "markSource" = (SELECT "markSource" FROM "Round" WHERE id = $2) WHERE id = $1"#).bind(&f.id).bind(&heats[0].id).execute(&mut *tx).await?;
             f.id.clone()
         }
         None => {
@@ -644,11 +667,11 @@ async fn confirm_advancement(State(s): State<AppState>, user: AuthUser, Json(bod
         &mut tx,
         AuditEntry {
             actor: actor(&user),
-            action: if existing.is_some() { "advancement.redo" } else { "advancement.confirm" },
+            action: if existing.is_some_and(|f| f.seats > 0) { "advancement.redo" } else { "advancement.confirm" },
             entity_type: "Competition",
             entity_id: id,
             edition_id: Some(&comp.edition_id),
-            before: existing.map(|f| json!({ "finalRoundId": f.id })),
+            before: existing.filter(|f| f.seats > 0).map(|f| json!({ "finalRoundId": f.id })),
             after: Some(json!({ "finalRoundId": final_id, "advancing": advancing_ids.len(), "ties": result.notices })),
             reason: None,
             ip: None,
@@ -687,9 +710,6 @@ pub(super) async fn ensure_rounds(db: &sqlx::PgPool, edition_id: &str, user: &Au
     .bind(edition_id)
     .fetch_all(db)
     .await?;
-    if missing.is_empty() {
-        return Ok(());
-    }
     let mut tx = db.begin().await?;
     for competition in &missing {
         let id = new_id();
@@ -704,7 +724,30 @@ pub(super) async fn ensure_rounds(db: &sqlx::PgPool, edition_id: &str, user: &Au
             audit::write(&mut tx, AuditEntry { actor: actor(user), action: "round.auto", entity_type: "Round", entity_id: &id, edition_id: Some(edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
         }
     }
+    // heats need their final booked too: it has no seats until the heat results are confirmed
+    let finals: Vec<(String, i32)> = sqlx::query_as(
+        r#"SELECT c.id, MAX(r.sequence) + 1 FROM "Competition" c JOIN "AgeCategory" a ON a.id = c."ageCategoryId" JOIN "Edition" d ON d.id = a."editionId"
+             JOIN "Round" r ON r."competitionId" = c.id
+           WHERE d.id = $1 AND d.status::text NOT IN ('RESULTS', 'ARCHIVED') AND c.format::text = 'HEATS_FINAL'
+           GROUP BY c.id HAVING NOT bool_or(r.stage::text = 'FINAL')"#,
+    )
+    .bind(edition_id)
+    .fetch_all(&mut *tx)
+    .await?;
+    for (competition, sequence) in &finals {
+        insert_final(&mut tx, competition, *sequence).await?;
+    }
     tx.commit().await
+}
+
+async fn insert_final(c: &mut PgConnection, competition_id: &str, sequence: i32) -> Result<(), sqlx::Error> {
+    sqlx::query(r#"INSERT INTO "Round" (id, "competitionId", stage, label, sequence) VALUES ($1, $2, 'FINAL', 'Final', $3) ON CONFLICT DO NOTHING"#)
+        .bind(new_id())
+        .bind(competition_id)
+        .bind(sequence)
+        .execute(c)
+        .await?;
+    Ok(())
 }
 
 /// Participants per category and competition; `None` when the edition does not exist.

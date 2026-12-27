@@ -25,7 +25,8 @@ function Planner({ data, heats, role }: { data: PlannerData; heats: HeatBlock[];
   const planned = rounds
     .filter((r) => r.stage !== "FINAL" && (c.format || r.status !== "DRAFT" || r.participationIds.length > 0))
     .sort((a, b) => a.sequence - b.sequence);
-  const final = rounds.find((r) => r.stage === "FINAL") ?? null;
+  // the final is booked early for the timetable; it counts as made only once people are in it
+  const final = rounds.find((r) => r.stage === "FINAL" && r.participationIds.length > 0) ?? null;
   const advance = c.advancePerHeat ?? DEFAULT_ADVANCE;
 
   const header = (actions?: React.ReactNode) => (

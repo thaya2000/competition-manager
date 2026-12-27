@@ -81,7 +81,8 @@
       "childClash": "A child is needed in two places",
       "judgeClash": "A judge is needed in two places",
       "beforeHeats": "Final is before its heats",
-      "wrongRoom": "Not an allowed room"
+      "wrongRoom": "Not an allowed room",
+      "heatsApart": "Heats start at different times"
     },
     "fix": {
       "capacity": "Pick a bigger room.",
@@ -91,7 +92,8 @@
       "childClash": "Move one to another time.",
       "judgeClash": "Move one to another time, or change the judge.",
       "beforeHeats": "Move the final later.",
-      "wrongRoom": "Move it to a room picked for this event."
+      "wrongRoom": "Move it to a room picked for this event.",
+      "heatsApart": "Give them the same start, in different rooms."
     },
     "with": "With {other}",
     "pair": "{name} and {other}",

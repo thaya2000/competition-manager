@@ -61,6 +61,7 @@ pub enum Warning {
     ChildClash { a: usize, b: usize, children: usize },
     JudgeClash { a: usize, b: usize },
     BeforeHeats { item: usize, heat: usize },
+    HeatsApart { a: usize, b: usize },
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -131,6 +132,10 @@ pub fn check(p: &Problem, s: &Schedule) -> Vec<Warning> {
         }
         for j in i + 1..p.items.len() {
             let Some((other_room, other_start)) = s[j] else { continue };
+            // heats of one event run side by side; reported against the first of them
+            if item.heats_of.is_some() && p.items[j].heats_of == item.heats_of && other_start != start && p.items.iter().position(|x| x.heats_of == item.heats_of) == Some(i) {
+                out.push(Warning::HeatsApart { a: i, b: j });
+            }
             if !overlaps(span, (other_start, other_start + p.items[j].duration), 0) {
                 continue;
             }
@@ -223,7 +228,63 @@ fn fits(p: &Problem, link: &Links, s: &Schedule, i: usize, room: usize, start: i
         })
 }
 
-/// Places the items one by one in `order`, each where it adds the least waiting, then earliest.
+/// Allowed rooms that can hold the item, smallest first.
+fn rooms_for(p: &Problem, i: usize) -> Vec<usize> {
+    let mut rooms: Vec<usize> = (0..p.rooms.len()).filter(|&r| p.items[i].may_use(r) && p.rooms[r].capacity >= p.items[i].size).collect();
+    rooms.sort_by_key(|&r| (p.rooms[r].capacity, r));
+    rooms
+}
+
+/// A room free the moment the item's heats are over.
+fn straight_after(p: &Problem, link: &Links, s: &Schedule, i: usize) -> Option<(usize, i64)> {
+    let mut end = i64::MIN;
+    for &h in &p.items[i].after {
+        end = end.max(s[h]?.1 + p.items[h].duration);
+    }
+    let start = end.checked_add(p.gap)?;
+    rooms_for(p, i).into_iter().find(|&r| fits(p, link, s, i, r, start)).map(|r| (r, start))
+}
+
+/// One start at which every heat in `group` has its own room, preferably with the final free to follow.
+fn together(p: &Problem, link: &Links, s: &Schedule, group: &[usize]) -> Option<Vec<(usize, (usize, i64))>> {
+    let event = p.items[group[0]].heats_of;
+    let already = (0..p.items.len()).find(|&j| p.items[j].heats_of == event && s[j].is_some());
+    let mut starts: Vec<i64> = match already.and_then(|j| s[j]) {
+        Some((_, t)) => vec![t],
+        None => (p.days.iter().map(|d| d.0))
+            .chain(p.items.iter().zip(s).filter_map(|(item, x)| x.map(|(_, t)| t + item.duration + p.gap)))
+            .chain(p.rooms.iter().flat_map(|r| r.blocked.iter().map(|b| b.1)))
+            .collect(),
+    };
+    starts.sort_unstable();
+    starts.dedup();
+    let mut order = group.to_vec();
+    order.sort_by_key(|&j| (-p.items[j].size, j));
+    let finals: Vec<usize> = (0..p.items.len()).filter(|&f| s[f].is_none() && p.items[f].after.contains(&group[0])).collect();
+    let day_cost = p.days.iter().map(|d| d.1 - d.0).max().unwrap_or(0);
+    let mut best: Option<((bool, f64, i64), Vec<(usize, (usize, i64))>)> = None;
+    for start in starts {
+        let mut trial = s.clone();
+        let placed: Option<Vec<_>> = order
+            .iter()
+            .map(|&j| {
+                let room = rooms_for(p, j).into_iter().find(|&r| fits(p, link, &trial, j, r, start))?;
+                trial[j] = Some((room, start));
+                Some((j, (room, start)))
+            })
+            .collect();
+        let Some(placed) = placed else { continue };
+        let late = !finals.iter().all(|&f| straight_after(p, link, &trial, f).is_some());
+        let key = (late, order.iter().map(|&j| added_waiting(p, s, j, start, day_cost)).sum::<f64>(), start);
+        if best.as_ref().is_none_or(|b| key < b.0) {
+            best = Some((key, placed));
+        }
+    }
+    best.map(|b| b.1)
+}
+
+/// Places the items in `order`: heats of one event side by side with their final straight after,
+/// everything else where it adds the least waiting, then earliest.
 fn build(p: &Problem, link: &Links, order: &[usize]) -> Schedule {
     let mut s: Schedule = p.items.iter().map(|i| i.fixed).collect();
     let mut pending: Vec<usize> = order.iter().copied().filter(|&i| s[i].is_none()).collect();
@@ -234,13 +295,33 @@ fn build(p: &Problem, link: &Links, order: &[usize]) -> Schedule {
         if p.items[i].after.iter().any(|&h| s[h].is_none()) {
             continue;
         }
+        if let Some(event) = p.items[i].heats_of {
+            let group: Vec<usize> = std::iter::once(i).chain(pending.iter().copied().filter(|&j| p.items[j].heats_of == Some(event))).collect();
+            if let Some(places) = together(p, link, &s, &group) {
+                for (j, place) in places {
+                    s[j] = Some(place);
+                    pending.retain(|&x| x != j);
+                }
+                // book the final before anything else takes that slot
+                for f in pending.clone() {
+                    if p.items[f].after.contains(&i)
+                        && let Some(place) = straight_after(p, link, &s, f)
+                    {
+                        s[f] = Some(place);
+                        pending.retain(|&x| x != f);
+                    }
+                }
+                continue;
+            }
+        }
         let day_cost = p.days.iter().map(|d| d.1 - d.0).max().unwrap_or(0);
         let mut best: Option<(f64, i64, usize)> = None;
         for room in (0..p.rooms.len()).filter(|&r| p.items[i].may_use(r) && p.rooms[r].capacity >= p.items[i].size) {
             let mut starts: Vec<i64> = earliest(p, link, &s, i, room).into_iter().collect();
             starts.extend(next_to_others(p, link, &s, i, room));
             for start in starts {
-                let cost = added_waiting(p, &s, i, start, day_cost);
+                // a final that could not follow straight on comes as soon as it can
+                let cost = if p.items[i].after.is_empty() { added_waiting(p, &s, i, start, day_cost) } else { start as f64 };
                 if best.is_none_or(|b| (cost, start, room) < b) {
                     best = Some((cost, start, room));
                 }
@@ -411,6 +492,21 @@ mod tests {
         let p = problem(vec![room(10), room(10)], vec![only_second], 1);
         assert_eq!(generate(&p, 1, |_| false), vec![Some((1, NINE))]);
         assert_eq!(check(&p, &vec![Some((0, NINE))]), vec![Warning::WrongRoom { item: 0 }]);
+    }
+
+    #[test]
+    fn heats_run_side_by_side_and_the_final_follows() {
+        let mut heat_a = item(&[0]);
+        let mut heat_b = item(&[1]);
+        (heat_a.heats_of, heat_b.heats_of) = (Some(0), Some(0));
+        let mut last = item(&[0, 1]);
+        last.after = vec![0, 1];
+        let p = problem(vec![room(10), room(10)], vec![heat_a, heat_b, last, item(&[2])], 3);
+        let s = generate(&p, 1, |_| false);
+        assert_eq!(s[0].map(|x| x.1), s[1].map(|x| x.1));
+        assert_ne!(s[0].map(|x| x.0), s[1].map(|x| x.0));
+        assert_eq!(s[2].map(|x| x.1), s[0].map(|x| x.1 + 60));
+        assert_eq!(check(&p, &vec![Some((0, NINE)), Some((1, NINE + 60)), None, None]), vec![Warning::HeatsApart { a: 0, b: 1 }]);
     }
 }
 

@@ -23,7 +23,7 @@ export type TimetableRound = {
   startsAt: string | null;
 };
 export type TimetableWarning = {
-  type: "wrongRoom" | "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
+  type: "heatsApart" | "wrongRoom" | "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
   roundId: string;
   otherRoundId?: string;
   children?: number;

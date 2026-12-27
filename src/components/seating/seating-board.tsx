@@ -55,7 +55,10 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
     if (groups.at(-1)?.category === category) groups.at(-1)!.list.push(r);
     else groups.push({ category, list: [r] });
   }
-  const done = rounds.filter((r) => r.status !== "DRAFT").length;
+  // a final waiting for its heats has nobody to seat yet, so it is not counted
+  const waiting = (r: SeatingRound) => r.stage === "FINAL" && r.seats === 0;
+  const counted = rounds.filter((r) => !waiting(r));
+  const done = counted.filter((r) => r.status !== "DRAFT").length;
   const readyIds = rounds.filter(ready).map((r) => r.id);
   const chosen = [...selected].filter((id) => readyIds.includes(id));
 
@@ -118,9 +121,9 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
       {view === "list" && (
       <section className="flex flex-wrap items-center gap-2 rounded-[20px] border border-border/60 bg-card p-2 shadow-[var(--shadow-md)]">
         <div className="w-full px-2 sm:w-40">
-          <p className="nums text-sm font-semibold">{t("progress", { done, total: rounds.length })}</p>
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={done} aria-label={t("progress", { done, total: rounds.length })} className="mt-1 h-1.5 overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#b4470f] transition-[width] duration-500" style={{ width: `${(done / rounds.length) * 100}%` }} />
+          <p className="nums text-sm font-semibold">{t("progress", { done, total: counted.length })}</p>
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={counted.length} aria-valuenow={done} aria-label={t("progress", { done, total: counted.length })} className="mt-1 h-1.5 overflow-hidden rounded-full bg-border">
+            <div className="h-full rounded-full bg-gradient-to-r from-[#ee8a3c] to-[#b4470f] transition-[width] duration-500" style={{ width: `${(done / Math.max(counted.length, 1)) * 100}%` }} />
           </div>
         </div>
             <div className="relative min-w-48 flex-1">
@@ -132,7 +135,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
                   className={cn("press flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold", filter === f ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-muted [@media(hover:hover)]:hover:text-foreground")}>
                   {t(`filter.${f}`)}
-                  <span className={cn("nums min-w-6 rounded-full px-1.5 text-xs", f === "conflicts" && conflicts.size ? "bg-danger text-white" : "bg-background")}>{rounds.filter((r) => passes(r, f)).length}</span>
+                  <span className={cn("nums min-w-6 rounded-full px-1.5 text-xs", f === "conflicts" && conflicts.size ? "bg-danger text-white" : "bg-background")}>{(f === "all" ? rounds : counted).filter((r) => passes(r, f)).length}</span>
                 </button>
               ))}
             </div>
@@ -159,7 +162,7 @@ export function SeatingBoard({ rounds: initial, rooms, tz }: { rounds: SeatingRo
             <section key={g.category} aria-label={g.category} className="overflow-hidden rounded-[20px] border border-border/60 bg-card shadow-[var(--shadow-md)]">
               <h2 className="flex items-center justify-between bg-primary-soft px-4 py-1.5 text-sm font-bold text-primary">
                 {g.category}
-                <span className="nums text-xs font-semibold">{t("progress", { done: g.list.filter((r) => r.status !== "DRAFT").length, total: g.list.length })}</span>
+                <span className="nums text-xs font-semibold">{t("progress", { done: g.list.filter((r) => r.status !== "DRAFT").length, total: g.list.filter((r) => !waiting(r)).length })}</span>
               </h2>
               <ul className="divide-y divide-border">
                 {g.list.map((r) => (

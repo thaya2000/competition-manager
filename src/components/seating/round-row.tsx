@@ -77,7 +77,7 @@ export function RoundRow({
                 <span className="truncate">{problems.join(". ")}</span>
               </span>
             ) : (
-              <span className="nums flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" aria-hidden />{t("round.seats", { count: round.seats })}</span>
+              <span className="nums flex items-center gap-1 text-xs text-muted"><Users className="size-3.5" aria-hidden />{round.stage === "FINAL" && round.seats === 0 ? t("round.afterHeats") : t("round.seats", { count: round.seats })}</span>
             )}
           </p>
         </div>

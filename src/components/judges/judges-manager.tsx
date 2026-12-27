@@ -7,7 +7,7 @@ import { ArrowRight, Gavel, KeyRound, Pencil, Plus, Trash2, X } from "lucide-rea
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Select } from "@/components/ui/input";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/states";
 import { Pill, type Tone } from "@/components/status-badge";
@@ -41,14 +41,14 @@ export function JudgesManager({
       <AutoRefresh />
       <Tabs value={tab} onValueChange={setTab} items={[{ value: "judges", label: t("tabs.judges"), count: judges.length }, { value: "rounds", label: t("tabs.rounds"), count: rounds.length }]}>
         <TabsContent value="judges">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-muted">{t("progress.live")}</p>
             {canManage && <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button>}
           </div>
           {judges.length === 0 ? (
             <EmptyState icon={<Gavel />} title={t("emptyTitle")} description={t("emptyDesc")} actions={canManage ? <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button> : undefined} />
           ) : (
-            <ul className="grid gap-4 xl:grid-cols-2">
+            <ul className="grid items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {judges.map((j) => (
                 <JudgeCard
                   key={j.id}
@@ -122,8 +122,11 @@ function JudgeCard({
   const total = judge.assignments.length;
   const pct = total ? Math.round((judge.submitted / total) * 100) : 0;
   const when = (iso: string) => fmt.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
-  const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) => `${localized(locale, r.competition.name, r.competition.nameTa)}, ${r.label}`;
+  const short = (iso: string) => fmt.dateTime(new Date(iso), { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) =>
+    `${localized(locale, r.competition.name, r.competition.nameTa)} · ${localized(locale, r.category.name, r.category.nameTa)} · ${r.label}`;
   const active = judge.code.state === "ACTIVE" || judge.code.state === "UPCOMING";
+  const code = t(`code.state.${judge.code.state}`);
 
   const assign = () =>
     start(async () => {
@@ -134,56 +137,55 @@ function JudgeCard({
 
   return (
     <li>
-      <Card className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="break-words text-base font-semibold">{judge.title ? `${judge.title} ` : ""}{judge.name}</p>
-            {(judge.phone || judge.email) && <p className="break-words text-sm text-muted">{[judge.phone, judge.email].filter(Boolean).join(", ")}</p>}
+      <Card className="overflow-hidden p-0">
+        <div className="flex items-center gap-3 bg-gradient-to-br from-primary-soft to-transparent py-2 pl-3 pr-1">
+          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-sm font-bold text-white shadow-sm">
+            {judge.name.split(/[\s.]+/).filter(Boolean).slice(-2).map((w) => [...w][0]).join("").toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold" title={judge.name}>{judge.name}</p>
+            <p className="truncate text-xs text-muted" title={[judge.title, judge.phone, judge.email].filter(Boolean).join(", ")}>{[judge.title, judge.phone ?? judge.email].filter(Boolean).join(" · ")}</p>
           </div>
-          <div className="-mr-2 -mt-2 flex shrink-0">
+          <div className="flex shrink-0">
             <Button variant="ghost" size="icon" className="size-11" aria-label={`${t("form.editTitle")}: ${judge.name}`} onClick={onEdit}><Pencil aria-hidden /></Button>
             <Button variant="ghost" size="icon" className="size-11 text-danger" aria-label={`${t("delete.confirm")}: ${judge.name}`} onClick={onDelete}><Trash2 aria-hidden /></Button>
           </div>
         </div>
 
-        <div className="mt-4">
-          <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="text-muted">{t("progress.label")}</span>
-            <span className="nums font-medium">{total ? t("progress.value", { submitted: judge.submitted, assigned: total }) : t("progress.none")}</span>
-          </div>
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={judge.submitted} aria-label={t("progress.label")} className="mt-2 h-2 overflow-hidden rounded-full bg-border">
+        {total > 0 && <div className="flex items-center gap-2 px-3 py-1.5">
+          <div role="progressbar" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={judge.submitted} aria-label={t("progress.label")} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
             <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
           </div>
-        </div>
+          <span className="nums text-xs font-semibold text-muted" title={t("progress.label")}>{t("progress.value", { submitted: judge.submitted, assigned: total })}</span>
+        </div>}
 
         {total > 0 && (
-          <ul className="mt-4 divide-y divide-border">
+          <ul className="divide-y divide-border/60 px-3">
             {judge.assignments.map((a) => (
-              <AssignmentRow key={`${a.id}-${a.slot}`} a={a} name={roundName(a.round)} onFail={onFail} when={a.round.scheduledAt ? when(a.round.scheduledAt) : null} />
+              <AssignmentRow key={`${a.id}-${a.slot}`} a={a} name={roundName(a.round)}
+                title={localized(locale, a.round.competition.name, a.round.competition.nameTa)}
+                detail={[localized(locale, a.round.category.name, a.round.category.nameTa), a.round.label].join(" · ")}
+                when={[a.round.scheduledAt ? short(a.round.scheduledAt) : null, a.round.room?.name].filter(Boolean).join(" · ")} onFail={onFail} />
             ))}
           </ul>
         )}
 
-        <div className="mt-4 flex flex-wrap items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <label htmlFor={`pick-${judge.id}`} className="mb-1.5 block text-sm font-medium">{t("assign.title")}</label>
-            <Select id={`pick-${judge.id}`} className="h-11 text-base" value={pick} disabled={pending || free.length === 0} onChange={(e) => setPick(e.target.value)}>
-              <option value="">{free.length === 0 ? t("assign.none") : t("assign.choose")}</option>
-              {free.map((r) => <option key={r.id} value={r.id}>{roundName(r)}</option>)}
-            </Select>
-          </div>
-          <Button size="lg" variant="secondary" disabled={!pick} loading={pending} onClick={assign}>{t("assign.button")}</Button>
+        <div className="flex items-center gap-2 px-3 py-2">
+          <Select aria-label={t("assign.title")} className="h-11 min-w-0 flex-1 text-sm" value={pick} disabled={pending || free.length === 0} onChange={(e) => setPick(e.target.value)}>
+            <option value="">{free.length === 0 ? t("assign.none") : `+ ${t("assign.title")}`}</option>
+            {free.map((r) => <option key={r.id} value={r.id}>{roundName(r)}</option>)}
+          </Select>
+          {pick && <Button className="min-h-11" loading={pending} onClick={assign}>{t("assign.button")}</Button>}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <div className="min-w-0 space-y-1">
-            <Pill tone={CODE_TONE[judge.code.state]}>{t(`code.state.${judge.code.state}`)}</Pill>
-            {judge.code.validUntil && judge.code.state !== "NONE" && <p className="nums text-xs text-muted">{t("code.until", { when: when(judge.code.validUntil) })}</p>}
-            {judge.code.lastUsedAt && <p className="nums text-xs text-muted">{t("code.lastUsed", { when: when(judge.code.lastUsedAt) })}</p>}
+        <div className="flex items-center justify-between gap-2 border-t border-border bg-background/60 py-1.5 pl-3 pr-1.5">
+          <div className="min-w-0" title={judge.code.lastUsedAt ? t("code.lastUsed", { when: when(judge.code.lastUsedAt) }) : undefined}>
+            <Pill tone={CODE_TONE[judge.code.state]}>{code}</Pill>
+            {judge.code.validUntil && judge.code.state !== "NONE" && <p className="nums truncate text-[11px] text-muted">{t("code.until", { when: when(judge.code.validUntil) })}</p>}
           </div>
-          <div className="flex flex-wrap gap-2">
-            {active && <Button variant="secondary" onClick={onRevoke}>{t("code.revoke")}</Button>}
-            <Button onClick={onCode}><KeyRound aria-hidden /> {judge.code.state === "NONE" ? t("code.generate") : t("code.regenerate")}</Button>
+          <div className="flex shrink-0 gap-1">
+            {active && <Button variant="ghost" className="min-h-11 px-3" onClick={onRevoke}>{t("code.revoke")}</Button>}
+            <Button variant="ghost" className="min-h-11 px-3 text-primary" onClick={onCode}><KeyRound aria-hidden /> {judge.code.state === "NONE" ? t("code.generate") : t("code.regenerate")}</Button>
           </div>
         </div>
       </Card>
@@ -191,7 +193,9 @@ function JudgeCard({
   );
 }
 
-function AssignmentRow({ a, name, when, onFail }: { a: JudgeView["assignments"][number]; name: string; when: string | null; onFail: (r: Extract<JudgeResult, { ok: false }>) => void }) {
+function AssignmentRow({ a, name, title, detail, when, onFail }: {
+  a: JudgeView["assignments"][number]; name: string; title: string; detail: string; when: string; onFail: (r: Extract<JudgeResult, { ok: false }>) => void;
+}) {
   const t = useTranslations("judges");
   const [pending, start] = React.useTransition();
   const [slot, setSlot] = React.useState(String(a.slot));
@@ -208,11 +212,13 @@ function AssignmentRow({ a, name, when, onFail }: { a: JudgeView["assignments"][
   const remove = () => start(async () => { const res = await unassignJudge({ assignmentId: a.id }); if (!res.ok) onFail(res); });
 
   return (
-    <li className="flex items-center gap-3 py-2.5">
-      <div className="w-16 shrink-0">
-        <Input
+    <li className="flex items-center gap-2 py-1">
+      {/* the judge's number on this round's mark sheet; tap to change */}
+      <label className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-primary-soft text-xs font-bold text-primary focus-within:ring-2 focus-within:ring-primary">
+        <span aria-hidden>J</span>
+        <input
           aria-label={t("assign.changeSlot", { round: name })}
-          className="h-11 text-center text-base"
+          className="nums w-3.5 bg-transparent text-base font-bold outline-none disabled:opacity-60"
           inputMode="numeric"
           pattern="[0-9]*"
           value={slot}
@@ -221,16 +227,13 @@ function AssignmentRow({ a, name, when, onFail }: { a: JudgeView["assignments"][
           onBlur={commitSlot}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         />
+      </label>
+      <div className="min-w-0 flex-1" title={`${name}${when ? ` · ${when}` : ""} · ${t(`source.${a.round.markSource}`)}`}>
+        <p className="truncate text-sm font-semibold">{title} <span className="font-normal text-muted">{detail}</span></p>
+        <p className="nums truncate text-xs text-muted">{when}{a.round.markSource === "DIGITAL" ? ` · ${t("source.DIGITAL")}` : ""}</p>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="break-words text-sm font-medium">{name}</p>
-        <p className="nums text-xs text-muted">
-          {a.round.room?.name ?? ""}{a.round.room && when ? ", " : ""}{when ?? ""}
-          {(a.round.room || when) ? ", " : ""}{t(`source.${a.round.markSource}`)}
-        </p>
-      </div>
-      <Pill tone={SHEET_TONE[a.sheet]}>{t(`sheet.${a.sheet}`)}</Pill>
-      <Button variant="ghost" size="icon" className="size-11 shrink-0" disabled={pending || a.sheet !== "NONE"} aria-label={t("assign.remove", { round: name })} onClick={remove}><X aria-hidden /></Button>
+      {a.sheet !== "NONE" && <Pill tone={SHEET_TONE[a.sheet]}>{t(`sheet.${a.sheet}`)}</Pill>}
+      <Button variant="ghost" size="icon" className="-mr-2 size-11 shrink-0 text-muted" disabled={pending || a.sheet !== "NONE"} aria-label={t("assign.remove", { round: name })} onClick={remove}><X aria-hidden /></Button>
     </li>
   );
 }

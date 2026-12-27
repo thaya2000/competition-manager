@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { EntriesFilters } from "@/components/entries/entries-filters";
 import { EntriesTable, type EntryListRow } from "@/components/entries/entries-table";
-import { DEFAULT_SIZE, PagingBar, readSize } from "@/components/entries/paging-bar";
+import { DEFAULT_SIZE, PagingBar, pageHref, readSize } from "@/components/ui/paging-bar";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import { can, type Role } from "@/lib/auth/permissions";
 import { localized } from "@/lib/i18n/localized";
@@ -93,7 +93,7 @@ function Entries({ edition, role }: { edition: EditionRow; role: Role }) {
             )}
             </div>
             {rows.length > 0 && (
-              <PagingBar size={size} onSize={resize} hint={t("export_hint")} page={page} pageCount={pages} params={pagerParams} base="/registration/entries"
+              <PagingBar size={size} onSize={resize} hint={t("export_hint")} total={total} page={page} pageCount={pages} href={(p) => pageHref("/registration/entries", pagerParams, p)}
                 summary={t.rich("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total, b: (c) => <b className="font-semibold text-foreground">{c}</b> })} />
             )}
           </div>

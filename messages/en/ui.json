@@ -95,5 +95,13 @@
   },
   "hint": {
     "label": "More about this"
+  },
+  "paging": {
+    "pages": "Pages",
+    "prev": "Previous page",
+    "next": "Next page",
+    "page": "Page {page} of {pages}",
+    "perPage": "Rows per page",
+    "showing": "<b>{from}–{to}</b> of <b>{total}</b>"
   }
 }

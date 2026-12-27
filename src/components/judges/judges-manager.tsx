@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Pager } from "@/components/ui/pager";
+import { PagingBar } from "@/components/ui/paging-bar";
 import { RoundTags, TimeAndRoom } from "./round-bits";
 import { Select } from "@/components/ui/input";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -84,7 +84,7 @@ export function JudgesManager({
                 </tbody>
               </table>
             </Card>
-            <Pager page={page} size={size} total={judges.length} onPage={setAt} onSize={setSize} />
+            <PagingBar className="mt-3" page={page + 1} pageCount={pages} total={judges.length} size={size} onPage={(p) => setAt(p - 1)} onSize={(n) => { setSize(n); setAt(0); }} />
             </>
           )}
         </TabsContent>

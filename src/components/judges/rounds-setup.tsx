@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
-import { Pager } from "@/components/ui/pager";
+import { PagingBar } from "@/components/ui/paging-bar";
 import { RoundTags, TimeAndRoom } from "./round-bits";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { localized } from "@/lib/i18n/localized";
@@ -123,7 +123,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
           </tbody>
         </table>
       </Card>
-      <Pager page={page} size={size} total={rounds.length} onPage={setAt} onSize={setSize} />
+      <PagingBar className="mt-3" page={page + 1} pageCount={pages} total={rounds.length} size={size} onPage={(p) => setAt(p - 1)} onSize={(n) => { setSize(n); setAt(0); }} />
 
       <ReasonDialog
         open={!!toPaper}

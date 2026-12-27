@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
-import { DEFAULT_SIZE, PagingBar, readSize } from "@/components/entries/paging-bar";
+import { DEFAULT_SIZE, PagingBar, pageHref, readSize } from "@/components/ui/paging-bar";
 import { Loaded, StaffPage, useApi } from "@/components/setup/staff-page";
 import type { PersonRow } from "@/lib/api/registration-types";
 import { cn } from "@/lib/utils";
@@ -191,7 +191,7 @@ function People() {
               )}
             </div>
             {rows.length > 0 && (
-              <PagingBar size={size} onSize={(n) => push({ size: n === DEFAULT_SIZE ? "" : String(n) })} hint={t("private")} page={page} pageCount={data.pageCount} params={params} base={BASE}
+              <PagingBar size={size} onSize={(n) => push({ size: n === DEFAULT_SIZE ? "" : String(n) })} hint={t("private")} total={data.total} page={page} pageCount={data.pageCount} href={(p) => pageHref(BASE, params, p)}
                 summary={t.rich("showing", { from: (page - 1) * size + 1, to: (page - 1) * size + rows.length, total: data.total, b: (c) => <b className="font-semibold text-foreground">{c}</b> })} />
             )}
           </div>

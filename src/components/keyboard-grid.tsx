@@ -102,14 +102,14 @@ export function KeyboardGrid<R>({
   };
   const before = extraColumns?.filter((x) => x.position === "before") ?? [];
   const after = extraColumns?.filter((x) => x.position !== "before") ?? [];
-  const thCls = "border-b border-border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted";
+  const thCls = "px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wide text-primary";
 
   return (
-    <div ref={root} className={cn("overflow-x-auto rounded-[12px] border border-border bg-card shadow-[var(--shadow-sm)]", className)}>
+    <div ref={root} className={cn("overflow-x-auto rounded-[18px] border border-border bg-card shadow-sm", className)}>
       <table className={cn("w-full border-collapse text-sm", tableClassName)} aria-label={label}>
-        <thead className="bg-background/60">
+        <thead className="bg-primary-soft">
           <tr>
-            <th scope="col" className="sticky left-0 z-10 border-b border-border bg-card px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted">{rowHeaderLabel}</th>
+            <th scope="col" className="sticky left-0 z-10 bg-primary-soft px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wide text-primary">{rowHeaderLabel}</th>
             {before.map((x) => <th key={x.id} scope="col" className={cn(thCls, x.className)}>{x.header}</th>)}
             {columns.map((c) => (
               <th key={c.id} scope="col" className={thCls}>{c.header}</th>
@@ -120,10 +120,10 @@ export function KeyboardGrid<R>({
         <tbody>
           {rows.map((row, r) => (
             <tr key={getRowId(row)} className={cn("border-b border-border last:border-0", rowClassName?.(row))}>
-              <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-1 text-left font-medium">{rowHeader(row)}</th>
+              <th scope="row" className="sticky left-0 z-10 bg-card px-4 py-1.5 text-left font-medium">{rowHeader(row)}</th>
               {before.map((x) => <td key={x.id} className={cn("px-3 py-1 align-middle", x.className)}>{x.render(row)}</td>)}
               {columns.map((col, c) => (
-                <td key={col.id} className="p-1 align-middle">
+                <td key={col.id} className="px-1.5 py-2 align-middle">
                   <GridCell
                     row={row}
                     column={col}
@@ -245,7 +245,7 @@ function GridCell<R>({
             else if (e.key === "Escape") { setDraft(committed); flag(null); setStatus("idle"); }
           }}
           className={cn(
-            "nums h-11 w-full min-w-20 rounded-[8px] border border-transparent bg-background/50 px-3 pr-8 text-base focus-visible:border-primary focus-visible:bg-card read-only:bg-transparent read-only:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft",
+            "nums h-11 w-full min-w-20 rounded-[12px] border border-border bg-card px-3 pr-8 text-base shadow-sm transition-[border-color,box-shadow] focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--color-primary-soft)] read-only:border-transparent read-only:bg-transparent read-only:shadow-none read-only:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:bg-danger-soft",
             typeof column.className === "function" ? column.className(row) : column.className,
           )}
         />

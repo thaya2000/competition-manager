@@ -24,8 +24,7 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
   return (
     <>
       <PageHeader
-        title={`${round.competition}, ${round.label}`}
-        description={round.category}
+        title={`${round.competition}, ${round.category}, ${round.label}`}
         crumbs={[{ label: t("crumb"), href: "/competition/marks" }, { label: round.label }]}
         actions={<StatusBadge status={round.status} />}
       />
@@ -43,13 +42,16 @@ function Sheet({ data, slot, role }: { data: SheetData; slot: number | null; rol
                 href={`/competition/marks?round=${round.id}&slot=${s.slot}`}
                 aria-current={s.slot === slot ? "page" : undefined}
                 className={cn(
-                  "press flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium",
-                  s.slot === slot ? "border-primary bg-primary-soft text-primary" : "border-border bg-card text-foreground [@media(hover:hover)]:hover:bg-primary-soft",
+                  "press flex min-h-14 min-w-52 shrink-0 items-center gap-3 rounded-[16px] border bg-card py-2 pl-2 pr-4 shadow-sm transition-colors",
+                  s.slot === slot ? "border-primary bg-primary-soft" : "border-border [@media(hover:hover)]:hover:border-primary/50",
                 )}
               >
-                <span>{t("slot", { slot: s.slot })}</span>
-                <span className="text-muted">{s.judgeName}</span>
-                {s.submitted && <Lock className="size-3.5 text-success" aria-label={t("submittedShort")} />}
+                <span aria-hidden className={cn("nums flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold", s.slot === slot ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "bg-primary-soft text-primary")}>J{s.slot}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold leading-5">{s.judgeName}</span>
+                  <span className="block text-xs text-muted">{t("slot", { slot: s.slot })}</span>
+                </span>
+                {s.submitted && <Lock className="ml-auto size-4 text-success" aria-label={t("submittedShort")} />}
               </Link>
             ))}
           </nav>

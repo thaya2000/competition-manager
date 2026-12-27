@@ -35,10 +35,6 @@
     "toggle": "Second-person check",
     "help": "Second-person check: re-enter each participant's total from the paper sheet. Totals that do not match the saved marks are highlighted."
   },
-  "next": {
-    "entering": "Next: when every row is complete, submit the sheet. Submitting locks it.",
-    "submitted": "Next: open the next judge slot, or review the ranked results once all sheets are in."
-  },
   "grid": {
     "seat": "Seat",
     "participant": "Participant",
@@ -114,5 +110,29 @@
     "NOT_SUBMITTED": "This sheet is not submitted.",
     "NOT_FOUND": "Not found. Refresh the page and try again.",
     "NO_SCHEME": "Choose a marking scheme for this event first."
+  },
+  "list": {
+    "todo": "To type",
+    "done": "Done",
+    "all": "All",
+    "event": "Event",
+    "room": "Room",
+    "people": "Participants",
+    "sheets": "Sheets",
+    "status": "Status",
+    "open": "Open",
+    "allDone": "Every round is typed",
+    "noneDone": "No round is finished yet",
+    "noJudges": "No judges yet"
+  },
+  "stat": {
+    "present": "Present",
+    "absent": "Absent",
+    "unset": "Not marked"
+  },
+  "noScheme": {
+    "title": "This event has no marking scheme",
+    "body": "Choose one for the event, then type the marks.",
+    "action": "Go to Events"
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCheck, Lock, LockOpen, ScanEye, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,7 +13,6 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Card } from "@/components/ui/card";
 import { lockRound, saveMark, setAttendance, submitSheet, switchRoundToPaper, unlockSheet } from "@/lib/api/marks";
 import type { SheetData } from "@/lib/api/marks";
 import { AttendanceToggle } from "./attendance-toggle";
@@ -123,7 +123,8 @@ export function SheetEditor({
   const doneRows = active.length - incompleteRows.size;
   const undecided = rows.filter((r) => attendance[r.seatId] === "UNKNOWN" && incompleteRows.has(r.seatId)).length;
   const hasInvalid = invalidCells.size > 0;
-  const canSubmit = !readOnly && completeness.complete && active.length > 0 && !hasInvalid && pendingSaves === 0;
+  const percent = active.length ? Math.round((doneRows / active.length) * 100) : 0;
+  const canSubmit = !readOnly && criteria.length > 0 && completeness.complete && active.length > 0 && !hasInvalid && pendingSaves === 0;
   const savedTotals = Object.fromEntries(rows.map((r) => [r.seatId, rowTotalFromText(text[r.seatId], criteria)]));
   const isAbsent = (r: Row) => attendance[r.seatId] === "ABSENT";
 
@@ -155,11 +156,11 @@ export function SheetEditor({
       }]
     : criteria.map((c) => ({
         id: c.id,
-        header: <><span className="block text-foreground">{c.name}</span><span className="nums normal-case">{t("grid.max", { max: c.max })}</span></>,
+        header: <><span className="block">{c.name}</span><span className="nums mt-0.5 inline-block rounded-full bg-card px-2 text-[10px] font-semibold normal-case text-muted">{t("grid.max", { max: c.max })}</span></>,
         inputMode: "decimal" as const,
         getValue: (r: Row) => text[r.seatId]?.[c.id] ?? "",
         validate: (v: string) => markError(v, c),
-        className: "text-center",
+        className: "text-center font-semibold",
       }));
   const extraColumns: GridExtraColumn<Row>[] = [
     {
@@ -167,12 +168,12 @@ export function SheetEditor({
       render: (r) => <AttendanceToggle name={r.name} value={attendance[r.seatId]} disabled={readOnly} onChange={(next) => void onAttendance(r.seatId, next)} />,
     },
     {
-      id: "total", header: t("grid.total"), className: "nums text-right text-base font-semibold",
+      id: "total", header: t("grid.total"), className: "nums w-24 text-right",
       render: (r) => {
         const has = criteria.some((c) => (text[r.seatId]?.[c.id] ?? "").trim() !== "");
         return (
           <>
-            {isAbsent(r) || !has ? <span className="text-muted">–</span> : savedTotals[r.seatId].toFixed(2).replace(/\.00$/, "")}
+            {isAbsent(r) || !has ? <span className="text-muted">–</span> : <span className="inline-block min-w-12 rounded-full bg-primary-soft px-2.5 py-1 text-center text-base font-bold text-primary">{savedTotals[r.seatId].toFixed(2).replace(/\.00$/, "")}</span>}
             {readOnly && !isAbsent(r) && <Lock className="ml-1.5 inline size-3.5 text-muted" aria-hidden />}
           </>
         );
@@ -210,18 +211,33 @@ export function SheetEditor({
         <div className="flex justify-end"><Button size="sm" variant="secondary" onClick={() => setDialog("unlock")}><LockOpen />{t("unlock.cta")}</Button></div>
       )}
 
-      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <p className="nums text-sm font-semibold" aria-live="polite">{t("progress", { done: doneRows, total: active.length })}</p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={active.length} aria-valuenow={doneRows} aria-label={t("progressLabel")}>
-            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${active.length ? (doneRows / active.length) * 100 : 0}%` }} />
+      {criteria.length === 0 && (
+        <Banner tone="warning" icon={<AlertTriangle />} title={t("noScheme.title")} body={t("noScheme.body")}>
+          <Button asChild size="sm" variant="secondary" className="min-h-11"><Link href="/setup/events">{t("noScheme.action")}</Link></Button>
+        </Banner>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-border bg-card p-3 pl-4 shadow-sm">
+        <div className="flex items-center gap-3" role="progressbar" aria-valuemin={0} aria-valuemax={active.length} aria-valuenow={doneRows} aria-label={t("progressLabel")}>
+          <span aria-hidden className="relative flex size-14 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${percent * 3.6}deg, var(--border) 0)` }}>
+            <span className="nums flex size-11 items-center justify-center rounded-full bg-card text-xs font-bold text-primary">{percent}%</span>
+          </span>
+          <div>
+            <p className="nums text-sm font-bold" aria-live="polite">{t("progress", { done: doneRows, total: active.length })}</p>
+            <p className="text-xs text-muted" aria-live="polite">{pendingSaves > 0 ? t("saving") : t("saved")}</p>
           </div>
-          <p className="mt-1.5 text-xs text-muted" aria-live="polite">
-            {pendingSaves > 0 ? t("saving") : t("saved")}
-            {rows.length - active.length > 0 && `, ${t("absentCount", { count: rows.length - active.length })}`}
-          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <dl className="flex flex-wrap gap-2 text-xs font-semibold">
+          {([["present", rows.filter((r) => attendance[r.seatId] === "PRESENT").length, "bg-success-soft text-success"],
+            ["absent", rows.length - active.length, "bg-danger-soft text-danger"],
+            ["unset", rows.filter((r) => attendance[r.seatId] === "UNKNOWN").length, "bg-primary-soft text-primary"]] as const).map(([key, n, tone]) => (
+            <div key={key} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5", tone)}>
+              <dt>{t(`stat.${key}`)}</dt>
+              <dd className="nums text-sm font-bold">{n}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {submitted && (
             <Button size="lg" variant={checkMode ? "primary" : "secondary"} aria-pressed={checkMode} onClick={() => setCheckMode((v) => !v)}>
               <ScanEye />{t("check.toggle")}
@@ -230,13 +246,13 @@ export function SheetEditor({
           {canLock && roundOpen && data.roundSubmitted > 0 && (
             <Button size="lg" variant="secondary" onClick={() => setDialog("lock")}><Lock />{t("lock.cta")}</Button>
           )}
-          {!readOnly && (
-            <Button ref={submitRef} size="lg" disabled={!canSubmit} onClick={() => setDialog("submit")}><Send />{t("submit.cta")}</Button>
+          {!readOnly && criteria.length > 0 && (
+            <Button ref={submitRef} size="lg" className="rounded-full" disabled={!canSubmit} onClick={() => setDialog("submit")}><Send />{t("submit.cta")}</Button>
           )}
         </div>
-      </Card>
+      </div>
 
-      {!readOnly && !canSubmit && (completeness.missing.length > 0 || undecided > 0 || hasInvalid) && (
+      {!readOnly && criteria.length > 0 && !canSubmit && (completeness.missing.length > 0 || undecided > 0 || hasInvalid) && (
         <p className="text-xs text-muted">
           {hasInvalid ? t("hint.invalid") : undecided > 0 ? t("hint.undecided", { count: undecided }) : t("hint.missing", { count: incompleteRows.size })}
         </p>
@@ -244,17 +260,17 @@ export function SheetEditor({
 
       {checkMode && <p className="rounded-[8px] bg-info-soft px-3 py-2 text-sm text-info">{t("check.help")}</p>}
 
-      <KeyboardGrid
+      {criteria.length > 0 && <KeyboardGrid
         label={t("grid.participant")}
         rows={rows}
         columns={columns}
         getRowId={(r) => r.seatId}
         rowHeaderLabel={t("grid.participant")}
         rowHeader={(r) => (
-          <span className="flex min-w-44 items-baseline gap-3">
-            <span className="nums text-muted">{r.seatNumber}</span>
+          <span className="flex min-w-0 items-center gap-3 py-1 sm:min-w-44">
+            <span className="nums hidden size-9 shrink-0 sm:flex items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm">{r.seatNumber}</span>
             <span>
-              <span className="block font-medium leading-tight">{r.name}</span>
+              <span className="block break-words font-bold leading-5">{r.name}</span>
               <span className="nums block text-xs font-normal text-muted">{r.indexNumber}</span>
             </span>
           </span>
@@ -276,9 +292,7 @@ export function SheetEditor({
           setCheckText((p) => ({ ...p, [r.seatId]: v }));
         }}
         tableClassName="min-w-[640px]"
-      />
-
-      <p className="text-sm text-muted">{submitted ? t("next.submitted") : t("next.entering")}</p>
+      />}
 
       <Dialog
         open={dialog === "submit"} onOpenChange={(o) => !o && setDialog(null)} size="lg"

@@ -13,13 +13,13 @@ export function AttendanceToggle({
   const t = useTranslations("marks");
   const absent = value === "ABSENT";
   return (
-    <div role="group" aria-label={t("grid.attendanceFor", { name })} className="inline-flex overflow-hidden rounded-[8px] border border-border">
+    <div role="group" aria-label={t("grid.attendanceFor", { name })} className="inline-flex gap-1 rounded-full bg-primary-soft/60 p-1">
       <button
         type="button" disabled={disabled}
         aria-pressed={value === "PRESENT"} aria-label={t("grid.present")}
         onClick={() => onChange(value === "PRESENT" ? "UNKNOWN" : "PRESENT")}
-        className={cn("press flex h-11 min-w-11 items-center justify-center gap-1 px-2.5 text-xs font-medium disabled:opacity-60",
-          value === "PRESENT" ? "bg-success-soft text-success" : "bg-card text-muted [@media(hover:hover)]:hover:bg-primary-soft")}
+        className={cn("press flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-xs font-semibold disabled:opacity-60",
+          value === "PRESENT" ? "bg-success text-white shadow-sm" : "text-muted [@media(hover:hover)]:hover:bg-primary-soft")}
       >
         <UserCheck className="size-4" aria-hidden /><span className="hidden lg:inline">{t("grid.present")}</span>
       </button>
@@ -27,8 +27,8 @@ export function AttendanceToggle({
         type="button" disabled={disabled}
         aria-pressed={absent} aria-label={t("grid.absent")}
         onClick={() => onChange(absent ? "UNKNOWN" : "ABSENT")}
-        className={cn("press flex h-11 min-w-11 items-center justify-center gap-1 border-l border-border px-2.5 text-xs font-medium disabled:opacity-60",
-          absent ? "bg-danger-soft text-danger" : "bg-card text-muted [@media(hover:hover)]:hover:bg-primary-soft")}
+        className={cn("press flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-xs font-semibold disabled:opacity-60",
+          absent ? "bg-danger text-white shadow-sm" : "text-muted [@media(hover:hover)]:hover:bg-primary-soft")}
       >
         <UserX className="size-4" aria-hidden /><span className="hidden lg:inline">{t("grid.absent")}</span>
       </button>

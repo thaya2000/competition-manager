@@ -32,8 +32,7 @@
   "progress": {
     "label": "Sheets submitted",
     "value": "{submitted} of {assigned}",
-    "none": "No rounds assigned",
-    "live": "Updates automatically"
+    "none": "No rounds assigned"
   },
   "assign": {
     "title": "Assign to a round",

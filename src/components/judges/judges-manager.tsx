@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ import { RoundsSetup } from "./rounds-setup";
 const CODE_TONE: Record<CodeState, Tone> = { NONE: "neutral", ACTIVE: "success", UPCOMING: "info", EXPIRED: "warning", REVOKED: "danger" };
 const SHEET_TONE: Record<string, Tone> = { NONE: "neutral", DRAFT: "primary", SUBMITTED: "success" };
 
+const PAGE = 8;
+
 export function JudgesManager({
   judges, rounds, codeWindow, canManage,
 }: { judges: JudgeView[]; rounds: RoundJudgeSetup[]; codeWindow: { from: string; until: string }; canManage: boolean }) {
@@ -32,6 +34,10 @@ export function JudgesManager({
   const [form, setForm] = React.useState<{ open: boolean; value: JudgeFormValue | null; n: number }>({ open: false, value: null, n: 0 });
   const openForm = (value: JudgeFormValue | null) => setForm((f) => ({ open: true, value, n: f.n + 1 }));
   const [codeFor, setCodeFor] = React.useState<{ id: string; name: string } | null>(null);
+  const ui = useTranslations("ui");
+  const [at, setAt] = React.useState(0);
+  const pages = Math.max(1, Math.ceil(judges.length / PAGE));
+  const page = Math.min(at, pages - 1);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const opened = judges.find((j) => j.id === openId);
   const edit = (j: JudgeView) => openForm({ id: j.id, name: j.name, title: j.title ?? "", phone: j.phone ?? "", email: j.email ?? "" });
@@ -43,12 +49,9 @@ export function JudgesManager({
   return (
     <div className="space-y-4 pb-6">
       <AutoRefresh />
-      <Tabs value={tab} onValueChange={setTab} items={[{ value: "judges", label: t("tabs.judges"), count: judges.length }, { value: "rounds", label: t("tabs.rounds"), count: rounds.length }]}>
-        <TabsContent value="judges">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted">{t("progress.live")}</p>
-            {canManage && <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button>}
-          </div>
+      <Tabs value={tab} onValueChange={setTab} items={[{ value: "judges", label: t("tabs.judges"), count: judges.length }, { value: "rounds", label: t("tabs.rounds"), count: rounds.length }]}
+        actions={tab === "judges" && canManage ? <Button className="min-h-11" onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button> : undefined}>
+        <TabsContent value="judges" className="pt-2">
           {judges.length === 0 ? (
             <EmptyState icon={<Gavel />} title={t("emptyTitle")} description={t("emptyDesc")} actions={canManage ? <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button> : undefined} />
           ) : (
@@ -65,7 +68,7 @@ export function JudgesManager({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/70">
-                  {judges.map((j) => (
+                  {judges.slice(page * PAGE, (page + 1) * PAGE).map((j) => (
                     <JudgeRow
                       key={j.id}
                       judge={j}
@@ -78,6 +81,16 @@ export function JudgesManager({
                   ))}
                 </tbody>
               </table>
+              {pages > 1 && (
+                <div className="flex items-center justify-between gap-2 border-t border-border bg-background/60 py-1 pl-3 pr-1.5 text-xs text-muted">
+                  <p className="nums" aria-live="polite">{ui("table.range", { from: page * PAGE + 1, to: Math.min(judges.length, (page + 1) * PAGE), total: judges.length })}</p>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="size-11" disabled={page === 0} aria-label={ui("table.previous")} onClick={() => setAt(page - 1)}><ChevronLeft aria-hidden /></Button>
+                    <span className="nums min-w-16 text-center font-semibold">{ui("table.pageOf", { page: page + 1, pages })}</span>
+                    <Button variant="ghost" size="icon" className="size-11" disabled={page >= pages - 1} aria-label={ui("table.next")} onClick={() => setAt(page + 1)}><ChevronRight aria-hidden /></Button>
+                  </div>
+                </div>
+              )}
             </Card>
           )}
         </TabsContent>
@@ -170,7 +183,7 @@ function Progress({ judge }: { judge: JudgeView }) {
 function JudgeRow({ judge, onOpen, onEdit, onDelete, onCode, onRevoke }: { judge: JudgeView; onOpen: () => void; onEdit: () => void; onDelete: () => void; onCode: () => void; onRevoke: () => void }) {
   const t = useTranslations("judges");
   return (
-    <tr className="transition-colors [&>td]:px-3 [&>td]:py-1.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
+    <tr className="transition-colors [&>td]:px-3 [&>td]:py-0.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
       <td>
         <button type="button" onClick={onOpen} className="press flex min-h-11 w-full items-center gap-2.5 text-left">
           <Avatar name={judge.name} />

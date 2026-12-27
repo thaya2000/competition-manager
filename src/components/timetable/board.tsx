@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from "@dnd-kit/core";
 import * as P from "@radix-ui/react-popover";
 import { useFormatter, useLocale, useTimeZone, useTranslations } from "next-intl";
-import { AlertTriangle, Ban, CalendarClock, CheckCircle2, ChevronDown, ChevronRight, Hourglass, Lock, Sparkles, Timer, Users } from "lucide-react";
+import { AlertTriangle, Ban, CalendarClock, Coffee, CheckCircle2, ChevronDown, ChevronRight, Hourglass, Lock, Sparkles, Timer, Users } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/states";
@@ -19,6 +19,7 @@ import { deleteRoomBlock, type Timetable, type TimetableRoom, type TimetableRoun
 import { utcToZonedInput, zonedInputToUtc } from "@/lib/judge/window";
 import { cn } from "@/lib/utils";
 import { BlockDialog, GenerateDialog, PlaceDialog } from "./dialogs";
+import { DayPlanDialog } from "@/components/timetable/day-plan";
 import { EventTimesDialog } from "./event-times";
 
 /** Pixels per minute: an hour-long round is a comfortable touch target. */
@@ -126,8 +127,10 @@ function RoundCard({ round, time, problems, focused, colour, onOpen, style }: {
 
 type CardProps = { problemsOf: (id: string) => Problem[]; focused: string[]; colourOf: (r: TimetableRound) => string; onOpen: (r: TimetableRound) => void };
 
-function RoomColumn({ room, range, day, blocks, items, problemsOf, focused, colourOf, onOpen, onBlock }: CardProps & {
+function RoomColumn({ breaks, labelled, room, range, day, blocks, items, problemsOf, focused, colourOf, onOpen, onBlock }: CardProps & {
   room: TimetableRoom;
+  breaks: { name: string; start: number; end: number }[];
+  labelled: boolean;
   range: { start: number; end: number };
   day: string;
   blocks: { id: string; start: number; end: number; note: string | null }[];
@@ -160,6 +163,12 @@ function RoomColumn({ room, range, day, blocks, items, problemsOf, focused, colo
       >
         {Array.from({ length: (range.end - range.start) / 30 }, (_, i) => (
           <div key={i} aria-hidden className={cn("absolute inset-x-0 border-t", i % 2 ? "border-dashed border-border/40" : "border-border/70")} style={{ top: i * 30 * PX }} />
+        ))}
+        {breaks.map((b, i) => (
+          <div key={i} aria-hidden={!labelled} className="pointer-events-none absolute inset-x-0 flex items-center justify-center overflow-hidden bg-[repeating-linear-gradient(45deg,var(--warning-soft),var(--warning-soft)_6px,transparent_6px,transparent_12px)] text-[11px] font-bold text-foreground"
+            style={{ top: (b.start - range.start) * PX, height: (b.end - b.start) * PX }}>
+            {labelled && <span className="truncate rounded-full bg-card px-2">{b.name || t("day.break")}</span>}
+          </div>
         ))}
         {blocks.map((b) => (
           <button
@@ -290,7 +299,7 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
   const client = useQueryClient();
   const [picked, setDay] = useState<string | null>(null);
   const [open, setOpen] = useState<TimetableRound | null>(null);
-  const [dialog, setDialog] = useState<"generate" | "block" | "times" | null>(null);
+  const [dialog, setDialog] = useState<"generate" | "block" | "day" | "times" | null>(null);
   const [blockId, setBlock] = useState<string | null>(null);
   const [focused, setFocused] = useState<string[]>([]);
   const [dragId, setDrag] = useState<string | null>(null);
@@ -323,7 +332,9 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
       if (s.slice(0, 10) > day || e.slice(0, 10) < day) return [];
       return [{ id: b.id, note: b.note, start: s.startsWith(day) ? minutesOf(s) : 0, end: e.startsWith(day) ? minutesOf(e) : 1440 }];
     });
-  const range = hourRange([...placed, ...data.rooms.flatMap(blocksOf)]);
+  const breaks = data.dayPlan.breaks.map((b) => ({ name: b.name, start: minutesOf(`${day}T${b.start}`), end: minutesOf(`${day}T${b.end}`) }));
+  const hours = { start: minutesOf(`${day}T${data.dayPlan.start}`), end: minutesOf(`${day}T${data.dayPlan.end}`) };
+  const range = hourRange([...placed, ...data.rooms.flatMap(blocksOf), hours]);
   const unscheduled = data.rounds.filter((r) => !r.roomId || !r.startsAt);
   const name = (id?: string) => {
     const r = data.rounds.find((x) => x.id === id);
@@ -392,6 +403,7 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
           <Warnings warnings={data.warnings} name={name} onJump={jump} onPoint={(w) => setFocused(w ? [w.roundId, ...(w.otherRoundId ? [w.otherRoundId] : [])] : [])} />
           <Waiting waiting={data.waiting} />
           <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("times")}><Timer aria-hidden />{t("times.open")}</Button>
+          <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("day")}><Coffee aria-hidden />{t("day.open")}</Button>
           <Button variant="secondary" className="min-h-11 rounded-full px-4" onClick={() => setDialog("block")}><Ban aria-hidden />{t("block.add")}</Button>
           <Button className="min-h-11 rounded-full px-5" onClick={() => setDialog("generate")}><Sparkles aria-hidden />{t("generate.open")}</Button>
         </>,
@@ -423,8 +435,8 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
                 ))}
               </div>
             </div>
-            {data.rooms.map((room) => (
-              <RoomColumn key={room.id} room={room} day={day} range={range} blocks={blocksOf(room)} items={placed.filter((p) => p.roomId === room.id)}
+            {data.rooms.map((room, i) => (
+              <RoomColumn key={room.id} breaks={breaks} labelled={i === 0} room={room} day={day} range={range} blocks={blocksOf(room)} items={placed.filter((p) => p.roomId === room.id)}
                 problemsOf={problemsOf} focused={focused} colourOf={colourOf} onOpen={setOpen} onBlock={setBlock} />
             ))}
           </div>
@@ -449,8 +461,9 @@ export function TimetableBoard({ data, queryKey, editionId, eventDates }: { data
         />
       )}
       {dialog === "times" && <EventTimesDialog editionId={editionId} locale={locale} timetableKey={queryKey} onClose={() => setDialog(null)} />}
+      {dialog === "day" && <DayPlanDialog plan={data.dayPlan} queryKey={queryKey} onClose={() => setDialog(null)} />}
       {dialog === "block" && <BlockDialog rooms={data.rooms} day={day} onClose={() => setDialog(null)} />}
-      {dialog === "generate" && <GenerateDialog categories={data.waiting.byCategory} days={planned.length ? planned : [day]} onClose={() => setDialog(null)} />}
+      {dialog === "generate" && <GenerateDialog plan={data.dayPlan} categories={data.waiting.byCategory} days={planned.length ? planned : [day]} onClose={() => setDialog(null)} />}
       {blockId && (
         <ConfirmDialog
           open

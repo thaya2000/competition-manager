@@ -7,6 +7,8 @@ export type TimetableRoom = {
   capacity: number;
   blocks: { id: string; startsAt: string; endsAt: string; note: string | null }[];
 };
+export type DayPlan = { start: string; end: string; breaks: { name: string; start: string; end: string }[] };
+export const saveDayPlan = (plan: DayPlan) => apiPost("/api/timetable/set-day-plan", plan);
 export type TimetableRound = {
   id: string;
   /** rooms the event may use; empty = any */
@@ -23,12 +25,13 @@ export type TimetableRound = {
   startsAt: string | null;
 };
 export type TimetableWarning = {
-  type: "heatsApart" | "wrongRoom" | "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
+  type: "overBreak" | "heatsApart" | "wrongRoom" | "capacity" | "blocked" | "outsideHours" | "roomClash" | "childClash" | "judgeClash" | "beforeHeats";
   roundId: string;
   otherRoundId?: string;
   children?: number;
 };
 export type Timetable = {
+  dayPlan: DayPlan;
   rooms: TimetableRoom[];
   rounds: TimetableRound[];
   warnings: TimetableWarning[];

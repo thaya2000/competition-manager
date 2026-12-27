@@ -2,13 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Clock, Hourglass, Minus, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
+import { Coffee, Clock, Hourglass, Minus, Plus, Sparkles, Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Field, Input, Select } from "@/components/ui/input";
-import { addRoomBlock, generateTimetable, type Timetable, type TimetableRoom, type TimetableRound } from "@/lib/api/timetable";
+import { type DayPlan, addRoomBlock, generateTimetable, type Timetable, type TimetableRoom, type TimetableRound } from "@/lib/api/timetable";
 import { cn } from "@/lib/utils";
 
 /** Move a round without dragging (keyboard and phones). */
@@ -111,14 +111,15 @@ export function BlockDialog({ rooms, day, onClose }: { rooms: TimetableRoom[]; d
   );
 }
 
-export function GenerateDialog({ categories, days: initial, onClose }: {
+export function GenerateDialog({ categories, days: initial, plan, onClose }: {
+  plan: DayPlan;
   categories: Timetable["waiting"]["byCategory"];
   days: string[];
   onClose: () => void;
 }) {
   const t = useTranslations("timetable.generate");
   const c = useTranslations("common");
-  const [days, setDays] = useState(() => initial.map((date) => ({ date, start: "08:00", end: "17:00" })));
+  const [days, setDays] = useState(() => initial.map((date) => ({ date, start: plan.start, end: plan.end })));
   const [gap, setGap] = useState("5");
   const [priority, setPriority] = useState<string[]>([]);
   const [pending, start] = useTransition();
@@ -156,7 +157,7 @@ export function GenerateDialog({ categories, days: initial, onClose }: {
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 id="gen-days" className="flex items-center gap-2 text-sm font-bold"><Clock className="size-4 text-primary" aria-hidden />{t("days")}</h3>
             {days.length < 14 && (
-              <button type="button" onClick={() => setDays((l) => [...l, { date: "", start: "08:00", end: "17:00" }])}
+              <button type="button" onClick={() => setDays((l) => [...l, { date: "", start: plan.start, end: plan.end }])}
                 className="press -my-2 flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary [@media(hover:hover)]:hover:bg-primary-soft">
                 <Plus className="size-4" aria-hidden />{t("addDay")}
               </button>
@@ -182,6 +183,12 @@ export function GenerateDialog({ categories, days: initial, onClose }: {
           </div>
         </section>
 
+        {plan.breaks.length > 0 && (
+          <p className={cn(card, "nums flex flex-wrap items-center gap-x-3 gap-y-1 text-sm")}>
+            <Coffee className="size-4 text-primary" aria-hidden />
+            {plan.breaks.map((b, i) => <span key={i} className="font-semibold">{b.name} <span className="font-normal text-muted">{b.start}–{b.end}</span></span>)}
+          </p>
+        )}
         <section className={cn(card, "flex flex-wrap items-center justify-between gap-2")}>
           <label htmlFor="gen-gap" className="flex items-center gap-2 text-sm font-bold"><Timer className="size-4 text-primary" aria-hidden />{t("gap")}</label>
           <div className="flex items-center gap-2">

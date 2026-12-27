@@ -82,7 +82,8 @@
       "judgeClash": "A judge is needed in two places",
       "beforeHeats": "Final is before its heats",
       "wrongRoom": "Not an allowed room",
-      "heatsApart": "Heats start at different times"
+      "heatsApart": "Heats start at different times",
+      "overBreak": "During a break"
     },
     "fix": {
       "capacity": "Pick a bigger room.",
@@ -93,7 +94,8 @@
       "judgeClash": "Move one to another time, or change the judge.",
       "beforeHeats": "Move the final later.",
       "wrongRoom": "Move it to a room picked for this event.",
-      "heatsApart": "Give them the same start, in different rooms."
+      "heatsApart": "Give them the same start, in different rooms.",
+      "overBreak": "Move it before or after the break."
     },
     "with": "With {other}",
     "pair": "{name} and {other}",
@@ -127,5 +129,24 @@
     "roomCount": "{count, plural, one {# room} other {# rooms}}",
     "less": "Less time",
     "more": "More time"
+  },
+  "day": {
+    "open": "Day & breaks",
+    "title": "Day times and breaks",
+    "hours": "Every day",
+    "starts": "Starts",
+    "ends": "Ends",
+    "breaks": "Breaks",
+    "none": "No breaks yet.",
+    "name": "Name",
+    "from": "From",
+    "until": "Until",
+    "remove": "Remove break",
+    "add": "Other break",
+    "tea": "Tea break",
+    "lunch": "Lunch",
+    "break": "Break",
+    "saved": "Saved. Press Generate draft to apply.",
+    "failed": "Could not save."
   }
 }

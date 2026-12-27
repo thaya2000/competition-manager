@@ -40,6 +40,8 @@ pub struct Problem {
     pub days: Vec<(i64, i64)>,
     /// free minutes between two items in a room, or for one child or judge
     pub gap: i64,
+    /// (start, end) minutes of the day when everyone pauses, every day
+    pub breaks: Vec<(i64, i64)>,
 }
 
 impl Item {
@@ -55,6 +57,7 @@ pub type Schedule = Vec<Option<(usize, i64)>>;
 pub enum Warning {
     Capacity { item: usize },
     WrongRoom { item: usize },
+    OverBreak { item: usize },
     Blocked { item: usize },
     OutsideHours { item: usize },
     RoomClash { a: usize, b: usize },
@@ -78,6 +81,16 @@ fn overlaps(a: (i64, i64), b: (i64, i64), gap: i64) -> bool {
 
 fn shared(a: &[usize], b: &HashSet<usize>) -> usize {
     a.iter().filter(|x| b.contains(x)).count()
+}
+
+/// The break periods of the day `time` falls on.
+fn breaks_on(p: &Problem, time: i64) -> impl Iterator<Item = (i64, i64)> + '_ {
+    let midnight = time.div_euclid(DAY) * DAY;
+    p.breaks.iter().map(move |b| (midnight + b.0, midnight + b.1))
+}
+
+fn in_break(p: &Problem, span: (i64, i64)) -> bool {
+    breaks_on(p, span.0).any(|b| overlaps(span, b, 0))
 }
 
 /// Who and what two items have in common; computed once, used for every candidate slot.
@@ -111,6 +124,9 @@ pub fn check(p: &Problem, s: &Schedule) -> Vec<Warning> {
         let span = (start, start + item.duration);
         if !item.may_use(room) {
             out.push(Warning::WrongRoom { item: i });
+        }
+        if in_break(p, span) {
+            out.push(Warning::OverBreak { item: i });
         }
         if let Some(r) = p.rooms.get(room) {
             if item.size > r.capacity {
@@ -195,6 +211,7 @@ fn earliest(p: &Problem, link: &Links, s: &Schedule, i: usize, room: usize) -> O
             (r == room || link.children[i][j] > 0 || link.judges[i][j]).then_some((t - p.gap, t + p.items[j].duration + p.gap))
         })
         .chain(p.rooms[room].blocked.iter().copied())
+        .chain(p.days.iter().flat_map(|d| breaks_on(p, d.0)))
         .collect();
     for &(open, close) in &p.days {
         let mut start = open.max(ready);
@@ -220,6 +237,7 @@ fn fits(p: &Problem, link: &Links, s: &Schedule, i: usize, room: usize, start: i
     let span = (start, start + item.duration);
     p.days.iter().any(|d| span.0 >= d.0 && span.1 <= d.1)
         && !p.rooms[room].blocked.iter().any(|b| overlaps(span, *b, 0))
+        && !in_break(p, span)
         && item.after.iter().all(|&h| s[h].is_none_or(|(_, t)| start >= t + p.items[h].duration + p.gap))
         && (0..p.items.len()).all(|j| {
             s[j].is_none_or(|(r, t)| {
@@ -254,6 +272,7 @@ fn together(p: &Problem, link: &Links, s: &Schedule, group: &[usize]) -> Option<
         None => (p.days.iter().map(|d| d.0))
             .chain(p.items.iter().zip(s).filter_map(|(item, x)| x.map(|(_, t)| t + item.duration + p.gap)))
             .chain(p.rooms.iter().flat_map(|r| r.blocked.iter().map(|b| b.1)))
+            .chain(p.days.iter().flat_map(|d| breaks_on(p, d.0).map(|b| b.1)))
             .collect(),
     };
     starts.sort_unstable();
@@ -418,7 +437,7 @@ mod tests {
     }
 
     fn problem(rooms: Vec<Room>, items: Vec<Item>, children: usize) -> Problem {
-        Problem { rooms, items, weights: vec![1.0; children], days: vec![(NINE, 17 * 60)], gap: 0 }
+        Problem { rooms, items, weights: vec![1.0; children], days: vec![(NINE, 17 * 60)], gap: 0, breaks: vec![] }
     }
 
     fn run(p: &Problem) -> Schedule {
@@ -507,6 +526,17 @@ mod tests {
         assert_ne!(s[0].map(|x| x.0), s[1].map(|x| x.0));
         assert_eq!(s[2].map(|x| x.1), s[0].map(|x| x.1 + 60));
         assert_eq!(check(&p, &vec![Some((0, NINE)), Some((1, NINE + 60)), None, None]), vec![Warning::HeatsApart { a: 0, b: 1 }]);
+    }
+
+    #[test]
+    fn nothing_runs_over_a_break() {
+        let mut p = problem(vec![room(10)], vec![item(&[0]), item(&[1])], 2);
+        p.breaks = vec![(10 * 60, 11 * 60)];
+        let s = generate(&p, 1, |_| false);
+        let mut starts: Vec<i64> = s.iter().filter_map(|x| x.map(|x| x.1)).collect();
+        starts.sort_unstable();
+        assert_eq!(starts, vec![NINE, 11 * 60]);
+        assert_eq!(check(&p, &vec![Some((0, NINE + 30)), None]), vec![Warning::OverBreak { item: 0 }]);
     }
 }
 

@@ -42,6 +42,7 @@ pub fn routes() -> Router<AppState> {
             .route("/api/timetable/add-room-block", post(add_block))
             .route("/api/timetable/delete-room-block", post(delete_block))
             .route("/api/timetable/generate", post(generate_draft))
+            .route("/api/timetable/set-day-plan", post(set_day_plan))
             .route("/api/timetable/event-times", get(event_times))
             .route("/api/timetable/set-event-times", post(set_event_times)),
     )
@@ -56,6 +57,37 @@ fn local_minutes(t: NaiveDateTime) -> i64 {
 /// Local wall-clock minutes back to the stored UTC time.
 fn utc_of(minutes: i64) -> Option<NaiveDateTime> {
     zoned_to_utc(&DateTime::from_timestamp(minutes * 60, 0)?.naive_utc().format("%Y-%m-%dT%H:%M").to_string())
+}
+
+#[derive(Deserialize, serde::Serialize, Clone)]
+struct Break {
+    name: String,
+    start: String,
+    end: String,
+}
+
+/// Daily opening hours and the breaks within them, the same for every day.
+#[derive(Deserialize, serde::Serialize, Clone)]
+struct DayPlan {
+    start: String,
+    end: String,
+    breaks: Vec<Break>,
+}
+
+impl Default for DayPlan {
+    fn default() -> Self {
+        Self { start: "08:00".into(), end: "17:00".into(), breaks: vec![] }
+    }
+}
+
+fn minute_of_day(t: &str) -> Option<i64> {
+    let (h, m) = t.split_once(':')?;
+    let (h, m): (i64, i64) = (h.parse().ok()?, m.parse().ok()?);
+    ((0..24).contains(&h) && (0..60).contains(&m)).then_some(h * 60 + m)
+}
+
+fn span_of(start: &str, end: &str) -> Option<(i64, i64)> {
+    minute_of_day(start).zip(minute_of_day(end)).filter(|(a, b)| a < b)
 }
 
 struct RoundMeta {
@@ -85,6 +117,7 @@ struct Loaded {
     /// age category per child
     child_category: Vec<String>,
     categories: Vec<(String, String)>,
+    day_plan: DayPlan,
 }
 
 async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loaded, sqlx::Error> {
@@ -207,6 +240,8 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
             }
             _ => {}
         }
+        // Who reaches a final is not known yet, so it blocks no child; clashes show once they are confirmed.
+        let people = if stage == "FINAL" && estimated { Vec::new() } else { people };
         if stage == "HEAT" {
             let advance = r.get::<Option<i32>, _>("advanceCount").or_else(|| r.get("advancePerHeat"));
             let entry = heats.entry(competition.clone()).or_insert((vec![], Some(0)));
@@ -240,8 +275,11 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
         });
     }
     let weights = vec![1.0; child_category.len()];
-    let problem = Problem { rooms: domain_rooms, items, weights, days: vec![], gap: 0 };
-    Ok(Loaded { problem, rounds, current, rooms, room_ids, child_category, categories })
+    let saved: Option<Value> = sqlx::query_scalar(r#"SELECT "dayPlan" FROM "Edition" WHERE id = $1"#).bind(edition).fetch_optional(&mut *c).await?.flatten();
+    let day_plan: DayPlan = saved.and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
+    let breaks = day_plan.breaks.iter().filter_map(|b| span_of(&b.start, &b.end)).collect();
+    let problem = Problem { rooms: domain_rooms, items, weights, days: vec![], gap: 0, breaks };
+    Ok(Loaded { problem, rounds, current, rooms, room_ids, child_category, categories, day_plan })
 }
 
 fn warning_json(w: &Warning, rounds: &[RoundMeta]) -> Value {
@@ -249,6 +287,7 @@ fn warning_json(w: &Warning, rounds: &[RoundMeta]) -> Value {
     match w {
         Warning::Capacity { item } => json!({ "type": "capacity", "roundId": id(item) }),
         Warning::WrongRoom { item } => json!({ "type": "wrongRoom", "roundId": id(item) }),
+        Warning::OverBreak { item } => json!({ "type": "overBreak", "roundId": id(item) }),
         Warning::Blocked { item } => json!({ "type": "blocked", "roundId": id(item) }),
         Warning::OutsideHours { item } => json!({ "type": "outsideHours", "roundId": id(item) }),
         Warning::RoomClash { a, b } => json!({ "type": "roomClash", "roundId": id(a), "otherRoundId": id(b) }),
@@ -288,6 +327,7 @@ fn view(l: &Loaded, schedule: &Schedule) -> Value {
     json!({
         "rooms": l.rooms,
         "rounds": rounds,
+        "dayPlan": l.day_plan,
         "warnings": check(&l.problem, schedule).iter().map(|x| warning_json(x, &l.rounds)).collect::<Vec<_>>(),
         "waiting": { "totalMinutes": w.per_child.iter().sum::<i64>(), "childrenWaiting": w.per_child.iter().filter(|m| **m > 0).count(), "byCategory": by_category },
     })
@@ -480,6 +520,25 @@ async fn set_event_times(user: AuthUser, State(s): State<AppState>, jar: CookieJ
         audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.time", entity_type: "Competition", entity_id: &i.competition_id, edition_id: Some(&edition), before: None, after: Some(after), reason: None, ip: None }).await?;
     }
     apply_times(&mut tx, &edition).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "ok": true })).into_response())
+}
+
+async fn set_day_plan(user: AuthUser, State(s): State<AppState>, jar: CookieJar, body: Bytes) -> Result<Response, ApiError> {
+    user.require(Action::PlanningManage)?;
+    let Ok(mut plan) = serde_json::from_slice::<DayPlan>(&body) else { return Ok(invalid()) };
+    let ok = span_of(&plan.start, &plan.end).is_some()
+        && plan.breaks.len() <= 10
+        && plan.breaks.iter().all(|b| span_of(&b.start, &b.end).is_some() && b.name.encode_utf16().count() <= 40);
+    if !ok {
+        return Ok(invalid());
+    }
+    plan.breaks.sort_by(|a, b| a.start.cmp(&b.start));
+    let mut tx = s.db.begin().await?;
+    let Some(edition) = current_edition(&mut tx, &jar).await? else { return Ok(not_found()) };
+    let value = json!(plan);
+    sqlx::query(r#"UPDATE "Edition" SET "dayPlan" = $2 WHERE id = $1"#).bind(&edition).bind(&value).execute(&mut *tx).await?;
+    audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "timetable.dayPlan", entity_type: "Edition", entity_id: &edition, edition_id: Some(&edition), before: None, after: Some(value), reason: None, ip: None }).await?;
     tx.commit().await?;
     Ok(Json(json!({ "ok": true })).into_response())
 }

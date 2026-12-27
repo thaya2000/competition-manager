@@ -104,6 +104,8 @@ model Edition {
   /// Switches, own wording and logo of the mark sheet; null = everything on.
   markSheetOptions            Json?
   /// Under the name on public pages: line 1 title and years, line 2 comma-separated highlights.
+  /// Daily opening hours and breaks used by the timetable.
+  dayPlan                     Json?
   memorialText                String?
   memorialTextTa              String?
   ageCategories               AgeCategory[]

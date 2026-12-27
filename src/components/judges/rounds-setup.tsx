@@ -65,10 +65,18 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
               const when = [r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null, r.room?.name].filter(Boolean).join(" · ");
               const category = localized(locale, r.category.name, r.category.nameTa);
               return (
-                <tr key={r.id} className="transition-colors [&>td]:px-3 [&>td]:py-0.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
+                <tr key={r.id} className="transition-colors [&>td]:px-3 [&>td]:py-0 [@media(hover:hover)]:hover:bg-primary-soft/50">
                   <td>
-                    <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
-                    <p className="truncate text-xs text-muted">{category} · {r.label}</p>
+                    <div className="flex min-h-11 items-center gap-2.5">
+                      {/* the same round badge as a judge's, with the event's initials */}
+                      <span aria-hidden className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm sm:flex">
+                        {[...localized(locale, r.competition.name, r.competition.nameTa)].slice(0, 2).join("").toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
+                        <p className="truncate text-xs text-muted">{category} · {r.label}</p>
+                      </div>
+                    </div>
                   </td>
                   <td className="nums hidden truncate text-muted lg:table-cell">{when}</td>
                   <td className="hidden md:table-cell">

@@ -61,10 +61,11 @@ export function JudgesManager({
                 <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
                   <tr className="[&>th]:px-3 [&>th]:py-2.5">
                     <th scope="col">{t("table.judge")}</th>
-                    <th scope="col" className="hidden w-40 lg:table-cell">{t("table.contact")}</th>
+                    <th scope="col" className="hidden w-36 lg:table-cell">{t("table.contact")}</th>
+                    <th scope="col" className="hidden w-64 xl:table-cell">{t("table.nextRound")}</th>
                     <th scope="col" className="w-20 text-center sm:w-24">{t("tabs.rounds")}</th>
-                    <th scope="col" className="hidden w-48 md:table-cell">{t("progress.label")}</th>
-                    <th scope="col" className="hidden w-56 md:table-cell">{t("table.code")}</th>
+                    <th scope="col" className="hidden w-44 md:table-cell">{t("progress.label")}</th>
+                    <th scope="col" className="hidden w-40 md:table-cell">{t("table.code")}</th>
                     <th scope="col" className="hidden w-28 sm:table-cell"><span className="sr-only">{t("table.actions")}</span></th>
                   </tr>
                 </thead>
@@ -150,7 +151,7 @@ function CodeControls({ judge, onCode, onRevoke }: { judge: JudgeView; onCode: (
   const make = judge.code.state === "NONE" ? t("code.generate") : t("code.regenerate");
   return (
     <div className="flex items-center gap-1">
-      <span className="min-w-0 flex-1" title={[judge.code.validUntil && judge.code.state !== "NONE" ? t("code.until", { when: when(judge.code.validUntil) }) : "", judge.code.lastUsedAt ? t("code.lastUsed", { when: when(judge.code.lastUsedAt) }) : ""].filter(Boolean).join(". ") || undefined}>
+      <span className="min-w-0 truncate" title={[judge.code.validUntil && judge.code.state !== "NONE" ? t("code.until", { when: when(judge.code.validUntil) }) : "", judge.code.lastUsedAt ? t("code.lastUsed", { when: when(judge.code.lastUsedAt) }) : ""].filter(Boolean).join(". ") || undefined}>
         <Pill tone={CODE_TONE[judge.code.state]}>{t(`code.state.${judge.code.state}`)}</Pill>
       </span>
       {active && <Button variant="ghost" size="icon" className="size-11 text-muted" aria-label={`${t("code.revoke")}: ${judge.name}`} title={t("code.revoke")} onClick={onRevoke}><ShieldOff aria-hidden /></Button>}
@@ -175,6 +176,10 @@ function Progress({ judge }: { judge: JudgeView }) {
 
 function JudgeRow({ judge, onOpen, onEdit, onDelete, onCode, onRevoke }: { judge: JudgeView; onOpen: () => void; onEdit: () => void; onDelete: () => void; onCode: () => void; onRevoke: () => void }) {
   const t = useTranslations("judges");
+  const locale = useLocale();
+  const fmt = useFormatter();
+  // the soonest round still waiting for this judge's sheet
+  const next = judge.assignments.filter((a) => a.sheet !== "SUBMITTED" && a.round.scheduledAt).sort((a, b) => a.round.scheduledAt!.localeCompare(b.round.scheduledAt!))[0];
   return (
     <tr className="transition-colors [&>td]:px-3 [&>td]:py-0.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
       <td>
@@ -187,6 +192,14 @@ function JudgeRow({ judge, onOpen, onEdit, onDelete, onCode, onRevoke }: { judge
         </button>
       </td>
       <td className="nums hidden truncate text-muted lg:table-cell" title={judge.email ?? undefined}>{judge.phone ?? judge.email}</td>
+      <td className="hidden xl:table-cell">
+        {next && (
+          <span className="flex min-w-0 flex-col text-xs">
+            <span className="truncate font-semibold">{localized(locale, next.round.competition.name, next.round.competition.nameTa)}, {localized(locale, next.round.category.name, next.round.category.nameTa)}</span>
+            <span className="nums truncate text-muted">{fmt.dateTime(new Date(next.round.scheduledAt!), { weekday: "short", hour: "numeric", minute: "2-digit" })}{next.round.room ? `, ${next.round.room.name}` : ""}</span>
+          </span>
+        )}
+      </td>
       <td className="text-center">
         <button type="button" onClick={onOpen} aria-label={`${t("tabs.rounds")}: ${judge.name}`}
           className="press nums inline-flex min-h-11 min-w-14 items-center justify-center gap-0.5 rounded-full bg-primary-soft px-3 text-sm font-bold text-primary">

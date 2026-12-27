@@ -53,9 +53,13 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
         <table className="w-full table-fixed text-left text-sm">
           <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
             <tr className="[&>th]:px-3 [&>th]:py-2.5">
-              <th scope="col">{t("assign.round")}</th>
-              <th scope="col" className="hidden w-64 lg:table-cell">{t("table.when")}</th>
-              <th scope="col" className="hidden w-40 md:table-cell">{t("tabs.judges")}</th>
+              <th scope="col" className="xl:hidden">{t("assign.round")}</th>
+              <th scope="col" className="hidden xl:table-cell">{t("table.event")}</th>
+              <th scope="col" className="hidden w-28 xl:table-cell">{t("table.age")}</th>
+              <th scope="col" className="hidden w-28 xl:table-cell">{t("assign.round")}</th>
+              <th scope="col" className="hidden w-48 lg:table-cell xl:w-52">{t("table.time")}</th>
+              <th scope="col" className="hidden w-24 xl:table-cell">{t("table.room")}</th>
+              <th scope="col" className="hidden w-36 md:table-cell xl:w-28">{t("tabs.judges")}</th>
               <th scope="col" className="hidden w-28 md:table-cell">{t("table.status")}</th>
               <th scope="col" className="w-40 lg:w-[17rem]">{t("rounds.mark")}</th>
             </tr>
@@ -75,14 +79,20 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
-                        <RoundTags category={category} round={r.label} />
+                        <span className="xl:hidden"><RoundTags category={category} round={r.label} /></span>
                       </div>
                     </div>
                   </td>
-                  <td className="hidden lg:table-cell"><TimeAndRoom time={time} room={r.room?.name} /></td>
+                  <td className="hidden xl:table-cell"><span className="inline-block max-w-full truncate rounded-full bg-primary-soft px-2.5 py-0.5 align-middle text-xs font-semibold text-primary">{category}</span></td>
+                  <td className="hidden truncate text-muted xl:table-cell">{r.label}</td>
+                  <td className="hidden lg:table-cell">
+                    <span className="xl:hidden"><TimeAndRoom time={time} room={r.room?.name} /></span>
+                    <span className="nums hidden truncate xl:block">{time}</span>
+                  </td>
+                  <td className="hidden truncate text-muted xl:table-cell">{r.room?.name}</td>
                   <td className="hidden md:table-cell">
                     <span className={cn("nums inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
-                      <Gavel className="size-3.5 shrink-0" aria-hidden />{r.judgeCount === 0 ? t("rounds.noJudges") : r.judgeCount}
+                      <Gavel className="size-3.5 shrink-0" aria-hidden />{r.judgeCount === 0 ? t("rounds.none") : r.judgeCount}
                       {r.submittedSheets > 0 && <span className="rounded-full bg-success-soft px-2 text-success">{t("rounds.sheets", { count: r.submittedSheets })}</span>}
                     </span>
                   </td>

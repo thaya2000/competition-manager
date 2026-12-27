@@ -98,7 +98,8 @@
     "toPaperConfirm": "Switch to paper",
     "switched": "Marking source updated.",
     "organizerOnly": "Only organizers and admins can switch a digital round to paper.",
-    "sheets": "{count, plural, one {# sheet submitted} other {# sheets submitted}}"
+    "sheets": "{count, plural, one {# sheet submitted} other {# sheets submitted}}",
+    "none": "None"
   },
   "card": {
     "title": "Judge card",
@@ -140,7 +141,11 @@
     "contact": "Contact",
     "code": "Access code",
     "actions": "Actions",
-    "when": "Time and room",
-    "status": "Status"
+    "status": "Status",
+    "event": "Event",
+    "age": "Age group",
+    "time": "Time",
+    "room": "Room",
+    "nextRound": "Next round"
   }
 }

@@ -335,7 +335,7 @@ model Round {
   stage            RoundStage
   label            String
   sequence         Int
-  markSource       MarkSource        @default(PAPER)
+  markSource       MarkSource        @default(BOTH)
   schemeOverrideId String?
   schemeOverride   MarkingScheme?    @relation(fields: [schemeOverrideId], references: [id])
   roomId           String?

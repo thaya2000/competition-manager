@@ -21,7 +21,7 @@
     "langEntry": "Each participant's chosen language",
     "langEn": "English",
     "langTa": "Tamil",
-    "scope": "Scope",
+    "scope": "Which ones",
     "scopeAll": "Everything in this edition",
     "scopeCategory": "One category",
     "scopeCompetition": "One event",
@@ -44,7 +44,6 @@
     "running": "Generating batch {part} of {parts}",
     "progress": "{done} of {total} certificates",
     "done": "Done. {count, plural, one {# certificate} other {# certificates}} in {batches, plural, one {# batch} other {# batches}}.",
-    "next": "Next: open Batches to download the PDF, print, then mark it printed.",
     "openBatches": "Open batches",
     "failed": "Generation stopped. Batches created before the error are kept.",
     "errors": {
@@ -54,7 +53,19 @@
       "missingTemplate": "A template is missing for this type and language.",
       "unknown": "Something went wrong."
     },
-    "downloadZip": "Download all as ZIP"
+    "downloadZip": "Download all as ZIP",
+    "short": {
+      "all": "All",
+      "category": "Age group",
+      "competition": "Event",
+      "lang_entry": "Each one's",
+      "lang_en": "English",
+      "lang_ta": "தமிழ்"
+    },
+    "search": "Search",
+    "goResults": "Go to Results",
+    "goMarks": "Go to Mark entry",
+    "goTemplates": "Go to Templates"
   },
   "batches": {
     "emptyTitle": "No batches yet",

@@ -168,6 +168,8 @@ struct CompetitionIn {
     /// None leaves the time as it is; Some(None) removes it.
     time: Option<(Option<i32>, bool)>,
     room_ids: Option<Vec<String>>,
+    /// None leaves it; it belongs to the event, so every age group takes it.
+    sit_together: Option<bool>,
 }
 
 fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
@@ -194,8 +196,9 @@ fn parse_competition(v: &Value) -> Result<CompetitionIn, Fields> {
     });
     // absent = leave as it is
     let room_ids = v.get("roomIds").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect::<Vec<_>>());
+    let sit_together = v.get("sitTogether").and_then(Value::as_bool);
     if f.is_empty() {
-        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, time, room_ids })
+        Ok(CompetitionIn { code, name, name_ta, description, scheme_id, winner_places, time, room_ids, sit_together })
     } else {
         Err(f)
     }
@@ -354,17 +357,28 @@ async fn create_competition(user: AuthUser, State(s): State<AppState>, Path(cate
     let max: Option<i32> = sqlx::query_scalar(r#"SELECT MAX("sortOrder") FROM "Competition" WHERE "ageCategoryId"=$1"#).bind(&category_id).fetch_one(&mut *tx).await?;
     let id = new_id();
     let after: Value = sqlx::query_scalar(
-        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild","roomIds")
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,COALESCE($10,120),$11,ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13))) RETURNING *) SELECT to_jsonb(c) FROM c"#,
+        r#"WITH c AS (INSERT INTO "Competition" (id,"ageCategoryId",code,name,"nameTa",description,"markingSchemeId","winnerPlaces","sortOrder","timeMinutes","timePerChild","roomIds","sitTogether")
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,COALESCE($10,120),$11,ARRAY(SELECT id FROM "Room" WHERE "editionId"=$12 AND id = ANY($13)),
+             EXISTS (SELECT 1 FROM "Competition" c JOIN "AgeCategory" a ON a.id=c."ageCategoryId" WHERE a."editionId"=$12 AND c.code=$3 AND c."sitTogether")) RETURNING *) SELECT to_jsonb(c) FROM c"#,
     )
     .bind(&id).bind(&category_id).bind(&p.code).bind(&p.name).bind(&p.name_ta).bind(&p.description).bind(&p.scheme_id)
     .bind(p.winner_places.unwrap_or(3)).bind(max.unwrap_or(-1) + 1)
     .bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
     .bind(&edition_id).bind(p.room_ids.unwrap_or_default())
     .fetch_one(&mut *tx).await?;
+    share_sitting(&mut tx, &edition_id, &p.code, p.sit_together).await?;
     audit::write(&mut tx, AuditEntry { actor: actor(&user), action: "competition.create", entity_type: "Competition", entity_id: &id, edition_id: Some(&edition_id), before: None, after: Some(after), reason: None, ip: None }).await?;
     tx.commit().await?;
     Ok(ok_id(&id).into_response())
+}
+
+/// Sitting together is a property of the event: every age group with this code takes it.
+async fn share_sitting(c: &mut sqlx::PgConnection, edition: &str, code: &str, on: Option<bool>) -> Result<(), sqlx::Error> {
+    if let Some(on) = on {
+        sqlx::query(r#"UPDATE "Competition" k SET "sitTogether"=$3 FROM "AgeCategory" a WHERE a.id=k."ageCategoryId" AND a."editionId"=$1 AND k.code=$2"#)
+            .bind(edition).bind(code).bind(on).execute(c).await?;
+    }
+    Ok(())
 }
 
 async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id): Path<String>, Json(body): Json<Value>) -> Result<Response, ApiError> {
@@ -414,6 +428,7 @@ async fn update_competition(user: AuthUser, State(s): State<AppState>, Path(id):
     .bind(p.time.is_some()).bind(p.time.and_then(|t| t.0)).bind(p.time.is_some_and(|t| t.1))
     .bind(p.room_ids.is_some()).bind(&edition_id).bind(p.room_ids.clone().unwrap_or_default())
     .fetch_one(&mut *tx).await?;
+    share_sitting(&mut tx, &edition_id, &p.code, p.sit_together).await?;
     // rounds already planned take the new length
     if p.time.is_some() {
         super::timetable::apply_times(&mut tx, &edition_id).await?;

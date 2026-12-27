@@ -1,5 +1,6 @@
 "use client";
 
+import { Users } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { ageMode, ageProblem, formatAge, parseAge, type AgeMode, type AgeRange } from "@/domain/age-range";
 import { createCategory, updateCategory } from "@/lib/api/setup";
 import { DEFAULT_MINUTES, TimeField } from "@/components/time-field";
+import { cn } from "@/lib/utils";
+import { InfoHint } from "@/components/ui/info-hint";
 import { RoomPicker } from "@/components/room-picker";
 import { useApi } from "@/components/setup/staff-page";
 import { createCompetition, updateCompetition } from "@/lib/api/setup";
@@ -113,10 +116,10 @@ export function CompetitionDialog({
   onOpenChange: (o: boolean) => void;
   categoryId: string;
   /** a new event starts with the names of this one */
-  like?: { code: string; name: string; nameTa: string | null };
+  like?: { code: string; name: string; nameTa: string | null; sitTogether?: boolean };
   schemes: SchemeOption[];
   locale: string;
-  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number; timePerChild: boolean; roomIds: string[] };
+  competition?: { id: string; code: string; name: string; nameTa: string | null; description: string | null; markingSchemeId: string; timeMinutes: number; timePerChild: boolean; roomIds: string[]; sitTogether: boolean };
   onSaved: () => void;
 }) {
   const t = useTranslations("setup.competitions");
@@ -133,6 +136,9 @@ export function CompetitionDialog({
   });
   const [time, setTime] = useState({ minutes: competition?.timeMinutes ?? DEFAULT_MINUTES, perChild: competition?.timePerChild ?? false });
   const [roomIds, setRoomIds] = useState(competition?.roomIds ?? []);
+  // sent only once touched, so a new age group keeps what the event already has
+  const [sitting, setSitting] = useState<boolean>();
+  const together = sitting ?? competition?.sitTogether ?? like?.sitTogether ?? false;
   const rooms = useApi<{ items: { id: string; name: string; capacity: number }[] }>(`/api/setup/list-rooms?editionId=${editionId}`).data?.items ?? [];
   const text = (k: keyof Names | "description") => (e: React.ChangeEvent<HTMLInputElement>) => setV((p) => ({ ...p, [k]: e.target.value }));
 
@@ -156,7 +162,7 @@ export function CompetitionDialog({
           setErrors({});
           run(
             () => {
-              const body = { ...v, timeMinutes: time.minutes, timePerChild: time.perChild, roomIds };
+              const body = { ...v, timeMinutes: time.minutes, timePerChild: time.perChild, roomIds, sitTogether: sitting };
               return competition ? updateCompetition(competition.id, body) : createCompetition(categoryId, body);
             },
             () => {
@@ -182,6 +188,15 @@ export function CompetitionDialog({
         <Field label={t("time")} htmlFor="comp-time" hint={t("timeHint")} error={fe(errors.timeMinutes)}>
           <div id="comp-time"><TimeField presets minutes={time.minutes} perChild={time.perChild} label={t("time")} onChange={(minutes, perChild) => setTime({ minutes, perChild })} /></div>
         </Field>
+        <div className="flex items-center gap-2">
+          <button type="button" role="switch" aria-checked={together} onClick={() => setSitting(!together)}
+            className="press flex min-h-11 flex-1 items-center gap-3 rounded-[14px] border border-border bg-card px-3 text-left text-sm font-semibold">
+            <Users className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="flex-1">{t("together")}</span>
+            <span aria-hidden className={cn("flex h-6 w-10 shrink-0 rounded-full p-0.5 transition-colors", together ? "justify-end bg-primary" : "justify-start bg-border")}><span className="size-5 rounded-full bg-white shadow" /></span>
+          </button>
+          <InfoHint>{t("togetherHint")}</InfoHint>
+        </div>
         {rooms.length > 0 && (
           <Field label={t("rooms")} htmlFor="comp-rooms" hint={t("roomsHint")}>
             <div id="comp-rooms"><RoomPicker rooms={rooms} value={roomIds} label={t("rooms")} onChange={setRoomIds} /></div>

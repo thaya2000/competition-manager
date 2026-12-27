@@ -22,6 +22,8 @@ pub struct Item {
     pub judges: Vec<usize>,
     /// heats of one competition share this: a child is in only one of them
     pub heats_of: Option<usize>,
+    /// age groups of one event that may share a room at the same start
+    pub sitting: Option<usize>,
     /// rooms it may use (indices into `Problem::rooms`); empty = any
     pub rooms: Vec<usize>,
     /// items that must finish before this one starts (the heats of a final)
@@ -48,6 +50,19 @@ impl Item {
     pub fn may_use(&self, room: usize) -> bool {
         self.rooms.is_empty() || self.rooms.contains(&room)
     }
+}
+
+impl Problem {
+    fn sit_together(&self, a: usize, b: usize) -> bool {
+        let (x, y) = (&self.items[a], &self.items[b]);
+        // heats of one age group still need a room each
+        x.sitting.is_some() && x.sitting == y.sitting && (x.heats_of.is_none() || x.heats_of != y.heats_of)
+    }
+}
+
+/// People already in `room` who sit down with item `i` at `start`.
+fn beside(p: &Problem, s: &Schedule, i: usize, room: usize, start: i64) -> i64 {
+    (0..p.items.len()).filter(|&j| j != i && p.sit_together(i, j) && s[j] == Some((room, start))).map(|j| p.items[j].size).sum()
 }
 
 /// (room, start) per item; `None` when it has no place.
@@ -129,7 +144,7 @@ pub fn check(p: &Problem, s: &Schedule) -> Vec<Warning> {
             out.push(Warning::OverBreak { item: i });
         }
         if let Some(r) = p.rooms.get(room) {
-            if item.size > r.capacity {
+            if item.size + beside(p, s, i, room, start) > r.capacity {
                 out.push(Warning::Capacity { item: i });
             }
             if r.blocked.iter().any(|b| overlaps(span, *b, 0)) {
@@ -155,13 +170,15 @@ pub fn check(p: &Problem, s: &Schedule) -> Vec<Warning> {
             if !overlaps(span, (other_start, other_start + p.items[j].duration), 0) {
                 continue;
             }
-            if room == other_room {
+            // one sitting: same room, same start
+            let joined = p.sit_together(i, j) && room == other_room && start == other_start;
+            if room == other_room && !joined {
                 out.push(Warning::RoomClash { a: i, b: j });
             }
             if link.children[i][j] > 0 {
                 out.push(Warning::ChildClash { a: i, b: j, children: link.children[i][j] });
             }
-            if link.judges[i][j] {
+            if link.judges[i][j] && !joined {
                 out.push(Warning::JudgeClash { a: i, b: j });
             }
         }
@@ -239,9 +256,11 @@ fn fits(p: &Problem, link: &Links, s: &Schedule, i: usize, room: usize, start: i
         && !p.rooms[room].blocked.iter().any(|b| overlaps(span, *b, 0))
         && !in_break(p, span)
         && item.after.iter().all(|&h| s[h].is_none_or(|(_, t)| start >= t + p.items[h].duration + p.gap))
+        && item.size + beside(p, s, i, room, start) <= p.rooms[room].capacity
         && (0..p.items.len()).all(|j| {
             s[j].is_none_or(|(r, t)| {
-                !(r == room || link.children[i][j] > 0 || link.judges[i][j]) || !overlaps(span, (t, t + p.items[j].duration), p.gap)
+                (p.sit_together(i, j) && link.children[i][j] == 0 && r == room && t == start)
+                    || !(r == room || link.children[i][j] > 0 || link.judges[i][j]) || !overlaps(span, (t, t + p.items[j].duration), p.gap)
             })
         })
 }
@@ -302,14 +321,52 @@ fn together(p: &Problem, link: &Links, s: &Schedule, group: &[usize]) -> Option<
     best.map(|b| b.1)
 }
 
+/// One start and one room big enough for every age group in `group`.
+fn one_sitting(p: &Problem, link: &Links, s: &Schedule, group: &[usize]) -> Option<(usize, i64)> {
+    let total: i64 = group.iter().map(|&j| p.items[j].size).sum();
+    let mut starts: Vec<i64> = (p.days.iter().map(|d| d.0))
+        .chain(p.items.iter().zip(s).filter_map(|(item, x)| x.map(|(_, t)| t + item.duration + p.gap)))
+        .chain(p.rooms.iter().flat_map(|r| r.blocked.iter().map(|b| b.1)))
+        .chain(p.days.iter().flat_map(|d| breaks_on(p, d.0).map(|b| b.1)))
+        .collect();
+    starts.sort_unstable();
+    starts.dedup();
+    let mut rooms: Vec<usize> = (0..p.rooms.len()).filter(|&r| p.rooms[r].capacity >= total && group.iter().all(|&j| p.items[j].may_use(r))).collect();
+    rooms.sort_by_key(|&r| (p.rooms[r].capacity, r));
+    let day_cost = p.days.iter().map(|d| d.1 - d.0).max().unwrap_or(0);
+    let mut best: Option<(f64, i64, usize)> = None;
+    for &start in &starts {
+        let Some(&room) = rooms.iter().find(|&&r| {
+            let mut trial = s.clone();
+            group.iter().all(|&j| {
+                let ok = fits(p, link, &trial, j, r, start);
+                trial[j] = Some((r, start));
+                ok
+            })
+        }) else {
+            continue;
+        };
+        let cost = group.iter().map(|&j| added_waiting(p, s, j, start, day_cost)).sum::<f64>();
+        if best.is_none_or(|b| (cost, start) < (b.0, b.1)) {
+            best = Some((cost, start, room));
+        }
+    }
+    best.map(|b| (b.2, b.1))
+}
+
 /// Places the items in `order`: heats of one event side by side with their final straight after,
 /// everything else where it adds the least waiting, then earliest.
 fn build(p: &Problem, link: &Links, order: &[usize]) -> Schedule {
     let mut s: Schedule = p.items.iter().map(|i| i.fixed).collect();
     let mut pending: Vec<usize> = order.iter().copied().filter(|&i| s[i].is_none()).collect();
     while !pending.is_empty() {
-        // A final waits until its heats have been tried.
-        let k = pending.iter().position(|&i| p.items[i].after.iter().all(|h| !pending.contains(h))).unwrap_or(0);
+        // A final waits until its heats have been tried, and so does anyone sitting with it.
+        let free = |i: usize| p.items[i].after.iter().all(|h| !pending.contains(h));
+        let k = pending
+            .iter()
+            .position(|&i| free(i) && pending.iter().all(|&j| !p.sit_together(i, j) || free(j)))
+            .or_else(|| pending.iter().position(|&i| free(i)))
+            .unwrap_or(0);
         let i = pending.remove(k);
         if p.items[i].after.iter().any(|&h| s[h].is_none()) {
             continue;
@@ -329,6 +386,25 @@ fn build(p: &Problem, link: &Links, order: &[usize]) -> Schedule {
                         s[f] = Some(place);
                         pending.retain(|&x| x != f);
                     }
+                }
+                continue;
+            }
+        }
+        if p.items[i].sitting.is_some() {
+            // join the sitting already booked, if the room still has seats
+            let joined = (0..p.items.len()).filter(|&j| p.sit_together(i, j)).filter_map(|j| s[j]).filter(|&(r, t)| p.items[i].may_use(r) && fits(p, link, &s, i, r, t)).min_by_key(|&(r, t)| (t, r));
+            if joined.is_some() {
+                s[i] = joined;
+                continue;
+            }
+            let ready = |j: usize| p.items[j].after.iter().all(|&h| s[h].is_some());
+            let group: Vec<usize> = std::iter::once(i).chain(pending.iter().copied().filter(|&j| p.sit_together(i, j) && ready(j))).collect();
+            if group.len() > 1
+                && let Some(place) = one_sitting(p, link, &s, &group)
+            {
+                for j in group {
+                    s[j] = Some(place);
+                    pending.retain(|&x| x != j);
                 }
                 continue;
             }
@@ -379,11 +455,22 @@ fn added_waiting(p: &Problem, s: &Schedule, i: usize, start: i64, day_cost: i64)
     total
 }
 
-/// Fewer unplaced items first, then less waiting, then finishing earlier.
-fn rank_of(p: &Problem, s: &Schedule) -> (usize, f64, i64) {
+/// How many extra sittings the events that should sit together were split into.
+fn split(p: &Problem, s: &Schedule) -> usize {
+    let mut places: BTreeMap<usize, HashSet<(usize, i64)>> = BTreeMap::new();
+    for (item, place) in p.items.iter().zip(s) {
+        if let (Some(group), Some(place)) = (item.sitting, place) {
+            places.entry(group).or_default().insert(*place);
+        }
+    }
+    places.values().map(|v| v.len() - 1).sum()
+}
+
+/// Fewer unplaced items first, then fewer split sittings, then less waiting, then finishing earlier.
+fn rank_of(p: &Problem, s: &Schedule) -> (usize, usize, f64, i64) {
     let unplaced = s.iter().filter(|x| x.is_none()).count();
     let finish = s.iter().zip(&p.items).filter_map(|(x, i)| x.map(|(_, t)| t + i.duration)).sum();
-    (unplaced, waiting(p, s).score, finish)
+    (unplaced, split(p, s), waiting(p, s).score, finish)
 }
 
 /// Best schedule found: a sensible first order, then random reorderings while `keep_going` says so.
@@ -406,7 +493,7 @@ pub fn generate(p: &Problem, seed: u64, mut keep_going: impl FnMut(u32) -> bool)
         (state % n as u64) as usize
     };
     let mut round = 0;
-    while keep_going(round) && (best_rank.0 > 0 || best_rank.1 > 0.0) {
+    while keep_going(round) && (best_rank.0 > 0 || best_rank.1 > 0 || best_rank.2 > 0.0) {
         round += 1;
         let mut trial = order.clone();
         let moved = trial.remove(random(trial.len()));
@@ -537,6 +624,26 @@ mod tests {
         starts.sort_unstable();
         assert_eq!(starts, vec![NINE, 11 * 60]);
         assert_eq!(check(&p, &vec![Some((0, NINE + 30)), None]), vec![Warning::OverBreak { item: 0 }]);
+    }
+
+    #[test]
+    fn age_groups_of_one_event_sit_together() {
+        let together = |people: &[usize]| Item { sitting: Some(0), ..item(people) };
+        let mut p = problem(vec![room(1), room(10)], vec![together(&[0]), together(&[1]), together(&[2])], 3);
+        let s = generate(&p, 1, |_| false);
+        assert_eq!(s, vec![Some((1, NINE)); 3]);
+        assert_eq!(check(&p, &s), vec![]);
+        // two heats of one age group never share
+        let heat = |people: &[usize]| Item { heats_of: Some(0), ..together(people) };
+        let two = problem(vec![room(10), room(10)], vec![heat(&[0]), heat(&[1])], 2);
+        let h = generate(&two, 1, |_| false);
+        assert_ne!(h[0].unwrap().0, h[1].unwrap().0);
+        // too small for all three: the third cannot squeeze in
+        p.rooms[1].capacity = 2;
+        let s = generate(&p, 1, |_| false);
+        assert!(check(&p, &s).is_empty());
+        assert_eq!(s.iter().filter(|x| **x == Some((1, NINE))).count(), 2);
+        assert!(check(&p, &vec![Some((1, NINE)); 3]).contains(&Warning::Capacity { item: 0 }));
     }
 }
 

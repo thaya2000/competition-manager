@@ -174,6 +174,8 @@ model Competition {
   winnerPlaces    Int                @default(3)
   advancePerHeat  Int?
   /// Length of this event: minutes per child (timePerChild) or for a whole round.
+  /// Age groups of this event may sit in one room at the same time.
+  sitTogether     Boolean           @default(false)
   timeMinutes     Int                @default(120)
   timePerChild    Boolean            @default(false)
   /// Rooms this event may use; empty = any room.

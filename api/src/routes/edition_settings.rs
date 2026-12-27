@@ -679,11 +679,12 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
             time_minutes: Option<i32>,
             time_per_child: bool,
             room_ids: Vec<String>,
+            sit_together: bool,
         }
         let comps: Vec<Comp> = sqlx::query_as(
             r#"SELECT c."ageCategoryId" AS age_category_id, c.code, c.name, c."nameTa" AS name_ta, c.description,
                       c."markingSchemeId" AS marking_scheme_id, c."winnerPlaces" AS winner_places,
-                      c."defaultJudges" AS default_judges, c."sortOrder" AS sort_order, c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child, c."roomIds" AS room_ids
+                      c."defaultJudges" AS default_judges, c."sortOrder" AS sort_order, c."timeMinutes" AS time_minutes, c."timePerChild" AS time_per_child, c."roomIds" AS room_ids, c."sitTogether" AS sit_together
                FROM "Competition" c JOIN "AgeCategory" a ON a.id = c."ageCategoryId"
                WHERE a."editionId" = $1 ORDER BY c."sortOrder" ASC"#,
         )
@@ -699,11 +700,11 @@ async fn copy_config(tx: &mut PgConnection, user: &AuthUser, target_id: &str, so
                 restricted.push((new_competition.clone(), c.room_ids));
             }
             sqlx::query(
-                r#"INSERT INTO "Competition" (id, "ageCategoryId", code, name, "nameTa", description, "markingSchemeId", "winnerPlaces", "defaultJudges", "sortOrder", "timeMinutes", "timePerChild")
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)"#,
+                r#"INSERT INTO "Competition" (id, "ageCategoryId", code, name, "nameTa", description, "markingSchemeId", "winnerPlaces", "defaultJudges", "sortOrder", "timeMinutes", "timePerChild", "sitTogether")
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)"#,
             )
             .bind(new_competition).bind(cat).bind(c.code).bind(c.name).bind(c.name_ta).bind(c.description)
-            .bind(scheme).bind(c.winner_places).bind(c.default_judges).bind(c.sort_order).bind(c.time_minutes).bind(c.time_per_child)
+            .bind(scheme).bind(c.winner_places).bind(c.default_judges).bind(c.sort_order).bind(c.time_minutes).bind(c.time_per_child).bind(c.sit_together)
             .execute(&mut *tx).await?;
             n_comp += 1;
         }

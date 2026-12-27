@@ -179,7 +179,7 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
     .await?;
     let rows = sqlx::query(
         r#"SELECT r.id, r.stage::text AS stage, r.sequence, r.status::text AS status, r."roomId", r."scheduledAt", r."durationMinutes",
-                  r."advanceCount", k."advancePerHeat", k."roomIds", k.id AS competition_id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta
+                  r."advanceCount", k."advancePerHeat", k."roomIds", k."sitTogether", k.code, k.id AS competition_id, k.name, k."nameTa", a.name AS category, a."nameTa" AS category_ta
            FROM "Round" r JOIN "Competition" k ON k.id = r."competitionId" JOIN "AgeCategory" a ON a.id = k."ageCategoryId"
            WHERE a."editionId" = $1 ORDER BY a."sortOrder", k."sortOrder", k.id, r.sequence"#,
     )
@@ -214,6 +214,8 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
     // (item indices, heat advance total) of each competition's heats
     let mut heats: HashMap<String, (Vec<usize>, Option<i64>)> = HashMap::new();
     let mut competition_index: HashMap<String, usize> = HashMap::new();
+    // (event code, is a heat) of events whose age groups sit together
+    let mut sittings: HashMap<(String, bool), usize> = HashMap::new();
     let mut items = Vec::new();
     let mut rounds = Vec::new();
     let mut current = Vec::new();
@@ -260,6 +262,10 @@ async fn load(c: &mut PgConnection, edition: &str, locale: &str) -> Result<Loade
             people,
             judges: panel.get(id.as_str()).cloned().unwrap_or_default(),
             heats_of: (stage == "HEAT").then_some(group),
+            sitting: r.get::<bool, _>("sitTogether").then(|| {
+                let next = sittings.len();
+                *sittings.entry((r.get("code"), stage == "HEAT")).or_insert(next)
+            }),
             after,
             rooms: r.get::<Vec<String>, _>("roomIds").iter().filter_map(|x| room_ids.iter().position(|id| id == x)).collect(),
             fixed: None,

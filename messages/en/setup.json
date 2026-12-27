@@ -301,7 +301,9 @@
     "all": "All age groups",
     "overview": "Events by age group",
     "notAdded": "Not in this age group — tap to add",
-    "each": "per child"
+    "each": "per child",
+    "together": "Age groups sit together",
+    "togetherHint": "All age groups of this event can use one room at the same time. Seats must be enough for everyone."
   },
   "rooms": {
     "title": "Rooms",

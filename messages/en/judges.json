@@ -4,7 +4,10 @@
   "noAccess": "You do not have access to judges.",
   "noEdition": "No edition selected",
   "noEditionDesc": "Create or choose an edition first.",
-  "tabs": { "judges": "Judges", "rounds": "Rounds" },
+  "tabs": {
+    "judges": "Judges",
+    "rounds": "Rounds"
+  },
   "add": "Add judge",
   "emptyTitle": "No judges yet",
   "emptyDesc": "Add the judges for this edition, then assign them to rounds.",
@@ -44,10 +47,23 @@
     "remove": "Remove from {round}",
     "changeSlot": "Slot number for {round}"
   },
-  "sheet": { "NONE": "Not started", "DRAFT": "In progress", "SUBMITTED": "Submitted" },
-  "source": { "PAPER": "Paper", "DIGITAL": "Digital" },
+  "sheet": {
+    "NONE": "Not started",
+    "DRAFT": "In progress",
+    "SUBMITTED": "Submitted"
+  },
+  "source": {
+    "PAPER": "Paper",
+    "DIGITAL": "Digital"
+  },
   "code": {
-    "state": { "NONE": "No code", "ACTIVE": "Code active", "UPCOMING": "Code not yet valid", "EXPIRED": "Code expired", "REVOKED": "Code revoked" },
+    "state": {
+      "NONE": "No code",
+      "ACTIVE": "Code active",
+      "UPCOMING": "Code not yet valid",
+      "EXPIRED": "Code expired",
+      "REVOKED": "Code revoked"
+    },
     "until": "until {when}",
     "lastUsed": "Last used {when}",
     "generate": "Generate code",
@@ -118,5 +134,11 @@
     "generic": "Something went wrong. Please try again."
   },
   "next": "Next: print the mark sheets",
-  "saved": "Saved."
+  "saved": "Saved.",
+  "table": {
+    "judge": "Judge",
+    "contact": "Contact",
+    "code": "Access code",
+    "actions": "Actions"
+  }
 }

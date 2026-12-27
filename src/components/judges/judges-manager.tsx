@@ -3,10 +3,11 @@
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, Gavel, KeyRound, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/input";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/states";
@@ -31,6 +32,9 @@ export function JudgesManager({
   const [form, setForm] = React.useState<{ open: boolean; value: JudgeFormValue | null; n: number }>({ open: false, value: null, n: 0 });
   const openForm = (value: JudgeFormValue | null) => setForm((f) => ({ open: true, value, n: f.n + 1 }));
   const [codeFor, setCodeFor] = React.useState<{ id: string; name: string } | null>(null);
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const opened = judges.find((j) => j.id === openId);
+  const edit = (j: JudgeView) => openForm({ id: j.id, name: j.name, title: j.title ?? "", phone: j.phone ?? "", email: j.email ?? "" });
   const [removing, setRemoving] = React.useState<JudgeView | null>(null);
   const [revoking, setRevoking] = React.useState<JudgeView | null>(null);
 
@@ -48,20 +52,33 @@ export function JudgesManager({
           {judges.length === 0 ? (
             <EmptyState icon={<Gavel />} title={t("emptyTitle")} description={t("emptyDesc")} actions={canManage ? <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button> : undefined} />
           ) : (
-            <ul className="grid items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
-              {judges.map((j) => (
-                <JudgeCard
-                  key={j.id}
-                  judge={j}
-                  rounds={rounds}
-                  onEdit={() => openForm({ id: j.id, name: j.name, title: j.title ?? "", phone: j.phone ?? "", email: j.email ?? "" })}
-                  onDelete={() => setRemoving(j)}
-                  onCode={() => setCodeFor({ id: j.id, name: j.name })}
-                  onRevoke={() => setRevoking(j)}
-                  onFail={fail}
-                />
-              ))}
-            </ul>
+            <Card className="overflow-hidden p-0">
+              <table className="w-full table-fixed text-left text-sm">
+                <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
+                  <tr className="[&>th]:px-3 [&>th]:py-2.5">
+                    <th scope="col">{t("table.judge")}</th>
+                    <th scope="col" className="hidden w-40 lg:table-cell">{t("table.contact")}</th>
+                    <th scope="col" className="w-20 text-center sm:w-24">{t("tabs.rounds")}</th>
+                    <th scope="col" className="hidden w-48 md:table-cell">{t("progress.label")}</th>
+                    <th scope="col" className="hidden w-56 md:table-cell">{t("table.code")}</th>
+                    <th scope="col" className="hidden w-28 sm:table-cell"><span className="sr-only">{t("table.actions")}</span></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {judges.map((j) => (
+                    <JudgeRow
+                      key={j.id}
+                      judge={j}
+                      onOpen={() => setOpenId(j.id)}
+                      onEdit={() => edit(j)}
+                      onDelete={() => setRemoving(j)}
+                      onCode={() => setCodeFor({ id: j.id, name: j.name })}
+                      onRevoke={() => setRevoking(j)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </Card>
           )}
         </TabsContent>
         <TabsContent value="rounds">
@@ -73,6 +90,11 @@ export function JudgesManager({
         {t("next")} <ArrowRight className="size-4" aria-hidden />
       </Link>
 
+      {opened && (
+        <JudgeRounds key={opened.id} judge={opened} rounds={rounds} onClose={() => setOpenId(null)} onFail={fail}
+          onCode={() => setCodeFor({ id: opened.id, name: opened.name })} onRevoke={() => setRevoking(opened)}
+          onEdit={() => edit(opened)} onDelete={() => { setOpenId(null); setRemoving(opened); }} />
+      )}
       <JudgeFormDialog key={form.n} open={form.open} onOpenChange={(o) => setForm((f) => ({ ...f, open: o }))} value={form.value} />
       <CodeDialog key={codeFor?.id ?? "none"} judge={codeFor} window={codeWindow} onClose={() => setCodeFor(null)} />
 
@@ -107,10 +129,79 @@ export function JudgesManager({
   );
 }
 
-function JudgeCard({
-  judge, rounds, onEdit, onDelete, onCode, onRevoke, onFail,
-}: {
-  judge: JudgeView; rounds: RoundJudgeSetup[]; onEdit: () => void; onDelete: () => void; onCode: () => void; onRevoke: () => void;
+const initials = (name: string) => name.split(/[\s.]+/).filter(Boolean).slice(-2).map((w) => [...w][0]).join("").toUpperCase();
+
+function Avatar({ name }: { name: string }) {
+  return <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm">{initials(name)}</span>;
+}
+
+/** The access code's state with its buttons; used in the table and in the judge's window. */
+function CodeControls({ judge, onCode, onRevoke }: { judge: JudgeView; onCode: () => void; onRevoke: () => void }) {
+  const t = useTranslations("judges");
+  const fmt = useFormatter();
+  const when = (iso: string) => fmt.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
+  const active = judge.code.state === "ACTIVE" || judge.code.state === "UPCOMING";
+  const make = judge.code.state === "NONE" ? t("code.generate") : t("code.regenerate");
+  return (
+    <div className="flex items-center gap-1">
+      <span className="min-w-0 flex-1" title={[judge.code.validUntil && judge.code.state !== "NONE" ? t("code.until", { when: when(judge.code.validUntil) }) : "", judge.code.lastUsedAt ? t("code.lastUsed", { when: when(judge.code.lastUsedAt) }) : ""].filter(Boolean).join(". ") || undefined}>
+        <Pill tone={CODE_TONE[judge.code.state]}>{t(`code.state.${judge.code.state}`)}</Pill>
+      </span>
+      {active && <Button variant="ghost" size="icon" className="size-11 text-muted" aria-label={`${t("code.revoke")}: ${judge.name}`} title={t("code.revoke")} onClick={onRevoke}><ShieldOff aria-hidden /></Button>}
+      <Button variant="ghost" size="icon" className="size-11 text-primary" aria-label={`${make}: ${judge.name}`} title={make} onClick={onCode}><KeyRound aria-hidden /></Button>
+    </div>
+  );
+}
+
+function Progress({ judge }: { judge: JudgeView }) {
+  const t = useTranslations("judges");
+  const total = judge.assignments.length;
+  if (!total) return <span className="text-xs text-muted">{t("progress.none")}</span>;
+  return (
+    <div className="flex items-center gap-2">
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={judge.submitted} aria-label={t("progress.label")} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
+        <div className="h-full rounded-full bg-success" style={{ width: `${Math.round((judge.submitted / total) * 100)}%` }} />
+      </div>
+      <span className="nums text-xs font-semibold text-muted">{t("progress.value", { submitted: judge.submitted, assigned: total })}</span>
+    </div>
+  );
+}
+
+function JudgeRow({ judge, onOpen, onEdit, onDelete, onCode, onRevoke }: { judge: JudgeView; onOpen: () => void; onEdit: () => void; onDelete: () => void; onCode: () => void; onRevoke: () => void }) {
+  const t = useTranslations("judges");
+  return (
+    <tr className="transition-colors [&>td]:px-3 [&>td]:py-1.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
+      <td>
+        <button type="button" onClick={onOpen} className="press flex min-h-11 w-full items-center gap-2.5 text-left">
+          <Avatar name={judge.name} />
+          <span className="min-w-0">
+            <span className="block truncate font-bold">{judge.name}</span>
+            {judge.title && <span className="block truncate text-xs text-muted">{judge.title}</span>}
+          </span>
+        </button>
+      </td>
+      <td className="nums hidden truncate text-muted lg:table-cell" title={judge.email ?? undefined}>{judge.phone ?? judge.email}</td>
+      <td className="text-center">
+        <button type="button" onClick={onOpen} aria-label={`${t("tabs.rounds")}: ${judge.name}`}
+          className="press nums inline-flex min-h-11 min-w-14 items-center justify-center gap-0.5 rounded-full bg-primary-soft px-3 text-sm font-bold text-primary">
+          {judge.assignments.length}<ChevronRight className="size-4" aria-hidden />
+        </button>
+      </td>
+      <td className="hidden md:table-cell"><Progress judge={judge} /></td>
+      <td className="hidden md:table-cell"><CodeControls judge={judge} onCode={onCode} onRevoke={onRevoke} /></td>
+      <td className="hidden sm:table-cell">
+        <div className="flex justify-end">
+          <Button variant="ghost" size="icon" className="size-11" aria-label={`${t("form.editTitle")}: ${judge.name}`} onClick={onEdit}><Pencil aria-hidden /></Button>
+          <Button variant="ghost" size="icon" className="size-11 text-danger" aria-label={`${t("delete.confirm")}: ${judge.name}`} onClick={onDelete}><Trash2 aria-hidden /></Button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+/** One judge's rounds: the list, adding one, and the access code. */
+function JudgeRounds({ judge, rounds, onClose, onFail, onCode, onRevoke, onEdit, onDelete }: {
+  judge: JudgeView; rounds: RoundJudgeSetup[]; onClose: () => void; onCode: () => void; onRevoke: () => void; onEdit: () => void; onDelete: () => void;
   onFail: (r: Extract<JudgeResult, { ok: false }>) => void;
 }) {
   const t = useTranslations("judges");
@@ -119,14 +210,9 @@ function JudgeCard({
   const [pending, start] = React.useTransition();
   const [pick, setPick] = React.useState("");
   const free = rounds.filter((r) => !judge.assignments.some((a) => a.round.id === r.id) && r.status !== "LOCKED" && r.status !== "PUBLISHED");
-  const total = judge.assignments.length;
-  const pct = total ? Math.round((judge.submitted / total) * 100) : 0;
-  const when = (iso: string) => fmt.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const short = (iso: string) => fmt.dateTime(new Date(iso), { weekday: "short", hour: "numeric", minute: "2-digit" });
   const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) =>
     `${localized(locale, r.competition.name, r.competition.nameTa)} · ${localized(locale, r.category.name, r.category.nameTa)} · ${r.label}`;
-  const active = judge.code.state === "ACTIVE" || judge.code.state === "UPCOMING";
-  const code = t(`code.state.${judge.code.state}`);
 
   const assign = () =>
     start(async () => {
@@ -136,31 +222,11 @@ function JudgeCard({
     });
 
   return (
-    <li>
-      <Card className="overflow-hidden p-0">
-        <div className="flex items-center gap-3 bg-gradient-to-br from-primary-soft to-transparent py-2 pl-3 pr-1">
-          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-sm font-bold text-white shadow-sm">
-            {judge.name.split(/[\s.]+/).filter(Boolean).slice(-2).map((w) => [...w][0]).join("").toUpperCase()}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold" title={judge.name}>{judge.name}</p>
-            <p className="truncate text-xs text-muted" title={[judge.title, judge.phone, judge.email].filter(Boolean).join(", ")}>{[judge.title, judge.phone ?? judge.email].filter(Boolean).join(" · ")}</p>
-          </div>
-          <div className="flex shrink-0">
-            <Button variant="ghost" size="icon" className="size-11" aria-label={`${t("form.editTitle")}: ${judge.name}`} onClick={onEdit}><Pencil aria-hidden /></Button>
-            <Button variant="ghost" size="icon" className="size-11 text-danger" aria-label={`${t("delete.confirm")}: ${judge.name}`} onClick={onDelete}><Trash2 aria-hidden /></Button>
-          </div>
-        </div>
-
-        {total > 0 && <div className="flex items-center gap-2 px-3 py-1.5">
-          <div role="progressbar" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={judge.submitted} aria-label={t("progress.label")} className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
-            <div className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="nums text-xs font-semibold text-muted" title={t("progress.label")}>{t("progress.value", { submitted: judge.submitted, assigned: total })}</span>
-        </div>}
-
-        {total > 0 && (
-          <ul className="divide-y divide-border/60 px-3">
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={<span className="flex items-center gap-2.5"><Avatar name={judge.name} />{judge.name}</span>}>
+      <div className="space-y-3 pb-1">
+        <Progress judge={judge} />
+        {judge.assignments.length > 0 && (
+          <ul className="divide-y divide-border/60 rounded-[16px] border border-border bg-card px-3">
             {judge.assignments.map((a) => (
               <AssignmentRow key={`${a.id}-${a.slot}`} a={a} name={roundName(a.round)}
                 title={localized(locale, a.round.competition.name, a.round.competition.nameTa)}
@@ -169,27 +235,21 @@ function JudgeCard({
             ))}
           </ul>
         )}
-
-        <div className="flex items-center gap-2 px-3 py-2">
-          <Select aria-label={t("assign.title")} className="h-11 min-w-0 flex-1 text-sm" value={pick} disabled={pending || free.length === 0} onChange={(e) => setPick(e.target.value)}>
+        <div className="flex items-center gap-2">
+          <Select aria-label={t("assign.title")} className="h-11 min-w-0 flex-1 text-base" value={pick} disabled={pending || free.length === 0} onChange={(e) => setPick(e.target.value)}>
             <option value="">{free.length === 0 ? t("assign.none") : `+ ${t("assign.title")}`}</option>
             {free.map((r) => <option key={r.id} value={r.id}>{roundName(r)}</option>)}
           </Select>
           {pick && <Button className="min-h-11" loading={pending} onClick={assign}>{t("assign.button")}</Button>}
         </div>
-
-        <div className="flex items-center justify-between gap-2 border-t border-border bg-background/60 py-1.5 pl-3 pr-1.5">
-          <div className="min-w-0" title={judge.code.lastUsedAt ? t("code.lastUsed", { when: when(judge.code.lastUsedAt) }) : undefined}>
-            <Pill tone={CODE_TONE[judge.code.state]}>{code}</Pill>
-            {judge.code.validUntil && judge.code.state !== "NONE" && <p className="nums truncate text-[11px] text-muted">{t("code.until", { when: when(judge.code.validUntil) })}</p>}
-          </div>
-          <div className="flex shrink-0 gap-1">
-            {active && <Button variant="ghost" className="min-h-11 px-3" onClick={onRevoke}>{t("code.revoke")}</Button>}
-            <Button variant="ghost" className="min-h-11 px-3 text-primary" onClick={onCode}><KeyRound aria-hidden /> {judge.code.state === "NONE" ? t("code.generate") : t("code.regenerate")}</Button>
-          </div>
+        <div className="rounded-[16px] border border-border bg-card py-1 pl-3 pr-1.5"><CodeControls judge={judge} onCode={onCode} onRevoke={onRevoke} /></div>
+        {/* on a phone the table has no room for these */}
+        <div className="flex gap-2 sm:hidden">
+          <Button variant="secondary" className="min-h-11 flex-1" onClick={onEdit}><Pencil aria-hidden />{t("form.editTitle")}</Button>
+          <Button variant="secondary" className="min-h-11 text-danger" onClick={onDelete}><Trash2 aria-hidden />{t("delete.confirm")}</Button>
         </div>
-      </Card>
-    </li>
+      </div>
+    </Dialog>
   );
 }
 

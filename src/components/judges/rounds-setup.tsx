@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
 import { Pager } from "@/components/ui/pager";
+import { RoundTags, TimeAndRoom } from "./round-bits";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,6 @@ import { setMarkSource } from "@/lib/api/judges";
 import type { RoundJudgeSetup } from "@/lib/api/judges";
 
 const SOURCES = [["PAPER", FileText], ["DIGITAL", Tablet], ["BOTH", Layers]] as const;
-const PAGE = 8;
 
 /** Per-round Paper / Digital / Both switch. Going back to paper only needs a reason (audited). */
 export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
@@ -26,6 +26,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
   const fmt = useFormatter();
   const [pending, start] = React.useTransition();
   const [at, setAt] = React.useState(0);
+  const [size, setSize] = React.useState(10);
   const [toPaper, setToPaper] = React.useState<RoundJudgeSetup | null>(null);
 
   const change = (r: RoundJudgeSetup, source: "PAPER" | "DIGITAL" | "BOTH") => {
@@ -43,7 +44,7 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
 
   const label = (r: RoundJudgeSetup) => `${localized(locale, r.competition.name, r.competition.nameTa)}, ${r.label}`;
 
-  const pages = Math.max(1, Math.ceil(rounds.length / PAGE));
+  const pages = Math.max(1, Math.ceil(rounds.length / size));
   const page = Math.min(at, pages - 1);
 
   return (
@@ -54,15 +55,15 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
             <tr className="[&>th]:px-3 [&>th]:py-2.5">
               <th scope="col">{t("assign.round")}</th>
               <th scope="col" className="hidden w-64 lg:table-cell">{t("table.when")}</th>
-              <th scope="col" className="hidden w-28 md:table-cell">{t("tabs.judges")}</th>
+              <th scope="col" className="hidden w-40 md:table-cell">{t("tabs.judges")}</th>
               <th scope="col" className="hidden w-28 md:table-cell">{t("table.status")}</th>
               <th scope="col" className="w-40 lg:w-[17rem]">{t("rounds.mark")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/70">
-            {rounds.slice(page * PAGE, (page + 1) * PAGE).map((r) => {
+            {rounds.slice(page * size, (page + 1) * size).map((r) => {
               const locked = r.status === "LOCKED" || r.status === "PUBLISHED";
-              const when = [r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null, r.room?.name].filter(Boolean).join(" · ");
+              const time = r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
               const category = localized(locale, r.category.name, r.category.nameTa);
               return (
                 <tr key={r.id} className="transition-colors [&>td]:px-3 [&>td]:py-0 [@media(hover:hover)]:hover:bg-primary-soft/50">
@@ -74,15 +75,15 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
                       </span>
                       <div className="min-w-0">
                         <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
-                        <p className="truncate text-xs text-muted">{category} · {r.label}</p>
+                        <RoundTags category={category} round={r.label} />
                       </div>
                     </div>
                   </td>
-                  <td className="nums hidden truncate text-muted lg:table-cell">{when}</td>
+                  <td className="hidden lg:table-cell"><TimeAndRoom time={time} room={r.room?.name} /></td>
                   <td className="hidden md:table-cell">
-                    <span className={cn("nums inline-flex items-center gap-1.5 text-xs font-semibold", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
+                    <span className={cn("nums inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
                       <Gavel className="size-3.5 shrink-0" aria-hidden />{r.judgeCount === 0 ? t("rounds.noJudges") : r.judgeCount}
-                      {r.submittedSheets > 0 ? ` · ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
+                      {r.submittedSheets > 0 && <span className="rounded-full bg-success-soft px-2 text-success">{t("rounds.sheets", { count: r.submittedSheets })}</span>}
                     </span>
                   </td>
                   <td className="hidden md:table-cell"><StatusBadge status={r.status} /></td>
@@ -111,8 +112,8 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
             })}
           </tbody>
         </table>
-        <Pager page={page} size={PAGE} total={rounds.length} onPage={setAt} />
       </Card>
+      <Pager page={page} size={size} total={rounds.length} onPage={setAt} onSize={setSize} />
 
       <ReasonDialog
         open={!!toPaper}

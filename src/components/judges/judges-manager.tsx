@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Pager } from "@/components/ui/pager";
+import { RoundTags, TimeAndRoom } from "./round-bits";
 import { Select } from "@/components/ui/input";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/states";
@@ -25,8 +26,6 @@ import { RoundsSetup } from "./rounds-setup";
 const CODE_TONE: Record<CodeState, Tone> = { NONE: "neutral", ACTIVE: "success", UPCOMING: "info", EXPIRED: "warning", REVOKED: "danger" };
 const SHEET_TONE: Record<string, Tone> = { NONE: "neutral", DRAFT: "primary", SUBMITTED: "success" };
 
-const PAGE = 8;
-
 export function JudgesManager({
   judges, rounds, codeWindow, canManage,
 }: { judges: JudgeView[]; rounds: RoundJudgeSetup[]; codeWindow: { from: string; until: string }; canManage: boolean }) {
@@ -36,7 +35,8 @@ export function JudgesManager({
   const openForm = (value: JudgeFormValue | null) => setForm((f) => ({ open: true, value, n: f.n + 1 }));
   const [codeFor, setCodeFor] = React.useState<{ id: string; name: string } | null>(null);
   const [at, setAt] = React.useState(0);
-  const pages = Math.max(1, Math.ceil(judges.length / PAGE));
+  const [size, setSize] = React.useState(10);
+  const pages = Math.max(1, Math.ceil(judges.length / size));
   const page = Math.min(at, pages - 1);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const opened = judges.find((j) => j.id === openId);
@@ -55,6 +55,7 @@ export function JudgesManager({
           {judges.length === 0 ? (
             <EmptyState icon={<Gavel />} title={t("emptyTitle")} description={t("emptyDesc")} actions={canManage ? <Button onClick={() => openForm(null)}><Plus aria-hidden /> {t("add")}</Button> : undefined} />
           ) : (
+            <>
             <Card className="overflow-hidden p-0">
               <table className="w-full table-fixed text-left text-sm">
                 <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
@@ -68,7 +69,7 @@ export function JudgesManager({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/70">
-                  {judges.slice(page * PAGE, (page + 1) * PAGE).map((j) => (
+                  {judges.slice(page * size, (page + 1) * size).map((j) => (
                     <JudgeRow
                       key={j.id}
                       judge={j}
@@ -81,8 +82,9 @@ export function JudgesManager({
                   ))}
                 </tbody>
               </table>
-              <Pager page={page} size={PAGE} total={judges.length} onPage={setAt} />
             </Card>
+            <Pager page={page} size={size} total={judges.length} onPage={setAt} onSize={setSize} />
+            </>
           )}
         </TabsContent>
         <TabsContent value="rounds" className="pt-2">
@@ -216,7 +218,7 @@ function JudgeRounds({ judge, rounds, onClose, onFail, onCode, onRevoke, onEdit,
   const free = rounds.filter((r) => !judge.assignments.some((a) => a.round.id === r.id) && r.status !== "LOCKED" && r.status !== "PUBLISHED");
   const short = (iso: string) => fmt.dateTime(new Date(iso), { weekday: "short", hour: "numeric", minute: "2-digit" });
   const roundName = (r: RoundJudgeSetup | JudgeView["assignments"][number]["round"]) =>
-    `${localized(locale, r.competition.name, r.competition.nameTa)} · ${localized(locale, r.category.name, r.category.nameTa)} · ${r.label}`;
+    `${localized(locale, r.competition.name, r.competition.nameTa)}, ${localized(locale, r.category.name, r.category.nameTa)}, ${r.label}`;
 
   const assign = () =>
     start(async () => {
@@ -234,8 +236,8 @@ function JudgeRounds({ judge, rounds, onClose, onFail, onCode, onRevoke, onEdit,
             {judge.assignments.map((a) => (
               <AssignmentRow key={`${a.id}-${a.slot}`} a={a} name={roundName(a.round)}
                 title={localized(locale, a.round.competition.name, a.round.competition.nameTa)}
-                detail={[localized(locale, a.round.category.name, a.round.category.nameTa), a.round.label].join(" · ")}
-                when={[a.round.scheduledAt ? short(a.round.scheduledAt) : null, a.round.room?.name].filter(Boolean).join(" · ")} onFail={onFail} />
+                category={localized(locale, a.round.category.name, a.round.category.nameTa)}
+                time={a.round.scheduledAt ? short(a.round.scheduledAt) : null} onFail={onFail} />
             ))}
           </ul>
         )}
@@ -257,8 +259,8 @@ function JudgeRounds({ judge, rounds, onClose, onFail, onCode, onRevoke, onEdit,
   );
 }
 
-function AssignmentRow({ a, name, title, detail, when, onFail }: {
-  a: JudgeView["assignments"][number]; name: string; title: string; detail: string; when: string; onFail: (r: Extract<JudgeResult, { ok: false }>) => void;
+function AssignmentRow({ a, name, title, category, time, onFail }: {
+  a: JudgeView["assignments"][number]; name: string; title: string; category: string; time: string | null; onFail: (r: Extract<JudgeResult, { ok: false }>) => void;
 }) {
   const t = useTranslations("judges");
   const [pending, start] = React.useTransition();
@@ -276,7 +278,7 @@ function AssignmentRow({ a, name, title, detail, when, onFail }: {
   const remove = () => start(async () => { const res = await unassignJudge({ assignmentId: a.id }); if (!res.ok) onFail(res); });
 
   return (
-    <li className="flex items-center gap-2 py-1">
+    <li className="flex items-center gap-2 py-1.5">
       {/* the judge's number on this round's mark sheet; tap to change */}
       <label className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-primary-soft text-xs font-bold text-primary focus-within:ring-2 focus-within:ring-primary">
         <span aria-hidden>J</span>
@@ -292,10 +294,11 @@ function AssignmentRow({ a, name, title, detail, when, onFail }: {
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         />
       </label>
-      <div className="min-w-0 flex-1" title={`${name}${when ? ` · ${when}` : ""} · ${t(`source.${a.round.markSource}`)}`}>
-        <p className="truncate text-sm font-semibold">{title} <span className="font-normal text-muted">{detail}</span></p>
-        <p className="nums truncate text-xs text-muted">{when}{a.round.markSource !== "PAPER" ? ` · ${t(`source.${a.round.markSource}`)}` : ""}</p>
+      <div className="min-w-0 flex-1" title={`${name}, ${t(`source.${a.round.markSource}`)}`}>
+        <p className="truncate text-sm font-semibold">{title}</p>
+        <RoundTags category={category} round={a.round.label} />
       </div>
+      <div className="hidden w-32 shrink-0 sm:block"><TimeAndRoom time={time} room={a.round.room?.name} /></div>
       {a.sheet !== "NONE" && <Pill tone={SHEET_TONE[a.sheet]}>{t(`sheet.${a.sheet}`)}</Pill>}
       <Button variant="ghost" size="icon" className="-mr-2 size-11 shrink-0 text-muted" disabled={pending || a.sheet !== "NONE"} aria-label={t("assign.remove", { round: name })} onClick={remove}><X aria-hidden /></Button>
     </li>

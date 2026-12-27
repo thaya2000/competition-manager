@@ -53,7 +53,8 @@
   },
   "source": {
     "PAPER": "Paper",
-    "DIGITAL": "Digital"
+    "DIGITAL": "Digital",
+    "BOTH": "Both"
   },
   "code": {
     "state": {
@@ -93,7 +94,7 @@
     "noJudges": "No judges assigned",
     "mark": "Marking",
     "toPaperTitle": "Switch {round} to paper?",
-    "toPaperDesc": "Staff will be able to type the sheets for this round in Mark entry. Use this only in an emergency. The change is recorded with your reason.",
+    "toPaperDesc": "Judges can no longer mark this round on their devices; staff type the sheets in Mark entry. The change is recorded with your reason.",
     "toPaperConfirm": "Switch to paper",
     "switched": "Marking source updated.",
     "organizerOnly": "Only organizers and admins can switch a digital round to paper.",
@@ -138,6 +139,8 @@
     "judge": "Judge",
     "contact": "Contact",
     "code": "Access code",
-    "actions": "Actions"
+    "actions": "Actions",
+    "when": "Time and room",
+    "status": "Status"
   }
 }

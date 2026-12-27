@@ -61,7 +61,7 @@ fn short<'a>(v: Option<&'a Value>) -> Option<&'a str> {
 async fn access(c: &mut PgConnection, judge_id: &str, round_id: &str) -> Result<Option<String>, sqlx::Error> {
     sqlx::query_scalar(
         r#"SELECT r.status::text FROM "JudgeAssignment" a JOIN "Round" r ON r.id = a."roundId"
-           WHERE a."judgeId" = $1 AND r.id = $2 AND r."markSource"::text = 'DIGITAL' AND r.status::text <> 'DRAFT' FOR UPDATE OF r"#,
+           WHERE a."judgeId" = $1 AND r.id = $2 AND r."markSource"::text IN ('DIGITAL', 'BOTH') AND r.status::text <> 'DRAFT' FOR UPDATE OF r"#,
     )
     .bind(judge_id)
     .bind(round_id)
@@ -275,7 +275,7 @@ const ROUND_HEAD: &str = r#"r.id, r.stage::text AS stage, r.sequence, r.status::
 async fn rounds(State(s): State<AppState>, judge: JudgeUser, jar: CookieJar, Query(q): Query<HashMap<String, String>>) -> Result<Response, ApiError> {
     let locale = locale_of(&q, &jar);
     let mut c = s.db.acquire().await?;
-    let sql = format!(r#"SELECT {ROUND_HEAD} WHERE x."judgeId" = $1 AND r."markSource"::text = 'DIGITAL' AND r.status::text <> 'DRAFT'"#);
+    let sql = format!(r#"SELECT {ROUND_HEAD} WHERE x."judgeId" = $1 AND r."markSource"::text IN ('DIGITAL', 'BOTH') AND r.status::text <> 'DRAFT'"#);
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(&judge.judge_id).fetch_all(&mut *c).await?;
     let mut cards: Vec<(String, String, Value)> = Vec::new();
     for r in rows {
@@ -312,7 +312,7 @@ async fn marking_data(State(s): State<AppState>, judge: JudgeUser, jar: CookieJa
     let Some(round_id) = q.get("roundId").filter(|v| !v.is_empty()) else { return Ok(invalid()) };
     let locale = locale_of(&q, &jar);
     let mut c = s.db.acquire().await?;
-    let sql = format!(r#"SELECT {ROUND_HEAD} WHERE x."judgeId" = $1 AND r.id = $2 AND r."markSource"::text = 'DIGITAL' AND r.status::text <> 'DRAFT'"#);
+    let sql = format!(r#"SELECT {ROUND_HEAD} WHERE x."judgeId" = $1 AND r.id = $2 AND r."markSource"::text IN ('DIGITAL', 'BOTH') AND r.status::text <> 'DRAFT'"#);
     let Some(r) = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(&judge.judge_id).bind(round_id).fetch_optional(&mut *c).await? else {
         return Ok(key_err(StatusCode::NOT_FOUND, "notFound"));
     };

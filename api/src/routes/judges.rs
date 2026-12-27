@@ -300,7 +300,7 @@ async fn unassign_judge(State(s): State<AppState>, user: AuthUser, jar: CookieJa
 
 async fn set_mark_source(State(s): State<AppState>, user: AuthUser, jar: CookieJar, Json(body): Json<Value>) -> Result<Response, ApiError> {
     user.require(Action::JudgesManage)?;
-    let source = body.get("source").and_then(Value::as_str).filter(|v| matches!(*v, "PAPER" | "DIGITAL"));
+    let source = body.get("source").and_then(Value::as_str).filter(|v| matches!(*v, "PAPER" | "DIGITAL" | "BOTH"));
     let reason = match body.get("reason") {
         None => Some(None),
         Some(Value::String(v)) if v.trim().encode_utf16().count() <= 500 => Some(Some(v.trim()).filter(|v| !v.is_empty())),

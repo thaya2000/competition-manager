@@ -5,7 +5,7 @@ export type MarkableRound = {
   label: string;
   stage: string;
   status: string;
-  markSource: "PAPER" | "DIGITAL";
+  markSource: "PAPER" | "DIGITAL" | "BOTH";
   competition: string;
   category: string;
   categorySort: number;
@@ -19,7 +19,7 @@ export type MarkableRound = {
 
 export type SheetData = {
   round: {
-    id: string; label: string; stage: string; status: string; markSource: "PAPER" | "DIGITAL";
+    id: string; label: string; stage: string; status: string; markSource: "PAPER" | "DIGITAL" | "BOTH";
     competition: string; category: string; lockReason: string | null; approved: boolean; hasAdvancement: boolean;
   };
   slots: { slot: number; judgeId: string; judgeName: string; submitted: boolean }[];

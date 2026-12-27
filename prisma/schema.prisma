@@ -158,6 +158,7 @@ enum CompetitionFormat {
 enum MarkSource {
   PAPER
   DIGITAL
+  BOTH
 }
 
 model Competition {

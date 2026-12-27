@@ -195,11 +195,10 @@ async fn save_mark(State(s): State<AppState>, user: AuthUser, Json(b): Json<Valu
         Some((id, _)) => id,
         None => {
             let id = new_id();
-            sqlx::query(r#"INSERT INTO "MarkSheet" (id, "roundId", "judgeId", source) VALUES ($1, $2, $3, $4::"MarkSource")"#)
+            sqlx::query(r#"INSERT INTO "MarkSheet" (id, "roundId", "judgeId", source) VALUES ($1, $2, $3, 'PAPER')"#)
                 .bind(&id)
                 .bind(round_id)
                 .bind(judge_id)
-                .bind(&round.source)
                 .execute(&mut *tx)
                 .await?;
             id
@@ -443,7 +442,7 @@ async fn switch_to_paper(State(s): State<AppState>, user: AuthUser, Json(b): Jso
     }
     sqlx::query(r#"UPDATE "Round" SET "markSource" = 'PAPER' WHERE id = $1"#).bind(round_id).execute(&mut *tx).await?;
     sqlx::query(r#"UPDATE "MarkSheet" SET source = 'PAPER' WHERE "roundId" = $1"#).bind(round_id).execute(&mut *tx).await?;
-    log(&mut tx, &user, &round.edition_id, "round.markSource", ("Round", round_id), json!({ "markSource": "DIGITAL" }), json!({ "markSource": "PAPER" }), Some(&reason)).await?;
+    log(&mut tx, &user, &round.edition_id, "round.markSource", ("Round", round_id), json!({ "markSource": round.source }), json!({ "markSource": "PAPER" }), Some(&reason)).await?;
     tx.commit().await?;
     Ok(ok().into_response())
 }

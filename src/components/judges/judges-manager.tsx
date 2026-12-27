@@ -3,11 +3,12 @@
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, ChevronLeft, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Pager } from "@/components/ui/pager";
 import { Select } from "@/components/ui/input";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/states";
@@ -34,7 +35,6 @@ export function JudgesManager({
   const [form, setForm] = React.useState<{ open: boolean; value: JudgeFormValue | null; n: number }>({ open: false, value: null, n: 0 });
   const openForm = (value: JudgeFormValue | null) => setForm((f) => ({ open: true, value, n: f.n + 1 }));
   const [codeFor, setCodeFor] = React.useState<{ id: string; name: string } | null>(null);
-  const ui = useTranslations("ui");
   const [at, setAt] = React.useState(0);
   const pages = Math.max(1, Math.ceil(judges.length / PAGE));
   const page = Math.min(at, pages - 1);
@@ -81,20 +81,11 @@ export function JudgesManager({
                   ))}
                 </tbody>
               </table>
-              {pages > 1 && (
-                <div className="flex items-center justify-between gap-2 border-t border-border bg-background/60 py-1 pl-3 pr-1.5 text-xs text-muted">
-                  <p className="nums" aria-live="polite">{ui("table.range", { from: page * PAGE + 1, to: Math.min(judges.length, (page + 1) * PAGE), total: judges.length })}</p>
-                  <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="size-11" disabled={page === 0} aria-label={ui("table.previous")} onClick={() => setAt(page - 1)}><ChevronLeft aria-hidden /></Button>
-                    <span className="nums min-w-16 text-center font-semibold">{ui("table.pageOf", { page: page + 1, pages })}</span>
-                    <Button variant="ghost" size="icon" className="size-11" disabled={page >= pages - 1} aria-label={ui("table.next")} onClick={() => setAt(page + 1)}><ChevronRight aria-hidden /></Button>
-                  </div>
-                </div>
-              )}
+              <Pager page={page} size={PAGE} total={judges.length} onPage={setAt} />
             </Card>
           )}
         </TabsContent>
-        <TabsContent value="rounds">
+        <TabsContent value="rounds" className="pt-2">
           <RoundsSetup rounds={rounds} />
         </TabsContent>
       </Tabs>
@@ -303,7 +294,7 @@ function AssignmentRow({ a, name, title, detail, when, onFail }: {
       </label>
       <div className="min-w-0 flex-1" title={`${name}${when ? ` · ${when}` : ""} · ${t(`source.${a.round.markSource}`)}`}>
         <p className="truncate text-sm font-semibold">{title} <span className="font-normal text-muted">{detail}</span></p>
-        <p className="nums truncate text-xs text-muted">{when}{a.round.markSource === "DIGITAL" ? ` · ${t("source.DIGITAL")}` : ""}</p>
+        <p className="nums truncate text-xs text-muted">{when}{a.round.markSource !== "PAPER" ? ` · ${t(`source.${a.round.markSource}`)}` : ""}</p>
       </div>
       {a.sheet !== "NONE" && <Pill tone={SHEET_TONE[a.sheet]}>{t(`sheet.${a.sheet}`)}</Pill>}
       <Button variant="ghost" size="icon" className="-mr-2 size-11 shrink-0 text-muted" disabled={pending || a.sheet !== "NONE"} aria-label={t("assign.remove", { round: name })} onClick={remove}><X aria-hidden /></Button>

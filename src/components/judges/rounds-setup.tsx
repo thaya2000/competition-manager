@@ -4,30 +4,33 @@ import * as React from "react";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Swords } from "lucide-react";
+import { FileText, Gavel, Layers, Swords, Tablet } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states";
 import { StatusBadge } from "@/components/status-badge";
+import { Pager } from "@/components/ui/pager";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { localized } from "@/lib/i18n/localized";
 import { cn } from "@/lib/utils";
 import { setMarkSource } from "@/lib/api/judges";
 import type { RoundJudgeSetup } from "@/lib/api/judges";
 
-const SOURCES = ["PAPER", "DIGITAL"] as const;
+const SOURCES = [["PAPER", FileText], ["DIGITAL", Tablet], ["BOTH", Layers]] as const;
+const PAGE = 8;
 
-/** Per-round Paper / Digital switch. DIGITAL -> PAPER needs a reason (audited). */
+/** Per-round Paper / Digital / Both switch. Going back to paper only needs a reason (audited). */
 export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
   const t = useTranslations("judges");
   const locale = useLocale();
   const fmt = useFormatter();
   const [pending, start] = React.useTransition();
+  const [at, setAt] = React.useState(0);
   const [toPaper, setToPaper] = React.useState<RoundJudgeSetup | null>(null);
 
-  const change = (r: RoundJudgeSetup, source: "PAPER" | "DIGITAL") => {
+  const change = (r: RoundJudgeSetup, source: "PAPER" | "DIGITAL" | "BOTH") => {
     if (source === r.markSource) return;
-    if (r.markSource === "DIGITAL" && source === "PAPER") { setToPaper(r); return; }
+    if (source === "PAPER") { setToPaper(r); return; }
     start(async () => {
       const res = await setMarkSource({ roundId: r.id, source });
       if (!res.ok) toast.error(t(`errors.${res.error}`)); else toast.success(t("rounds.switched"));
@@ -40,51 +43,68 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
 
   const label = (r: RoundJudgeSetup) => `${localized(locale, r.competition.name, r.competition.nameTa)}, ${r.label}`;
 
+  const pages = Math.max(1, Math.ceil(rounds.length / PAGE));
+  const page = Math.min(at, pages - 1);
+
   return (
     <>
-      <ul className="grid gap-3 lg:grid-cols-2">
-        {rounds.map((r) => {
-          const locked = r.status === "LOCKED" || r.status === "PUBLISHED";
-          return (
-            <li key={r.id}>
-              <Card className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted">{localized(locale, r.category.name, r.category.nameTa)}</p>
-                    <p className="break-words font-semibold">{label(r)}</p>
-                    <p className="nums mt-0.5 text-sm text-muted">
-                      {r.room ? r.room.name : null}{r.room && r.scheduledAt ? ", " : null}
-                      {r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { dateStyle: "medium", timeStyle: "short" }) : null}
-                    </p>
-                  </div>
-                  <StatusBadge status={r.status} />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <p className={cn("nums text-sm", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
-                    {r.judgeCount === 0 ? t("rounds.noJudges") : t("rounds.judgeCount", { count: r.judgeCount })}
-                    {r.submittedSheets > 0 ? `, ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
-                  </p>
-                  <div role="radiogroup" aria-label={t("rounds.mark")} className="inline-flex rounded-[10px] border border-border bg-card p-0.5">
-                    {SOURCES.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        role="radio"
-                        aria-checked={r.markSource === s}
-                        disabled={locked || pending}
-                        onClick={() => change(r, s)}
-                        className={cn("press min-h-11 min-w-20 rounded-[8px] px-4 text-sm font-medium disabled:opacity-60", r.markSource === s ? "bg-primary text-primary-fg shadow-sm" : "text-muted [@media(hover:hover)]:hover:text-foreground")}
-                      >
-                        {t(`source.${s}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+      <Card className="overflow-hidden p-0">
+        <table className="w-full table-fixed text-left text-sm">
+          <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
+            <tr className="[&>th]:px-3 [&>th]:py-2.5">
+              <th scope="col">{t("assign.round")}</th>
+              <th scope="col" className="hidden w-64 lg:table-cell">{t("table.when")}</th>
+              <th scope="col" className="hidden w-28 md:table-cell">{t("tabs.judges")}</th>
+              <th scope="col" className="hidden w-28 md:table-cell">{t("table.status")}</th>
+              <th scope="col" className="w-40 lg:w-[17rem]">{t("rounds.mark")}</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/70">
+            {rounds.slice(page * PAGE, (page + 1) * PAGE).map((r) => {
+              const locked = r.status === "LOCKED" || r.status === "PUBLISHED";
+              const when = [r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null, r.room?.name].filter(Boolean).join(" · ");
+              const category = localized(locale, r.category.name, r.category.nameTa);
+              return (
+                <tr key={r.id} className="transition-colors [&>td]:px-3 [&>td]:py-0.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
+                  <td>
+                    <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
+                    <p className="truncate text-xs text-muted">{category} · {r.label}</p>
+                  </td>
+                  <td className="nums hidden truncate text-muted lg:table-cell">{when}</td>
+                  <td className="hidden md:table-cell">
+                    <span className={cn("nums inline-flex items-center gap-1.5 text-xs font-semibold", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
+                      <Gavel className="size-3.5 shrink-0" aria-hidden />{r.judgeCount === 0 ? t("rounds.noJudges") : r.judgeCount}
+                      {r.submittedSheets > 0 ? ` · ${t("rounds.sheets", { count: r.submittedSheets })}` : ""}
+                    </span>
+                  </td>
+                  <td className="hidden md:table-cell"><StatusBadge status={r.status} /></td>
+                  <td>
+                    <div role="radiogroup" aria-label={`${t("rounds.mark")}: ${label(r)}`} className="flex rounded-full bg-primary-soft/60 p-0.5">
+                      {SOURCES.map(([s, Icon]) => (
+                        <button
+                          key={s}
+                          type="button"
+                          role="radio"
+                          aria-checked={r.markSource === s}
+                          aria-label={t(`source.${s}`)}
+                          title={t(`source.${s}`)}
+                          disabled={locked || pending}
+                          onClick={() => change(r, s)}
+                          className={cn("press flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full text-xs font-bold disabled:opacity-60", r.markSource === s ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-sm" : "text-muted [@media(hover:hover)]:hover:text-foreground")}
+                        >
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          <span className="hidden lg:inline">{t(`source.${s}`)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <Pager page={page} size={PAGE} total={rounds.length} onPage={setAt} />
+      </Card>
 
       <ReasonDialog
         open={!!toPaper}

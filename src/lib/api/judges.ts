@@ -6,7 +6,7 @@ export type JudgeRoundRef = {
   label: string;
   stage: "SINGLE" | "HEAT" | "FINAL";
   status: string;
-  markSource: "PAPER" | "DIGITAL";
+  markSource: "PAPER" | "DIGITAL" | "BOTH";
   competition: { name: string; nameTa: string | null };
   category: { name: string; nameTa: string | null };
   room: { name: string; building: string | null } | null;
@@ -46,7 +46,7 @@ export const deleteJudge = (input: { id: string }) => post("delete-judge", input
 export const assignJudge = (input: { judgeId: string; roundId: string; slot?: number }) => post<{ slot: number }>("assign-judge", input);
 export const changeSlot = (input: { assignmentId: string; slot: number }) => post("change-slot", input);
 export const unassignJudge = (input: { assignmentId: string }) => post("unassign-judge", input);
-export const setMarkSource = (input: { roundId: string; source: "PAPER" | "DIGITAL"; reason?: string }) => post("set-mark-source", input);
+export const setMarkSource = (input: { roundId: string; source: "PAPER" | "DIGITAL" | "BOTH"; reason?: string }) => post("set-mark-source", input);
 export const generateAccessCode = (input: { judgeId: string; validFrom: string; validUntil: string }) =>
   post<{ code: string; linkUrl: string; validFrom: string; validUntil: string }>("generate-access-code", input);
 export const revokeAccessCode = (input: { judgeId: string }) => post<{ revoked: number }>("revoke-access-code", input);

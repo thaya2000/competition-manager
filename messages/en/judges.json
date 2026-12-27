@@ -146,6 +146,7 @@
     "age": "Age group",
     "time": "Time",
     "room": "Room",
-    "nextRound": "Next round"
+    "nextRound": "Next round",
+    "notSet": "Not set"
   }
 }

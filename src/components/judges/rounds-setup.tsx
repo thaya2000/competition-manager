@@ -52,14 +52,13 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
       <Card className="overflow-hidden p-0">
         <table className="w-full table-fixed text-left text-sm">
           <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
-            <tr className="[&>th]:px-3 [&>th]:py-2.5">
-              <th scope="col" className="xl:hidden">{t("assign.round")}</th>
-              <th scope="col" className="hidden xl:table-cell">{t("table.event")}</th>
-              <th scope="col" className="hidden w-28 xl:table-cell">{t("table.age")}</th>
-              <th scope="col" className="hidden w-28 xl:table-cell">{t("assign.round")}</th>
-              <th scope="col" className="hidden w-48 lg:table-cell xl:w-52">{t("table.time")}</th>
-              <th scope="col" className="hidden w-24 xl:table-cell">{t("table.room")}</th>
-              <th scope="col" className="hidden w-36 md:table-cell xl:w-28">{t("tabs.judges")}</th>
+            <tr className="[&>th]:px-4 [&>th]:py-3">
+              <th scope="col" className="min-[1440px]:hidden">{t("assign.round")}</th>
+              <th scope="col" className="hidden min-[1440px]:table-cell">{t("table.event")}</th>
+              <th scope="col" className="hidden w-52 min-[1440px]:table-cell">{t("table.age")}</th>
+              <th scope="col" className="hidden w-48 lg:table-cell min-[1440px]:w-32">{t("table.time")}</th>
+              <th scope="col" className="hidden w-28 min-[1440px]:table-cell">{t("table.room")}</th>
+              <th scope="col" className="hidden w-24 md:table-cell">{t("tabs.judges")}</th>
               <th scope="col" className="hidden w-28 md:table-cell">{t("table.status")}</th>
               <th scope="col" className="w-40 lg:w-[17rem]">{t("rounds.mark")}</th>
             </tr>
@@ -67,29 +66,38 @@ export function RoundsSetup({ rounds }: { rounds: RoundJudgeSetup[] }) {
           <tbody className="divide-y divide-border/70">
             {rounds.slice(page * size, (page + 1) * size).map((r) => {
               const locked = r.status === "LOCKED" || r.status === "PUBLISHED";
-              const time = r.scheduledAt ? fmt.dateTime(new Date(r.scheduledAt), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
+              const at = r.scheduledAt ? new Date(r.scheduledAt) : null;
+              const clockTime = at ? fmt.dateTime(at, { hour: "numeric", minute: "2-digit" }) : null;
+              const date = at ? fmt.dateTime(at, { weekday: "short", day: "numeric", month: "short" }) : null;
               const category = localized(locale, r.category.name, r.category.nameTa);
+              const name = localized(locale, r.competition.name, r.competition.nameTa);
               return (
-                <tr key={r.id} className="transition-colors [&>td]:px-3 [&>td]:py-0 [@media(hover:hover)]:hover:bg-primary-soft/50">
+                <tr key={r.id} className="transition-colors [&>td]:px-4 [&>td]:py-2.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
                   <td>
-                    <div className="flex min-h-11 items-center gap-2.5">
+                    <div className="flex min-h-11 items-center gap-3">
                       {/* the same round badge as a judge's, with the event's initials */}
-                      <span aria-hidden className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm sm:flex">
-                        {[...localized(locale, r.competition.name, r.competition.nameTa)].slice(0, 2).join("").toUpperCase()}
+                      <span aria-hidden className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-xs font-bold text-white shadow-sm sm:flex">
+                        {[...name].slice(0, 2).join("").toUpperCase()}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-bold" title={label(r)}>{localized(locale, r.competition.name, r.competition.nameTa)}</p>
-                        <span className="xl:hidden"><RoundTags category={category} round={r.label} /></span>
+                        <p className="break-words font-bold leading-5">{name}</p>
+                        <span className="mt-1 block min-[1440px]:hidden"><RoundTags category={category} round={r.label} /></span>
                       </div>
                     </div>
                   </td>
-                  <td className="hidden xl:table-cell"><span className="inline-block max-w-full truncate rounded-full bg-primary-soft px-2.5 py-0.5 align-middle text-xs font-semibold text-primary">{category}</span></td>
-                  <td className="hidden truncate text-muted xl:table-cell">{r.label}</td>
-                  <td className="hidden lg:table-cell">
-                    <span className="xl:hidden"><TimeAndRoom time={time} room={r.room?.name} /></span>
-                    <span className="nums hidden truncate xl:block">{time}</span>
+                  <td className="hidden min-[1440px]:table-cell">
+                    <span className="inline-block rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">{category}</span>
+                    <p className="mt-0.5 pl-0.5 text-xs text-muted">{r.label}</p>
                   </td>
-                  <td className="hidden truncate text-muted xl:table-cell">{r.room?.name}</td>
+                  <td className="hidden lg:table-cell">
+                    <span className="min-[1440px]:hidden"><TimeAndRoom time={[date, clockTime].filter(Boolean).join(", ") || null} room={r.room?.name} /></span>
+                    <span className="nums hidden min-[1440px]:block">
+                      {at
+                        ? <><span className="block text-sm font-bold leading-5">{clockTime}</span><span className="block text-xs text-muted">{date}</span></>
+                        : <span className="text-xs text-muted">{t("table.notSet")}</span>}
+                    </span>
+                  </td>
+                  <td className="hidden text-muted min-[1440px]:table-cell">{r.room?.name}</td>
                   <td className="hidden md:table-cell">
                     <span className={cn("nums inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold", r.judgeCount === 0 ? "text-warning" : "text-muted")}>
                       <Gavel className="size-3.5 shrink-0" aria-hidden />{r.judgeCount === 0 ? t("rounds.none") : r.judgeCount}

@@ -3,8 +3,8 @@ import { Clock, DoorOpen } from "lucide-react";
 /** Age group (filled) and round (outlined), shown as two tags. */
 export function RoundTags({ category, round }: { category: string; round: string }) {
   return (
-    <span className="flex min-w-0 items-center gap-1 overflow-hidden text-[11px] font-semibold leading-4">
-      <span className="truncate rounded-full bg-primary-soft px-2 text-primary">{category}</span>
+    <span className="flex min-w-0 flex-wrap items-center gap-1 text-[11px] font-semibold leading-4">
+      <span className="rounded-full bg-primary-soft px-2 text-primary">{category}</span>
       <span className="shrink-0 rounded-full border border-border px-2 text-muted">{round}</span>
     </span>
   );

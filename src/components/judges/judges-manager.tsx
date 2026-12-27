@@ -59,10 +59,10 @@ export function JudgesManager({
             <Card className="overflow-hidden p-0">
               <table className="w-full table-fixed text-left text-sm">
                 <thead className="bg-primary-soft text-[11px] font-bold uppercase tracking-wide text-primary">
-                  <tr className="[&>th]:px-3 [&>th]:py-2.5">
+                  <tr className="[&>th]:px-4 [&>th]:py-3">
                     <th scope="col">{t("table.judge")}</th>
                     <th scope="col" className="hidden w-36 lg:table-cell">{t("table.contact")}</th>
-                    <th scope="col" className="hidden w-64 xl:table-cell">{t("table.nextRound")}</th>
+                    <th scope="col" className="hidden w-56 min-[1440px]:table-cell">{t("table.nextRound")}</th>
                     <th scope="col" className="w-20 text-center sm:w-24">{t("tabs.rounds")}</th>
                     <th scope="col" className="hidden w-44 md:table-cell">{t("progress.label")}</th>
                     <th scope="col" className="hidden w-40 md:table-cell">{t("table.code")}</th>
@@ -181,21 +181,21 @@ function JudgeRow({ judge, onOpen, onEdit, onDelete, onCode, onRevoke }: { judge
   // the soonest round still waiting for this judge's sheet
   const next = judge.assignments.filter((a) => a.sheet !== "SUBMITTED" && a.round.scheduledAt).sort((a, b) => a.round.scheduledAt!.localeCompare(b.round.scheduledAt!))[0];
   return (
-    <tr className="transition-colors [&>td]:px-3 [&>td]:py-0.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
+    <tr className="transition-colors [&>td]:px-4 [&>td]:py-2.5 [@media(hover:hover)]:hover:bg-primary-soft/50">
       <td>
         <button type="button" onClick={onOpen} className="press flex min-h-11 w-full items-center gap-2.5 text-left">
           <Avatar name={judge.name} />
           <span className="min-w-0">
-            <span className="block truncate font-bold">{judge.name}</span>
-            {judge.title && <span className="block truncate text-xs text-muted">{judge.title}</span>}
+            <span className="block break-words font-bold leading-5">{judge.name}</span>
+            {judge.title && <span className="block break-words text-xs text-muted">{judge.title}</span>}
           </span>
         </button>
       </td>
       <td className="nums hidden truncate text-muted lg:table-cell" title={judge.email ?? undefined}>{judge.phone ?? judge.email}</td>
-      <td className="hidden xl:table-cell">
+      <td className="hidden min-[1440px]:table-cell">
         {next && (
           <span className="flex min-w-0 flex-col text-xs">
-            <span className="truncate font-semibold">{localized(locale, next.round.competition.name, next.round.competition.nameTa)}, {localized(locale, next.round.category.name, next.round.category.nameTa)}</span>
+            <span className="break-words font-semibold">{localized(locale, next.round.competition.name, next.round.competition.nameTa)}, {localized(locale, next.round.category.name, next.round.category.nameTa)}</span>
             <span className="nums truncate text-muted">{fmt.dateTime(new Date(next.round.scheduledAt!), { weekday: "short", hour: "numeric", minute: "2-digit" })}{next.round.room ? `, ${next.round.room.name}` : ""}</span>
           </span>
         )}

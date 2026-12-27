@@ -3,8 +3,7 @@
 import * as React from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowRight, ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
-import Link from "next/link";
+import { ChevronRight, Gavel, KeyRound, Pencil, Plus, ShieldOff, Trash2, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -92,10 +91,6 @@ export function JudgesManager({
           <RoundsSetup rounds={rounds} />
         </TabsContent>
       </Tabs>
-
-      <Link href="/competition/print" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted [@media(hover:hover)]:hover:text-foreground">
-        {t("next")} <ArrowRight className="size-4" aria-hidden />
-      </Link>
 
       {opened && (
         <JudgeRounds key={opened.id} judge={opened} rounds={rounds} onClose={() => setOpenId(null)} onFail={fail}

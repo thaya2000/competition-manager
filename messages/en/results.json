@@ -103,5 +103,19 @@
     "NOT_FOUND": "Not found. Refresh the page and try again.",
     "PRINTED": "Winner certificates have already been printed.",
     "PLACES_LOCKED": "Winners are already approved, so the number of places cannot change."
+  },
+  "list": {
+    "all": "All",
+    "open": "In progress",
+    "approve": "To approve",
+    "published": "Published",
+    "age": "Age group",
+    "allAges": "All age groups",
+    "event": "Event",
+    "rounds": "Rounds",
+    "status": "Status",
+    "open_row": "Open",
+    "none": "No events here",
+    "legend": "Dot colour: grey is draft, teal is seated, amber is marking, green is locked or published."
   }
 }

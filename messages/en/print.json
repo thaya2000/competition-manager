@@ -2,9 +2,9 @@
   "title": "Print center",
   "description": "Prepare paper documents for the event day: mark sheets, attendance lists, door lists and participant slips.",
   "crumb": "Competition",
-  "step1": "1. What to print",
-  "step2": "2. Scope",
-  "step3": "3. Language",
+  "step1": "What to print",
+  "step2": "Which ones",
+  "step3": "Language",
   "kinds": {
     "marksheets": {
       "title": "Mark sheets",
@@ -24,10 +24,10 @@
     }
   },
   "scopes": {
-    "round": "One round",
-    "competition": "One event",
-    "category": "One category",
-    "all": "Everything"
+    "round": "Round",
+    "competition": "Event",
+    "category": "Age group",
+    "all": "All"
   },
   "pick": {
     "round": "Round",
@@ -35,22 +35,20 @@
     "category": "Category",
     "choose": "Choose…",
     "seats": "{count, plural, one {# participant} other {# participants}}",
-    "noSeats": "not seated yet"
+    "noSeats": "not seated yet",
+    "search": "Search"
   },
   "lang": {
     "en": "English",
     "ta": "தமிழ்"
   },
-  "preview": "Preview",
-  "previewHint": "Choose what to print and a preview appears here.",
   "previewTitle": "Print preview",
   "previewLoading": "Preparing the preview…",
   "download": "Download PDF",
   "downloading": "Preparing PDF…",
   "downloaded": "PDF ready",
-  "browserPrint": "Print from browser",
+  "browserPrint": "Print",
   "browserPrintHint": "If the PDF fails, this prints the same pages straight from your browser.",
-  "next": "Next: once the rooms are seated and judges assigned, print the mark sheets and hand them to each room.",
   "errors": {
     "pdfFailed": "The PDF could not be created. Try again, or use Print from browser.",
     "forbidden": "You are not allowed to print documents.",
@@ -169,5 +167,10 @@
     "colour": "Colour",
     "usualColour": "Usual colour",
     "headerPart": "Header"
+  },
+  "unseated": {
+    "title": "No one is seated here yet",
+    "desc": "Seat the participants first, then print.",
+    "action": "Go to Seating"
   }
 }

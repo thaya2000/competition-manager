@@ -2,16 +2,16 @@
 
 import { useSheetDesign } from "./sheet-design";
 import Link from "next/link";
-import { PenLine } from "lucide-react";
 import { Dots } from "@/components/ui/dots";
 import { csrfToken } from "@/lib/api/client";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ClipboardCheck, DoorOpen, Download, FileText, Printer, Ticket } from "lucide-react";
+import { Armchair, Check, ClipboardCheck, DoorOpen, Download, FileText, PenLine, Printer, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Select, Field } from "@/components/ui/input";
-import { ErrorState } from "@/components/states";
+import { Combobox } from "@/components/ui/combobox";
+import { InfoHint } from "@/components/ui/info-hint";
+import { EmptyState, ErrorState } from "@/components/states";
 import { buildPrintPath, type PrintKind, type PrintScope } from "@/lib/pdf/params";
 import { cn } from "@/lib/utils";
 
@@ -40,15 +40,23 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
   const [frameLoading, setFrameLoading] = useState(true);
   const frame = useRef<HTMLIFrameElement>(null);
 
-  const comps = options.flatMap((c) => c.competitions.map((comp) => ({ ...comp, category: c.name })));
-  const rounds = comps.flatMap((c) => c.rounds.map((r) => ({ ...r, label: `${c.category}, ${c.name}, ${r.label}` })));
-  const ready = scope === "all" || !!target;
-  const builtInSrc = ready ? buildPrintPath({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }) + "&bare=1" : null;
+  const comps = options.flatMap((c) => c.competitions.map((comp) => ({ ...comp, category: c.name, seats: comp.rounds.reduce((n, r) => n + r.seats, 0) })));
+  const targets: { id: string; label: string; seats: number }[] =
+    scope === "category" ? options.map((c) => ({ id: c.id, label: c.name, seats: comps.filter((k) => k.category === c.name).reduce((n, k) => n + k.seats, 0) }))
+    : scope === "competition" ? comps.map((c) => ({ id: c.id, label: `${c.name}, ${c.category}`, seats: c.seats }))
+    : scope === "round" ? comps.flatMap((c) => c.rounds.map((r) => ({ id: r.id, label: `${c.name}, ${c.category}, ${r.label}`, seats: r.seats })))
+    : [];
+  // something with people in it is picked from the start, so the preview is never blank
+  const chosen = targets.find((o) => o.id === target) ?? targets.find((o) => o.seats > 0) ?? targets[0];
+  const id = scope === "all" ? undefined : chosen?.id;
+  const people = scope === "all" ? comps.reduce((n, c) => n + c.seats, 0) : (chosen?.seats ?? 0);
+  const ready = people > 0;
+  const builtInSrc = ready ? buildPrintPath({ kind, scope, id, edition: editionId, locale }) + "&bare=1" : null;
   // an imported design is rendered by the server, the same way as the PDF
   const { data: design, dataUpdatedAt } = useSheetDesign(editionId);
   const designed = !!design?.custom && kind === "marksheets";
   const src = builtInSrc && designed
-    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, scope, locale, ...(scope === "all" ? {} : { id: target }), v: String(dataUpdatedAt) })}`
+    ? `/api/print/mark-sheets-html?${new URLSearchParams({ editionId, scope, locale, ...(id ? { id } : {}), v: String(dataUpdatedAt) })}`
     : builtInSrc;
 
   function pickScope(s: PrintScope) {
@@ -65,7 +73,7 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
       const res = await fetch("/api/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": await csrfToken() },
-        body: JSON.stringify({ kind, scope, id: scope === "all" ? undefined : target, edition: editionId, locale }),
+        body: JSON.stringify({ kind, scope, id, edition: editionId, locale }),
       });
       if (!res.ok) {
         const key = ((await res.json().catch(() => ({}))) as { error?: string }).error;
@@ -85,112 +93,91 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
     }
   }
 
-  const targetOptions =
-    scope === "category" ? options.map((c) => ({ id: c.id, label: c.name }))
-    : scope === "competition" ? comps.map((c) => ({ id: c.id, label: `${c.category}, ${c.name}` }))
-    : scope === "round" ? rounds.map((r) => ({ id: r.id, label: `${r.label} (${r.seats ? t("pick.seats", { count: r.seats }) : t("pick.noSeats")})` }))
-    : [];
+  const card = "rounded-[18px] border border-border bg-card shadow-sm";
+  const segments = <T extends string>(label: string, values: readonly T[], value: T, pick: (v: T) => void, text: (v: T) => string) => (
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full bg-primary-soft/60 p-1">
+      {values.map((v) => (
+        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => pick(v)}
+          className={cn("press min-h-11 flex-1 whitespace-nowrap rounded-full px-2 text-sm font-semibold transition-colors",
+            value === v ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "text-muted [@media(hover:hover)]:hover:text-primary")}>
+          {text(v)}
+        </button>
+      ))}
+    </div>
+  );
+  const step = (n: number, title: string, hint?: string) => (
+    <h2 className="mb-2.5 flex items-center gap-2 text-sm font-bold">
+      <span aria-hidden className="nums flex size-6 items-center justify-center rounded-full bg-primary-soft text-xs text-primary">{n}</span>
+      {title}
+      {hint && <InfoHint>{hint}</InfoHint>}
+    </h2>
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-      <div className="space-y-6">
-        <section aria-labelledby="pc-kind">
-          <h2 id="pc-kind" className="mb-2 text-sm font-semibold">{t("step1")}</h2>
-          <div role="radiogroup" aria-labelledby="pc-kind" className="grid gap-2">
+    <div className="grid gap-4 lg:grid-cols-[21rem_1fr] lg:items-start xl:grid-cols-[23rem_1fr]">
+      <div className={cn(card, "divide-y divide-border/70")}>
+        <section className="p-4">
+          {step(1, t("step1"), t(`kinds.${kind}.desc`))}
+          <div role="radiogroup" aria-label={t("step1")} className="grid grid-cols-2 gap-2">
             {KINDS.map(({ key, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={kind === key}
+              <button key={key} type="button" role="radio" aria-checked={kind === key}
                 onClick={() => { setKind(key); setFrameLoading(true); }}
-                className={cn(
-                  "press flex min-h-11 items-start gap-3 rounded-[12px] border bg-card p-3 text-left shadow-sm",
-                  kind === key ? "border-primary bg-primary-soft" : "border-border [@media(hover:hover)]:hover:border-primary/50",
-                )}
-              >
-                <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">{t(`kinds.${key}.title`)}</span>
-                  <span className="block text-xs text-muted">{t(`kinds.${key}.desc`)}</span>
+                className={cn("press relative flex min-h-[5.25rem] flex-col items-center justify-center gap-2 rounded-[14px] border p-2 text-center transition-colors",
+                  kind === key ? "border-primary bg-primary-soft shadow-sm" : "border-border [@media(hover:hover)]:hover:border-primary/50 [@media(hover:hover)]:hover:bg-primary-soft/40")}>
+                <span aria-hidden className={cn("flex size-9 items-center justify-center rounded-full [&>svg]:size-[1.15rem]", kind === key ? "bg-gradient-to-br from-[#ee8a3c] to-[#b4470f] text-white shadow-md" : "bg-primary-soft text-primary")}>
+                  <Icon />
                 </span>
+                <span className="text-[13px] font-semibold leading-4">{t(`kinds.${key}.title`)}</span>
+                {kind === key && <Check className="absolute right-2 top-2 size-4 text-primary" aria-hidden />}
               </button>
             ))}
           </div>
         </section>
 
-        <section aria-labelledby="pc-scope" className="space-y-3">
-          <h2 id="pc-scope" className="text-sm font-semibold">{t("step2")}</h2>
-          <div role="radiogroup" aria-labelledby="pc-scope" className="grid grid-cols-2 gap-2">
-            {SCOPES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                role="radio"
-                aria-checked={scope === s}
-                onClick={() => pickScope(s)}
-                className={cn(
-                  "press min-h-11 rounded-[8px] border px-3 text-sm font-medium",
-                  scope === s ? "border-primary bg-primary-soft text-primary" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft",
-                )}
-              >
-                {t(`scopes.${s}`)}
-              </button>
-            ))}
-          </div>
+        <section className="space-y-2.5 p-4 [&>h2]:mb-0">
+          {step(2, t("step2"))}
+          {segments(t("step2"), SCOPES, scope, pickScope, (v) => t(`scopes.${v}`))}
           {scope !== "all" && (
-            <Field label={t(`pick.${scope}`)} htmlFor="pc-target">
-              <Select id="pc-target" className="h-11" value={target} onChange={(e) => { setTarget(e.target.value); setFrameLoading(true); }}>
-                <option value="">{t("pick.choose")}</option>
-                {targetOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-              </Select>
-            </Field>
+            <Combobox id="pc-target" aria-label={t(`pick.${scope}`)} placeholder={t("pick.choose")} search={t("pick.search")}
+              value={chosen?.id ?? ""} onChange={(v) => { setTarget(v); setFrameLoading(true); }}
+              options={targets.map((o) => ({ value: o.id, label: o.label, detail: o.seats ? t("pick.seats", { count: o.seats }) : t("pick.noSeats") }))} />
           )}
         </section>
 
-        <section aria-labelledby="pc-lang">
-          <h2 id="pc-lang" className="mb-2 text-sm font-semibold">{t("step3")}</h2>
-          <div role="radiogroup" aria-labelledby="pc-lang" className="grid grid-cols-2 gap-2">
-            {(["en", "ta"] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                role="radio"
-                aria-checked={locale === l}
-                lang={l}
-                onClick={() => { setLocale(l); setFrameLoading(true); }}
-                className={cn(
-                  "press min-h-11 rounded-[8px] border px-3 text-sm font-medium",
-                  locale === l ? "border-primary bg-primary-soft text-primary" : "border-border bg-card [@media(hover:hover)]:hover:bg-primary-soft",
-                )}
-              >
-                {t(`lang.${l}`)}
-              </button>
-            ))}
-          </div>
+        <section className="p-4">
+          {step(3, t("step3"))}
+          {segments(t("step3"), ["en", "ta"] as const, locale, (l) => { setLocale(l); setFrameLoading(true); }, (l) => t(`lang.${l}`))}
         </section>
-
-        {kind === "marksheets" && design?.canEdit && (
-          <Button asChild variant="secondary" size="lg" className="w-full"><Link href="/setup/mark-sheet"><PenLine aria-hidden />{t("design.change")}</Link></Button>
-        )}
-
-        <div className="space-y-2">
-          <Button size="lg" className="w-full" onClick={download} disabled={!ready} loading={busy}>
-            {!busy && <Download aria-hidden />}
-            {busy ? t("downloading") : t("download")}
-          </Button>
-          <Button variant="secondary" size="lg" className="w-full" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()}>
-            <Printer aria-hidden />
-            {t("browserPrint")}
-          </Button>
-          <p className="text-xs text-muted">{t("browserPrintHint")}</p>
-        </div>
-        {error && <ErrorState title={t("errors.pdfFailed")} description={error === t("errors.pdfFailed") ? undefined : error} />}
-        <p className="rounded-[12px] bg-primary-soft p-3 text-sm text-primary">{t("next")}</p>
       </div>
 
-      <section aria-label={t("previewTitle")} className="min-w-0">
-        <div className="relative h-[70dvh] min-h-[28rem] overflow-hidden rounded-[12px] border border-border bg-card shadow-sm lg:h-[calc(100dvh-12rem)]">
+      <section aria-label={t("previewTitle")} className={cn(card, "flex h-[75dvh] min-h-[30rem] min-w-0 flex-col overflow-hidden lg:h-[calc(100dvh-12rem)]")}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3 pl-4">
+          <div className="min-w-0 flex-1 basis-40">
+            <p className="break-words text-sm font-bold">{t(`kinds.${kind}.title`)}</p>
+            <p className="nums break-words text-xs text-muted">
+              {scope === "all" ? t("scopes.all") : chosen?.label}
+              <span className="ml-2 inline-block rounded-full bg-primary-soft px-2 font-semibold text-primary">{people ? t("pick.seats", { count: people }) : t("pick.noSeats")}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {kind === "marksheets" && design?.canEdit && (
+              <Button asChild variant="secondary" size="icon" className="rounded-full">
+                <Link href="/setup/mark-sheet" aria-label={t("design.change")} title={t("design.change")}><PenLine aria-hidden /></Link>
+              </Button>
+            )}
+            <Button variant="secondary" className="min-h-11 rounded-full" disabled={!ready} onClick={() => frame.current?.contentWindow?.print()}>
+              <Printer aria-hidden />
+              {t("browserPrint")}
+            </Button>
+            <Button className="min-h-11 rounded-full" onClick={download} disabled={!ready} loading={busy}>
+              {!busy && <Download aria-hidden />}
+              {busy ? t("downloading") : t("download")}
+            </Button>
+            <InfoHint>{t("browserPrintHint")}</InfoHint>
+          </div>
+        </div>
+        {error && <div className="p-3"><ErrorState title={t("errors.pdfFailed")} description={error === t("errors.pdfFailed") ? undefined : error} /></div>}
+        <div className="relative min-h-0 flex-1 bg-background">
           {src ? (
             <>
               {frameLoading && (
@@ -201,9 +188,9 @@ export function PrintCenter({ editionId, options, defaultLocale }: { editionId: 
               <iframe key={src} ref={frame} src={src} sandbox={designed ? "allow-same-origin allow-modals" : undefined} title={t("previewTitle")} onLoad={() => setFrameLoading(false)} className="size-full border-0" />
             </>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted">
-              <FileText className="size-8" aria-hidden />
-              <p className="max-w-xs text-sm">{t("previewHint")}</p>
+            <div className="flex h-full items-center justify-center p-4">
+              <EmptyState icon={<Armchair />} title={t("unseated.title")} description={t("unseated.desc")}
+                actions={<Button asChild><Link href="/competition/seating">{t("unseated.action")}</Link></Button>} />
             </div>
           )}
         </div>

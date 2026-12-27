@@ -120,7 +120,7 @@ export function Combobox({ id, value, onChange, options, placeholder, columns = 
                       {Array.from(o.label.trim())[0]}
                     </span>
                   )}
-                  {slide && columns === 1 ? <RunName text={o.label} className="py-1.5" /> : <span className={cn("max-w-full truncate", columns === 1 && "flex-1")}>{o.label}</span>}
+                  {slide && columns === 1 ? <RunName text={o.label} className="py-1.5" /> : <span className={cn("max-w-full", columns === 1 ? "min-w-0 flex-1 break-words py-1.5" : "truncate")}>{o.label}</span>}
                   {o.detail && <span className={cn("text-[10px] font-medium", on && columns === 3 ? "opacity-85" : "text-muted")}>{o.detail}</span>}
                   {columns === 1 && on && <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg"><Check className="size-3" aria-hidden /></span>}
                 </button>

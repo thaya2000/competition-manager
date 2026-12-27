@@ -217,6 +217,7 @@ export function SheetEditor({
         </Banner>
       )}
 
+      {criteria.length > 0 && (
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[18px] border border-border bg-card p-3 pl-4 shadow-sm">
         <div className="flex items-center gap-3" role="progressbar" aria-valuemin={0} aria-valuemax={active.length} aria-valuenow={doneRows} aria-label={t("progressLabel")}>
           <span aria-hidden className="relative flex size-14 items-center justify-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${percent * 3.6}deg, var(--border) 0)` }}>
@@ -251,6 +252,7 @@ export function SheetEditor({
           )}
         </div>
       </div>
+      )}
 
       {!readOnly && criteria.length > 0 && !canSubmit && (completeness.missing.length > 0 || undecided > 0 || hasInvalid) && (
         <p className="text-xs text-muted">
